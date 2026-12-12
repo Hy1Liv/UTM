@@ -154,7 +154,7 @@ static NSError *DownloadError(NSString *message) {
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
     request.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
     [request setValue:@"identity" forHTTPHeaderField:@"Accept-Encoding"];
-    [request setValue:@"S5LBox/1" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"ePhone/1.1" forHTTPHeaderField:@"User-Agent"];
     _task = [_session dataTaskWithRequest:request];
     [_task resume];
 }

@@ -16,7 +16,7 @@ struct CreatePhoneSheetView: View {
     @Environment(\.presentationMode) private var presentationMode
 
     @State private var selectedBrand: PhoneBrand = .linux
-    @State private var selectedPresetID: String = FirmwareCatalog.linuxDebian.id
+    @State private var selectedPresetID: String = FirmwareCatalog.linuxPhone.id
     @State private var deviceName = ""
     @State private var ramMB = PhoneBrand.linux.defaultRAMMB
     @State private var storageGB = PhoneBrand.linux.defaultStorageGB
@@ -37,7 +37,7 @@ struct CreatePhoneSheetView: View {
     private var preset: FirmwareCatalogItem {
         FirmwareCatalog.item(withID: selectedPresetID)
             ?? FirmwareCatalog.defaultItem(for: selectedBrand)
-            ?? FirmwareCatalog.linuxDebian
+            ?? FirmwareCatalog.linuxPhone
     }
 
     private var brandPresets: [FirmwareCatalogItem] {
@@ -663,7 +663,7 @@ struct CreatePhoneSheetView: View {
         guard !didPrepare else { return }
         didPrepare = true
         selectedBrand = .linux
-        selectedPresetID = FirmwareCatalog.linuxDebian.id
+        selectedPresetID = FirmwareCatalog.linuxPhone.id
         ramMB = PhoneBrand.linux.defaultRAMMB
         storageGB = PhoneBrand.linux.defaultStorageGB
         deviceName = store.uniqueName(for: "Linux 1")
@@ -674,7 +674,7 @@ struct CreatePhoneSheetView: View {
         ramMB = brand.defaultRAMMB
         storageGB = brand.defaultStorageGB
         let presetID = FirmwareCatalog.defaultItem(for: brand)?.id
-        selectedPresetID = presetID ?? FirmwareCatalog.linuxDebian.id
+        selectedPresetID = presetID ?? FirmwareCatalog.linuxPhone.id
         deviceName = store.uniqueName(for: "\(brand.displayName) 1")
         customURL = ""
         pendingImportURL = nil

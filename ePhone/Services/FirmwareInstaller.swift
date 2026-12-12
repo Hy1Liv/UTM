@@ -192,28 +192,94 @@ struct FirmwareInstaller {
         }
         log("Linux disk: \(payload.lastPathComponent)")
 
-        let systemDestination = directory.appendingPathComponent("system.qcow2")
+        // Keep the real format in the file name. QEMU chooses its disk driver
+        // from this extension, and a raw .img renamed to .qcow2 will not boot.
+        let isQcow2 = payload.pathExtension.lowercased() == "qcow2"
+        let diskName = isQcow2 ? "system.qcow2" : "system.img"
+        let systemDestination = directory.appendingPathComponent(diskName)
         if payload.standardizedFileURL != systemDestination.standardizedFileURL {
             if FileManager.default.fileExists(atPath: systemDestination.path) {
                 try FileManager.default.removeItem(at: systemDestination)
             }
-            try FileManager.default.copyItem(at: payload, to: systemDestination)
-            log("Copied the Linux disk to system.qcow2")
-            try? FileManager.default.removeItem(at: payload)
+            // Move, do not copy: a 6 GB phone disk should not need a second
+            // 6 GB while the installer is still running.
+            try FileManager.default.moveItem(at: payload, to: systemDestination)
+            log("Moved the Linux disk to \(diskName)")
         }
 
-        // UEFI firmware ships inside the app, next to the QEMU core.
+        // A Linux phone image can bring its own kernel and initramfs. That
+        // avoids a bootloader and gets to the phone shell faster.
+        let kernelSource = files.first { url in
+            let name = url.lastPathComponent.lowercased()
+            return name.hasPrefix("vmlinuz") || name == "image" || name.hasPrefix("image-") || name == "kernel"
+        }
+        let initrdSource = files.first { url in
+            let name = url.lastPathComponent.lowercased()
+            return name.hasPrefix("initrd") || name.hasPrefix("initramfs")
+        }
+        if (kernelSource == nil) != (initrdSource == nil) {
+            throw InstallerError.noPayloadFound("The Linux image must include both a kernel and an initramfs, or neither for UEFI boot.")
+        }
+
+        var kernelName: String?
+        var ramdiskName: String?
+        var bootArguments: String?
         var biosName: String?
-        if let firmware = Bundle.main.url(forResource: "edk2-aarch64-code", withExtension: "fd") {
-            let destination = directory.appendingPathComponent("edk2-aarch64-code.fd")
-            if !FileManager.default.fileExists(atPath: destination.path) {
-                try FileManager.default.copyItem(at: firmware, to: destination)
+        var notes: [String] = []
+        if let kernelSource = kernelSource, let initrdSource = initrdSource {
+            let kernelDestination = directory.appendingPathComponent("kernel")
+            let initrdDestination = directory.appendingPathComponent("initrd.img")
+            if kernelSource.standardizedFileURL != kernelDestination.standardizedFileURL {
+                if FileManager.default.fileExists(atPath: kernelDestination.path) {
+                    try FileManager.default.removeItem(at: kernelDestination)
+                }
+                try FileManager.default.copyItem(at: kernelSource, to: kernelDestination)
             }
-            if FileManager.default.fileExists(atPath: destination.path) {
-                biosName = "edk2-aarch64-code.fd"
-                log("Attached the UEFI firmware.")
+            if initrdSource.standardizedFileURL != initrdDestination.standardizedFileURL {
+                if FileManager.default.fileExists(atPath: initrdDestination.path) {
+                    try FileManager.default.removeItem(at: initrdDestination)
+                }
+                try FileManager.default.copyItem(at: initrdSource, to: initrdDestination)
+            }
+            kernelName = "kernel"
+            ramdiskName = "initrd.img"
+            bootArguments = "root=/dev/vda rw console=ttyAMA0 console=tty0"
+            // Debian's arm64 vmlinuz is an EFI-stub application. The bundled
+            // AAVMF firmware loads it through QEMU's fw_cfg, so the app needs
+            // both the BIOS file and the kernel file. No GRUB or disk boot
+            // loader sits in this path.
+            if let firmware = Bundle.main.url(forResource: "edk2-aarch64-code", withExtension: "fd") {
+                let destination = directory.appendingPathComponent("edk2-aarch64-code.fd")
+                if !FileManager.default.fileExists(atPath: destination.path) {
+                    try FileManager.default.copyItem(at: firmware, to: destination)
+                }
+                if FileManager.default.fileExists(atPath: destination.path) {
+                    biosName = "edk2-aarch64-code.fd"
+                    notes.append("The EFI-stub kernel is loaded by the bundled UEFI firmware. No GRUB or boot menu is used.")
+                    log("Attached the Linux kernel, initramfs and UEFI firmware.")
+                } else {
+                    notes.append("The UEFI firmware copy failed. Reinstall the app with the QEMU core.")
+                }
             } else {
-                log("The UEFI firmware copy failed.")
+                notes.append("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
+            }
+        } else {
+            // UEFI firmware ships inside the app, next to the QEMU core.
+            if let firmware = Bundle.main.url(forResource: "edk2-aarch64-code", withExtension: "fd") {
+                let destination = directory.appendingPathComponent("edk2-aarch64-code.fd")
+                if !FileManager.default.fileExists(atPath: destination.path) {
+                    try FileManager.default.copyItem(at: firmware, to: destination)
+                }
+                if FileManager.default.fileExists(atPath: destination.path) {
+                    biosName = "edk2-aarch64-code.fd"
+                    notes.append("Debian boots through UEFI. The first boot can take several minutes with the interpreter core.")
+                    log("Attached the UEFI firmware.")
+                } else {
+                    log("The UEFI firmware copy failed.")
+                }
+            }
+            if biosName == nil {
+                notes.append("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
             }
         }
 
@@ -222,18 +288,13 @@ struct FirmwareInstaller {
         try DiskImageFactory.createQCOW2Disk(at: userDataURL, virtualSizeBytes: userDataSize)
         log("Created userdata.qcow2 (\(instance.storageGB) GB virtual).")
 
-        var notes = ["Debian boots through UEFI. The first boot can take several minutes with the interpreter core."]
-        if biosName == nil {
-            notes.append("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
-        }
-
-        return DeviceManifest(primaryDisk: "system.qcow2",
+        return DeviceManifest(primaryDisk: diskName,
                               userDataDisk: "userdata.qcow2",
                               snapshotDisk: "userdata.qcow2",
-                              kernel: nil,
-                              ramdisk: nil,
+                              kernel: kernelName,
+                              ramdisk: ramdiskName,
                               bios: biosName,
-                              bootArguments: nil,
+                              bootArguments: bootArguments,
                               machine: instance.brand.qemuMachine,
                               cpu: instance.brand.architecture.defaultCPU,
                               extraQEMUArgs: catalogItem?.qemuArgs ?? [],

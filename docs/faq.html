@@ -53,7 +53,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 16<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -78,10 +78,10 @@
     <p>No for the interpreter core. A free Apple ID certificate can install and run it. The trade-off is the 7-day expiry and the need to refresh. A paid account gives a longer certificate and is more convenient.</p>
 
     <h2 id="iphone">Can it boot an iPhone?</h2>
-    <p>Yes. Tap the <strong>iPhone</strong> tile or the <strong>iPhone OS 3.1.3</strong> card in Create ePhone. ePhone includes an iPhone 3G engine based on the MIT-licensed <a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox</a> project, and it downloads Apple's firmware. No jailbreak is needed. It is an interpreter, so it is slow, and this merged build has not been device-tested yet. See <a href="brands.html#iphone">iPhone status</a>.</p>
+    <p>Yes. Tap the <strong>iPhone</strong> tile or the <strong>iPhone OS 3.1.3</strong> card in Create ePhone. ePhone includes an iPhone 3G engine based on the MIT-licensed <a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox</a> project, and it downloads Apple's iPhone 3G firmware (about 239 MB) and checks its SHA-256. No jailbreak is needed. It is an interpreter, so it is slow, and this merged build has not been device-tested yet. See <a href="brands.html#iphone">iPhone status</a>.</p>
 
-    <h2 id="linux-login">Why does Linux stop at a login?</h2>
-    <p>Debian genericcloud is a server image, and the app has no on-screen keyboard. Taps work as a pointer, but there is no way to type the password. This is a known gap, not a broken download. The <a href="linux.html#limits">Linux limits</a> explain it.</p>
+    <h2 id="linux-login">Why does Linux not reach Phosh?</h2>
+    <p>The ready image boots Debian 12 with Phosh, logs in the <code>ephone</code> user and shows a phone shell with an on-screen keyboard. If you see a text login, you picked the older <strong>Debian 12 ARM64 (server)</strong> preset. Create a new phone with <strong>ePhone Linux Phone (Phosh)</strong>. A slow first boot is normal under the interpreter; wait and read <code>serial.log</code>. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
 
     <h2 id="speed">Why is it slow?</h2>
     <p>The core interprets guest instructions instead of compiling them to native code. That is what makes it work without a JIT entitlement. It is correct but slow. A first Debian boot can take minutes, and the guest will not feel like a modern phone.</p>
@@ -95,6 +95,12 @@
     <h2 id="trollstore">Can I use TrollStore?</h2>
     <p>TrollStore can install ad-hoc apps on iOS versions it supports. It is outside this guide, and the project does not depend on it. The important part is that the core stays inside the signed app bundle; a core dropped into Documents only loads on a device that allows unsigned code.</p>
 
+    <h2 id="own-engine">Is the iPhone OS engine original to ePhone?</h2>
+    <p>No. The iPhone OS 3.1.3 engine is based on <a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox</a>, an MIT-licensed project. ePhone changes the screens and names you see, but the emulator code is still S5LBox's work. The MIT licence requires the original notice, so it stays in <a href="credits.html">Credits</a> and in the app bundle. The same rule applies to the QEMU core: it is GPL-2.0-or-later. The ePhone app, screens and integration are ours; the engines are not. A fully original engine would be a new emulator, not a rename.</p>
+
+    <h2 id="all-images">Why not ship every phone image?</h2>
+    <p>Most phone images are proprietary and several GB each. Apple, Microsoft, Samsung, Xiaomi and Amazon do not allow a repack and a public download. A bundle with all of them would also be too large to install. The app downloads the open Linux image and Apple's iPhone 3G firmware. For Windows and vendor Android images, you supply the image. The <a href="brands.html#why-not-bundled">brand guide</a> explains the rule.</p>
+
     <h2 id="images">Can I add my own firmware?</h2>
     <p>Yes, but the iPhone is different. For Linux, Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone, open <strong>Create ePhone</strong>, pick the brand, then tap the down-arrow and choose the file, or paste a direct file link in <strong>Custom URL</strong>. The image must match the brand and architecture: an ARM64 Linux disk or GSI for the ARM64 brands, or a 32-bit Windows VHD for Windows Phone. Android GSIs also need a matching boot image. The iPhone tile does not use this sheet: it opens the engine, and the engine's setup screen has its own <strong>Import IPSW</strong> button. The installer copies the largest payload and builds the manifest, but it cannot make an unbootable image boot. The <a href="brands.html#images">image guide</a> lists what to get for each brand.</p>
 
@@ -105,7 +111,7 @@
     <p>No. The app downloads firmware from its catalogue and keeps phones in its Documents folder. The docs site is static. A guest image may have its own behaviour, but this QEMU configuration gives it no network device. See <a href="data.html#privacy">data and privacy</a>.</p>
 
     <h2 id="size">Why is the IPA 11.1 MB when the core is 33 MB?</h2>
-    <p>The IPA is a zip. The 33.5 MB dylib and the two 64 MB firmware files compress well. After install, expect about 167 MB for the app bundle, plus the Debian disk and the data disk for each phone.</p>
+    <p>The IPA is a zip. The 33.5 MB dylib and the two 64 MB firmware files compress well. After install, expect about 167 MB for the app bundle, plus the Linux phone image (606 MB), the 6 GB system disk and the 8 GB data disk for each phone.</p>
 
     <h2 id="snapshots">Can I save a snapshot?</h2>
     <p>Not with this core. The app has snapshot buttons, but the core does not export the HMP hook they need. Copy the phone folder for a backup instead. See <a href="data.html#backup">backup</a>.</p>

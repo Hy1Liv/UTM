@@ -53,7 +53,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 16<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -123,25 +123,28 @@ libqemu-system-aarch64.dylib</code></pre>
 
     <h2 id="display">How a guest frame reaches the screen</h2>
     <p>The adapter registers a <code>DisplayChangeListener</code> on QEMU's first graphics console. When the guest updates its surface, QEMU calls the listener, and the adapter copies the pixels into a tightly packed 32-bit buffer with a known stride. The app reads that buffer and uploads it to a Metal texture. The pixel format is BGRA or RGBA, depending on the surface QEMU reports.</p>
-    <p>There is no <code>qemu-system</code> window, no SDL, and no GPU passthrough. <code>-display none</code> is deliberate: the app is the display. The same path carries the UEFI firmware, GRUB and Debian's text console.</p>
+    <p>There is no <code>qemu-system</code> window, no SDL, and no GPU passthrough. <code>-display none</code> is deliberate: the app is the display. The same path carries the Linux kernel, Phosh, Windows UEFI and any other guest surface.</p>
 
     <h2 id="args">The guest command lines</h2>
-    <p>The manifest drives the arguments. For a default Debian phone, the engine builds approximately this:</p>
+    <p>The manifest drives the arguments. For the ready Debian 12 + Phosh phone, the engine builds approximately this:</p>
     <pre><code>-name ePhone-linux
--M virt -cpu cortex-a57 -m 512 -smp 1
+-M virt -cpu cortex-a57 -m 2048 -smp 2
 -accel tcg,thread=single
 -display none -rtc base=utc
 -audiodev none,id=audio0
 -serial file:.../serial.log
--bios .../edk2-aarch64-code.fd
--drive file=.../system.qcow2,format=qcow2,if=none,id=primary,media=disk
--device virtio-blk-pci,drive=primary,bootindex=0
+-kernel .../kernel
+-initrd .../initrd.img
+-append root=/dev/vda rw console=ttyAMA0 console=tty0
+-drive file=.../system.img,format=raw,if=none,id=primary,media=disk
+-device virtio-blk-device,drive=primary,bootindex=0
 -drive file=.../userdata.qcow2,format=qcow2,if=none,id=userdata,media=disk
--device virtio-blk-pci,drive=userdata,bootindex=1
--device virtio-gpu-pci
+-device virtio-blk-device,drive=userdata,bootindex=1
+-device virtio-rng-pci
+-device virtio-gpu-pci,xres=720,yres=1280
 -device virtio-tablet
 -device virtio-keyboard</code></pre>
-    <p>No network device is added, and the argument builder removes <code>-netdev</code> from catalogue extras. The current build has no guest networking. Audio is also disabled. The serial log is a file, not a window, because the app has no serial console UI.</p>
+    <p>No network device is added, and the argument builder removes <code>-netdev</code> from catalogue extras. The current build has no guest networking. Audio is also disabled. The serial log is a file, not a window, because the app has no serial console UI. The older Debian server preset still uses <code>-bios</code> and a PCI disk; the Phosh image skips UEFI and GRUB.</p>
     <p>A Windows Phone guest uses the same core with a 32-bit CPU, its own firmware and the Windows devices:</p>
     <pre><code>-M virt,highmem=false -cpu cortex-a15 -m 4096 -smp 2
 -accel tcg,thread=single
@@ -164,7 +167,7 @@ libqemu-system-aarch64.dylib</code></pre>
       <li><strong>No audio.</strong> <code>-audiodev none</code> is always present.</li>
       <li><strong>No GPU acceleration.</strong> The guest uses <code>virtio-gpu-pci</code>; the app copies the surface on the CPU.</li>
       <li><strong>32-bit ARM uses the same library.</strong> QEMU's aarch64 system binary also runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code>. Windows Phone uses that mode and the bundled <code>edk2-arm-code.fd</code>. iPhone OS does not use QEMU: the app includes an ARMv6 iPhone 3G engine and opens it from the iPhone tile and the iPhone OS 3.1.3 card. That engine is experimental and slow.</li>
-      <li><strong>No text keyboard.</strong> The guest sees a pointer and a few hardware keys, not a software keyboard.</li>
+      <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. Phosh has its own on-screen keyboard inside the guest; other guests do not.</li>
     </ul>
 
     <h2 id="verify">Verify the library</h2>

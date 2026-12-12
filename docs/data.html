@@ -53,7 +53,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 16<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -79,7 +79,7 @@
 ├── uefi.fd             <span class="c"># Windows Phone firmware, if found</span>
 ├── edk2-arm-code.fd    <span class="c"># bundled Windows Phone firmware</span>
 └── snapshot.png        <span class="c"># library thumbnail, when saved</span></code></pre>
-    <p>Only the files for that brand exist. A Linux phone does not have <code>system.img</code>; an Android phone does not have <code>system.qcow2</code>.</p>
+    <p>Only the files for that brand exist. The Phosh Linux phone has <code>system.img</code>, <code>kernel</code> and <code>initrd.img</code>. The older Debian server image has <code>system.qcow2</code> and a UEFI firmware file. An Android phone has <code>boot.img</code> when the archive supplies one.</p>
     <p>The iPhone OS engine uses its own folders at the top of Documents: <code>firmware/</code> holds the IPSW and the prepared images, and <code>Machines/</code> holds each machine's writable work image. These are separate from the <code>ePhones</code> folder.</p>
 
     <div class="table-wrap">
@@ -88,7 +88,10 @@
         <tbody>
           <tr><td><code>instance.json</code></td><td>The phone's identity and settings.</td><td>No. The library needs it.</td></tr>
           <tr><td><code>manifest.json</code></td><td>The boot recipe written by the installer.</td><td>No.</td></tr>
-          <tr><td><code>system.qcow2</code></td><td>The downloaded Linux base disk.</td><td>Only by deleting the phone.</td></tr>
+          <tr><td><code>system.img</code></td><td>The Debian 12 + Phosh base disk.</td><td>Only by deleting the phone.</td></tr>
+          <tr><td><code>kernel</code></td><td>The ARM64 Linux kernel.</td><td>No; the phone cannot boot without it.</td></tr>
+          <tr><td><code>initrd.img</code></td><td>The initramfs with virtio drivers.</td><td>No; the phone cannot boot without it.</td></tr>
+          <tr><td><code>system.qcow2</code></td><td>The older Debian server base disk.</td><td>Only by deleting the phone.</td></tr>
           <tr><td><code>userdata.qcow2</code></td><td>The Linux data disk.</td><td>This is your data. Back it up first.</td></tr>
           <tr><td><code>serial.log</code></td><td>Guest console output.</td><td>Yes; it is a log, not state.</td></tr>
           <tr><td><code>snapshot.png</code></td><td>The library thumbnail.</td><td>Yes; it is only a picture.</td></tr>
@@ -136,7 +139,7 @@
     <p>Deleting a phone does not delete the IPA, the core, or the Debian image in another phone's folder. Each phone keeps its own copy of the firmware it installed.</p>
 
     <h2 id="space">Disk space</h2>
-    <p>Debian is about 326 MB compressed and grows after install. A Linux phone starts with a 1 GB data disk; Android uses 32 GB of virtual data by default, though a qcow2 disk only uses what the guest writes. Keep at least 2 GB free before creating a Linux phone, and more for Android.</p>
+    <p>The Linux phone ZIP is 606 MB, its system disk is 6 GB and its data disk starts at 8 GB. The data disk is mounted at <code>/home</code> and is named by its QEMU serial, not by a fixed vda/vdb order. Android uses 32 GB of virtual data by default, though a qcow2 disk only uses what the guest writes. Keep at least 15 GB free before creating a Linux phone, and more for Android.</p>
     <p>Check free space in <strong>iOS Settings → General → iPhone Storage</strong> before you create a phone. If the download or disk creation fails, free space is the first thing to check.</p>
 
     <h2 id="privacy">What leaves the device</h2>

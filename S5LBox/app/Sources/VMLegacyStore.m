@@ -293,7 +293,7 @@ BOOL VMLegacyStoreAllowsURL(NSURL *URL, VMLegacyStoreRequestKind kind) {
     NSOperationQueue *queue = [NSOperationQueue new]; queue.maxConcurrentOperationCount = 1;
     _session = [NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:queue];
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:URL];
-    [request setValue:@"S5LBox/1.0 LegacyStore" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"ePhone/1.1 LegacyStore" forHTTPHeaderField:@"User-Agent"];
     [request setValue:@"identity" forHTTPHeaderField:@"Accept-Encoding"];
     _task = [_session dataTaskWithRequest:request]; [_task resume];
     return self;

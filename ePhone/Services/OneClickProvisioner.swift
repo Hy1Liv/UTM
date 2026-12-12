@@ -11,6 +11,18 @@
 //
 
 import Foundation
+import CryptoKit
+
+enum ProvisionError: LocalizedError {
+    case checksumMismatch(expected: String, actual: String)
+
+    var errorDescription: String? {
+        switch self {
+        case .checksumMismatch(let expected, let actual):
+            return "The image checksum does not match. Expected \(expected), got \(actual). Delete the download and try again."
+        }
+    }
+}
 
 final class OneClickProvisioner: NSObject, ObservableObject {
 
@@ -184,6 +196,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
 
             // Step 2: obtain the firmware.
             let firmwareURL: URL
+            var wasDownloaded = false
             if let localFile = localFile {
                 setPhase(.downloading, progress: 0.10,
                          status: "Copying the selected firmware file",
@@ -207,6 +220,14 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 firmwareURL = try downloadFirmware(url: url,
                                                    destination: destination,
                                                    expectedBytes: Int64(preset.sizeMB) * 1_048_576)
+                wasDownloaded = true
+            }
+            if wasDownloaded, let expected = preset.sha256?.lowercased(), !expected.isEmpty {
+                let actual = try Self.sha256(of: firmwareURL)
+                guard actual == expected else {
+                    throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
+                }
+                appendLog("Verified the SHA-256 checksum.")
             }
             try checkCancelled()
 
@@ -352,6 +373,16 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         }
         try FileManager.default.copyItem(at: source, to: destination)
         return destination
+    }
+
+    private static func sha256(of url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        while let data = try handle.read(upToCount: 4 * 1024 * 1024), !data.isEmpty {
+            hasher.update(data: data)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     private static func fileExtension(for preset: FirmwareCatalogItem, url: URL) -> String {

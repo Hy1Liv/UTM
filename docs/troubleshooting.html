@@ -53,7 +53,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 16<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -87,7 +87,7 @@
     </ul>
     <div class="callout warn">
       <strong>A QEMU error is not expected.</strong>
-      <p>Only Debian's login prompt is expected. If the app reports that the core did not load, read the detail. A common cause after sideloading is a re-sign tool that did not sign nested code. Check that <code>Frameworks/libqemu-system-aarch64.dylib</code> is inside the signed app.</p>
+      <p>A slow first boot is expected. If the app reports that the core did not load, read the detail. A common cause after sideloading is a re-sign tool that did not sign nested code. Check that <code>Frameworks/libqemu-system-aarch64.dylib</code> is inside the signed app.</p>
     </div>
 
     <h2 id="arm-core">The iPhone tile or Windows Phone tile does nothing</h2>
@@ -98,7 +98,7 @@
     <h2 id="livecontainer">ePhone in LiveContainer</h2>
     <p>LiveContainer runs ePhone inside its own process. The QEMU library must be signed with LiveContainer's certificate before iOS will load it. Build 16 shows the real core state; older builds could say the app had no QEMU even when the library was present.</p>
     <ol>
-      <li>Install build 16 from the <a href="download.html">download page</a>.</li>
+      <li>Install build 17 from the <a href="download.html">download page</a>.</li>
       <li>Stop ePhone if it is running. Open the ePhone app settings in LiveContainer. Tap <strong>Force Sign</strong> and wait for it to finish.</li>
       <li>If <strong>Don't Sign New Apps</strong> is on, turn it off. Install ePhone again, then repeat Force Sign.</li>
       <li>Launch ePhone and open <strong>Emulator Core</strong>. <strong>Core in app bundle</strong> means the file is present; tap <strong>Test the core</strong>. Only <strong>Core loaded</strong> means the library is usable.</li>
@@ -125,9 +125,9 @@
 
     <h2 id="black">Black screen</h2>
     <ol>
-      <li><strong>Wait.</strong> UEFI can take a while before it draws anything on an interpreter. A first Debian boot can take minutes, not seconds.</li>
+      <li><strong>Wait.</strong> The kernel and Phosh can take several minutes to draw anything on the interpreter. A first Linux boot is slow, not instant.</li>
       <li><strong>Check the log.</strong> The app log should say the core loaded and QEMU started. The guest's serial output is in <code>serial.log</code>.</li>
-      <li><strong>Check the firmware.</strong> A Linux phone needs <code>edk2-aarch64-code.fd</code> in its folder. If the installer could not copy it, recreate the phone with the full IPA installed.</li>
+      <li><strong>Check the boot files.</strong> The Phosh image needs <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>edk2-aarch64-code.fd</code> in its folder. The firmware loads the EFI-stub kernel; the disk itself has no boot loader. If a file is missing, create the phone again with the full IPA installed.</li>
       <li><strong>Check the display device.</strong> The engine adds <code>virtio-gpu-pci</code>. A manifest with a different display device may never produce a frame.</li>
     </ol>
     <div class="callout note">
@@ -135,13 +135,13 @@
       <p>The app only draws frames that arrive from QEMU. If the guest has not produced a surface, the screen stays black. That is different from a placeholder phone, which this app does not draw.</p>
     </div>
 
-    <h2 id="login">Linux stops at a login prompt</h2>
-    <p>The login prompt is expected. A QEMU error is not. Debian genericcloud is a server image, and the app has no on-screen keyboard. Taps reach the guest as a pointer, but you cannot type a user name or password. The <a href="linux.html#limits">Linux limits</a> list what would fix it. Do not reinstall the IPA for this; it is not an install fault.</p>
+    <h2 id="login">Linux does not reach Phosh</h2>
+    <p>The Phosh image logs in the <code>ephone</code> user automatically. A text login prompt means you picked the older <strong>Debian 12 ARM64 (server)</strong> preset, not <strong>ePhone Linux Phone (Phosh)</strong>. Create a new phone with the Phosh preset. If the screen stays black, read <code>serial.log</code> for a GDM or Phosh error. Do not reinstall the IPA for a slow first boot.</p>
 
-    <h2 id="download">The Debian download fails</h2>
+    <h2 id="download">The Linux phone download fails</h2>
     <ul>
-      <li><strong>Free space:</strong> keep at least 2 GB free. The image is 326 MB, and the data disk is 1 GB by default.</li>
-      <li><strong>Connection:</strong> the download comes from <code>cloud.debian.org</code>. A captive portal or a VPN can interrupt it. Use Wi-Fi and try again.</li>
+      <li><strong>Free space:</strong> keep at least 15 GB free. The download is 606 MB, the system disk is 6 GB, and the data disk is 8 GB by default.</li>
+      <li><strong>Connection:</strong> the download comes from the project's GitHub release. A captive portal or a VPN can interrupt it. Use Wi-Fi and try again.</li>
       <li><strong>Keep the app open:</strong> iOS can suspend a background app and stop the transfer. Do not lock the screen for the whole download if you can avoid it.</li>
       <li><strong>Start clean:</strong> a failed one-click run removes its partial phone folder. Create the phone again rather than editing a half-written folder.</li>
     </ul>
@@ -149,13 +149,13 @@
     <h2 id="slow">It is very slow</h2>
     <p>The shipped core is a TCG interpreter. It is slower than a JIT, by design, because it needs no executable memory and no debugger. A first Debian boot can take several minutes. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
     <p>If the device boot has not been tested yet, start with the <a href="linux.html#boot">Linux boot stages</a> and keep the app log open. The engine can report a start even when the guest has not produced a frame.</p>
-    <p>Things that help a little: close other apps, keep the phone on power, use 512 MB of guest RAM instead of more, and avoid interacting during the first boot. A JIT core would be faster, but this IPA does not contain one.</p>
+    <p>Things that help a little: close other apps, keep the phone on power, use 2048 MB of guest RAM (Phosh needs it), and avoid interacting during the first boot. A JIT core would be faster, but this IPA does not contain one.</p>
 
     <h2 id="snapshot">Snapshots do not work</h2>
     <p>The core does not export an HMP hook. <code>savevm</code> and <code>loadvm</code> return an error, and the app says the core did not accept the command. Snapshots are not a setting you can turn on; they need a different core build. Back up the phone folder instead: <a href="data.html#backup">data and backup</a>.</p>
 
     <h2 id="keys">Taps or hardware keys do nothing</h2>
-    <p>Input is only sent while the engine state is <strong>running</strong>. If the phone is still preparing or booting, taps are ignored. The adapter sends absolute pointer positions and only a small set of hardware keys (home, power, volume). Linux may not react to the iPhone-style buttons at all.</p>
+    <p>Input is only sent while the engine state is <strong>running</strong>. If the phone is still preparing or booting, taps are ignored. The adapter sends absolute pointer positions and only a small set of hardware keys (home, power, volume). Phosh includes its own on-screen keyboard; tap a text field to open it. Linux may not react to the iPhone-style buttons at all.</p>
 
     <h2 id="simulator">The simulator does not boot</h2>
     <p>The IPA contains an arm64 <em>iOS device</em> library. The iOS Simulator runs a different platform and cannot load it. Use a real iPhone or iPad to boot a guest. A Mac is useful for signing and building, not for running this core.</p>

@@ -53,7 +53,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 16<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -72,7 +72,7 @@
       <li>An iPhone or iPad with <strong>iOS or iPadOS 15.0 or later</strong>.</li>
       <li>A sideload tool and its setup: <strong>AltStore</strong> or <strong>Sideloadly</strong> on a computer, or <strong>SideStore</strong> on the iPhone.</li>
       <li>An Apple ID certificate. A free certificate is enough, but it expires after 7 days.</li>
-      <li><strong>2 GB of free space</strong> on the iPhone; 4 GB is safer. Debian is 326 MB, and its disks grow.</li>
+      <li><strong>15 GB of free space</strong> on the iPhone. The Linux phone ZIP is 606 MB, the system disk is 6 GB, and the data disk is 8 GB.</li>
       <li>A Wi-Fi connection for the Debian download.</li>
     </ul>
 
@@ -92,30 +92,30 @@
       </li>
       <li>
         <h3>Create a Linux phone</h3>
-        <p>Tap <strong>+</strong> in the library. Choose <strong>Linux</strong>, then <strong>Debian 12 ARM64</strong>. Give it a name. The defaults are 512 MB RAM and 1 GB of data. Tap <strong>Create</strong>.</p>
+        <p>Tap <strong>+</strong> in the library. Choose <strong>Linux</strong>, then <strong>ePhone Linux Phone (Phosh)</strong>. Give it a name. The defaults are 2048 MB RAM and 8 GB of data. Keep at least 15 GB free. Tap <strong>Create</strong>.</p>
       </li>
       <li>
         <h3>Wait for the download</h3>
-        <p>The app downloads the 326 MB Debian image, checks the response, copies the UEFI firmware from the bundle, creates the data disk and writes the manifest. Five steps are shown. Do not close the app.</p>
+        <p>The app downloads the phone image (606 MB), checks its SHA-256, unpacks the kernel, initramfs and disk, creates the 8 GB data disk and writes the manifest. Five steps are shown. Do not close the app.</p>
       </li>
       <li>
         <h3>Boot</h3>
-        <p>Open the new phone and tap <strong>Boot</strong>. The core starts on a background thread. The first Debian boot can be slow under the interpreter. Read the <a href="linux.html">Linux page</a> before you judge a black screen.</p>
+        <p>Open the new phone and tap <strong>Boot</strong>. The bundled UEFI firmware loads Debian's EFI-stub kernel, GDM logs in the <code>ephone</code> user, and Phosh draws the phone shell. The first boot can be slow under the interpreter. Read the <a href="linux.html">Linux page</a> before you judge a black screen.</p>
       </li>
     </ol>
 
     <h2 id="iphone-os">iPhone OS 3.1.3</h2>
-    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>iPhone OS 3.1.3</strong> card. The built-in engine downloads Apple's firmware, prepares its own disk and starts. No jailbreak is needed. It is an interpreter, so it is slow, and this merged build has not been device-tested yet. The tile and the card open the same engine.</p>
+    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>iPhone OS 3.1.3</strong> card. The built-in engine downloads Apple's iPhone 3G firmware (about 239 MB), verifies it, prepares its own disk and starts. No jailbreak is needed. It is an interpreter, so it is slow, and this merged build has not been device-tested yet. The tile and the card open the same engine.</p>
 
     <h2 id="windows">Windows Phone</h2>
-    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 16. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Import a prepared Windows 10 ARM32 VHD; the <a href="brands.html#images">image guide</a> explains the source. This path is experimental and not device-tested.</p>
+    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 17. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Import a prepared Windows 10 ARM32 VHD; the <a href="brands.html#images">image guide</a> explains the source. This path is experimental and not device-tested.</p>
 
     <h2 id="first-boot">What the first boot looks like</h2>
-    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.1.1 yet. The UEFI firmware starts first, then GRUB, then the Debian kernel. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
-    <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>UEFI</span><span>·</span><span>Debian kernel</span><span>·</span><span>login prompt</span></div>
+    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.1.1 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the only user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
+    <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>Linux kernel</span><span>·</span><span>GDM</span><span>·</span><span>Phosh</span></div>
     <div class="callout warn">
-      <strong>Do not expect a desktop yet.</strong>
-      <p>Debian's cloud image is a server image. It boots to a text login. Taps reach the guest, but the app has no on-screen keyboard, so you cannot type the login. This is a known limit, not a fake boot. The <a href="linux.html#limits">Linux limits</a> explain the next fix.</p>
+      <strong>A phone shell, but slow and offline.</strong>
+      <p>Phosh is a touch phone interface, not a desktop. The shipped core has no network or audio device, and the interpreter makes the first boot slow. This is a known limit, not a fake boot. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
     </div>
 
     <h2 id="check">Check that the core is real</h2>

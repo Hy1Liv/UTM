@@ -817,7 +817,7 @@ static double vm_engine_now_seconds(void) {
         [self finishFailedStartup];
         return NO;
     }
-    thread.name = @"S5LBox emulator";
+    thread.name = @"ePhone engine";
     thread.qualityOfService = NSQualityOfServiceUserInitiated;
     thread.stackSize = 512 * 1024;
     [thread start];

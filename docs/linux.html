@@ -53,18 +53,18 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 16<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Linux phone</span></nav>
     <h1>Linux phone</h1>
-    <p class="lead">The first guest with a complete boot path: Debian 12 genericcloud ARM64 on a QEMU <code>virt</code> machine. It is a server image, and that shapes what you see.</p>
+    <p class="lead">A Debian 12 ARM64 phone with Phosh. The bundled UEFI firmware starts Debian's EFI-stub kernel on QEMU's <code>virt</code> machine, and the guest goes to a touch phone shell, not a text console.</p>
 
     <div class="callout warn">
       <strong>Device test pending.</strong>
-      <p>The IPA contains the core and firmware, and the boot arguments are built. No physical-device boot is recorded for 1.1.1 yet. The steps below are the path to test, not a claim that a device has already reached the login prompt.</p>
+      <p>The image boots in QEMU on a computer. A boot on a physical iPhone is still the test to run. The app builds the same kernel, disk and boot arguments on the device.</p>
     </div>
 
     <h2 id="what">What the app sets up</h2>
@@ -72,14 +72,15 @@
       <table>
         <thead><tr><th>Setting</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>Distribution</td><td>Debian 12 (bookworm), genericcloud ARM64</td></tr>
-          <tr><td>Download</td><td>326 MB compressed qcow2</td></tr>
-          <tr><td>Machine</td><td><code>virt</code>, cortex-a57 CPU</td></tr>
-          <tr><td>Display</td><td>720 × 1280, 32-bit BGRA framebuffer</td></tr>
-          <tr><td>Memory</td><td>512 MB by default; adjustable</td></tr>
-          <tr><td>Data disk</td><td>1 GB by default; adjustable</td></tr>
-          <tr><td>Storage layout</td><td><code>system.qcow2</code> (Debian base) + <code>userdata.qcow2</code> (your data)</td></tr>
-          <tr><td>Console</td><td>Serial log written to the phone folder</td></tr>
+          <tr><td>Distribution</td><td>Debian 12 (bookworm) ARM64 with Phosh 0.24</td></tr>
+          <tr><td>Download</td><td>606 MB ZIP; one tap</td></tr>
+          <tr><td>Machine</td><td><code>virt</code>, cortex-a57 CPU, 2 vCPU</td></tr>
+          <tr><td>Display</td><td>720 × 1280, phone layout</td></tr>
+          <tr><td>Memory</td><td>2048 MB by default; adjustable</td></tr>
+          <tr><td>Data disk</td><td>8 GB by default; adjustable</td></tr>
+          <tr><td>Boot</td><td>Bundled UEFI firmware loads the EFI-stub kernel and initramfs; no GRUB and no disk boot menu</td></tr>
+          <tr><td>Storage layout</td><td><code>system.img</code> (Debian base, raw ext4) + <code>userdata.qcow2</code> (mounted at <code>/home</code>, named by QEMU serial)</td></tr>
+          <tr><td>Console</td><td>Serial log written to <code>serial.log</code> in the phone folder</td></tr>
         </tbody>
       </table>
     </div>
@@ -88,40 +89,40 @@
     <ol class="steps">
       <li>
         <h3>Add a phone</h3>
-        <p>In the library, tap <strong>+</strong>. Pick <strong>Linux</strong> and the <strong>Debian 12 ARM64</strong> image.</p>
+        <p>In the library, tap <strong>+</strong>. Pick <strong>Linux</strong> and <strong>ePhone Linux Phone (Phosh)</strong>.</p>
       </li>
       <li>
         <h3>Set memory and storage</h3>
-        <p>The defaults are 512 MB RAM and 1 GB of data. More RAM helps Debian, but the interpreter makes CPU time the real limit. Keep 1 GB of data for a first boot; grow it later by recreating the phone with a larger value.</p>
+        <p>The defaults are 2048 MB RAM and 8 GB of data. Keep at least 15 GB free for the download and the disks. A smaller data disk is possible; Phosh itself needs the 2 GB of RAM.</p>
       </li>
       <li>
         <h3>Create and wait</h3>
-        <p>The installer downloads the image, checks the response, copies the UEFI firmware from the app bundle, creates both disks, and writes the phone manifest. Keep the app open until it finishes.</p>
+        <p>The installer downloads the phone image, checks the response, unpacks the kernel, initramfs and disk, moves the disk into the phone folder, and creates the data disk. Keep the app open until all five steps finish.</p>
       </li>
       <li>
         <h3>Boot</h3>
-        <p>Open the phone and tap <strong>Boot</strong>. The core loads, the firmware starts, and Debian begins its boot. This takes time.</p>
+        <p>Open the phone and tap <strong>Boot</strong>. The core loads the kernel, GDM logs in the <code>ephone</code> user, and Phosh draws the phone shell. A first boot takes several minutes.</p>
       </li>
     </ol>
 
     <h2 id="boot">What happens during boot</h2>
-    <div class="status-line"><span class="ok">1</span><span>UEFI firmware</span><span>→</span><span>2</span><span>GRUB</span><span>→</span><span>3</span><span>Debian kernel</span><span>→</span><span>4</span><span>console login</span></div>
-    <p>The build sets up this chain: UEFI runs first and looks for the bootloader on the system disk. GRUB loads the Debian kernel and initramfs from the same disk. The kernel mounts the data disk and starts the init system. Debian's cloud image then waits at a text console login.</p>
-    <p>All of this runs under QEMU's TCG interpreter on the iPhone's CPU. It is correct, but slow. A first boot can take several minutes. The app streams engine messages to its own console; the guest's serial output goes to <code>serial.log</code> in the phone folder.</p>
+    <div class="status-line"><span class="ok">1</span><span>Linux kernel</span><span>→</span><span>2</span><span>systemd</span><span>→</span><span>3</span><span>GDM autologin</span><span>→</span><span>4</span><span>Phosh</span></div>
+    <p>QEMU starts the bundled <code>edk2-aarch64-code.fd</code> firmware. The firmware loads <code>kernel</code> (Debian's EFI-stub kernel) and <code>initrd.img</code> from the phone folder. The small initramfs finds the ext4 disk by trying both virtio block names, mounts it, and switches to systemd. The data disk is named by its QEMU serial and is mounted at <code>/home</code>. No GRUB and no disk boot menu sit in this path.</p>
+    <p>All of this runs under QEMU's TCG interpreter. It is correct, but slow. A first boot can take several minutes. The app streams engine messages to its own console; the guest's kernel output goes to <code>serial.log</code>.</p>
 
-    <div class="callout warn">
-      <strong>No guest keyboard yet.</strong>
-      <p>The screen shows what the guest draws, and taps reach the guest through the <code>virtio-tablet</code> device. There is no on-screen keyboard, so you cannot type a password at Debian's login prompt. Text input is the missing piece, not the display or the pointer.</p>
+    <div class="callout">
+      <strong>The keyboard is inside Phosh.</strong>
+      <p>Phosh includes Squeekboard, its on-screen keyboard. Tap a text field and the keyboard should rise from the bottom. Taps reach the guest as an absolute pointer through <code>virtio-tablet</code>; the shell owns the keyboard.</p>
     </div>
 
     <h2 id="limits">Current limits</h2>
     <ul>
-      <li><strong>Server image, not a phone UI.</strong> Debian genericcloud has no desktop, no on-screen keyboard and no phone shell. It is a console system.</li>
-      <li><strong>No text input.</strong> You can tap the screen, but there is no on-screen keyboard. You cannot type at the login prompt yet.</li>
+      <li><strong>No network device.</strong> Phosh shows no connection. The browser and package updates stay offline.</li>
+      <li><strong>No audio device.</strong> Sound is silent.</li>
       <li><strong>Interpreter speed.</strong> The core uses TCG, not JIT. Expect slow boot and low guest performance.</li>
       <li><strong>No snapshots.</strong> The shipped core does not export the HMP hook that snapshots need.</li>
       <li><strong>No suspend.</strong> Stopping the phone stops the guest. The data disk keeps its state.</li>
-
+      <li><strong>Device test pending.</strong> The image is tested in QEMU, not yet on a physical iPhone.</li>
     </ul>
 
     <h2 id="data">Where the Linux files live</h2>
@@ -129,13 +130,15 @@
     <pre><code>Documents/ePhones/&lt;UUID&gt;/
 ├── instance.json      <span class="c"># brand, image, display, memory</span>
 ├── manifest.json      <span class="c"># installed files and their sizes</span>
-├── system.qcow2       <span class="c"># Debian base disk</span>
+├── system.img         <span class="c"># Debian 12 + Phosh base disk</span>
 ├── userdata.qcow2     <span class="c"># your changes</span>
-└── serial.log         <span class="c"># guest serial output</span></code></pre>
+├── kernel             <span class="c"># ARM64 Linux kernel</span>
+├── initrd.img         <span class="c"># initramfs with virtio drivers</span>
+└── serial.log         <span class="c"># guest kernel output</span></code></pre>
     <p>The <a href="data.html">data and backup page</a> covers deleting, cloning and copying a phone.</p>
 
-    <h2 id="next-steps">What would make it a phone</h2>
-    <p>Three things are missing, in order: text input, a phone-shaped Debian image, and a faster core. The first two are app and image work; the third is a JIT build for iOS. The <a href="core.html#jit">core notes</a> explain why JIT is hard on iOS and why this build does not wait for it.</p>
+    <h2 id="next-steps">What is still missing</h2>
+    <p>The phone shell is now real. The next pieces are a network device, audio, and a JIT core for speed. The <a href="core.html#jit">core notes</a> explain why JIT is hard on iOS and why this build does not wait for it.</p>
 
     <div class="pager">
       <a href="getting-started.html"><span class="pager-label">Previous</span><span class="pager-title">← Getting started</span></a>

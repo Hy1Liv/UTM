@@ -125,7 +125,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .iphone: return "iPhone OS / Classic iOS"
         case .android: return "Pixel / LineageOS"
-        case .linux: return "Debian / Alpine"
+        case .linux: return "Debian · Phosh"
         case .xiaomi: return "HyperOS"
         case .samsung: return "One UI"
         case .huawei: return "HarmonyOS / OpenHarmony"
@@ -183,9 +183,9 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
 
     var defaultPresetName: String {
         switch self {
-        case .iphone: return "iPhone 2G (iPhone OS 3.1.3)"
+        case .iphone: return "iPhone 3G (iPhone OS 3.1.3)"
         case .android: return "Pixel / LineageOS 21 ARM64"
-        case .linux: return "Debian 12 ARM64"
+        case .linux: return "ePhone Linux Phone (Phosh)"
         case .xiaomi: return "Xiaomi HyperOS 2/3 ARM64 GSI"
         case .samsung: return "Galaxy One UI Ported GSI"
         case .huawei: return "OpenHarmony ARM64 QEMU"
@@ -263,7 +263,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var defaultRAMMB: Int {
         switch self {
         case .iphone: return 512
-        case .linux: return 512
+        case .linux: return 2048
         case .windowsPhone: return 4096
         case .android, .xiaomi, .samsung, .huawei, .amazon: return 4096
         }
@@ -273,7 +273,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var defaultStorageGB: Int {
         switch self {
         case .iphone: return 8
-        case .linux: return 1
+        case .linux: return 8
         case .windowsPhone: return 16
         case .android, .xiaomi, .samsung, .huawei, .amazon: return 32
         }
@@ -428,6 +428,9 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     var archiveType: FirmwareArchiveType
     var sizeMB: Int
     var qemuArgs: [String]
+    /// Optional SHA-256 of the downloaded archive. The provisioner checks it
+    /// before extraction when it is present.
+    var sha256: String? = nil
 
     /// True when the URL looks like a file the downloader can stream.
     /// Source pages are shown as "Source page" and need a local file or a
@@ -460,25 +463,36 @@ enum FirmwareCatalog {
     static let iphoneOS313 = FirmwareCatalogItem(
         id: "iphone-2g-3.1.3",
         brand: .iphone,
-        title: "iPhone 2G (iPhone OS 3.1.3)",
+        title: "iPhone 3G (iPhone OS 3.1.3)",
         version: "3.1.3 (7E18)",
-        downloadURL: "https://secure-appldnld.apple.com/iPhone/061-7481.20100202.4orot/iPhone1,1_3.1.3_7E18_Restore.ipsw",
+        downloadURL: "https://secure-appldnld.apple.com/iPhone/061-7468.20100202.pbnrt/iPhone1,2_3.1.3_7E18_Restore.ipsw",
         archiveType: .zip,
-        sizeMB: 241,
+        sizeMB: 228,
         qemuArgs: [
             "-M", "iPhone",
             "-cpu", "arm1176",
-            "-device", "virtio-gpu-pci",
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0"
         ]
     )
 
+    static let linuxPhone = FirmwareCatalogItem(
+        id: "linux-phone-phosh-arm64",
+        brand: .linux,
+        title: "ePhone Linux Phone (Phosh)",
+        version: "Debian 12 · Phosh",
+        downloadURL: "https://github.com/RunContainer-7/ePhone/releases/download/linux-phone-v1/ePhone-Linux-Phone-1.0.zip",
+        archiveType: .zip,
+        sizeMB: 606,
+        qemuArgs: [],
+        sha256: "a2ee2569dc5e9e816210275f8700ef040afabaeeae828628a97eeae39dfed616"
+    )
+
     static let linuxDebian = FirmwareCatalogItem(
         id: "linux-debian-arm64",
         brand: .linux,
-        title: "Debian 12 ARM64",
+        title: "Debian 12 ARM64 (server)",
         version: "Bookworm cloud image",
         downloadURL: "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2",
         archiveType: .raw,
@@ -495,7 +509,6 @@ enum FirmwareCatalog {
         archiveType: .zip,
         sizeMB: 1900,
         qemuArgs: [
-            "-device", "virtio-gpu-pci",
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
@@ -511,7 +524,6 @@ enum FirmwareCatalog {
         archiveType: .zip,
         sizeMB: 4200,
         qemuArgs: [
-            "-device", "virtio-gpu-pci",
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
@@ -527,7 +539,6 @@ enum FirmwareCatalog {
         archiveType: .zip,
         sizeMB: 3800,
         qemuArgs: [
-            "-device", "virtio-gpu-pci",
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
@@ -543,7 +554,6 @@ enum FirmwareCatalog {
         archiveType: .xz,
         sizeMB: 900,
         qemuArgs: [
-            "-device", "virtio-gpu-pci",
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 root=/dev/vda rw"
@@ -559,7 +569,6 @@ enum FirmwareCatalog {
         archiveType: .zip,
         sizeMB: 2600,
         qemuArgs: [
-            "-device", "virtio-gpu-pci",
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
@@ -581,6 +590,7 @@ enum FirmwareCatalog {
     static let defaultItems: [FirmwareCatalogItem] = [
         iphoneOS313,
         androidGSI,
+        linuxPhone,
         linuxDebian,
         xiaomiHyperOS,
         samsungOneUI,

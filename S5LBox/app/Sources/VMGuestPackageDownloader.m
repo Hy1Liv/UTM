@@ -134,7 +134,7 @@ static NSString *VMGuestPackageName(const vm_guest_package_t *package) {
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
     request.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
     request.timeoutInterval = 90.0;
-    [request setValue:@"S5LBox/1" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"ePhone/1.1" forHTTPHeaderField:@"User-Agent"];
     _currentBytes = 0u;
     _transferError = nil;
     _downloadPrepared = NO;

@@ -275,7 +275,7 @@ struct HomeLibraryView: View {
                 Text("No ePhones yet")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
-                Text("Create a Debian Linux phone in one tap.\nAn Android-family GSI needs a boot image.")
+                Text("Create a Linux phone with a real phone UI.\nAndroid-family images still need a boot image.")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
                     .multilineTextAlignment(.center)

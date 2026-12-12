@@ -53,7 +53,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 16<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -127,8 +127,8 @@
       <table>
         <thead><tr><th>Brand</th><th>What to get</th><th>Where</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td><strong>Linux</strong></td><td>Debian 12 ARM64 <code>.qcow2</code></td><td>In the app</td><td>One tap. The app downloads it and attaches the AArch64 UEFI firmware.</td></tr>
-          <tr><td><strong>iPhone</strong></td><td>iPhone OS 3.1.3 IPSW</td><td>In the app</td><td>Tap the iPhone tile or the card. No file picker is needed. You can import an IPSW from Files too.</td></tr>
+          <tr><td><strong>Linux</strong></td><td>Debian 12 + Phosh <code>.img</code> with kernel and initramfs</td><td>In the app</td><td>One tap. The app downloads the phone image and starts Debian's EFI-stub kernel with the bundled UEFI firmware. No GRUB or disk boot menu.</td></tr>
+          <tr><td><strong>iPhone</strong></td><td>iPhone 3G (iPhone1,2) iPhone OS 3.1.3 7E18 IPSW</td><td>In the app</td><td>Tap the iPhone tile or the card. The engine downloads the 239 MB IPSW from Apple. You can import an IPSW from Files too.</td></tr>
           <tr><td><strong>Android</strong></td><td>AOSP ARM64 GSI plus a matching <code>boot.img</code></td><td><a href="https://developer.android.com/topic/generic-system-image/releases">Android GSI releases</a></td><td>The GSI alone is not a complete phone. The installer extracts the kernel and ramdisk when a boot image is present.</td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>HyperOS ARM64 GSI plus boot image</td><td><a href="https://xiaomifirmwareupdater.com/hyperos/">Xiaomi Firmware Updater</a></td><td>The page is a source page, not a file. Supply the image and the boot files.</td></tr>
           <tr><td><strong>Samsung</strong></td><td>One UI ARM64 GSI plus boot image</td><td><a href="https://samfw.com/firmware">SamFW firmware</a></td><td>Same rule: a system image alone does not boot.</td></tr>
@@ -143,14 +143,15 @@
       <p>An ARM64 Linux disk will not boot a 32-bit Windows Phone. A phone firmware file is not a QEMU disk. The installer copies what you give it, but it cannot add a missing kernel, bootloader or driver.</p>
     </div>
 
-    <h2 id="linux">Linux · Debian 12</h2>
-    <p><span class="pill warn">Boot path built · device test pending</span></p>
-    <p>Debian 12 genericcloud ARM64 is the only guest with a complete boot path in the shipped core. It downloads 326 MB, is set up to boot through UEFI on the <code>virt</code> machine, and writes its output to <code>serial.log</code>. The IPA and core build are checked; a physical-device boot is not in the test record yet. It is a server image, so there is no desktop, and there is no on-screen keyboard for the login prompt.</p>
+    <h2 id="linux">Linux · Debian 12 + Phosh</h2>
+    <p><span class="pill info">Tested in QEMU · device test pending</span></p>
+    <p>ePhone ships a ready Debian 12 ARM64 phone image with Phosh, a touch phone shell. One tap downloads it, unpacks the kernel, initramfs and disk, and starts the core. The bundled UEFI firmware loads Debian's EFI-stub kernel on the <code>virt</code> machine; there is no GRUB and no disk boot menu. The image defaults to 2048 MB of RAM and an 8 GB data disk at <code>/home</code>. It writes its boot output to <code>serial.log</code>.</p>
+    <p>The image is tested in QEMU. A physical-device boot is not in the test record yet. Phosh is slow under the interpreter, and the shipped core has no network or audio device.</p>
     <p><a href="linux.html">Linux phone guide →</a></p>
 
     <h2 id="iphone">iPhone · iPhone OS 3.1.3</h2>
     <p><span class="pill info">Tile opens engine · experimental</span></p>
-    <p>ePhone includes an iPhone 3G engine based on <a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox</a> (MIT). The engine is compiled into the app and uses ePhone's screens. Tap the <strong>iPhone</strong> tile or the <strong>iPhone OS 3.1.3</strong> card in Create ePhone. The engine downloads Apple's iPhone OS 3.1.3 firmware, prepares its own disk and boots it. No jailbreak is needed.</p>
+    <p>ePhone includes an iPhone 3G engine based on <a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox</a> (MIT). The engine is compiled into the app and uses ePhone's screens. Tap the <strong>iPhone</strong> tile or the <strong>iPhone OS 3.1.3</strong> card in Create ePhone. The engine downloads Apple's iPhone 3G 3.1.3 (7E18) firmware, about 239 MB, checks its SHA-256, prepares its own disk and boots it. No jailbreak is needed.</p>
     <p>The engine is an interpreter, so iPhone OS runs slowly. The engine project reports that it reaches the lock screen and the home screen. This merged ePhone build has not been boot-tested on a physical device yet, so treat it as experimental.</p>
     <p>The iPhone tile opens this engine. It does not create a normal QEMU phone: the usual IPSW path reads an IPSW and writes a restore plan, not a bootable NAND. The tile and the card both open the engine, which is the real iPhone OS path.</p>
     <div class="callout note">
@@ -181,16 +182,21 @@
 
     <h2 id="windows">Windows Phone · Lumia</h2>
     <p><span class="pill warn">Unlocked · experimental</span></p>
-    <p>The Windows Phone tile is unlocked in build 16. The shipped core is named <code>libqemu-system-aarch64.dylib</code>, but QEMU's aarch64 system binary also emulates 32-bit ARM with <code>-M virt -cpu cortex-a15</code>. ePhone bundles the 32-bit ARM UEFI firmware, sets <code>highmem=false</code>, defaults to 4 GB of RAM, and adds VGA, a USB controller, a keyboard and a tablet. Lower the RAM only if iOS kills the app.</p>
+    <p>The Windows Phone tile is unlocked in build 17. The shipped core is named <code>libqemu-system-aarch64.dylib</code>, but QEMU's aarch64 system binary also emulates 32-bit ARM with <code>-M virt -cpu cortex-a15</code>. ePhone bundles the 32-bit ARM UEFI firmware, sets <code>highmem=false</code>, defaults to 4 GB of RAM, and adds VGA, a USB controller, a keyboard and a tablet. Lower the RAM only if iOS kills the app.</p>
     <p>You must import a bootable ARM32 Windows VHD. No Windows Phone image ships with the app. A Lumia phone firmware is not a QEMU disk and is unlikely to boot. The public path is Windows 10 ARM32 build 15035, prepared with the <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive QEMU recipe</a>. That recipe adds the ARM32 storage driver and turns on test signing. ePhone does not build the VHD for you. No such image has been verified on a device with this engine yet.</p>
 
+    <h2 id="why-not-bundled">Why are the images not all inside the app?</h2>
+    <p>An IPA can carry code, but it cannot carry every phone image. iPhone, Windows, One UI, HyperOS, Fire OS and most Android vendor images are proprietary. They are several gigabytes each. Their licences do not allow a repack and a public download, and a bundle that large would not fit an app install.</p>
+    <p>ePhone does what it can legally do. The iPhone engine downloads Apple's iPhone 3G firmware (239 MB) from Apple's own server and checks the hash. Linux is open, so the app offers a ready Debian 12 + Phosh phone image (606 MB) with one tap. Windows and the vendor Android images still need a file from you. The app prepares the disk; it does not hide the missing image.</p>
+    <p class="small">A one-tap Linux phone is one download, not an offline copy inside the IPA. Keep space for the download and the unpacked disk.</p>
+
     <h2 id="why">Why are some entries still incomplete?</h2>
-    <p>The iPhone tile is not a normal QEMU phone. It opens a separate ARMv6 engine, so it does not use the QEMU core. Windows Phone is unlocked but still needs a prepared image: the app can boot a 32-bit ARM disk, but it cannot turn a Lumia firmware file into one. Build 16 starts every new phone as Linux until you pick another brand.</p>
+    <p>The iPhone tile is not a normal QEMU phone. It opens a separate ARMv6 engine, so it does not use the QEMU core. Windows Phone is unlocked but still needs a prepared image: the app can boot a 32-bit ARM disk, but it cannot turn a Lumia firmware file into one. Build 17 starts every new phone as the Linux phone until you pick another brand.</p>
     <p>The Android-family entries stay selectable because the ARM64 core can run them once you supply a matching boot image and kernel. The status column tells you what is missing before you spend a download on it.</p>
 
     <div class="callout note">
       <strong>One QEMU detail that matters</strong>
-      <p>UEFI guests get a PCI virtio disk; Android and the Apple guests get an MMIO virtio disk. The manifest's <code>bios</code> field decides this. The core also adds <code>virtio-gpu-pci</code>, <code>virtio-tablet</code> and <code>virtio-keyboard</code> when the catalogue does not provide them.</p>
+      <p>UEFI guests, including the Linux phone, get a PCI virtio disk. Android guests get an MMIO virtio disk. The manifest's <code>bios</code> field decides this. The core also adds <code>virtio-gpu-pci</code>, <code>virtio-tablet</code> and <code>virtio-keyboard</code> when the catalogue does not provide them.</p>
     </div>
 
     <div class="pager">

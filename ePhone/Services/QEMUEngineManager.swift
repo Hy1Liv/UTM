@@ -261,7 +261,7 @@ final class QEMUEngineManager: ObservableObject {
         arguments += ["-M", manifest.machine]
         arguments += ["-cpu", manifest.cpu]
         arguments += ["-m", "\(instance.ramMB)"]
-        let cpuCount = instance.brand == .linux ? 1 : (instance.brand == .windowsPhone ? 2 : (instance.brand.architecture == .aarch64 ? 4 : 1))
+        let cpuCount = instance.brand == .linux ? 2 : (instance.brand == .windowsPhone ? 2 : (instance.brand.architecture == .aarch64 ? 4 : 1))
         arguments += ["-smp", "\(cpuCount)"]
         // The interpreter core has no JIT backend, so multi-threaded TCG is not
         // available. Ask for it only when a JIT-capable core is loaded.
@@ -304,20 +304,31 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-append", bootArguments]
         }
 
-        // UEFI guests (Linux, Windows Phone) need a PCI disk for the firmware's
-        // virtio driver. Android and the Apple guests keep the simpler MMIO disk.
+        // UEFI guests use a PCI virtio disk. Linux uses UEFI only to launch
+        // its EFI-stub kernel, but the PCI disk also exposes the serial that
+        // names the root and data filesystems. Android keeps the MMIO disk.
         let diskDevice = manifest.bios == nil ? "virtio-blk-device" : "virtio-blk-pci"
+        // Linux identifies its two disks by serial, not by vda/vdb order.
+        // The serial belongs on the virtio device, not on the raw drive.
+        let primarySerial = instance.brand == .linux ? ",serial=ephone-root" : ""
+        let userDataSerial = instance.brand == .linux ? ",serial=ephone-data" : ""
 
         let primary = manifest.url(for: manifest.primaryDisk, directory: directory)
         if let primary = primary {
             let format = diskFormat(for: primary)
             arguments += ["-drive", "file=\(primary.path),format=\(format),if=none,id=primary,media=disk"]
-            arguments += ["-device", "\(diskDevice),drive=primary,bootindex=0"]
+            arguments += ["-device", "\(diskDevice),drive=primary,bootindex=0\(primarySerial)"]
         }
 
         if let userData = manifest.url(for: manifest.userDataDisk, directory: directory) {
             arguments += ["-drive", "file=\(userData.path),format=qcow2,if=none,id=userdata,media=disk"]
-            arguments += ["-device", "\(diskDevice),drive=userdata,bootindex=1"]
+            arguments += ["-device", "\(diskDevice),drive=userdata,bootindex=1\(userDataSerial)"]
+        }
+
+        if instance.brand == .linux {
+            // Phosh and systemd want entropy early. The app has no network,
+            // so give the guest a virtual random-number device.
+            arguments += ["-device", "virtio-rng-pci"]
         }
 
         if instance.brand == .windowsPhone {
@@ -329,7 +340,12 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-device", "usb-tablet"]
         } else {
             if !extra.contains("virtio-gpu-pci") && instance.brand != .iphone {
-                arguments += ["-device", "virtio-gpu-pci"]
+                // Give the guest the phone panel size in its EDID. Without
+                // this, virtio-gpu reports 1024x768 and Phosh draws a
+                // landscape tablet instead of a 720x1280 phone.
+                let width = max(manifest.displayWidth, 320)
+                let height = max(manifest.displayHeight, 480)
+                arguments += ["-device", "virtio-gpu-pci,xres=\(width),yres=\(height)"]
             }
             if !extra.contains("virtio-tablet") {
                 arguments += ["-device", "virtio-tablet"]

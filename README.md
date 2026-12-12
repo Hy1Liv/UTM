@@ -1,16 +1,16 @@
 # ePhone
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
-realistic hardware bezels. It supports eight platforms. Build 16 includes a
-QEMU core and an iPhone 3G engine, so Linux and iPhone OS can run. The iPhone
-tile opens the engine. Windows Phone uses the same QEMU core in 32-bit ARM mode
-and can boot a prepared Windows 10 ARM32 VHD:
+realistic hardware bezels. It supports eight platforms. Build 17 includes a
+QEMU core, a ready Debian 12 + Phosh Linux phone image and an iPhone 3G engine.
+The iPhone tile opens the engine. Windows Phone uses the same QEMU core in
+32-bit ARM mode and can boot a prepared Windows 10 ARM32 VHD:
 
 | Brand | Platform | Guest architecture | Firmware |
 | --- | --- | --- | --- |
 | iPhone | iPhone OS / Classic iOS | ARMv6 (built-in engine) | `.ipsw` |
 | Android | Pixel / LineageOS | ARM64 | `.img` |
-| Linux | Debian / Alpine | ARM64 | `.qcow2` / `.img` |
+| Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
 | Xiaomi | HyperOS | ARM64 | `.img` |
 | Samsung | One UI | ARM64 | `.img` |
 | Huawei | HarmonyOS / OpenHarmony | ARM64 | `.img` |
@@ -18,10 +18,12 @@ and can boot a prepared Windows 10 ARM32 VHD:
 | Windows Phone | Lumia | ARM32 | `.vhd` |
 
 > **One tap creates a phone.** The IPA embeds `libqemu-system-aarch64.dylib` and
-> both UEFI firmware files, so it can boot Linux and 32-bit ARM Windows Phone.
-> The iPhone OS path uses the engine compiled into the app and does not need the
-> QEMU core. An app-only build can open iPhone OS, but Linux still stops with
-> "The QEMU core did not load". See [QEMU core](#qemu-core).
+> both UEFI firmware files, so it can boot 32-bit ARM Windows Phone. The ready
+> Debian 12 + Phosh phone image downloads on first use. The bundled UEFI
+> firmware loads Debian's EFI-stub kernel, with no GRUB or disk boot menu. The iPhone OS path uses the engine compiled
+> into the app and does not need the QEMU core. An app-only build can open
+> iPhone OS, but Linux still stops with "The QEMU core did not load". See
+> [QEMU core](#qemu-core).
 
 The deployment target is iOS 15.0. The code uses `NavigationView`,
 `ObservableObject`, `@StateObject`, `URLSession`, `FileManager`, Metal and a
@@ -153,9 +155,15 @@ For iPhone OS 3.1.3, ePhone includes a free MIT-licensed iPhone 3G engine based
 on [S5LBox](https://github.com/j0shua-SYSON/S5LBox), with no jailbreak. The
 engine is compiled into the app and uses ePhone's screens; open **Create ePhone**
 and tap the **iPhone** tile or the **iPhone OS 3.1.3** card. It downloads Apple's
-firmware and boots it. It is experimental and slow, and this merged build is not
-yet device-tested. The normal IPSW path still only prepares restore files; the
-tile routes to the engine instead.
+iPhone 3G firmware (about 239 MB), checks its SHA-256 and boots it. It is
+experimental and slow, and this merged build is not yet device-tested. The normal
+IPSW path still only prepares restore files; the tile routes to the engine
+instead.
+
+The Linux phone is Debian 12 ARM64 with Phosh. `scripts/build-linux-phone.sh`
+builds the image reproducibly. The app downloads the ZIP, keeps the kernel and
+initramfs, and boots `system.img` as `/dev/vda` with 2 GB of RAM and 8 GB of
+data. GDM logs in the `ephone` user and starts Phosh.
 
 Windows Phone uses the same QEMU core in 32-bit ARM mode. ePhone bundles the
 ARM32 UEFI firmware and sets `virt,highmem=false` with VGA and USB input. The app
@@ -205,7 +213,7 @@ for QEMU; the argument is present so a fork with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current IPA is `docs/download/ePhone-1.1.1-adhoc.ipa`, with its SHA-256 beside
-it. Build 16 is the current file. Preview locally with `python3 -m http.server 8123 --directory docs`. Rebuild
+it. Build 17 is the current file. Preview locally with `python3 -m http.server 8123 --directory docs`. Rebuild
 the search index and check links with `python3 scripts/docs-tool.py index` and
 `python3 scripts/docs-tool.py check`.
 
@@ -245,13 +253,13 @@ project.yml                XcodeGen spec
 - The source tree does not commit an emulator binary or firmware. The IPA from
   the workflow embeds both. A build without them can create a phone but cannot
   boot it.
-- Linux and iPhone OS both have a boot path in the IPA. Neither has been
-  boot-tested on a physical device yet. The iPhone tile opens the built-in
-  engine; the normal IPSW provisioner cannot make a bootable iPhone. Windows
-  Phone is unlocked but needs a prepared Windows 10 ARM32 VHD; no Windows image
-  ships. Android-family guests need a matching boot image.
-- The current engine has no network device, no audio, no HMP snapshots and no
-  on-screen keyboard.
+- The Linux phone is tested in QEMU; the iPhone OS engine and Windows Phone are
+  built but not device-tested. The iPhone tile opens the built-in engine; the
+  normal IPSW provisioner cannot make a bootable iPhone. Windows Phone needs a
+  prepared Windows 10 ARM32 VHD; no Windows image ships. Android-family guests
+  need a matching boot image.
+- The current engine has no network device, no audio and no HMP snapshots. The
+  app has no host on-screen keyboard; Phosh has its own on-screen keyboard.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts
   W^X). Without it the app must use the TCG interpreter core. JIT also needs a
   development signature with `get-task-allow`.
