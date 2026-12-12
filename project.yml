@@ -137,6 +137,9 @@ targets:
         CODE_SIGN_STYLE: Automatic
         OTHER_LDFLAGS: "$(inherited) -lz -lbz2"
         HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/S5LBox/core/include"
+          - "$(SRCROOT)/S5LBox/tools"
+          - "$(SRCROOT)/S5LBox/app/Sources"
           - "$(SRCROOT)/Engine/include"
           - "$(SRCROOT)/Engine/src"
         GCC_C_LANGUAGE_STANDARD: c11
@@ -146,6 +149,12 @@ targets:
         GCC_PREPROCESSOR_DEFINITIONS:
           - "$(inherited)"
           - "_FILE_OFFSET_BITS=64"
+          - "S5LBOX_STATIC_A64_ENGINE=1"
+          - "S5LBOX_STATIC_A64_NATIVE=1"
+          - "S5LBOX_STATIC_A64_DEFAULT_COMPACT_RAW=1"
+          - "S5LBOX_STATIC_A64_DEFAULT_DIRECT_WRITES=1"
+          - "S5LBOX_IOS_WFI_REALTIME_PACING=1"
+          - "S5LBOX_IOS_ACTIVE_REALTIME_CLOCK=1"
 
 schemes:
   ePhone:
