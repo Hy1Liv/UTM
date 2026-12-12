@@ -38,6 +38,7 @@ qemu-system-aarch64 \
     -device virtio-tablet \
     -device virtio-keyboard \
     -device virtio-rng-pci \
+    -nic none \
     -vnc 127.0.0.1:2 \
     -qmp "unix:$MON,server=on,wait=off" \
     -serial "file:$LOG" \

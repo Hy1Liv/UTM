@@ -461,7 +461,7 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
 /// file when the vendor does not expose one.
 enum FirmwareCatalog {
     static let iphoneOS313 = FirmwareCatalogItem(
-        id: "iphone-2g-3.1.3",
+        id: "iphone-3g-3.1.3",
         brand: .iphone,
         title: "iPhone 3G (iPhone OS 3.1.3)",
         version: "3.1.3 (7E18)",

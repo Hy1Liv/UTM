@@ -3,7 +3,8 @@
 #
 # This runs on a Debian/Ubuntu x86_64 host with qemu-user-static. It creates a
 # Debian 12 ARM64 root filesystem with Phosh, turns it into a single ext4 disk,
-# and packages the disk with its kernel and initramfs for QEMU direct boot.
+# and packages the disk with its EFI-stub kernel, initramfs and data-disk
+# contract for the app's UEFI boot.
 #
 # Usage:
 #   sudo bash scripts/build-linux-phone.sh stage2
@@ -172,24 +173,11 @@ EOF
         grep -qxF "$entry" "$R/etc/environment" || echo "$entry" >> "$R/etc/environment"
     done
 
-    # The app boots with -kernel and an MMIO virtio disk, so make sure the
-    # initramfs can find /dev/vda. The GPU, input and network drivers load
-    # from the root filesystem after switch-root; they do not need to be in
-    # the initramfs. A dependency-only initramfs keeps the build fast under
-    # qemu-user and the download small.
-    cat >> "$R/etc/initramfs-tools/modules" <<'EOF'
-virtio
-virtio_mmio
-virtio_pci
-virtio_blk
-ext4
-EOF
-    sed -i 's/^MODULES=.*/MODULES=dep/' "$R/etc/initramfs-tools/initramfs.conf"
-    sed -i 's/^COMPRESS=.*/COMPRESS=gzip/' "$R/etc/initramfs-tools/initramfs.conf"
-
-    # initramfs-tools under qemu-user copies every module for MODULES=most
-    # and cannot infer a root device in a chroot for MODULES=dep. Build the
-    # small, static-busybox initramfs on the host instead.
+    # The app boots through UEFI and a PCI virtio disk. The initramfs needs
+    # only enough to find the ext4 root and switch to systemd; the GPU, input
+    # and network drivers load from the root filesystem after switch-root.
+    # Build a small, static-busybox initramfs on the host instead of running
+    # initramfs-tools under qemu-user.
     if [ ! -x "$R/bin/busybox" ]; then
         local deb=/tmp/ephone-busybox-static.deb
         curl -fL -o "$deb" \
@@ -232,14 +220,18 @@ ePhone Linux Phone
 
 Debian 12 ARM64 with Phosh.
 
-Boot with the app's edk2-aarch64-code.fd firmware and the EFI-stub
-kernel in this ZIP:
+Create the data disk, then boot with the app's edk2-aarch64-code.fd
+firmware and the EFI-stub kernel in this ZIP:
+  qemu-img create -f qcow2 userdata.qcow2 8G
   qemu-system-aarch64 -M virt -cpu cortex-a57 -m 2048 -smp 2 \
     -bios edk2-aarch64-code.fd \
     -kernel Image -initrd initrd.img \
     -append "root=/dev/vda rw console=ttyAMA0 console=tty0" \
     -drive file=linux-phone.img,format=raw,if=none,id=primary \
-    -device virtio-blk-device,drive=primary,serial=ephone-root \
+    -device virtio-blk-pci,drive=primary,serial=ephone-root \
+    -drive file=userdata.qcow2,format=qcow2,if=none,id=userdata \
+    -device virtio-blk-pci,drive=userdata,serial=ephone-data \
+    -nic none \
     -device virtio-gpu-pci,xres=720,yres=1280 \
     -device virtio-tablet -device virtio-keyboard \
     -device virtio-rng-pci

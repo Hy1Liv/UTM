@@ -253,15 +253,14 @@ struct FirmwareInstaller {
                 if !FileManager.default.fileExists(atPath: destination.path) {
                     try FileManager.default.copyItem(at: firmware, to: destination)
                 }
-                if FileManager.default.fileExists(atPath: destination.path) {
-                    biosName = "edk2-aarch64-code.fd"
-                    notes.append("The EFI-stub kernel is loaded by the bundled UEFI firmware. No GRUB or boot menu is used.")
-                    log("Attached the Linux kernel, initramfs and UEFI firmware.")
-                } else {
-                    notes.append("The UEFI firmware copy failed. Reinstall the app with the QEMU core.")
+                guard FileManager.default.fileExists(atPath: destination.path) else {
+                    throw InstallerError.noPayloadFound("The UEFI firmware copy failed. Reinstall the app with the QEMU core.")
                 }
+                biosName = "edk2-aarch64-code.fd"
+                notes.append("The EFI-stub kernel is loaded by the bundled UEFI firmware. No GRUB or boot menu is used.")
+                log("Attached the Linux kernel, initramfs and UEFI firmware.")
             } else {
-                notes.append("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
+                throw InstallerError.noPayloadFound("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
             }
         } else {
             // UEFI firmware ships inside the app, next to the QEMU core.
@@ -275,11 +274,10 @@ struct FirmwareInstaller {
                     notes.append("Debian boots through UEFI. The first boot can take several minutes with the interpreter core.")
                     log("Attached the UEFI firmware.")
                 } else {
-                    log("The UEFI firmware copy failed.")
+                    throw InstallerError.noPayloadFound("The UEFI firmware copy failed. Reinstall the app with the QEMU core.")
                 }
-            }
-            if biosName == nil {
-                notes.append("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
+            } else {
+                throw InstallerError.noPayloadFound("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
             }
         }
 

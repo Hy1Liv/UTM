@@ -327,8 +327,10 @@ final class QEMUEngineManager: ObservableObject {
 
         if instance.brand == .linux {
             // Phosh and systemd want entropy early. The app has no network,
-            // so give the guest a virtual random-number device.
+            // so give the guest a virtual random-number device and turn off
+            // QEMU's implicit user-mode NIC.
             arguments += ["-device", "virtio-rng-pci"]
+            arguments += ["-nic", "none"]
         }
 
         if instance.brand == .windowsPhone {

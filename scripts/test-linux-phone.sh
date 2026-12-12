@@ -15,11 +15,13 @@ LOG=$ROOT/serial.log
 MON=$ROOT/qmp.sock
 OUT=$ROOT/screen
 ZIP=$ROOT/ePhone-Linux-Phone-1.0.zip
+DATA=$ROOT/userdata-phone.qcow2
 
 [ -f "$ZIP" ] || { echo "missing $ZIP" >&2; exit 1; }
 rm -rf "$PKG"
 mkdir -p "$PKG"
 unzip -q "$ZIP" -d "$PKG"
+[ -f "$DATA" ] || qemu-img create -q -f qcow2 "$DATA" 1G
 rm -f "$MON" "$LOG" "$OUT.ppm" "$OUT.png"
 
 qemu-system-aarch64 \
@@ -33,10 +35,13 @@ qemu-system-aarch64 \
     -append "root=/dev/vda rw console=ttyAMA0 console=tty0" \
     -drive "file=$PKG/linux-phone.img,format=raw,if=none,id=primary" \
     -device virtio-blk-pci,drive=primary,serial=ephone-root \
+    -drive "file=$DATA,format=qcow2,if=none,id=userdata" \
+    -device virtio-blk-pci,drive=userdata,serial=ephone-data \
     -device virtio-gpu-pci,xres=720,yres=1280 \
     -device virtio-tablet \
     -device virtio-keyboard \
     -device virtio-rng-pci \
+    -nic none \
     -vnc 127.0.0.1:2 \
     -qmp "unix:$MON,server=on,wait=off" \
     -serial "file:$LOG" \
