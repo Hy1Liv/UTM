@@ -153,6 +153,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         architecture != .armQemuIOS
     }
 
+    /// True for the iPhone tile. Its card opens ePhone's own ARMv6 platform
+    /// test. That test is not an iPhone OS boot.
+    var opensPlatformTest: Bool {
+        self == .iphone
+    }
+
     /// Why the brand cannot boot in this build, when `hasShippedCore` is false.
     var coreUnavailableReason: String? {
         switch architecture {

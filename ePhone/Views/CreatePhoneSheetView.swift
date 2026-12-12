@@ -211,10 +211,14 @@ struct CreatePhoneSheetView: View {
 
     private func brandTile(brand: PhoneBrand) -> some View {
         let isSelected = brand == selectedBrand
-        let isAvailable = brand.hasShippedCore
+        let isAvailable = brand.hasShippedCore || brand.opensPlatformTest
         return Button(action: {
             guard !provisioner.isBusy, isAvailable else { return }
-            selectedBrand = brand
+            if brand.opensPlatformTest {
+                showEngine = true
+            } else {
+                selectedBrand = brand
+            }
         }) {
             HStack(spacing: 9) {
                 ZStack {
@@ -230,13 +234,17 @@ struct CreatePhoneSheetView: View {
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .lineLimit(1)
-                    Text(isAvailable ? brand.platformLine : "Core not in this build")
+                    Text(brand.opensPlatformTest ? "Platform test · no iPhone OS" : (isAvailable ? brand.platformLine : "Core not in this build"))
                         .font(.system(size: 8, weight: .medium, design: .rounded))
                         .foregroundColor(isAvailable ? .white.opacity(0.4) : .orange.opacity(0.85))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                if !isAvailable {
+                if brand.opensPlatformTest {
+                    Image(systemName: "play.circle.fill")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(BrandTheme.accent(brand))
+                } else if !isAvailable {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundColor(.orange.opacity(0.75))
