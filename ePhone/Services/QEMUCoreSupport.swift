@@ -193,7 +193,7 @@ enum QEMUCoreSupport {
     /// True when a core for the active JIT state can serve a brand.
     static func hasAnyCore(jitEnabled: Bool? = nil) -> Bool {
         let jit = jitEnabled ?? JITDetector.current().isActive
-        for brand in [PhoneBrand.android, .linux, .iphone] {
+        for brand in [PhoneBrand.android, .linux, .windowsPhone] {
             if report(for: brand, jitEnabled: jit).isAvailable {
                 return true
             }

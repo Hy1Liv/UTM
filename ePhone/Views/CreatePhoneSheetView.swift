@@ -26,7 +26,7 @@ struct CreatePhoneSheetView: View {
     @State private var coreInstalled = false
     @State private var didPrepare = false
     @State private var scheduledDismiss = false
-    @State private var showS5LBox = false
+    @State private var showEngine = false
 
     init(store: LibraryStore) {
         _store = ObservedObject(wrappedValue: store)
@@ -77,8 +77,8 @@ struct CreatePhoneSheetView: View {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .preferredColorScheme(.dark)
-        .fullScreenCover(isPresented: $showS5LBox) {
-            S5LBoxView()
+        .fullScreenCover(isPresented: $showEngine) {
+            OriginalEngineView()
                 .ignoresSafeArea()
         }
         .sheet(item: $activeSheet) { sheet in
@@ -92,6 +92,8 @@ struct CreatePhoneSheetView: View {
                 CoreSetupSheet(brand: selectedBrand) {
                     coreInstalled = QEMUCoreSupport.report(for: selectedBrand).isAvailable
                 }
+            case .rules:
+                FirmwareRulesView()
             }
         }
         .onAppear(perform: prepareInitialState)
@@ -131,7 +133,7 @@ struct CreatePhoneSheetView: View {
                     brandTile(brand: brand)
                 }
             }
-            Button(action: { showS5LBox = true }) {
+            Button(action: { showEngine = true }) {
                 HStack(spacing: 10) {
                     ZStack {
                         Circle()
@@ -142,10 +144,10 @@ struct CreatePhoneSheetView: View {
                             .foregroundColor(.orange)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("iPhone OS 3.1.3")
+                        Text("ePhone Engine (original)")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(.white.opacity(0.9))
-                        Text("Built-in iPhone OS engine. No jailbreak. Experimental, not device-tested.")
+                        Text("Original ARMv6 core. Runs a test program. iPhone OS is not supported yet.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.45))
                             .lineLimit(3)
@@ -167,6 +169,43 @@ struct CreatePhoneSheetView: View {
                 )
             }
             .buttonStyle(PlainButtonStyle())
+
+            Button(action: { activeSheet = .rules }) {
+                HStack(spacing: 10) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.cyan.opacity(0.13))
+                            .frame(width: 30, height: 30)
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(.cyan.opacity(0.85))
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Image rules")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(.white.opacity(0.9))
+                        Text("What ePhone can host, link, or read from your device.")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.white.opacity(0.45))
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 6)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.white.opacity(0.3))
+                }
+                .padding(.horizontal, 11)
+                .padding(.vertical, 9)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.cyan.opacity(0.04))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(Color.cyan.opacity(0.14), lineWidth: 0.7)
+                        )
+                )
+            }
+            .buttonStyle(PlainButtonStyle())
         }
     }
 
@@ -176,7 +215,7 @@ struct CreatePhoneSheetView: View {
         return Button(action: {
             guard !provisioner.isBusy, isAvailable else { return }
             if brand.opensIPhoneEngine {
-                showS5LBox = true
+                showEngine = true
             } else {
                 selectedBrand = brand
             }
@@ -195,7 +234,7 @@ struct CreatePhoneSheetView: View {
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .lineLimit(1)
-                    Text(brand.opensIPhoneEngine ? "Open the engine" : (isAvailable ? brand.platformLine : "Core not in this build"))
+                    Text(brand.opensIPhoneEngine ? "Open the original engine" : (isAvailable ? brand.platformLine : "Core not in this build"))
                         .font(.system(size: 8, weight: .medium, design: .rounded))
                         .foregroundColor(isAvailable ? .white.opacity(0.4) : .orange.opacity(0.85))
                         .lineLimit(1)
@@ -263,8 +302,12 @@ struct CreatePhoneSheetView: View {
                             }
                         }
                         Spacer()
-                        tag(preset.isDirectFileURL ? "DIRECT FILE" : "SOURCE PAGE",
-                            color: preset.isDirectFileURL ? .green : .orange)
+                        VStack(alignment: .trailing, spacing: 3) {
+                            tag(preset.availability.shortLabel,
+                                color: availabilityColor(preset.availability))
+                            tag(preset.isDirectFileURL ? "DIRECT FILE" : "SOURCE PAGE",
+                                color: preset.isDirectFileURL ? .green : .orange)
+                        }
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.system(size: 9, weight: .bold))
                             .foregroundColor(.white.opacity(0.3))
@@ -319,6 +362,10 @@ struct CreatePhoneSheetView: View {
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.green.opacity(0.8))
                     }
+                    Label(preset.resolvedAvailabilityNote, systemImage: availabilitySymbol(preset.availability))
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(availabilityColor(preset.availability).opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -607,6 +654,22 @@ struct CreatePhoneSheetView: View {
         }
     }
 
+    private func availabilityColor(_ availability: FirmwareAvailability) -> Color {
+        switch availability {
+        case .freeHosted: return .green
+        case .ownerDownload: return .orange
+        case .userImport: return .cyan
+        }
+    }
+
+    private func availabilitySymbol(_ availability: FirmwareAvailability) -> String {
+        switch availability {
+        case .freeHosted: return "shippingbox.fill"
+        case .ownerDownload: return "arrow.down.circle.fill"
+        case .userImport: return "lock.shield.fill"
+        }
+    }
+
     private func tag(_ text: String, color: Color) -> some View {
         HStack(spacing: 3) {
             Circle()
@@ -716,6 +779,7 @@ struct CreatePhoneSheetView: View {
 private enum CreateSheet: String, Identifiable {
     case picker
     case core
+    case rules
 
     var id: String { rawValue }
 }

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image policy · ePhone Docs</title>
+  <meta name="description" content="Which phone images ePhone hosts, which it downloads from the owner, and which you must supply. No proprietary image is bundled.">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta name="theme-color" content="#06080b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Image policy · ePhone Docs">
+  <meta property="og:description" content="Free images can be hosted. Owner images stay with the owner. Your images stay yours.">
+  <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
+  <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/images.html">
+  <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/images.html">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html"><img src="assets/icon.png" alt=""><span>ePhone</span><span class="docs-badge">Docs</span></a>
+  <button class="search-button" type="button" data-search-open aria-label="Search the docs">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <span class="search-label">Search docs</span><kbd>⌘ K</kbd>
+  </button>
+  <nav class="top-actions" aria-label="Top links">
+    <a class="top-download" href="download.html">Download</a>
+    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
+    <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Docs navigation">
+    <p class="side-label">Start</p>
+    <a href="index.html">Overview</a>
+    <a href="getting-started.html">Getting started</a>
+    <a href="installation.html">Installation</a>
+    <a href="download.html">Download the IPA</a>
+    <p class="side-label">Use ePhone</p>
+    <a href="linux.html">Linux phone</a>
+    <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
+    <a href="data.html">Data and backup</a>
+    <a href="troubleshooting.html">Troubleshooting</a>
+    <a href="faq.html">FAQ</a>
+    <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
+    <a href="core.html">QEMU core</a>
+    <a href="build.html">Build from source</a>
+    <p class="side-label">Project</p>
+    <a href="credits.html">Credits and licenses</a>
+    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
+  </aside>
+  <div class="nav-overlay"></div>
+
+  <main class="content" id="content">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Image policy</span></nav>
+    <h1>Image policy</h1>
+    <p class="lead">ePhone cannot put every phone image in one app. The app follows three rules so it stays legal and your files stay private.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-kicker">Rule 1</span>
+        <h3>Free images can be hosted</h3>
+        <p>If the image and the software needed to run it are free, ePhone can host a copy. The Debian 12 + Phosh phone is this kind of image.</p>
+      </div>
+      <div class="card">
+        <span class="card-kicker">Rule 2</span>
+        <h3>Owner images stay with the owner</h3>
+        <p>Apple and vendor images are downloaded from the owner's server or opened on the owner's page. ePhone does not mirror the file.</p>
+      </div>
+      <div class="card">
+        <span class="card-kicker">Rule 3</span>
+        <h3>Your images stay yours</h3>
+        <p>A Windows VHD must be a file you are licensed to use. It stays in the app's storage and is never uploaded.</p>
+      </div>
+    </div>
+
+    <h2 id="catalogue">Current catalogue</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Image</th><th>Rule</th><th>How ePhone gets it</th></tr></thead>
+        <tbody>
+          <tr><td><strong>ePhone Linux Phone (Debian 12 + Phosh)</strong></td><td><span class="pill info">Free image</span></td><td>Hosted by this project on GitHub Releases. One tap downloads the 606 MB ZIP.</td></tr>
+          <tr><td><strong>Debian 12 ARM64 cloud image</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from Debian's own server. It is a server image, not a phone shell.</td></tr>
+          <tr><td><strong>Google AOSP ARM64 GSI</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from Google's Android developer server. It is a system image; a matching boot image is also needed.</td></tr>
+          <tr><td><strong>Xiaomi HyperOS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Xiaomi Firmware Updater. ePhone does not host the file.</td></tr>
+          <tr><td><strong>Samsung One UI</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens a Samsung firmware index. ePhone does not host the file.</td></tr>
+          <tr><td><strong>Huawei OpenHarmony</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Huawei's OpenHarmony repository. ePhone does not mirror it.</td></tr>
+          <tr><td><strong>Amazon Fire OS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Amazon's developer page. A system image alone is not a complete phone.</td></tr>
+          <tr><td><strong>Windows 10 ARM32 VHD</strong></td><td><span class="pill info">Bring your own</span></td><td>You supply a licensed, prepared VHD. The app reads the local file and never uploads it.</td></tr>
+          <tr><td><strong>iPhone 3G firmware</strong></td><td><span class="pill warn">Owner only</span></td><td>Not used by the current original engine and not bundled. Apple firmware is outside this build's boot path.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="why">Why not bundle every image?</h2>
+    <p>A file being online does not give ePhone the right to redistribute it. Apple, Microsoft and most phone vendors own their system images. Their licences do not allow a repackaged public copy. A user who owns a phone still does not get a licence to share its firmware.</p>
+    <p>Size is the second reason. A single modern phone image can be several gigabytes. A collection for every phone would be many terabytes. It cannot fit in an IPA, and most of it would never be used.</p>
+    <p>Safety is the third reason. Images from random download pages can be modified or infected. ePhone prefers the owner's server, a known free source, or a file that you choose on your device.</p>
+
+    <h2 id="what-app-does">What the app does</h2>
+    <ul>
+      <li>The Linux image downloads from this project's release and its SHA-256 is checked.</li>
+      <li>The Debian cloud image downloads from Debian's server.</li>
+      <li>Vendor entries open a source page or use a direct link. A source page needs a local file or a direct link from you.</li>
+      <li>Windows Phone accepts only a VHD/VHDX that you supply.</li>
+      <li>The current iPhone tile opens the <a href="engine.html">original engine</a>, which runs a test program. It does not download Apple firmware.</li>
+    </ul>
+
+    <h2 id="limits">Limits of this policy</h2>
+    <p>Free software is not the same as a working phone image. A GSI still needs a matching kernel and boot image. A vendor page may require an account or a region check. A Windows VHD needs the right ARM32 drivers. The app can prepare a disk, but it cannot make an incomplete image boot.</p>
+    <p>This page is a product rule, not legal advice. If you are unsure about a file, use the owner's official download or do not use it.</p>
+
+    <div class="callout note">
+      <strong>Where to go next</strong>
+      <p>Read <a href="brands.html#images">how to import an image</a>, or see the <a href="engine.html">original engine</a> for the iPhone tile. The <a href="download.html">download page</a> has the current IPA.</p>
+    </div>
+
+    <div class="pager">
+      <a href="brands.html"><span class="pager-label">Previous</span><span class="pager-title">← Supported brands</span></a>
+      <a class="next" href="engine.html"><span class="pager-label">Next</span><span class="pager-title">Original engine →</span></a>
+    </div>
+  </main>
+
+  <aside class="toc" data-toc aria-label="On this page"><p>On this page</p></aside>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+  </div>
+</footer>
+</body>
+</html>

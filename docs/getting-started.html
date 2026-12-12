@@ -44,16 +44,18 @@
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
     <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
     <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
     <a href="core.html">QEMU core</a>
     <a href="build.html">Build from source</a>
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -64,7 +66,7 @@
 
     <div class="callout note">
       <strong>Start with Linux for the QEMU path.</strong>
-      <p>Linux is the guest with a complete QEMU boot path. iPhone OS 3.1.3 is also available: tap its tile or card in Create ePhone to open the built-in engine. That path is experimental. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. The Android entries need their own boot files. See <a href="brands.html">supported brands</a>.</p>
+      <p>Linux is the guest with a complete QEMU boot path. The iPhone tile opens an original ARMv6 test engine; it does not boot iPhone OS. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. The Android entries need their own boot files. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
     </div>
 
     <h2 id="before">Before you start</h2>
@@ -104,14 +106,14 @@
       </li>
     </ol>
 
-    <h2 id="iphone-os">iPhone OS 3.1.3</h2>
-    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>iPhone OS 3.1.3</strong> card. The built-in engine downloads Apple's iPhone 3G firmware (about 239 MB), verifies it, prepares its own disk and starts. No jailbreak is needed. It is an interpreter, so it is slow, and this merged build has not been device-tested yet. The tile and the card open the same engine.</p>
+    <h2 id="iphone-os">iPhone test engine</h2>
+    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 engine. The engine runs a built-in test program, draws four bands and an orange tile, prints <code>Test ROM OK</code> to its UART and stops. It does not download Apple firmware and does not boot iPhone OS. Read the <a href="engine.html">original engine page</a> before you try it.</p>
 
     <h2 id="windows">Windows Phone</h2>
-    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 17. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Import a prepared Windows 10 ARM32 VHD; the <a href="brands.html#images">image guide</a> explains the source. This path is experimental and not device-tested.</p>
+    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 18. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Import a prepared Windows 10 ARM32 VHD; the <a href="brands.html#images">image guide</a> explains the source. This path is experimental and not device-tested.</p>
 
     <h2 id="first-boot">What the first boot looks like</h2>
-    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.1.1 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the only user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
+    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.2.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the <code>ephone</code> user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
     <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>Linux kernel</span><span>·</span><span>GDM</span><span>·</span><span>Phosh</span></div>
     <div class="callout warn">
       <strong>A phone shell, but slow and offline.</strong>

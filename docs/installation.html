@@ -44,16 +44,18 @@
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
     <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
     <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
     <a href="core.html">QEMU core</a>
     <a href="build.html">Build from source</a>
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -76,7 +78,7 @@
         <thead><tr><th>Tool</th><th>Host</th><th>Notes</th></tr></thead>
         <tbody>
           <tr><td><strong>AltStore</strong></td><td>Mac, Windows</td><td>Uses your Apple ID. Refreshes apps over Wi-Fi. The usual choice for a free certificate.</td></tr>
-          <tr><td><strong>SideStore</strong></td><td>iOS</td><td>A fork of AltStore. Refreshes on the device. More setup, no computer after install.</td></tr>
+          <tr><td><strong>SideStore</strong></td><td>iOS</td><td>A separate AltStore-compatible tool. Refreshes on the device. More setup, no computer after install.</td></tr>
           <tr><td><strong>Sideloadly</strong></td><td>Mac, Windows</td><td>Drag the IPA in, sign and install. Simple for a one-off install.</td></tr>
           <tr><td><strong>Xcode</strong></td><td>Mac</td><td>Build from source, or use Devices and Simulators to install a signed build.</td></tr>
         </tbody>
@@ -136,7 +138,7 @@
           <tr><td>“Unable to Install”</td><td>The certificate or profile does not match the bundle ID.</td><td>Re-sign with a development certificate. Do not edit the bundle ID.</td></tr>
           <tr><td>“App integrity could not be verified”</td><td>The app was not trusted yet.</td><td>Trust the developer in Settings, then open the app again.</td></tr>
           <tr><td>App closes on launch</td><td>Missing <code>get-task-allow</code>, or an expired certificate.</td><td>Re-sign with a development certificate and refresh the profile.</td></tr>
-          <tr><td>“No QEMU core found” or “The QEMU core file is present, but it did not load”</td><td>iOS could not load the bundled core. The current IPA has it; a re-sign tool may have skipped the nested dylib.</td><td>Reinstall build 17 from <a href="download.html">download</a> and sign the whole app, including <code>Frameworks</code>. The app now shows the loader's own error.</td></tr>
+          <tr><td>“No QEMU core found” or “The QEMU core file is present, but it did not load”</td><td>iOS could not load the bundled core. The current IPA has it; a re-sign tool may have skipped the nested dylib.</td><td>Reinstall build 18 from <a href="download.html">download</a> and sign the whole app, including <code>Frameworks</code>. The app now shows the loader's own error.</td></tr>
         </tbody>
       </table>
     </div>

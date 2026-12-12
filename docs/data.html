@@ -44,16 +44,18 @@
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
     <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
     <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
     <a href="core.html">QEMU core</a>
     <a href="build.html">Build from source</a>
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -80,7 +82,7 @@
 ├── edk2-arm-code.fd    <span class="c"># bundled Windows Phone firmware</span>
 └── snapshot.png        <span class="c"># library thumbnail, when saved</span></code></pre>
     <p>Only the files for that brand exist. The Phosh Linux phone has <code>system.img</code>, <code>kernel</code> and <code>initrd.img</code>. The older Debian server image has <code>system.qcow2</code> and a UEFI firmware file. An Android phone has <code>boot.img</code> when the archive supplies one.</p>
-    <p>The iPhone OS engine uses its own folders at the top of Documents: <code>firmware/</code> holds the IPSW and the prepared images, and <code>Machines/</code> holds each machine's writable work image. These are separate from the <code>ePhones</code> folder.</p>
+    <p>The original ARMv6 engine does not need an Apple firmware folder. Its 64 MB machine and 64 KB test ROM exist in memory and reset when the engine screen opens. Files from an older iPhone build, such as <code>nand.img</code> or <code>restore-plan.json</code>, may remain in a device folder but the current test engine does not use them.</p>
 
     <div class="table-wrap">
       <table>
@@ -143,7 +145,7 @@
     <p>Check free space in <strong>iOS Settings → General → iPhone Storage</strong> before you create a phone. If the download or disk creation fails, free space is the first thing to check.</p>
 
     <h2 id="privacy">What leaves the device</h2>
-    <p>The app downloads firmware from the URLs in its catalogue and does not upload your disks or logs. This QEMU configuration adds no network device, so the guest has no network access. The docs site is static and does not track you. Treat guest data as data on a virtual machine, not as data protected by iOS.</p>
+    <p>The app downloads images from the URLs in its catalogue and does not upload your disks or logs. This QEMU configuration adds no network device, and the original engine has no network device either. The docs site is static and does not track you. Treat guest data as data on a virtual machine, not as data protected by iOS.</p>
 
     <div class="pager">
       <a href="brands.html"><span class="pager-label">Previous</span><span class="pager-title">← Supported brands</span></a>

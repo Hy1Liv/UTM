@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Original engine · ePhone Docs</title>
+  <meta name="description" content="ePhone's own ARMv6 engine: a small machine, a built-in test ROM, and the limits that keep it honest. iPhone OS is not supported yet.">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta name="theme-color" content="#06080b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Original engine · ePhone Docs">
+  <meta property="og:description" content="The ePhone ARMv6 core runs its own test program. It is not Apple firmware.">
+  <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
+  <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/engine.html">
+  <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/engine.html">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html"><img src="assets/icon.png" alt=""><span>ePhone</span><span class="docs-badge">Docs</span></a>
+  <button class="search-button" type="button" data-search-open aria-label="Search the docs">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <span class="search-label">Search docs</span><kbd>⌘ K</kbd>
+  </button>
+  <nav class="top-actions" aria-label="Top links">
+    <a class="top-download" href="download.html">Download</a>
+    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
+    <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Docs navigation">
+    <p class="side-label">Start</p>
+    <a href="index.html">Overview</a>
+    <a href="getting-started.html">Getting started</a>
+    <a href="installation.html">Installation</a>
+    <a href="download.html">Download the IPA</a>
+    <p class="side-label">Use ePhone</p>
+    <a href="linux.html">Linux phone</a>
+    <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
+    <a href="data.html">Data and backup</a>
+    <a href="troubleshooting.html">Troubleshooting</a>
+    <a href="faq.html">FAQ</a>
+    <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
+    <a href="core.html">QEMU core</a>
+    <a href="build.html">Build from source</a>
+    <p class="side-label">Project</p>
+    <a href="credits.html">Credits and licenses</a>
+    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
+  </aside>
+  <div class="nav-overlay"></div>
+
+  <main class="content" id="content">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Original engine</span></nav>
+    <h1>Original engine</h1>
+    <p class="lead">The iPhone tile opens ePhone's own ARMv6 engine. It is written for this project. It runs a built-in test program, not Apple firmware, and it does not use S5LBox.</p>
+
+    <div class="callout warn">
+      <strong>The screen is a test ROM, not iPhone OS.</strong>
+      <p>The current engine does not boot iPhone OS. It proves the CPU, memory bus, UART and display path with a small program that draws four bands and an orange tile. The UART prints <code>Test ROM OK</code>. A phone that looks like an iPhone but does not boot a guest would be a fake, so the app says this plainly.</p>
+    </div>
+
+    <h2 id="what">What the engine is</h2>
+    <p>This is a small ARMv6 machine, not a wrapper around QEMU or another emulator. The CPU is an interpreter for the ARM instruction state. The machine has flat RAM, a framebuffer, a UART, a timer, touch registers and a short-descriptor MMU. The app compiles the C core into the IPA and starts it in a SwiftUI screen.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>CPU</td><td>ARMv6, ARM state</td><td>Condition codes, data processing, multiplies, loads and stores, block transfers, exceptions and banked modes. Thumb state is rejected with a clear fault.</td></tr>
+          <tr><td>Memory</td><td>64 MB RAM, 64 KB boot ROM</td><td>Flat map for the bring-up machine. The test ROM is 316 bytes and sits at address zero.</td></tr>
+          <tr><td>Display</td><td>320 × 480 RGB565</td><td>The app converts each frame to RGBA and draws it with a nearest-neighbour filter.</td></tr>
+          <tr><td>Devices</td><td>UART, timer, power, touch</td><td>The test program writes its result to the UART and stops through the power register.</td></tr>
+          <tr><td>MMU</td><td>Short-descriptor sections and 4 KB pages</td><td>Enough for a small guest. Cache attributes and fine permission checks are limited.</td></tr>
+          <tr><td>Firmware</td><td>Built-in test ROM</td><td>No Apple IPSW, no Windows image, no S5LBox resources.</td></tr>
+          <tr><td>Core</td><td>In the app</td><td>No QEMU dylib, no JIT, no jailbreak, no separate download.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="screen">What the screen proves</h2>
+    <p>The boot sequence is deliberately short:</p>
+    <ol class="steps">
+      <li>
+        <h3>The CPU starts at zero</h3>
+        <p>The reset vector branches to the test program. The program sets a stack in RAM and the framebuffer address.</p>
+      </li>
+      <li>
+        <h3>The UART sends text</h3>
+        <p>The guest writes each byte of <code>ePhone original ARMv6 engine</code> and <code>Test ROM OK</code> to the UART. The app shows those bytes in its status card.</p>
+      </li>
+      <li>
+        <h3>The framebuffer is filled</h3>
+        <p>The program writes 153,600 pixels: four dark bands and an orange tile with three dark bars. This exercises halfword stores and a post-indexed pointer.</p>
+      </li>
+      <li>
+        <h3>The machine halts</h3>
+        <p>The guest writes to the power register. The engine reports <code>halted</code> and the instruction count freezes. There is no loop that pretends to boot a phone.</p>
+      </li>
+    </ol>
+    <p>Open <strong>Create ePhone → ePhone Engine (original)</strong> to see it. The screen card shows the test image. <strong>Run test again</strong> resets the machine and runs the same program.</p>
+
+    <h2 id="code">Where the code lives</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td><code>Engine/include/EPEngine.h</code></td><td>The public C API: create, reset, run, framebuffer, UART, touch.</td></tr>
+          <tr><td><code>Engine/src/ep_cpu.c</code></td><td>The ARMv6 integer core, exceptions and MMU.</td></tr>
+          <tr><td><code>Engine/src/ep_bus.c</code></td><td>RAM, ROM, framebuffer, UART, timer, power and touch.</td></tr>
+          <tr><td><code>Engine/src/ep_engine.c</code></td><td>Lifecycle, the run loop, RGBA conversion and public API.</td></tr>
+          <tr><td><code>Engine/rom/ephone_test.S</code></td><td>The original ARM assembly test program.</td></tr>
+          <tr><td><code>Engine/tests/</code></td><td>Host tests for the CPU and the full engine.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The built-in ROM is generated from the assembly file and committed as C bytes, so the iOS build needs no cross-assembler. See <a href="build.html#engine">build from source</a> for the host commands.</p>
+
+    <h2 id="original">Why ePhone wrote its own core</h2>
+    <p>An emulator is a large piece of software. The earlier iPhone path used another project's MIT-licensed code, with its notice and its limits. The project chose an engine that ePhone owns and can change without carrying that code. This core is the first step: its own CPU, bus and test ROM, with no S5LBox source in the shipped app.</p>
+    <p>Writing a new core does not make the app a complete iPhone emulator. It makes the code original and the boot claim honest. The next work is device emulation and a real guest, not a rename of the test ROM.</p>
+
+    <h2 id="limits">Limits</h2>
+    <ul>
+      <li><strong>No iPhone OS.</strong> There is no S5L8900 chipset, NAND, boot chain or Apple kernel support. The iPhone row is a hardware bezel and a test engine, not a bootable phone OS.</li>
+      <li><strong>No Thumb state.</strong> The CPU reports a fault if a guest sets the T bit. The test ROM uses ARM state only.</li>
+      <li><strong>No network or audio.</strong> The machine has a UART for logs and a framebuffer. It has no network device.</li>
+      <li><strong>No app installs.</strong> The test program is not a phone shell. There are no apps, no files and no settings inside the guest.</li>
+      <li><strong>No speed promise.</strong> It is an interpreter. The test ROM is small, so it finishes quickly; a larger guest would be slow.</li>
+    </ul>
+
+    <div class="callout note">
+      <strong>Separate from the QEMU core.</strong>
+      <p>Linux and Windows Phone still use the QEMU dylib and the UEFI firmware. The original engine is compiled into the app and needs none of them. Read the <a href="core.html">QEMU core</a> page for that path.</p>
+    </div>
+
+    <div class="pager">
+      <a href="faq.html"><span class="pager-label">Previous</span><span class="pager-title">← FAQ</span></a>
+      <a class="next" href="core.html"><span class="pager-label">Next</span><span class="pager-title">QEMU core →</span></a>
+    </div>
+  </main>
+
+  <aside class="toc" data-toc aria-label="On this page"><p>On this page</p></aside>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+  </div>
+</footer>
+</body>
+</html>

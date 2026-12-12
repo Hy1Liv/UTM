@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ePhone Docs — a real phone, a real QEMU engine</title>
-  <meta name="description" content="ePhone creates virtual phones and ships a real QEMU core. Install the IPA, try Debian 12 ARM64, and read how the engine works.">
+  <title>ePhone Docs — a real phone, an original engine</title>
+  <meta name="description" content="ePhone ships a real QEMU core for Linux and an original ARMv6 engine for the iPhone tile. Install the IPA and read the limits.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ePhone Docs">
-  <meta property="og:title" content="ePhone Docs — a real phone, a real QEMU engine">
-  <meta property="og:description" content="A real QEMU core, a Debian 12 Linux phone, and the IPA to install it.">
+  <meta property="og:title" content="ePhone Docs — a real phone, an original engine">
+  <meta property="og:description" content="A real QEMU core, a Debian 12 Linux phone, an original ARMv6 test engine, and the IPA to install it.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/">
   <meta name="twitter:card" content="summary">
@@ -53,25 +53,27 @@
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
     <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
     <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
     <a href="core.html">QEMU core</a>
     <a href="build.html">Build from source</a>
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v1.1.1</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v1.2.0</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
-        <p class="lead">ePhone creates virtual smartphones and ships a real QEMU core. It boots a Linux phone with Phosh (Debian 12 on ARM64) and, through the built-in iPhone OS engine, iPhone OS 3.1.3.</p>
+        <p class="lead">ePhone creates virtual smartphones and ships a real QEMU core. It boots a Linux phone with Phosh (Debian 12 on ARM64). The iPhone tile opens ePhone's own ARMv6 engine, which runs a built-in test program. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
           <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">11.1 MB</span></a>
           <a class="btn ghost" href="linux.html">Boot Linux</a>
@@ -120,11 +122,11 @@
         <p>One tap downloads Debian 12 with Phosh, prepares the kernel and disks, and starts the core.</p>
         <span class="card-go">Linux guide →</span>
       </a>
-      <a class="card" href="core.html">
+      <a class="card" href="engine.html">
         <span class="card-kicker">Under the screen</span>
         <h3>Read the engine notes</h3>
-        <p>How the QEMU dylib is built, why it uses TCI, and what it does not do yet.</p>
-        <span class="card-go">QEMU core →</span>
+        <p>The original ARMv6 core, its test ROM, and why iPhone OS is not supported yet.</p>
+        <span class="card-go">Original engine →</span>
       </a>
     </div>
 
@@ -142,9 +144,9 @@
           </tr>
           <tr>
             <td><strong>iPhone 3G</strong></td>
-            <td>iPhone OS 3.1.3</td>
-            <td><span class="pill info">Engine inside · experimental</span></td>
-            <td>The iPhone OS engine is compiled into this build. Tap the <strong>iPhone</strong> tile or the <strong>iPhone OS 3.1.3</strong> card. It downloads Apple's 239 MB firmware and boots it; no jailbreak. Experimental and slow.</td>
+            <td>ePhone test ROM</td>
+            <td><span class="pill info">Original engine · test only</span></td>
+            <td>The iPhone tile opens an ARMv6 engine written for ePhone. It draws a test image and prints <code>Test ROM OK</code>. It does not boot iPhone OS and does not use Apple firmware. <a href="engine.html">Read the engine notes</a>.</td>
           </tr>
           <tr>
             <td><strong>Android family</strong></td>
@@ -161,10 +163,10 @@
         </tbody>
       </table>
     </div>
-    <p class="small">No fake boots. If the QEMU core or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. The Linux phone is tested in QEMU; the iPhone OS path and Windows Phone are built but not device-tested. Windows Phone can start only with a bootable ARM32 VHD that you supply.</p>
+    <p class="small">No fake boots. If the QEMU core or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. The Linux phone is tested in QEMU; Windows Phone is built but not device-tested. The iPhone tile is a test engine, not a guest OS. Windows Phone can start only with a bootable ARM32 VHD that you supply.</p>
 
     <h2 id="inside">What is inside the IPA</h2>
-    <p>The build is not a shell. The QEMU library, both UEFI firmware files, the iPhone OS engine and the app are all in the signed bundle.</p>
+    <p>The build is not a shell. The QEMU library, both UEFI firmware files, the original ARMv6 engine and the app are all in the signed bundle.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Part</th><th>Size</th><th>Purpose</th></tr></thead>
@@ -172,11 +174,16 @@
           <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The QEMU engine. arm64 iOS, minimum iOS 15.0.</td></tr>
           <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware that loads Debian's EFI-stub kernel for the Linux phone. No GRUB or disk boot menu.</td></tr>
           <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the Windows Phone <code>virt</code> machine.</td></tr>
-          <tr><td>iPhone OS engine</td><td>in app</td><td>The ARMv6 iPhone 3G emulator, based on S5LBox (MIT).</td></tr>
-          <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the iPhone OS engine.</td></tr>
+          <tr><td>Original ARMv6 engine</td><td>in app</td><td>ePhone's own CPU, bus, UART, framebuffer and test ROM. It does not boot iPhone OS. <a href="engine.html">Engine notes</a>.</td></tr>
+          <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the original engine.</td></tr>
           <tr><td>The IPA itself</td><td>11.1 MB</td><td>Compressed download. About 167 MB after install.</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="callout note">
+      <strong>Images follow three rules.</strong>
+      <p>Free images can be hosted, owner images stay on the owner's server, and a Windows VHD must come from you. No proprietary image is bundled. <a href="images.html">Read the image policy</a>.</p>
     </div>
 
     <div class="callout warn">
@@ -189,7 +196,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 1.1.1, build 17. SHA-256 and install notes on one page.</p>
+        <p>Version 1.2.0, build 18. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">

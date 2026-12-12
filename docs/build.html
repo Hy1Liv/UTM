@@ -44,23 +44,25 @@
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
     <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
     <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
     <a href="core.html">QEMU core</a>
     <a href="build.html">Build from source</a>
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Build from source</span></nav>
     <h1>Build from source</h1>
-    <p class="lead">There are four builds: the SwiftUI app (which includes the iPhone OS engine), the QEMU core, the Linux phone image, and the docs. You can run the app and core in GitHub Actions, or build them on a Mac. The Linux image needs a Linux host. The app can boot iPhone OS by itself; Linux and Windows Phone need the QEMU core.</p>
+    <p class="lead">There are four builds: the SwiftUI app (which includes the original ARMv6 engine), the QEMU core, the Linux phone image, and the docs. You can run the app and core in GitHub Actions, or build them on a Mac. The Linux image needs a Linux host. The original engine needs no QEMU core; Linux and Windows Phone do.</p>
 
     <h2 id="requirements">Requirements</h2>
     <div class="table-wrap">
@@ -68,6 +70,7 @@
         <thead><tr><th>Build</th><th>Needs</th><th>Time</th></tr></thead>
         <tbody>
           <tr><td>App</td><td>macOS, Xcode 15 or newer, XcodeGen, an iOS 15+ device or simulator</td><td>Minutes</td></tr>
+          <tr><td>Engine tests</td><td>A C11 compiler (GCC or Clang). Python and GNU arm-none-eabi binutils are only needed to rebuild the test ROM.</td><td>Seconds</td></tr>
           <tr><td>Core</td><td>macOS, Xcode command-line tools, Homebrew, Python 3, about 15 GB of disk</td><td>Long. The CI timeout is 240 minutes.</td></tr>
           <tr><td>Linux image</td><td>Debian or Ubuntu host, <code>debootstrap</code>, <code>qemu-user-static</code>, <code>qemu-system-arm</code>, <code>e2fsprogs</code>, <code>zip</code>, about 10 GB of disk</td><td>Long under qemu-user.</td></tr>
           <tr><td>Docs</td><td>Any static file server. No build step.</td><td>Instant</td></tr>
@@ -80,16 +83,27 @@
     <pre><code>brew install xcodegen
 git clone https://github.com/RunContainer-7/ePhone.git
 cd ePhone
-mkdir -p S5LBox/Generated
-python3 S5LBox/tools/gen_a64_static.py S5LBox/Generated/a64_static_handlers.S
 xcodegen generate
 open ePhone.xcodeproj</code></pre>
     <p>For a command-line build:</p>
-    <pre><code>mkdir -p S5LBox/Generated
-python3 S5LBox/tools/gen_a64_static.py S5LBox/Generated/a64_static_handlers.S
-xcodebuild -project ePhone.xcodeproj -scheme ePhone \
+    <pre><code>xcodebuild -project ePhone.xcodeproj -scheme ePhone \
   -sdk iphoneos -configuration Release build</code></pre>
-    <p>The deployment target is iOS 15.0 and the bundle ID is <code>com.ephone.app</code>. The app uses SwiftUI, Metal, URLSession, FileManager and an Objective-C bridge. It compiles the iPhone OS engine directly and links no QEMU symbol at build time; the QEMU core is loaded at runtime.</p>
+    <p>The deployment target is iOS 15.0 and the bundle ID is <code>com.ephone.app</code>. The app uses SwiftUI, Metal, URLSession, FileManager and an Objective-C bridge. It compiles the original ARMv6 engine directly and links no QEMU symbol at build time; the QEMU core is loaded at runtime.</p>
+
+    <h2 id="engine">Build and test the original engine</h2>
+    <p>The original engine is plain C11 under <code>Engine/</code>. It has no Swift Package, no cross-compiler and no simulator dependency. Build the host tests with the system compiler:</p>
+    <pre><code>gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+  -IEngine/include -IEngine/src \
+  Engine/src/ep_bus.c Engine/src/ep_cpu.c Engine/src/ep_rom.c \
+  Engine/src/ep_engine.c Engine/tests/test_engine.c \
+  -o /tmp/test_engine
+/tmp/test_engine</code></pre>
+    <p>The engine test creates the machine, runs the built-in ROM and checks the UART, framebuffer, reset and RGBA conversion. For the CPU-only test:</p>
+    <pre><code>gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+  -IEngine/src Engine/src/ep_cpu.c Engine/tests/test_cpu.c \
+  -o /tmp/test_cpu
+/tmp/test_cpu</code></pre>
+    <p>The ROM bytes are committed. To rebuild them from <code>Engine/rom/ephone_test.S</code>, install the GNU <code>arm-none-eabi</code> binutils and run <code>bash Engine/scripts/build-rom.sh</code>. The iOS build does not need that toolchain.</p>
 
     <h2 id="core">Build the core</h2>
     <p>The core script is the only supported way to reproduce the shipped dylib. It pins Husk and QEMU, applies the shared-library patch, adds the adapter and builds the dependencies.</p>
@@ -100,6 +114,7 @@ xcodebuild -project ePhone.xcodeproj -scheme ePhone \
 ├── edk2-aarch64-code.fd
 └── edk2-arm-code.fd</code></pre>
     <p>The script refuses to finish if the library is missing or if <code>ephone_qemu_is_interpreter</code> is not exported. The AArch64 firmware is taken from the QEMU tree when present, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The IPA workflow adds the 32-bit ARM firmware from Debian's <code>qemu-efi-arm</code> package.</p>
+    <p>The QEMU core is used by Linux and Windows Phone. The iPhone tile does not load it; it uses the original engine described above.</p>
     <div class="callout note">
       <strong>The adapter is the contract.</strong>
       <p><code>Core/ephone-adapter.c</code> is copied into <code>ui/</code> and integrated by <code>Core/integrate-ephone.py</code>. If you change the frame layout or a hook name, change <code>ePhone/Services/QEMUBridge.h</code> as well. A mismatch loads but fails the framebuffer check.</p>
@@ -143,7 +158,7 @@ cd build &amp;&amp; zip -qry ePhone-adhoc.ipa Payload</code></pre>
         <thead><tr><th>Workflow</th><th>Trigger</th><th>Result</th></tr></thead>
         <tbody>
           <tr><td><code>build-core.yml</code></td><td>Changes under <code>Core/</code> or the workflow file, or manual dispatch</td><td><code>qemu-ios-core</code> artifact with the dylib and firmware. 30-day retention.</td></tr>
-          <tr><td><code>build-ipa.yml</code></td><td>Changes under <code>ePhone/</code>, <code>S5LBox/</code>, <code>project.yml</code> or the workflow, or manual dispatch</td><td><code>ePhone-adhoc-ipa</code> artifact. It generates the iPhone OS engine handler table, then downloads the latest successful core run on the same branch.</td></tr>
+          <tr><td><code>build-ipa.yml</code></td><td>Changes under <code>ePhone/</code>, <code>Engine/</code>, <code>project.yml</code> or the workflow, or manual dispatch</td><td><code>ePhone-adhoc-ipa</code> artifact. It compiles the original engine, then downloads the latest successful core run on the same branch.</td></tr>
           <tr><td><code>pages.yml</code></td><td>Changes under <code>docs/</code> or manual dispatch</td><td>Publishes this site to GitHub Pages.</td></tr>
         </tbody>
       </table>

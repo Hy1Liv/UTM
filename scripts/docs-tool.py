@@ -31,6 +31,8 @@ PAGES = [
     "troubleshooting.html",
     "faq.html",
     "core.html",
+    "engine.html",
+    "images.html",
     "build.html",
     "credits.html",
 ]

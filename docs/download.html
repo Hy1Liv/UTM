@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 1.1.1 build 17. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and the iPhone OS engine inside.">
+  <meta name="description" content="Download ePhone 1.2.0 build 18. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 test engine.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Download ePhone 1.1.1 · ePhone Docs">
-  <meta property="og:description" content="The IPA has the QEMU core, both UEFI firmware files and the iPhone OS engine inside. iOS 15.0 or later.">
+  <meta property="og:title" content="Download ePhone 1.2.0 · ePhone Docs">
+  <meta property="og:description" content="The IPA has the QEMU core, both UEFI firmware files and the original ARMv6 test engine inside. iOS 15.0 or later.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/download.html">
   <meta name="twitter:card" content="summary">
@@ -45,16 +45,18 @@
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
     <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
     <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
     <a href="core.html">QEMU core</a>
     <a href="build.html">Build from source</a>
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.1.1 · build 17<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -66,8 +68,8 @@
     <div class="download-card">
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
-        <h3>ePhone 1.1.1</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 17.</p>
+        <h3>ePhone 1.2.0</h3>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 18.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>11.1 MB</span><span>·</span><span>arm64</span></div>
         <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">be6d8ea3556590aa52996e22a59e344b5ff91c1aed510e6cad141f0b4c5b4621</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
@@ -76,6 +78,7 @@
         <a class="btn ghost small" href="download/SHA256.txt" download>SHA file</a>
       </div>
     </div>
+    <p class="small">The IPA file name, byte count and SHA-256 above are replaced with the build-18 artifact after the CI run. The version labels on this page describe build 18.</p>
 
     <div class="callout warn">
       <strong>This is not a one-tap install from a browser.</strong>
@@ -87,10 +90,11 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>1.1.1</code> (build 17)</td><td>SwiftUI app, minimum iOS 15.0.</td></tr>
-          <tr><td>Changes in build 17</td><td>Linux phone (Phosh) and iPhone 3G firmware</td><td>The Linux preset now loads a ready Debian 12 ARM64 phone image with <strong>Phosh</strong> and its on-screen keyboard. The bundled UEFI firmware loads Debian's EFI-stub kernel; there is no GRUB and no disk boot menu. Defaults are 2 GB of RAM and 8 GB of data. The Linux path is tested in QEMU; the iPhone path is built but not device-tested. The <strong>iPhone</strong> tile now points at the iPhone 3G <code>iPhone1,2</code> 3.1.3 7E18 IPSW (239,139,281 bytes) and verifies its SHA-256. The Linux guest has no network or audio device.</td></tr>
-          <tr><td>Changes in build 16</td><td>iPhone and Windows Phone tiles unlocked</td><td>The <strong>iPhone</strong> tile opens the built-in iPhone OS engine, which is based on the MIT-licensed <a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox</a> project. The engine screens use ePhone names and the MIT notice ships in the bundle. The <strong>Windows Phone</strong> tile creates a 32-bit ARM phone and boots a prepared VHD with the bundled <code>edk2-arm-code.fd</code>. Build 16 accepts only VHD/VHDX, defaults to 4 GB of RAM and replaces the old firmware README. No Windows Phone image ships. Both paths are experimental and not device-tested.</td></tr>
-          <tr><td>iPhone OS engine</td><td>Built in, based on S5LBox</td><td>ARMv6 S5L8900 emulator, MIT. Compiled into the app; no separate IPA.</td></tr>
+          <tr><td>App version</td><td><code>1.2.0</code> (build 18)</td><td>SwiftUI app, minimum iOS 15.0.</td></tr>
+          <tr><td>Changes in build 18</td><td>Original ARMv6 engine and image policy</td><td>The iPhone tile now opens ePhone's own ARMv6 engine. It runs a built-in test program, draws a test image and prints <code>Test ROM OK</code>; it does not boot iPhone OS and does not use Apple firmware. S5LBox is removed from the app. The app also shows an <strong>Image rules</strong> sheet: free images can be hosted, owner images are downloaded from the owner, and Windows needs your own VHD. Linux and Windows Phone still use the QEMU core and the UEFI firmware. The Linux path is unchanged.</td></tr>
+          <tr><td>Changes in build 17</td><td>Linux phone (Phosh) and earlier iPhone path</td><td>The Linux preset loads a ready Debian 12 ARM64 phone image with <strong>Phosh</strong>. The bundled UEFI firmware loads Debian's EFI-stub kernel; there is no GRUB and no disk boot menu. Defaults are 2 GB of RAM and 8 GB of data. The Linux guest has no network or audio device. The iPhone path in build 17 was replaced in build 18 and is not part of this download.</td></tr>
+          <tr><td>Changes in build 16</td><td>Windows Phone tile unlocked</td><td>The <strong>Windows Phone</strong> tile creates a 32-bit ARM phone and boots a prepared VHD with the bundled <code>edk2-arm-code.fd</code>. Build 16 accepts only VHD/VHDX, defaults to 4 GB of RAM and replaces the old firmware README. No Windows Phone image ships. The path is experimental and not device-tested.</td></tr>
+          <tr><td>Original engine</td><td>Built in</td><td>ARMv6 CPU, 64 MB machine, 320 × 480 framebuffer, UART, timer and a test ROM. It does not boot iPhone OS. See <a href="engine.html">engine notes</a>.</td></tr>
           <tr><td>QEMU core</td><td><code>libqemu-system-aarch64.dylib</code></td><td>33,522,448 bytes. UTM QEMU 10.0.12, arm64 iOS, TCG interpreter.</td></tr>
           <tr><td>UEFI firmware</td><td><code>edk2-aarch64-code.fd</code><br><code>edk2-arm-code.fd</code></td><td>67,108,864 bytes each. AArch64 AAVMF firmware and 32-bit ARM AAVMF firmware.</td></tr>
           <tr><td>IPA size</td><td>11,627,524 bytes</td><td>11.1 MB compressed; about 167 MB installed.</td></tr>
@@ -111,12 +115,12 @@
       </li>
       <li>
         <h3>Open ePhone</h3>
-        <p>Trust the developer in Settings if iOS asks. Tap <strong>+</strong> to create a Linux phone, tap the <strong>iPhone</strong> tile to open the iPhone OS engine, or pick a brand and import an image. The <a href="linux.html">Linux guide</a> covers the first QEMU boot.</p>
+        <p>Trust the developer in Settings if iOS asks. Tap <strong>+</strong> to create a Linux phone, tap the <strong>iPhone</strong> tile to open the original test engine, or pick a brand and import an image. The <a href="linux.html">Linux guide</a> covers the first QEMU boot.</p>
       </li>
     </ol>
 
     <h2 id="other-os">How to emulate another system</h2>
-    <p>The IPA is the emulator. The guest system is a separate disk image. Linux and iPhone OS can download their image inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply.</p>
+    <p>The IPA is the emulator. The guest system is a separate disk image. Linux can download its image inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply. The iPhone tile is a test engine, not a guest image. Read the <a href="images.html">image policy</a>.</p>
     <ol class="steps">
       <li>
         <h3>Get one image file</h3>
@@ -149,13 +153,13 @@ be6d8ea3556590aa52996e22a59e344b5ff91c1aed510e6cad141f0b4c5b4621</code></pre>
       <table>
         <thead><tr><th>Field</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>ePhone 1.1.1 (14)</td></tr>
+          <tr><td>App</td><td>ePhone 1.2.0 (18)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
-          <tr><td>IPA build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/48971052928">Actions run 48971052928</a></td></tr>
+          <tr><td>IPA build</td><td>Build 18. The action link is added after the CI run finishes.</td></tr>
           <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/48431002319">Actions run 48431002319</a></td></tr>
         </tbody>
       </table>

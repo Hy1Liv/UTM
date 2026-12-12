@@ -16,15 +16,14 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
     case aarch64
     case arm32
 
-    /// Library and binary base name: `qemu-system-aarch64` or `qemu-system-arm`.
-    /// The shipped aarch64 core also emulates 32-bit ARM with `-M virt` and
-    /// `-cpu cortex-a15`, so both names use the same dylib in this build.
+    /// QEMU library base name for the QEMU-backed guests. The iPhone row uses
+    /// the built-in ePhone engine and never loads a QEMU dylib.
     var qemuBinaryName: String {
         switch self {
         case .aarch64, .arm32:
             return "qemu-system-aarch64"
         case .armQemuIOS:
-            return "qemu-system-arm"
+            return "ePhone ARMv6"
         }
     }
 
@@ -32,7 +31,7 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
     var defaultMachine: String {
         switch self {
         case .armQemuIOS:
-            return "iPhone"
+            return "ePhone"
         case .aarch64, .arm32:
             return "virt"
         }
@@ -54,7 +53,7 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
     var displayName: String {
         switch self {
         case .armQemuIOS:
-            return "ARM (qemu-ios)"
+            return "ARMv6 (ePhone engine)"
         case .aarch64:
             return "ARM64"
         case .arm32:
@@ -123,7 +122,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Platform line shown under the brand name.
     var platformLine: String {
         switch self {
-        case .iphone: return "iPhone OS / Classic iOS"
+        case .iphone: return "Original ARMv6 engine"
         case .android: return "Pixel / LineageOS"
         case .linux: return "Debian · Phosh"
         case .xiaomi: return "HyperOS"
@@ -149,13 +148,13 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
 
     /// True when this build can boot the brand with the shipped QEMU core.
     /// The aarch64 core also runs 32-bit ARM guests, so Windows Phone is
-    /// available. iPhone OS uses its own engine and is handled by the tile.
+    /// available. The iPhone tile uses the original engine and never QEMU.
     var hasShippedCore: Bool {
         architecture != .armQemuIOS
     }
 
-    /// True for the iPhone tile, which opens the built-in iPhone OS engine
-    /// instead of creating a QEMU phone.
+    /// True for the iPhone tile, which opens the built-in ePhone ARMv6 engine
+    /// instead of creating a QEMU phone. The engine does not boot iPhone OS yet.
     var opensIPhoneEngine: Bool {
         self == .iphone
     }
@@ -166,7 +165,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .aarch64:
             return nil
         case .armQemuIOS:
-            return "Tap the iPhone tile or the iPhone OS 3.1.3 card. It runs Apple's firmware in the engine inside this app."
+            return "Tap the iPhone tile to open the original engine. It runs a test program; iPhone OS is not supported yet."
         case .arm32:
             return nil
         }
@@ -183,7 +182,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
 
     var defaultPresetName: String {
         switch self {
-        case .iphone: return "iPhone 3G (iPhone OS 3.1.3)"
+        case .iphone: return "ePhone Engine (original)"
         case .android: return "Pixel / LineageOS 21 ARM64"
         case .linux: return "ePhone Linux Phone (Phosh)"
         case .xiaomi: return "Xiaomi HyperOS 2/3 ARM64 GSI"
@@ -262,7 +261,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Default guest RAM in megabytes.
     var defaultRAMMB: Int {
         switch self {
-        case .iphone: return 512
+        case .iphone: return 64
         case .linux: return 2048
         case .windowsPhone: return 4096
         case .android, .xiaomi, .samsung, .huawei, .amazon: return 4096
@@ -418,6 +417,47 @@ enum FirmwareArchiveType: String, Codable, CaseIterable {
     }
 }
 
+/// How ePhone may lawfully provide an image.
+///
+/// `freeHosted` means the project can host the file itself because the image
+/// and every part needed to run it are free software. `ownerDownload` means
+/// the file comes from the vendor's own server or page and ePhone must not
+/// mirror it. `userImport` means the user must supply a file they are licensed
+/// to use; the app only reads the local copy.
+enum FirmwareAvailability: String, Codable, CaseIterable, Hashable {
+    case freeHosted
+    case ownerDownload
+    case userImport
+
+    var displayName: String {
+        switch self {
+        case .freeHosted: return "Free image"
+        case .ownerDownload: return "Owner download"
+        case .userImport: return "Bring your own"
+        }
+    }
+
+    /// Short label that fits in a preset row.
+    var shortLabel: String {
+        switch self {
+        case .freeHosted: return "FREE"
+        case .ownerDownload: return "OWNER"
+        case .userImport: return "YOUR FILE"
+        }
+    }
+
+    var defaultNote: String {
+        switch self {
+        case .freeHosted:
+            return "Hosted by ePhone under a free licence."
+        case .ownerDownload:
+            return "Downloaded from the owner's server or linked page. Not mirrored by ePhone."
+        case .userImport:
+            return "Supplied by you. The file stays on this device; ePhone does not redistribute it."
+        }
+    }
+}
+
 /// One downloadable firmware / GSI / IPSW / VHD entry.
 struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     var id: String
@@ -431,6 +471,15 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     /// Optional SHA-256 of the downloaded archive. The provisioner checks it
     /// before extraction when it is present.
     var sha256: String? = nil
+    /// How the app may provide this image. The default is conservative.
+    var availability: FirmwareAvailability = .ownerDownload
+    /// A one-line reason shown next to the image in the rules sheet.
+    var availabilityNote: String? = nil
+
+    /// Note to show, falling back to the policy for this class.
+    var resolvedAvailabilityNote: String {
+        availabilityNote ?? availability.defaultNote
+    }
 
     /// True when the URL looks like a file the downloader can stream.
     /// Source pages are shown as "Source page" and need a local file or a
@@ -456,27 +505,11 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     }
 }
 
-/// Built-in catalogue. Every brand has at least one entry so the one-click
-/// flow is available; entries flag source pages so the UI can ask for a direct
-/// file when the vendor does not expose one.
+/// Built-in catalogue for normal create paths. The iPhone tile uses the
+/// original engine and does not offer an Apple image as a guest. Entries flag
+/// source pages so the UI can ask for a direct file when the vendor does not
+/// expose one.
 enum FirmwareCatalog {
-    static let iphoneOS313 = FirmwareCatalogItem(
-        id: "iphone-3g-3.1.3",
-        brand: .iphone,
-        title: "iPhone 3G (iPhone OS 3.1.3)",
-        version: "3.1.3 (7E18)",
-        downloadURL: "https://secure-appldnld.apple.com/iPhone/061-7468.20100202.pbnrt/iPhone1,2_3.1.3_7E18_Restore.ipsw",
-        archiveType: .zip,
-        sizeMB: 228,
-        qemuArgs: [
-            "-M", "iPhone",
-            "-cpu", "arm1176",
-            "-device", "virtio-tablet",
-            "-device", "virtio-keyboard",
-            "-append", "console=ttyAMA0"
-        ]
-    )
-
     static let linuxPhone = FirmwareCatalogItem(
         id: "linux-phone-phosh-arm64",
         brand: .linux,
@@ -486,7 +519,9 @@ enum FirmwareCatalog {
         archiveType: .zip,
         sizeMB: 606,
         qemuArgs: [],
-        sha256: "a2ee2569dc5e9e816210275f8700ef040afabaeeae828628a97eeae39dfed616"
+        sha256: "a2ee2569dc5e9e816210275f8700ef040afabaeeae828628a97eeae39dfed616",
+        availability: .freeHosted,
+        availabilityNote: "Built here from Debian 12 and Phosh. The project hosts this ZIP."
     )
 
     static let linuxDebian = FirmwareCatalogItem(
@@ -497,7 +532,9 @@ enum FirmwareCatalog {
         downloadURL: "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2",
         archiveType: .raw,
         sizeMB: 350,
-        qemuArgs: []
+        qemuArgs: [],
+        availability: .freeHosted,
+        availabilityNote: "Debian's own ARM64 cloud image. Free software, downloaded from Debian."
     )
 
     static let androidGSI = FirmwareCatalogItem(
@@ -512,7 +549,9 @@ enum FirmwareCatalog {
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
-        ]
+        ],
+        availability: .ownerDownload,
+        availabilityNote: "Google's AOSP GSI build. Downloaded from Google; no mirror."
     )
 
     static let xiaomiHyperOS = FirmwareCatalogItem(
@@ -527,7 +566,9 @@ enum FirmwareCatalog {
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
-        ]
+        ],
+        availability: .ownerDownload,
+        availabilityNote: "A vendor source page. Sign in at the owner and follow its terms."
     )
 
     static let samsungOneUI = FirmwareCatalogItem(
@@ -542,7 +583,9 @@ enum FirmwareCatalog {
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
-        ]
+        ],
+        availability: .ownerDownload,
+        availabilityNote: "A Samsung firmware source page. ePhone does not host the file."
     )
 
     static let huaweiOpenHarmony = FirmwareCatalogItem(
@@ -557,7 +600,9 @@ enum FirmwareCatalog {
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 root=/dev/vda rw"
-        ]
+        ],
+        availability: .ownerDownload,
+        availabilityNote: "Huawei's OpenHarmony repository. Downloaded from the owner."
     )
 
     static let amazonFireOS = FirmwareCatalogItem(
@@ -572,7 +617,9 @@ enum FirmwareCatalog {
             "-device", "virtio-tablet",
             "-device", "virtio-keyboard",
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
-        ]
+        ],
+        availability: .ownerDownload,
+        availabilityNote: "An Amazon developer page. The app does not mirror Fire OS."
     )
 
     static let windowsPhoneVHD = FirmwareCatalogItem(
@@ -583,12 +630,14 @@ enum FirmwareCatalog {
         downloadURL: "https://betawiki.net/wiki/Windows_10_build_15035",
         archiveType: .raw,
         sizeMB: 3200,
-        qemuArgs: []
+        qemuArgs: [],
+        availability: .userImport,
+        availabilityNote: "A licensed Windows ARM32 VHD must come from you. The app never uploads it."
     )
 
-    /// All built-in entries.
+    /// Entries offered as normal create paths. The iPhone tile opens the
+    /// original engine and does not offer an Apple image as a guest.
     static let defaultItems: [FirmwareCatalogItem] = [
-        iphoneOS313,
         androidGSI,
         linuxPhone,
         linuxDebian,
@@ -598,6 +647,10 @@ enum FirmwareCatalog {
         amazonFireOS,
         windowsPhoneVHD
     ]
+
+    /// Every catalogue entry. Kept separate from the create list so a policy
+    /// view can show the full set without enabling a boot path.
+    static let allItems: [FirmwareCatalogItem] = defaultItems
 
     /// Entries for one brand.
     static func items(for brand: PhoneBrand) -> [FirmwareCatalogItem] {
