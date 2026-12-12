@@ -82,7 +82,7 @@
     <ol class="steps">
       <li>
         <h3>Download the IPA</h3>
-        <p>Get <a href="download/ePhone-1.1.1-adhoc.ipa" download>ePhone-1.1.1-adhoc.ipa</a>. The page also lists the SHA-256. The file is about 11.1 MB.</p>
+        <p>Get <a href="download/ePhone-1.2.0-adhoc.ipa" download>ePhone-1.2.0-adhoc.ipa</a>. The page also lists the SHA-256. The file is about 10.0 MB.</p>
       </li>
       <li>
         <h3>Sign and install</h3>
@@ -123,7 +123,7 @@
     <h2 id="check">Check that the core is real</h2>
     <p>Open the phone's <strong>Core Setup</strong> or the app log. A working build shows the library loaded and the engine started. If Boot stops with a core-load error, open Emulator Core and read the detail. The IPA from the <a href="download.html">download page</a> has the core inside, so this is usually a signing problem, not a missing file.</p>
     <pre><code><span class="c"># from a Mac, check the IPA itself</span>
-unzip -l ePhone-1.1.1-adhoc.ipa | grep -E 'libqemu|edk2'</code></pre>
+unzip -l ePhone-1.2.0-adhoc.ipa | grep -E 'libqemu|edk2'</code></pre>
 
     <h2 id="next">Next</h2>
     <p>Learn what the Linux guest can and cannot do, then read how the engine is built.</p>

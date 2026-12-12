@@ -174,7 +174,7 @@ libqemu-system-aarch64.dylib</code></pre>
 
     <h2 id="verify">Verify the library</h2>
     <p>From a Mac, after downloading the IPA:</p>
-    <pre><code>unzip -q ePhone-1.1.1-adhoc.ipa -d ephone-ipa
+    <pre><code>unzip -q ePhone-1.2.0-adhoc.ipa -d ephone-ipa
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib
 nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib \
   | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|touch|key|is_interpreter)$'</code></pre>
