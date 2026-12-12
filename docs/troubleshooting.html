@@ -136,7 +136,7 @@
     </div>
 
     <h2 id="login">Linux does not reach Phosh</h2>
-    <p>The Phosh image logs in the <code>ephone</code> user automatically. A text login prompt means you picked the older <strong>Debian 12 ARM64 (server)</strong> preset, not <strong>ePhone Linux Phone (Phosh)</strong>. Create a new phone with the Phosh preset. If the screen stays black, read <code>serial.log</code> for a GDM or Phosh error. Do not reinstall the IPA for a slow first boot.</p>
+    <p>The Phosh image logs in the <code>ephone</code> user automatically. A text login prompt can appear on the serial console while GDM starts, especially on the first boot. Wait several minutes. A prompt that never changes means you picked the older <strong>Debian 12 ARM64 (server)</strong> preset, not <strong>ePhone Linux Phone (Phosh)</strong>. If the screen stays black after that, read <code>serial.log</code> for a GDM or Phosh error. Do not reinstall the IPA for a slow first boot.</p>
 
     <h2 id="download">The Linux phone download fails</h2>
     <ul>
