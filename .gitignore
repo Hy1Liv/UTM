@@ -21,3 +21,6 @@ DerivedData/
 # Swift package cache
 .swiftpm/
 .build/
+
+# Generated S5LBox AArch64 handler table (18 MB, rebuilt in CI)
+S5LBox/Generated/

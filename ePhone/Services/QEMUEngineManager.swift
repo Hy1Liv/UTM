@@ -258,9 +258,16 @@ final class QEMUEngineManager: ObservableObject {
         var arguments: [String] = []
 
         arguments += ["-name", "ePhone-\(instance.name)"]
-        arguments += ["-M", manifest.machine]
-        arguments += ["-cpu", manifest.cpu]
-        arguments += ["-m", "\(instance.ramMB)"]
+        // Old manifests may predate the Windows Phone machine fix. Force the
+        // working machine and CPU for this path instead of trusting them.
+        let machine = instance.brand == .windowsPhone ? "virt,highmem=false" : manifest.machine
+        let cpu = instance.brand == .windowsPhone ? "cortex-a15" : manifest.cpu
+        arguments += ["-M", machine]
+        arguments += ["-cpu", cpu]
+        // A 32-bit Windows guest cannot use more than 4 GB. Highmem is off for
+        // the Windows path, so a larger value would also break PCI placement.
+        let guestRAM = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
+        arguments += ["-m", "\(guestRAM)"]
         let cpuCount = instance.brand == .linux ? 2 : (instance.brand == .windowsPhone ? 2 : (instance.brand.architecture == .aarch64 ? 4 : 1))
         arguments += ["-smp", "\(cpuCount)"]
         // The interpreter core has no JIT backend, so multi-threaded TCG is not

@@ -122,7 +122,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Platform line shown under the brand name.
     var platformLine: String {
         switch self {
-        case .iphone: return "Original ARMv6 + Thumb engine"
+        case .iphone: return "iPhone OS 3.1.3 · S5LBox"
         case .android: return "Pixel / LineageOS"
         case .linux: return "Debian · Phosh"
         case .xiaomi: return "HyperOS"
@@ -153,9 +153,9 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         architecture != .armQemuIOS
     }
 
-    /// True for the iPhone tile, which opens the built-in ePhone ARMv6 + Thumb
-    /// engine instead of creating a QEMU phone. It runs a platform test and
-    /// does not boot iPhone OS yet.
+    /// True for the iPhone tile, which opens the bundled S5LBox iPhone 3G
+    /// engine. S5LBox boots iPhone OS 3.1.3 after the user downloads or imports
+    /// the matching iPhone 3G firmware. The MIT notice is kept in S5LBox/.
     var opensIPhoneEngine: Bool {
         self == .iphone
     }
@@ -166,7 +166,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .aarch64:
             return nil
         case .armQemuIOS:
-            return "Tap the iPhone tile to open the original engine. It runs an S5L8900 platform test; iPhone OS is not supported yet."
+            return "Tap the iPhone tile to open the iPhone OS 3.1.3 engine. Download or import the iPhone 3G firmware in the next screen."
         case .arm32:
             return nil
         }

@@ -421,28 +421,54 @@ struct FirmwareInstaller {
             try FileManager.default.copyItem(at: payload, to: osDisk)
             try? FileManager.default.removeItem(at: payload)
         }
+        // QEMU must open the Windows disk read-write. A file imported from
+        // Files can keep a read-only mode, so make the copied disk writable.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: osDisk.path)
         log("Attached the Windows Phone disk as \(osDiskName).")
 
-        // Always prefer the bundled 32-bit ARM firmware. An .fd inside the
-        // imported archive could be AArch64, x86 or the wrong board, and the
-        // app cannot tell them apart before QEMU starts.
+        // Windows 10 ARM32 build 15035 needs a 32-bit ARM UEFI firmware. A
+        // prepared VHD archive may include the Linaro 15.10/15.12 firmware that
+        // this build was tested with. Prefer that file when it has a known
+        // name; otherwise fall back to the AAVMF32 firmware in the app bundle.
+        let firmwareDestination = directory.appendingPathComponent("uefi-arm32.fd")
+        let firmwareNames = ["QEMU_EFI.fd", "QEMU_EFI_1512.fd", "QEMU_EFI_1510.fd", "QEMU_EFI-arm32.fd"]
+        let suppliedFirmware = firmwareNames.lazy.compactMap { name in
+            files.first { $0.lastPathComponent.caseInsensitiveCompare(name) == .orderedSame }
+        }.first
+
         var biosName: String?
-        if let firmware = Bundle.main.url(forResource: "edk2-arm-code", withExtension: "fd") {
-            let destination = directory.appendingPathComponent("edk2-arm-code.fd")
-            if !FileManager.default.fileExists(atPath: destination.path) {
-                try? FileManager.default.copyItem(at: firmware, to: destination)
+        if let suppliedFirmware = suppliedFirmware {
+            let values = try? suppliedFirmware.resourceValues(forKeys: [.fileSizeKey])
+            let size = values?.fileSize ?? 0
+            if size >= 64 * 1024 {
+                try? FileManager.default.removeItem(at: firmwareDestination)
+                try FileManager.default.copyItem(at: suppliedFirmware, to: firmwareDestination)
+                biosName = firmwareDestination.lastPathComponent
+                log("Attached the 32-bit ARM firmware from the imported archive.")
+            } else {
+                log("Ignored a small or unreadable QEMU_EFI.fd in the archive.")
             }
-            if FileManager.default.fileExists(atPath: destination.path) {
-                biosName = "edk2-arm-code.fd"
+        }
+
+        if biosName == nil,
+           let firmware = Bundle.main.url(forResource: "edk2-arm-code", withExtension: "fd") {
+            try? FileManager.default.removeItem(at: firmwareDestination)
+            try? FileManager.default.copyItem(at: firmware, to: firmwareDestination)
+            if FileManager.default.fileExists(atPath: firmwareDestination.path) {
+                biosName = firmwareDestination.lastPathComponent
                 log("Attached the bundled 32-bit ARM UEFI firmware.")
             }
         }
 
-        var notes: [String] = []
-        if biosName == nil {
-            notes.append("No ARM32 UEFI firmware was found. Reinstall the full IPA to restore it.")
+        guard let biosName = biosName else {
+            throw InstallerError.noPayloadFound("No 32-bit ARM UEFI firmware was found. Reinstall the full IPA, or include QEMU_EFI.fd from the VHD recipe in the ZIP.")
         }
+
+        var notes: [String] = []
         notes.append("Windows Phone needs a bootable 32-bit Windows VHD. ePhone ships the firmware, not the Windows image.")
+        if suppliedFirmware == nil {
+            notes.append("The bundled AAVMF32 firmware is a fallback. If Windows stops with 0xC0000017, rebuild the ZIP with the Linaro 15.10/15.12 QEMU_EFI.fd from the BetaArchive recipe.")
+        }
         notes.append("No Lumia Windows Phone image has been verified with this engine.")
 
         return DeviceManifest(primaryDisk: osDiskName,

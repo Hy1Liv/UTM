@@ -27,6 +27,7 @@ struct CreatePhoneSheetView: View {
     @State private var didPrepare = false
     @State private var scheduledDismiss = false
     @State private var showEngine = false
+    @State private var showS5LBox = false
 
     init(store: LibraryStore) {
         _store = ObservedObject(wrappedValue: store)
@@ -77,6 +78,10 @@ struct CreatePhoneSheetView: View {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .preferredColorScheme(.dark)
+        .fullScreenCover(isPresented: $showS5LBox) {
+            S5LBoxView()
+                .ignoresSafeArea()
+        }
         .fullScreenCover(isPresented: $showEngine) {
             OriginalEngineView()
                 .ignoresSafeArea()
@@ -133,6 +138,43 @@ struct CreatePhoneSheetView: View {
                     brandTile(brand: brand)
                 }
             }
+            Button(action: { showS5LBox = true }) {
+                HStack(spacing: 10) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.orange.opacity(0.15))
+                            .frame(width: 30, height: 30)
+                        Image(systemName: "iphone.homebutton")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(.orange)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("iPhone OS 3.1.3 · S5LBox")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(.white.opacity(0.9))
+                        Text("Boot the iPhone 3G engine. Download or import the firmware in the next screen.")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.white.opacity(0.45))
+                            .lineLimit(3)
+                    }
+                    Spacer(minLength: 6)
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(.orange.opacity(0.8))
+                }
+                .padding(.horizontal, 11)
+                .padding(.vertical, 9)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.orange.opacity(0.10))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(Color.orange.opacity(0.28), lineWidth: 0.7)
+                        )
+                )
+            }
+            .buttonStyle(PlainButtonStyle())
+
             Button(action: { showEngine = true }) {
                 HStack(spacing: 10) {
                     ZStack {
@@ -147,7 +189,7 @@ struct CreatePhoneSheetView: View {
                         Text("ePhone Engine (original)")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(.white.opacity(0.9))
-                        Text("ARMv6 + Thumb core. Runs an S5L8900 platform test. iPhone OS is not supported yet.")
+                        Text("ARMv6 + Thumb core. Runs an S5L8900 platform test. This card is not the iPhone OS boot path.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.45))
                             .lineLimit(3)
@@ -215,7 +257,7 @@ struct CreatePhoneSheetView: View {
         return Button(action: {
             guard !provisioner.isBusy, isAvailable else { return }
             if brand.opensIPhoneEngine {
-                showEngine = true
+                showS5LBox = true
             } else {
                 selectedBrand = brand
             }
@@ -234,7 +276,7 @@ struct CreatePhoneSheetView: View {
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .lineLimit(1)
-                    Text(brand.opensIPhoneEngine ? "Open the original engine" : (isAvailable ? brand.platformLine : "Core not in this build"))
+                    Text(brand.opensIPhoneEngine ? "Open iPhone OS 3.1.3" : (isAvailable ? brand.platformLine : "Core not in this build"))
                         .font(.system(size: 8, weight: .medium, design: .rounded))
                         .foregroundColor(isAvailable ? .white.opacity(0.4) : .orange.opacity(0.85))
                         .lineLimit(1)
@@ -396,7 +438,7 @@ struct CreatePhoneSheetView: View {
                 sliderRow(title: "Guest RAM",
                           value: ramMB >= 1024 ? String(format: "%.0f GB", Double(ramMB) / 1024.0) : "\(ramMB) MB",
                           binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                          range: 256...8192,
+                          range: selectedBrand == .windowsPhone ? 1024.0...4096.0 : 256.0...8192.0,
                           step: 256)
                 sliderRow(title: "Data disk",
                           value: "\(storageGB) GB",
