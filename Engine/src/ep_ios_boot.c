@@ -33,6 +33,25 @@
 #define EP_IOS_KERNEL_VA_BASE_3X 0xC0000000u
 #define EP_IOS_KERNEL_VA_BASE_4X 0x80000000u
 
+/* Low RAM holds the handoff data; the kernel text starts at 0x08008000. */
+#define EP_IOS_BOOT_ARGS_ADDR 0x08001000u
+#define EP_IOS_BOOT_ARGS_SIZE 304u
+#define EP_IOS_DEVICE_TREE_ADDR 0x08002000u
+#define EP_IOS_DEVICE_TREE_MAX 0x6000u
+
+#define EP_FAT_MAGIC 0xCAFEBABEu
+#define EP_FAT_MAGIC_SWAPPED 0xBEBAFECAu
+#define EP_CPU_TYPE_ARM 12u
+
+#define EP_FDT_MAGIC 0xD00DFEEDu
+#define EP_FDT_BEGIN_NODE 0x1u
+#define EP_FDT_END_NODE 0x2u
+#define EP_FDT_PROP 0x3u
+#define EP_FDT_END 0x9u
+#define EP_FDT_HEADER_SIZE 0x28u
+#define EP_FDT_RSVMAP_SIZE 0x10u
+#define EP_FDT_STRUCT_OFFSET (EP_FDT_HEADER_SIZE + EP_FDT_RSVMAP_SIZE)
+
 static uint32_t read_be32(const uint8_t *p)
 {
     return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
@@ -43,6 +62,232 @@ static uint32_t read_le32(const uint8_t *p)
 {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
            ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static void write_be32(uint8_t *p, uint32_t value)
+{
+    p[0] = (uint8_t)(value >> 24);
+    p[1] = (uint8_t)(value >> 16);
+    p[2] = (uint8_t)(value >> 8);
+    p[3] = (uint8_t)value;
+}
+
+static void write_le32(uint8_t *p, uint32_t value)
+{
+    p[0] = (uint8_t)value;
+    p[1] = (uint8_t)(value >> 8);
+    p[2] = (uint8_t)(value >> 16);
+    p[3] = (uint8_t)(value >> 24);
+}
+
+static void write_le16(uint8_t *p, uint16_t value)
+{
+    p[0] = (uint8_t)value;
+    p[1] = (uint8_t)(value >> 8);
+}
+
+/* Selects the ARM slice of a fat Mach-O. A thin image passes through. */
+static EPIosBootError select_arm_slice(const uint8_t *bytes,
+                                       size_t length,
+                                       const uint8_t **image,
+                                       size_t *image_length,
+                                       char *error,
+                                       size_t error_len)
+{
+    *image = bytes;
+    *image_length = length;
+    if (length < 8u) return EP_IOS_OK;
+
+    uint32_t magic = read_be32(bytes);
+    int swapped = 0;
+    if (magic == EP_FAT_MAGIC_SWAPPED) {
+        swapped = 1;
+    } else if (magic != EP_FAT_MAGIC) {
+        return EP_IOS_OK;
+    }
+
+    uint32_t count = swapped ? read_le32(bytes + 4) : read_be32(bytes + 4);
+    if (count == 0u || count > 32u || 8u + (size_t)count * 20u > length) {
+        set_error(error, error_len, "the fat Mach-O header is damaged");
+        return EP_IOS_ERR_FAT_HEADER;
+    }
+
+    uint32_t index;
+    for (index = 0; index < count; index++) {
+        const uint8_t *arch = bytes + 8u + (size_t)index * 20u;
+        uint32_t cpu = swapped ? read_le32(arch) : read_be32(arch);
+        uint32_t offset = swapped ? read_le32(arch + 8) : read_be32(arch + 8);
+        uint32_t size = swapped ? read_le32(arch + 12) : read_be32(arch + 12);
+        if (cpu != EP_CPU_TYPE_ARM) continue;
+        if ((size_t)offset > length || (size_t)size > length - (size_t)offset || size == 0u) {
+            set_error(error, error_len, "the ARM slice is outside the file");
+            return EP_IOS_ERR_FAT_RANGE;
+        }
+        *image = bytes + offset;
+        *image_length = size;
+        return EP_IOS_OK;
+    }
+
+    set_error(error, error_len, "the fat Mach-O has no ARM slice");
+    return EP_IOS_ERR_FAT_NO_ARM;
+}
+
+/* Minimal flattened device tree builder. */
+typedef struct EPFdtBuilder {
+    uint8_t *base;
+    size_t cap;
+    size_t length;
+    char strings[512];
+    size_t strings_length;
+} EPFdtBuilder;
+
+static void fdt_append(EPFdtBuilder *fdt, const void *data, size_t length)
+{
+    if (fdt->length + length > fdt->cap) return;
+    memcpy(fdt->base + fdt->length, data, length);
+    fdt->length += length;
+}
+
+static void fdt_align(EPFdtBuilder *fdt)
+{
+    static const uint8_t zeros[4] = {0, 0, 0, 0};
+    size_t aligned = (fdt->length + 3u) & ~(size_t)3u;
+    if (aligned > fdt->length) fdt_append(fdt, zeros, aligned - fdt->length);
+}
+
+static uint32_t fdt_string(EPFdtBuilder *fdt, const char *name)
+{
+    size_t offset = 0;
+    size_t name_length = strlen(name) + 1u;
+    while (offset < fdt->strings_length) {
+        if (strcmp(fdt->strings + offset, name) == 0) return (uint32_t)offset;
+        offset += strlen(fdt->strings + offset) + 1u;
+    }
+    if (fdt->strings_length + name_length > sizeof(fdt->strings)) return 0;
+    memcpy(fdt->strings + fdt->strings_length, name, name_length);
+    uint32_t result = (uint32_t)fdt->strings_length;
+    fdt->strings_length += name_length;
+    return result;
+}
+
+static void fdt_begin_node(EPFdtBuilder *fdt, const char *name)
+{
+    uint32_t token = EP_FDT_BEGIN_NODE;
+    uint8_t be[4];
+    write_be32(be, token);
+    fdt_append(fdt, be, 4);
+    fdt_append(fdt, name, strlen(name) + 1u);
+    fdt_align(fdt);
+}
+
+static void fdt_end_node(EPFdtBuilder *fdt)
+{
+    uint8_t be[4];
+    write_be32(be, EP_FDT_END_NODE);
+    fdt_append(fdt, be, 4);
+}
+
+static void fdt_prop(EPFdtBuilder *fdt, const char *name, const void *data, size_t length)
+{
+    uint8_t header[12];
+    write_be32(header + 0, EP_FDT_PROP);
+    write_be32(header + 4, (uint32_t)length);
+    write_be32(header + 8, fdt_string(fdt, name));
+    fdt_append(fdt, header, 12);
+    fdt_append(fdt, data, length);
+    fdt_align(fdt);
+}
+
+static void fdt_prop_cells(EPFdtBuilder *fdt, const char *name, const uint32_t *cells, size_t count)
+{
+    uint8_t buffer[32];
+    size_t i;
+    if (count > sizeof(buffer) / 4u) count = sizeof(buffer) / 4u;
+    for (i = 0; i < count; i++) write_be32(buffer + i * 4u, cells[i]);
+    fdt_prop(fdt, name, buffer, count * 4u);
+}
+
+/* Builds a small tree: model, memory, chosen and one CPU. Returns its size. */
+static size_t build_device_tree(uint8_t *buffer, size_t capacity, uint32_t mem_base, uint32_t mem_size)
+{
+    EPFdtBuilder fdt;
+    memset(&fdt, 0, sizeof(fdt));
+    memset(buffer, 0, capacity);
+    fdt.base = buffer + EP_FDT_STRUCT_OFFSET;
+    fdt.cap = capacity - EP_FDT_STRUCT_OFFSET;
+
+    fdt_begin_node(&fdt, "");
+    fdt_prop(&fdt, "model", "iPhone 3G", 10);
+    fdt_prop(&fdt, "compatible", "Apple,S5L8900\0iPhone1,2", 23);
+    fdt_prop_cells(&fdt, "#address-cells", (const uint32_t[]){1u}, 1);
+    fdt_prop_cells(&fdt, "#size-cells", (const uint32_t[]){1u}, 1);
+
+    fdt_begin_node(&fdt, "chosen");
+    fdt_prop(&fdt, "boot-args", "-v debug=0x8", 12);
+    fdt_end_node(&fdt);
+
+    fdt_begin_node(&fdt, "memory");
+    fdt_prop(&fdt, "device_type", "memory", 7);
+    fdt_prop_cells(&fdt, "reg", (const uint32_t[]){mem_base, mem_size}, 2);
+    fdt_end_node(&fdt);
+
+    fdt_begin_node(&fdt, "cpus");
+    fdt_prop_cells(&fdt, "#address-cells", (const uint32_t[]){1u}, 1);
+    fdt_prop_cells(&fdt, "#size-cells", (const uint32_t[]){0u}, 1);
+    fdt_begin_node(&fdt, "cpu@0");
+    fdt_prop(&fdt, "device_type", "cpu", 4);
+    fdt_prop_cells(&fdt, "reg", (const uint32_t[]){0u}, 1);
+    fdt_prop_cells(&fdt, "clock-frequency", (const uint32_t[]){412000000u}, 1);
+    fdt_prop_cells(&fdt, "timebase-frequency", (const uint32_t[]){24000000u}, 1);
+    fdt_prop(&fdt, "compatible", "ARM,1176JZF-S", 14);
+    fdt_end_node(&fdt);
+    fdt_end_node(&fdt);
+
+    fdt_end_node(&fdt);
+    {
+        static const uint8_t end_token[4] = {0x00, 0x00, 0x00, (uint8_t)EP_FDT_END};
+        fdt_append(&fdt, end_token, 4);
+    }
+    fdt_align(&fdt);
+
+    size_t strings_offset = EP_FDT_STRUCT_OFFSET + fdt.length;
+    if (strings_offset + fdt.strings_length > capacity) return 0;
+    memcpy(buffer + strings_offset, fdt.strings, fdt.strings_length);
+
+    write_be32(buffer + 0, EP_FDT_MAGIC);
+    write_be32(buffer + 4, (uint32_t)(strings_offset + fdt.strings_length));
+    write_be32(buffer + 8, EP_FDT_STRUCT_OFFSET);
+    write_be32(buffer + 12, (uint32_t)strings_offset);
+    write_be32(buffer + 16, EP_FDT_HEADER_SIZE);
+    write_be32(buffer + 20, 17u);
+    write_be32(buffer + 24, 16u);
+    write_be32(buffer + 28, 0u);
+    write_be32(buffer + 32, (uint32_t)fdt.strings_length);
+    write_be32(buffer + 36, (uint32_t)fdt.length);
+    return strings_offset + fdt.strings_length;
+}
+
+/* Writes the XNU boot_args structure in ARM layout. */
+static void build_boot_args(uint8_t *buffer,
+                            uint32_t mem_base,
+                            uint32_t mem_size,
+                            uint32_t top_of_kernel,
+                            uint32_t device_tree,
+                            uint32_t device_tree_size)
+{
+    memset(buffer, 0, EP_IOS_BOOT_ARGS_SIZE);
+    write_le16(buffer + 0, 1u);  /* Revision */
+    write_le16(buffer + 2, 2u);  /* Version */
+    write_le32(buffer + 4, EP_IOS_KERNEL_VA_BASE_3X);
+    write_le32(buffer + 8, mem_base);
+    write_le32(buffer + 12, mem_size);
+    write_le32(buffer + 16, top_of_kernel);
+    write_le32(buffer + 20, 0u);  /* machineType */
+    write_le32(buffer + 24, device_tree);
+    write_le32(buffer + 28, device_tree_size);
+    snprintf((char *)buffer + 32, 256, "-v debug=0x8");
+    write_le32(buffer + 288, 0u);  /* bootFlags */
+    write_le32(buffer + 292, mem_size);
 }
 
 static void set_error(char *error, size_t error_len, const char *text)
@@ -291,6 +536,17 @@ EPIosBootError ep_ios_boot_load_kernel(EPBus *bus,
     size_t image_length = decompressed != NULL ? image_size : payload_size;
     report->image_size = (uint32_t)image_length;
 
+    const uint8_t *slice = image;
+    size_t slice_length = image_length;
+    result = select_arm_slice(image, image_length, &slice, &slice_length, error, sizeof(error));
+    if (result != EP_IOS_OK) {
+        set_error(report->error, sizeof(report->error), error);
+        free(decompressed);
+        return result;
+    }
+    image = slice;
+    image_length = slice_length;
+
     if (image_length < EP_MACHO_HEADER_SIZE) {
         free(decompressed);
         set_error(report->error, sizeof(report->error), "the kernel image is too small");
@@ -415,9 +671,25 @@ EPIosBootError ep_ios_boot_load_kernel(EPBus *bus,
         }
     }
 
+    uint8_t *tree = bus->ram + (EP_IOS_DEVICE_TREE_ADDR - EP_RAM_BASE);
+    size_t tree_size = build_device_tree(tree, EP_IOS_DEVICE_TREE_MAX, EP_RAM_BASE, EP_RAM_SIZE);
+    if (tree_size == 0u ||
+        load_base < EP_IOS_DEVICE_TREE_ADDR + (uint32_t)tree_size) {
+        set_error(report->error, sizeof(report->error),
+                  "the handoff data would overlap the kernel");
+        return EP_IOS_ERR_BOOT_ARGS_RANGE;
+    }
+
+    uint8_t *args = bus->ram + (EP_IOS_BOOT_ARGS_ADDR - EP_RAM_BASE);
+    build_boot_args(args, EP_RAM_BASE, EP_RAM_SIZE, load_end,
+                    EP_IOS_DEVICE_TREE_ADDR, (uint32_t)tree_size);
+
     report->entry = physical_entry;
     report->stack = physical_stack;
     report->load_base = load_base;
     report->load_end = load_end;
+    report->boot_args = EP_IOS_BOOT_ARGS_ADDR;
+    report->device_tree = EP_IOS_DEVICE_TREE_ADDR;
+    report->device_tree_size = (uint32_t)tree_size;
     return EP_IOS_OK;
 }

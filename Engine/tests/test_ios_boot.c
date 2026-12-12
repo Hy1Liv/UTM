@@ -160,6 +160,58 @@ static size_t lzss_literal(uint8_t *out, const uint8_t *payload, size_t size, in
     return total;
 }
 
+/* Wraps a thin Mach-O in a fat container with one slice of the given CPU type. */
+static size_t wrap_fat(uint8_t *out, const uint8_t *macho, size_t size, uint32_t cpu)
+{
+    memset(out, 0, 0x2000);
+    put_be32(out + 0, 0xCAFEBABEu);
+    put_be32(out + 4, 1u);
+    put_be32(out + 8, cpu);
+    put_be32(out + 12, 0u);
+    put_be32(out + 16, 0x1000u);
+    put_be32(out + 20, (uint32_t)size);
+    put_be32(out + 24, 12u);
+    memcpy(out + 0x1000, macho, size);
+    return 0x1000u + size;
+}
+
+static uint32_t read_le32(const uint8_t *p)
+{
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
+           ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static uint32_t read_be32(const uint8_t *p)
+{
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+           ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+}
+
+static int tree_contains(const uint8_t *tree, size_t total, const char *needle)
+{
+    size_t needle_length = strlen(needle) + 1u;
+    size_t i;
+    if (needle_length == 0u || needle_length > total) return 0;
+    for (i = 0; i + needle_length <= total; i++) {
+        if (memcmp(tree + i, needle, needle_length) == 0) return 1;
+    }
+    return 0;
+}
+
+static int fdt_has_string(const uint8_t *tree, size_t total, const char *needle)
+{
+    if (total < 40u) return 0;
+    uint32_t offset = read_be32(tree + 12);
+    uint32_t length = read_be32(tree + 32);
+    if (offset > total || length > total - offset) return 0;
+    size_t needle_length = strlen(needle) + 1u;
+    size_t i;
+    for (i = 0; i + needle_length <= length; i++) {
+        if (memcmp(tree + offset + i, needle, needle_length) == 0) return 1;
+    }
+    return 0;
+}
+
 static void test_lzss_literal(void)
 {
     const uint8_t source[] = "ePhone kernel bytes";
@@ -319,6 +371,73 @@ static void test_failures(void)
     ep_bus_free(&bus);
 }
 
+static void test_fat_macho(void)
+{
+    uint8_t image[0x1200];
+    size_t image_size = build_macho(image, 0xC0008000u, 0xC000B000u, 0xC000A000u);
+    uint8_t fat[0x3000];
+    size_t fat_size = wrap_fat(fat, image, image_size, 12u);
+
+    EPBus bus;
+    ep_bus_init(&bus);
+    EPIosBootReport report;
+    EPIosBootError result = ep_ios_boot_load_kernel(&bus, fat, fat_size, &report);
+    check(result == EP_IOS_OK, "fat Mach-O with one ARM slice loads");
+    check(report.entry == 0x08008000u, "fat slice entry is correct");
+    check(bus.ram[0x8000] == 0xFFu, "fat slice bytes reach RAM");
+    ep_bus_free(&bus);
+
+    /* No ARM slice: the loader must reject the file. */
+    fat_size = wrap_fat(fat, image, image_size, 0x0100000Cu);
+    ep_bus_init(&bus);
+    result = ep_ios_boot_load_kernel(&bus, fat, fat_size, &report);
+    check(result == EP_IOS_ERR_FAT_NO_ARM, "a fat Mach-O without ARM is rejected");
+    check(report.error[0] != '\0', "the fat failure has a reason");
+    ep_bus_free(&bus);
+}
+
+static void test_handoff(void)
+{
+    uint8_t image[0x1200];
+    size_t image_size = build_macho(image, 0xC0008000u, 0xC000B000u, 0xC000A000u);
+
+    EPBus bus;
+    ep_bus_init(&bus);
+    EPIosBootReport report;
+    check(ep_ios_boot_load_kernel(&bus, image, image_size, &report) == EP_IOS_OK,
+          "kernel loads for the handoff test");
+    check(report.boot_args == 0x08001000u, "boot_args is placed in low RAM");
+    check(report.device_tree == 0x08002000u, "the device tree is placed in low RAM");
+    check(report.device_tree_size > 0u, "the device tree has a size");
+
+    const uint8_t *args = bus.ram + (report.boot_args - EP_RAM_BASE);
+    check(args[0] == 1u && args[1] == 0u, "boot_args Revision is 1");
+    check(read_le32(args + 4) == 0xC0000000u, "boot_args virtBase is 0xC0000000");
+    check(read_le32(args + 8) == EP_RAM_BASE, "boot_args physBase is the RAM base");
+    check(read_le32(args + 12) == EP_RAM_SIZE, "boot_args memSize is 128 MB");
+    check(read_le32(args + 16) == report.load_end, "topOfKernelData is the load end");
+    check(read_le32(args + 24) == report.device_tree, "deviceTreeP points at the tree");
+    check(read_le32(args + 28) == report.device_tree_size, "deviceTreeLength matches");
+    check(strcmp((const char *)args + 32, "-v debug=0x8") == 0, "CommandLine is set");
+    check(read_le32(args + 292) == EP_RAM_SIZE, "memSizeActual is set");
+
+    const uint8_t *tree = bus.ram + (report.device_tree - EP_RAM_BASE);
+    check(read_be32(tree) == 0xD00DFEEDu, "the device tree has an FDT header");
+    check(read_be32(tree + 4) == report.device_tree_size, "the FDT totalsize matches");
+    check(read_be32(tree + 20) == 17u, "the FDT version is 17");
+    check(read_be32(tree + 8) == 0x38u, "the FDT structure is after the header");
+    check(fdt_has_string(tree, report.device_tree_size, "boot-args"),
+          "the FDT names boot-args");
+    check(tree_contains(tree, report.device_tree_size, "memory"),
+          "the FDT has a memory node");
+    check(tree_contains(tree, report.device_tree_size, "iPhone1,2"),
+          "the FDT names the iPhone 3G board");
+    check(fdt_has_string(tree, report.device_tree_size, "clock-frequency"),
+          "the FDT describes the CPU clock");
+
+    ep_bus_free(&bus);
+}
+
 static void test_engine_entry(void)
 {
     EPEngine *engine = ep_engine_create();
@@ -335,6 +454,7 @@ static void test_engine_entry(void)
     ep_engine_cpu_registers(engine, registers);
     check(registers[15] == 0x08008000u, "CPU program counter is the kernel entry");
     check(registers[13] == 0x0800B000u, "CPU stack pointer is the kernel stack");
+    check(registers[0] == 0x08001000u, "CPU r0 points at boot_args");
 
     ep_engine_run(engine, 8);
     check(strncmp(ep_engine_status(engine), "fault:", 6) == 0,
@@ -352,6 +472,8 @@ int main(void)
     test_lzss_match();
     test_raw_load();
     test_img3_lzss_load();
+    test_fat_macho();
+    test_handoff();
     test_failures();
     test_engine_entry();
 

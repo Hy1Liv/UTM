@@ -33,7 +33,11 @@ typedef enum EPIosBootError {
     EP_IOS_ERR_NOT_MACHO,
     EP_IOS_ERR_NOT_ARM,
     EP_IOS_ERR_MACHO_TRUNCATED,
+    EP_IOS_ERR_FAT_HEADER,
+    EP_IOS_ERR_FAT_NO_ARM,
+    EP_IOS_ERR_FAT_RANGE,
     EP_IOS_ERR_SEGMENT_RANGE,
+    EP_IOS_ERR_BOOT_ARGS_RANGE,
     EP_IOS_ERR_NO_ENTRY,
     EP_IOS_ERR_NO_MEMORY,
     EP_IOS_ERR_NO_SEGMENTS
@@ -46,6 +50,9 @@ typedef struct EPIosBootReport {
     uint32_t load_end;   /* one past the highest physical byte written */
     uint32_t bytes;      /* bytes copied into RAM */
     uint32_t image_size; /* size of the decompressed kernel image */
+    uint32_t boot_args;  /* physical address of the XNU boot_args copy, or 0 */
+    uint32_t device_tree;/* physical address of the flattened device tree, or 0 */
+    uint32_t device_tree_size;
     char container[5];   /* IMG3 type, for example "krnl", or empty */
     char error[144];     /* reason when the load fails */
 } EPIosBootReport;
@@ -81,8 +88,10 @@ EPIosBootError ep_ios_lzss_decompress(const uint8_t *bytes,
 
 /*
  * Loads a kernelcache into bus RAM and fills the report. Accepts an optional
- * IMG3 wrapper, optional LZSS compression and a 32-bit little-endian ARM
- * Mach-O image. Fails closed: a bad field stops the load and leaves the
+ * IMG3 wrapper, optional LZSS compression, an optional fat Mach-O wrapper with
+ * one ARM slice, and a 32-bit little-endian ARM Mach-O image. It also writes an
+ * XNU boot_args copy and a minimal flattened device tree, and reports their
+ * physical addresses. Fails closed: a bad field stops the load and leaves the
  * reason in report->error.
  */
 EPIosBootError ep_ios_boot_load_kernel(EPBus *bus,

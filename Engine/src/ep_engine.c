@@ -109,12 +109,13 @@ int ep_engine_load_ios_kernel(EPEngine *engine, const uint8_t *bytes, size_t len
 
     ep_cpu_reset(&engine->cpu, &engine->bus);
     ep_cpu_set_entry(&engine->cpu, report.entry, report.stack);
+    engine->cpu.r[0] = report.boot_args; /* XNU start() reads boot_args here. */
     engine->started = 0;
 
     char status[160];
     snprintf(status, sizeof(status),
-             "kernel loaded \xC2\xB7 entry 0x%08X \xC2\xB7 %u bytes",
-             report.entry, report.bytes);
+             "kernel loaded \xC2\xB7 entry 0x%08X \xC2\xB7 boot args 0x%08X",
+             report.entry, report.boot_args);
     ep_bus_set_status(&engine->bus, status);
     return 0;
 }
