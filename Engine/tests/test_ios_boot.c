@@ -116,7 +116,7 @@ static size_t wrap_img3(uint8_t *out, const uint8_t *payload, size_t payload_siz
 
     put_be32(out + 32 + payload_size, 0x54595045u); /* TYPE */
     put_be32(out + 36 + payload_size, (uint32_t)type_size);
-    memcpy(out + 40 + payload_size, "krnl", 4);
+    memcpy(out + 44 + payload_size, "krnl", 4);
     return total;
 }
 
@@ -207,7 +207,7 @@ static void test_raw_load(void)
     check(report.entry == 0x08008000u, "entry maps to physical RAM");
     check(report.stack == 0x0800B000u, "stack maps to physical RAM");
     check(report.load_base == 0x08008000u, "load base is the first segment");
-    check(report.load_end == 0x0800A010u, "load end covers both segments");
+    check(report.load_end == 0x0800C000u, "load end covers both segments and their tails");
     check(report.bytes == 0x110u, "bytes copied match the file sizes");
     check(bus.ram[0x8000] == 0xFFu, "first segment is in RAM");
     check(bus.ram[0xA000] == 0xCDu, "second segment is in RAM");
