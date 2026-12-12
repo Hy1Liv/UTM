@@ -24,10 +24,14 @@
 #define EP_ARM_THREAD_STATE 1u
 #define EP_ARM_THREAD_WORDS 17u
 
+#define EP_LZSS_HEADER_SIZE 0x180u
+#define EP_LZSS_WINDOW 4096u
+#define EP_LZSS_MAX_MATCH 18u
 #define EP_LZSS_MAX_OUTPUT (64u * 1024u * 1024u)
 
-/* The kernel link address. Physical = link address - this + EP_RAM_BASE. */
-#define EP_IOS_KERNEL_VA_BASE 0x80000000u
+/* Kernel link bases: iOS 3.x uses 0xC0000000, iOS 4 and later 0x80000000. */
+#define EP_IOS_KERNEL_VA_BASE_3X 0xC0000000u
+#define EP_IOS_KERNEL_VA_BASE_4X 0x80000000u
 
 static uint32_t read_be32(const uint8_t *p)
 {
@@ -47,28 +51,16 @@ static void set_error(char *error, size_t error_len, const char *text)
     snprintf(error, error_len, "%s", text);
 }
 
-const char *ep_ios_boot_error_text(EPIosBootError error)
+static uint32_t adler32(const uint8_t *data, size_t length)
 {
-    switch (error) {
-    case EP_IOS_OK: return "ok";
-    case EP_IOS_ERR_TOO_SMALL: return "the image is too small";
-    case EP_IOS_ERR_NOT_IMG3: return "not an IMG3 container";
-    case EP_IOS_ERR_IMG3_TRUNCATED: return "the IMG3 header or payload is cut short";
-    case EP_IOS_ERR_IMG3_TLV: return "a damaged IMG3 tag";
-    case EP_IOS_ERR_IMG3_NO_DATA: return "the IMG3 has no DATA tag";
-    case EP_IOS_ERR_LZSS_HEADER: return "the LZSS header is damaged";
-    case EP_IOS_ERR_LZSS_TRUNCATED: return "the LZSS stream ends early";
-    case EP_IOS_ERR_LZSS_RANGE: return "the LZSS stream points outside its output";
-    case EP_IOS_ERR_LZSS_OUTPUT: return "the LZSS output size does not match";
-    case EP_IOS_ERR_NOT_MACHO: return "the kernel image is not a 32-bit Mach-O";
-    case EP_IOS_ERR_NOT_ARM: return "the Mach-O is not an ARM image";
-    case EP_IOS_ERR_MACHO_TRUNCATED: return "the Mach-O header or command is cut short";
-    case EP_IOS_ERR_SEGMENT_RANGE: return "a kernel segment is outside machine RAM";
-    case EP_IOS_ERR_NO_ENTRY: return "the kernel has no ARM entry point";
-    case EP_IOS_ERR_NO_MEMORY: return "not enough memory for the kernel image";
-    case EP_IOS_ERR_NO_SEGMENTS: return "the kernel has no loadable segment";
-    default: return "unknown firmware error";
+    uint32_t a = 1u;
+    uint32_t b = 0u;
+    size_t i;
+    for (i = 0; i < length; i++) {
+        a = (a + data[i]) % 65521u;
+        b = (b + a) % 65521u;
     }
+    return (b << 16) | a;
 }
 
 EPIosBootError ep_ios_img3_unwrap(const uint8_t *bytes,
@@ -147,22 +139,26 @@ EPIosBootError ep_ios_lzss_decompress(const uint8_t *bytes,
     if (out_size != NULL) *out_size = 0;
     if (bytes == NULL || out == NULL || out_size == NULL) return EP_IOS_ERR_TOO_SMALL;
 
-    if (length < 16u ||
+    if (length < 8u ||
         read_be32(bytes) != EP_LZSS_MAGIC0 ||
         read_be32(bytes + 4) != EP_LZSS_MAGIC1) {
         return EP_IOS_OK; /* Not LZSS: a raw image can pass through. */
     }
+    if (length < EP_LZSS_HEADER_SIZE + 4u) {
+        set_error(error, error_len, "the LZSS header is cut short");
+        return EP_IOS_ERR_LZSS_HEADER;
+    }
 
-    uint32_t declared = read_be32(bytes + 8);
-    uint32_t compressed = read_be32(bytes + 12);
+    uint32_t checksum = read_be32(bytes + 8);
+    uint32_t declared = read_be32(bytes + 12);
+    uint32_t compressed = read_be32(bytes + 16);
     if (declared == 0u || declared > EP_LZSS_MAX_OUTPUT) {
         set_error(error, error_len, "the LZSS output size is invalid");
         return EP_IOS_ERR_LZSS_HEADER;
     }
-
-    size_t available = length - 16u;
-    if (compressed != 0u && (size_t)compressed < available) {
-        available = compressed;
+    if ((size_t)compressed > length - EP_LZSS_HEADER_SIZE || compressed == 0u) {
+        set_error(error, error_len, "the LZSS data size is outside the file");
+        return EP_IOS_ERR_LZSS_HEADER;
     }
 
     uint8_t *buffer = (uint8_t *)malloc(declared);
@@ -171,61 +167,69 @@ EPIosBootError ep_ios_lzss_decompress(const uint8_t *bytes,
         return EP_IOS_ERR_NO_MEMORY;
     }
 
-    const uint8_t *src = bytes + 16u;
-    size_t in = 0;
+    /* Okumura LZSS with a 4 KiB ring, pre-filled with spaces. */
+    uint8_t window[EP_LZSS_WINDOW];
+    memset(window, ' ', EP_LZSS_WINDOW - EP_LZSS_MAX_MATCH);
+    memset(window + (EP_LZSS_WINDOW - EP_LZSS_MAX_MATCH), 0, EP_LZSS_MAX_MATCH);
+
+    const uint8_t *src = bytes + EP_LZSS_HEADER_SIZE;
+    const uint8_t *src_end = src + compressed;
+    size_t cursor = EP_LZSS_WINDOW - EP_LZSS_MAX_MATCH;
     size_t written = 0;
+    unsigned flags = 0;
 
     while (written < declared) {
-        if (in >= available) {
-            free(buffer);
-            set_error(error, error_len, "the LZSS stream ends early");
-            return EP_IOS_ERR_LZSS_TRUNCATED;
+        flags >>= 1;
+        if ((flags & 0x100u) == 0u) {
+            if (src >= src_end) {
+                free(buffer);
+                set_error(error, error_len, "the LZSS stream ends early");
+                return EP_IOS_ERR_LZSS_TRUNCATED;
+            }
+            flags = (unsigned)*src++ | 0xFF00u;
         }
-        uint8_t flags = src[in++];
-        unsigned bit;
-        for (bit = 0; bit < 8u && written < declared; bit++) {
-            if ((flags & (uint8_t)(0x80u >> bit)) != 0u) {
-                if (in >= available) {
-                    free(buffer);
-                    set_error(error, error_len, "the LZSS stream ends early");
-                    return EP_IOS_ERR_LZSS_TRUNCATED;
-                }
-                buffer[written++] = src[in++];
-            } else {
-                if (in + 2u > available) {
-                    free(buffer);
-                    set_error(error, error_len, "the LZSS match is cut short");
-                    return EP_IOS_ERR_LZSS_TRUNCATED;
-                }
-                uint8_t first = src[in++];
-                uint8_t second = src[in++];
-                size_t copy_length = (size_t)(first >> 4) + 3u;
-                size_t distance = (size_t)((first & 0x0Fu) << 8) | (size_t)second;
 
-                if (copy_length == 18u) {
-                    if (in >= available) {
-                        free(buffer);
-                        set_error(error, error_len, "the LZSS long match is cut short");
-                        return EP_IOS_ERR_LZSS_TRUNCATED;
-                    }
-                    copy_length += src[in++];
-                }
-                distance += 1u;
-                if (distance > written) {
-                    free(buffer);
-                    set_error(error, error_len, "the LZSS match points before the output");
-                    return EP_IOS_ERR_LZSS_RANGE;
-                }
-                if (copy_length > declared - written) {
-                    copy_length = declared - written;
-                }
-                size_t i;
-                for (i = 0; i < copy_length; i++) {
-                    buffer[written] = buffer[written - distance];
-                    written++;
-                }
+        if ((flags & 1u) != 0u) {
+            if (src >= src_end) {
+                free(buffer);
+                set_error(error, error_len, "the LZSS literal is cut short");
+                return EP_IOS_ERR_LZSS_TRUNCATED;
+            }
+            uint8_t literal = *src++;
+            buffer[written++] = literal;
+            window[cursor] = literal;
+            cursor = (cursor + 1u) & (EP_LZSS_WINDOW - 1u);
+        } else {
+            if (src + 2u > src_end) {
+                free(buffer);
+                set_error(error, error_len, "the LZSS match is cut short");
+                return EP_IOS_ERR_LZSS_TRUNCATED;
+            }
+            size_t position = (size_t)src[0];
+            size_t match_length = (size_t)src[1];
+            position |= (match_length & 0xF0u) << 4;
+            match_length = (match_length & 0x0Fu) + 3u;
+            src += 2u;
+
+            if (match_length > declared - written) {
+                free(buffer);
+                set_error(error, error_len, "the LZSS match runs past the output");
+                return EP_IOS_ERR_LZSS_RANGE;
+            }
+            size_t i;
+            for (i = 0; i < match_length; i++) {
+                uint8_t value = window[(cursor - position - 1u) & (EP_LZSS_WINDOW - 1u)];
+                buffer[written++] = value;
+                window[cursor] = value;
+                cursor = (cursor + 1u) & (EP_LZSS_WINDOW - 1u);
             }
         }
+    }
+
+    if (adler32(buffer, declared) != checksum) {
+        free(buffer);
+        set_error(error, error_len, "the LZSS checksum does not match");
+        return EP_IOS_ERR_LZSS_CHECKSUM;
     }
 
     *out = buffer;
@@ -236,11 +240,11 @@ EPIosBootError ep_ios_lzss_decompress(const uint8_t *bytes,
 /* Maps a kernel link address to a physical machine address. */
 static int map_kernel_address(uint32_t vmaddr, uint32_t *physical)
 {
-    uint32_t address;
-    if (vmaddr >= EP_IOS_KERNEL_VA_BASE) {
-        address = vmaddr - EP_IOS_KERNEL_VA_BASE + EP_RAM_BASE;
-    } else {
-        address = vmaddr;
+    uint32_t address = vmaddr;
+    if (vmaddr >= EP_IOS_KERNEL_VA_BASE_3X) {
+        address = EP_RAM_BASE + (vmaddr - EP_IOS_KERNEL_VA_BASE_3X);
+    } else if (vmaddr >= EP_IOS_KERNEL_VA_BASE_4X) {
+        address = EP_RAM_BASE + (vmaddr - EP_IOS_KERNEL_VA_BASE_4X);
     }
     if (address < EP_RAM_BASE || address >= EP_RAM_BASE + EP_RAM_SIZE) return -1;
     *physical = address;

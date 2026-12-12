@@ -23,14 +23,13 @@
 typedef enum EPIosBootError {
     EP_IOS_OK = 0,
     EP_IOS_ERR_TOO_SMALL,
-    EP_IOS_ERR_NOT_IMG3,
     EP_IOS_ERR_IMG3_TRUNCATED,
     EP_IOS_ERR_IMG3_TLV,
     EP_IOS_ERR_IMG3_NO_DATA,
     EP_IOS_ERR_LZSS_HEADER,
     EP_IOS_ERR_LZSS_TRUNCATED,
     EP_IOS_ERR_LZSS_RANGE,
-    EP_IOS_ERR_LZSS_OUTPUT,
+    EP_IOS_ERR_LZSS_CHECKSUM,
     EP_IOS_ERR_NOT_MACHO,
     EP_IOS_ERR_NOT_ARM,
     EP_IOS_ERR_MACHO_TRUNCATED,
@@ -51,9 +50,6 @@ typedef struct EPIosBootReport {
     char error[144];     /* reason when the load fails */
 } EPIosBootReport;
 
-/* Human-readable reason for an error code. */
-const char *ep_ios_boot_error_text(EPIosBootError error);
-
 /*
  * Unwraps an IMG3 container. On success *data and *size point into `bytes`;
  * type receives the four-letter IMG3 type (or an empty string). Returns
@@ -69,9 +65,12 @@ EPIosBootError ep_ios_img3_unwrap(const uint8_t *bytes,
                                   size_t error_len);
 
 /*
- * Decompresses an Apple LZSS stream. If the buffer has no 'complzss' header,
- * *out is set to NULL and EP_IOS_OK is returned so a raw image can pass
- * through. The caller frees *out with free().
+ * Decompresses an Apple LZSS stream. The format is the 0x180-byte 'complzss'
+ * header (big-endian Adler-32, decoded size, compressed size) followed by an
+ * Okumura LZSS stream with a 4 KiB window and 18-byte matches. Flags are
+ * LSB-first. If the buffer has no 'complzss' magic, *out is set to NULL and
+ * EP_IOS_OK is returned so a raw image can pass through. The caller frees
+ * *out with free().
  */
 EPIosBootError ep_ios_lzss_decompress(const uint8_t *bytes,
                                       size_t length,
