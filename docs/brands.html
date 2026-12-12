@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.2.0 · build 19<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -157,8 +157,8 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Source preview.</strong>
-      <p>The published build 19 IPA still has the earlier 64 MB test engine. The ARMv6 Thumb-1 and S5L8900 subset described here are in the repository source; a new build is needed to ship them.</p>
+      <strong>Build 20 includes this engine.</strong>
+      <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not an iPhone OS boot.</p>
     </div>
     <div class="callout warn">
       <strong>What is missing</strong>

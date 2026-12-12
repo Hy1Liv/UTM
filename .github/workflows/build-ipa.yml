@@ -9,6 +9,7 @@ on:
     paths:
       - "ePhone/**"
       - "Engine/**"
+      - "scripts/**"
       - "project.yml"
       - ".github/workflows/build-ipa.yml"
 

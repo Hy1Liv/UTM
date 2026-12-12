@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.2.0 · build 19<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -165,12 +165,12 @@ cd build &amp;&amp; zip -qry ePhone-adhoc.ipa Payload</code></pre>
         <thead><tr><th>Workflow</th><th>Trigger</th><th>Result</th></tr></thead>
         <tbody>
           <tr><td><code>build-core.yml</code></td><td>Changes under <code>Core/</code> or the workflow file, or manual dispatch</td><td><code>qemu-ios-core</code> artifact with the dylib and firmware. 30-day retention.</td></tr>
-          <tr><td><code>build-ipa.yml</code></td><td>Changes under <code>ePhone/</code>, <code>Engine/</code>, <code>project.yml</code> or the workflow, or manual dispatch</td><td><code>ePhone-adhoc-ipa</code> artifact. It compiles the original engine, then downloads the latest successful core run on the same branch.</td></tr>
+          <tr><td><code>build-ipa.yml</code></td><td>Changes under <code>ePhone/</code>, <code>Engine/</code>, <code>project.yml</code> or the workflow, or manual dispatch</td><td><code>ePhone-adhoc-ipa</code> artifact. A Linux job first runs the CPU, bus and engine tests with ASan and UBSan. The macOS build waits for that job, compiles the original engine, then downloads the latest successful core run on the same branch.</td></tr>
           <tr><td><code>pages.yml</code></td><td>Changes under <code>docs/</code> or manual dispatch</td><td>Publishes this site to GitHub Pages.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The IPA workflow fails if there is no successful core run on its branch, and it verifies that the zipped payload contains the core, the firmware, the app binary, <code>Info.plist</code> and <code>_CodeSignature/CodeResources</code>. It is designed to fail rather than upload an app-only IPA.</p>
+    <p>The IPA workflow fails if the sanitizer tests fail, there is no successful core run on its branch, or the zipped payload lacks the core, firmware, app binary, <code>Info.plist</code> or <code>_CodeSignature/CodeResources</code>. It is designed to fail rather than upload an app-only or untested IPA.</p>
 
     <h2 id="docs">Build and preview the docs</h2>
     <p>The docs are plain HTML, CSS and JavaScript. There is no generator and no Node dependency. Serve the folder and open it:</p>

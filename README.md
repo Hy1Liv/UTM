@@ -100,9 +100,10 @@ SANITIZE=0 CC=gcc bash scripts/test-engine.sh
 
 ### GitHub Actions IPA
 
-`.github/workflows/build-ipa.yml` runs on every push to `main` and on manual
-dispatch. It archives the app, ad-hoc signs it with `get-task-allow`, verifies
-the entitlement, and uploads `ePhone-adhoc-ipa`. A developer-signed `.ipa`
+`.github/workflows/build-ipa.yml` runs on the development branch and on manual
+dispatch. A Linux job runs the CPU, bus and engine tests with ASan and UBSan
+first. Only then does the macOS job archive the app, ad-hoc sign it with
+`get-task-allow`, verify the entitlement, and upload `ePhone-adhoc-ipa`. A developer-signed `.ipa`
 cannot be produced without your certificate, so re-sign the download with
 AltStore, SideStore, Sideloadly or Xcode before installing. Use a **development
 certificate**: StikDebug needs the `get-task-allow` entitlement, and
@@ -243,8 +244,8 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.2.0, build 19. The IPA in `docs/download/` and its
-SHA-256 are replaced by the build-19 artifact after CI. Preview locally with
+current app version is 1.3.0, build 20. The IPA in `docs/download/` and its
+SHA-256 are replaced by the build-20 artifact after CI. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
 scripts/docs-tool.py check`.
@@ -284,9 +285,9 @@ project.yml                XcodeGen spec
 
 ## Limits
 
-- The source tree does not commit an emulator binary or firmware. The IPA from
-  the workflow embeds both. A build without them can create a phone but cannot
-  boot it.
+- The app target does not link an emulator binary or firmware at build time.
+  The release IPA in `docs/download/` embeds both. A local build without them
+  can create a phone but cannot boot it.
 - The Linux phone is tested in QEMU; Windows Phone is built but not
 device-tested. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
 boot iPhone OS, and the normal IPSW provisioner cannot make a bootable iPhone.
