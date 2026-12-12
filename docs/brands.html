@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.3 · build 24<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.4 · build 25<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -130,7 +130,7 @@
         <thead><tr><th>Brand</th><th>What to get</th><th>Where</th><th>Notes</th></tr></thead>
         <tbody>
           <tr><td><strong>Linux</strong></td><td>Debian 12 + Phosh <code>.img</code> with kernel and initramfs</td><td>In the app</td><td>One tap. The app downloads the phone image and starts Debian's EFI-stub kernel with the bundled UEFI firmware. No GRUB or disk boot menu.</td></tr>
-          <tr><td><strong>iPhone</strong></td><td>None</td><td><a href="engine.html">Original engine</a></td><td>The tile runs a built-in S5L8900 platform test. It does not download or import Apple firmware. Apple IPSWs are not part of this path.</td></tr>
+          <tr><td><strong>iPhone</strong></td><td>iPhone OS kernelcache you supply</td><td><a href="engine.html#kernel">Kernel loader</a></td><td>The tile runs a built-in S5L8900 platform test. Its <strong>Kernelcache</strong> button loads a file from Files: IMG3, LZSS and ARM Mach-O. The app downloads and bundles no Apple firmware.</td></tr>
           <tr><td><strong>Android</strong></td><td>AOSP ARM64 GSI plus a matching <code>boot.img</code></td><td><a href="https://developer.android.com/topic/generic-system-image/releases">Android GSI releases</a></td><td>The GSI alone is not a complete phone. The installer extracts the kernel and ramdisk when a boot image is present.</td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>HyperOS ARM64 GSI plus boot image</td><td><a href="https://xiaomifirmwareupdater.com/hyperos/">Xiaomi Firmware Updater</a></td><td>The page is a source page, not a file. Supply the image and the boot files.</td></tr>
           <tr><td><strong>Samsung</strong></td><td>One UI ARM64 GSI plus boot image</td><td><a href="https://samfw.com/firmware">SamFW firmware</a></td><td>Same rule: a system image alone does not boot.</td></tr>
@@ -157,7 +157,7 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 24 includes this engine and the loader.</strong>
+      <strong>Build 25 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">

@@ -257,7 +257,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.4.3, build 24. The IPA in `docs/download/` and its SHA-256 are replaced by the build-22
+current app version is 1.4.4, build 25. The IPA in `docs/download/` and its SHA-256 are replaced by the build-22
 artifact after CI. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3

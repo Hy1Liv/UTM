@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.3 · build 24<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.4 · build 25<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -70,19 +70,19 @@
     </div>
 
     <div class="callout note">
-      <strong>Published app: build 24.</strong>
-      <p>The download on this site is build 24 and it contains this engine and the kernel loader. It has not been tested on a physical device.</p>
+      <strong>Published app: build 25.</strong>
+      <p>The download on this site is build 25 and it contains this engine and the kernel loader. It has not been tested on a physical device.</p>
     </div>
 
     <h2 id="kernel">iPhone OS kernel loader</h2>
     <p>The <strong>Kernelcache</strong> button on the engine screen opens the Files picker. Choose an iPhone OS kernelcache that you are entitled to use. The loader runs in the C engine, not in Swift, and it works in this order:</p>
     <ol class="steps">
       <li><h3>IMG3</h3><p>The loader checks the <code>Img3</code> header and walks its tags. It needs a <code>DATA</code> tag inside the declared size. A cut or inconsistent tag stops the load.</p></li>
-      <li><h3>LZSS</h3><p>A <code>complzss</code> stream is expanded with the Apple LZSS variant. A match that points before the output, a short stream or an output larger than 64 MB stops the load.</p></li>
+      <li><h3>LZSS</h3><p>A <code>complzss</code> stream is expanded with the Apple LZSS variant: a 0x180-byte header, big-endian sizes, an Adler-32 check and LSB-first flags. A short stream, a size outside the file, a bad checksum or an output larger than 64 MB stops the load.</p></li>
       <li><h3>ARM Mach-O</h3><p>The loader reads the 32-bit little-endian Mach-O header, checks the ARM CPU type, and copies each segment into machine RAM at its physical address. A segment outside the 128 MB RAM window stops the load.</p></li>
       <li><h3>Entry</h3><p>The ARM thread state gives the program counter and the stack pointer. The CPU enters SVC mode with IRQ and FIQ masked, and the screen reports the entry address.</p></li>
     </ol>
-    <p>The loader is the first stage of a real boot path. It does not build XNU boot arguments or a device tree yet. Those are the next stages, together with the S5L8900 devices that XNU needs. Until then the kernel stops, and the UART shows where.</p>
+    <p>The loader is the first stage of a real boot path. It does not build XNU boot arguments or a device tree yet. Those are the next stages, together with the S5L8900 devices that XNU needs. Until then the kernel can stop, and the status line shows where the engine stopped. The kernel cannot print to this UART without boot arguments and a device tree.</p>
 
     <h2 id="what">What the engine is</h2>
     <p>This is a small S5L8900-style machine, not a wrapper around QEMU or another emulator. The CPU is an interpreter for the ARM and Thumb-1 instruction states. The machine has 128 MB of RAM, a framebuffer, a UART, a VIC, a timer, a NAND command/FIFO subset, CLCD registers, touch registers and a short-descriptor MMU. The app compiles the C core into the IPA and starts it in a SwiftUI screen.</p>

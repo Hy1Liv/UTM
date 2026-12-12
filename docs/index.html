@@ -64,14 +64,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.3 · build 24<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.4 · build 25<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v1.4.3</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v1.4.4</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
         <p class="lead">ePhone creates virtual smartphones and ships a real QEMU core. It boots a Linux phone with Phosh (Debian 12 on ARM64). The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
@@ -146,7 +146,7 @@
             <td><strong>iPhone 3G</strong></td>
             <td>ePhone test ROM</td>
             <td><span class="pill info">Original engine · test only</span></td>
-            <td>The iPhone tile opens an ARMv6 + Thumb engine written for ePhone. It reads NAND, takes a VIC interrupt, waits on the timer, draws a test image and prints its UART markers. It does not boot iPhone OS and does not use Apple firmware. <a href="engine.html">Read the engine notes</a>.</td>
+            <td>The iPhone tile opens an ARMv6 + Thumb engine written for ePhone. It reads NAND, takes a VIC interrupt, waits on the timer, draws a test image and prints its UART markers. Its <strong>Kernelcache</strong> button loads an iPhone OS kernel into RAM and starts it. It does not finish an iPhone OS boot and bundles no Apple firmware. <a href="engine.html">Read the engine notes</a>.</td>
           </tr>
           <tr>
             <td><strong>Android family</strong></td>
@@ -164,8 +164,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 24.</strong>
-      <p>It contains the ARMv6 + Thumb engine and the S5L8900 platform test. The iPhone tile still does not boot iPhone OS, and the new build has not been tested on a physical device.</p>
+      <strong>The download is build 25.</strong>
+      <p>It contains the ARMv6 + Thumb engine, the S5L8900 platform test and the iPhone OS kernel loader. The iPhone tile does not finish an iPhone OS boot yet, and the new build has not been tested on a physical device.</p>
     </div>
     <p class="small">No fake boots. If the QEMU core or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. The Linux phone is tested in QEMU; Windows Phone is built but not device-tested. The iPhone tile is a platform test, not a guest OS. Windows Phone can start only with a bootable ARM32 VHD that you supply.</p>
 
@@ -178,7 +178,7 @@
           <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The QEMU engine. arm64 iOS, minimum iOS 15.0.</td></tr>
           <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware that loads Debian's EFI-stub kernel for the Linux phone. No GRUB or disk boot menu.</td></tr>
           <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the Windows Phone <code>virt</code> machine.</td></tr>
-          <tr><td>Original ARMv6 + Thumb engine</td><td>in app</td><td>ePhone's own CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer and platform test. It does not boot iPhone OS. <a href="engine.html">Engine notes</a>.</td></tr>
+          <tr><td>Original ARMv6 + Thumb engine</td><td>in app</td><td>ePhone's own CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer, platform test and iPhone OS kernel loader. <a href="engine.html">Engine notes</a>.</td></tr>
           <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the original engine.</td></tr>
           <tr><td>The IPA itself</td><td>10.0 MB</td><td>Compressed download. About 167 MB after install.</td></tr>
         </tbody>
@@ -200,7 +200,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 1.4.3, build 24. SHA-256 and install notes on one page.</p>
+        <p>Version 1.4.4, build 25. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">

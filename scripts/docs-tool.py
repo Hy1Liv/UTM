@@ -16,9 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-IPA = DOCS / "download" / "ePhone-1.4.3-adhoc.ipa"
-IPA_SIZE = 10_540_061
-IPA_SHA256 = "7846641a51856cc019d895528793b2fd7cb8abd901b9d7662b7bebd275c94443"
+IPA = DOCS / "download" / "ePhone-1.4.4-adhoc.ipa"
+IPA_SIZE = 10_540_159
+IPA_SHA256 = "49ae14860f5d052f6c2405ce47f52fb75200a3d721a0a8f275f4372d8f860586"
 
 PAGES = [
     "index.html",
