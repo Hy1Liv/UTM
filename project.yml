@@ -25,8 +25,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "15.0"
-    MARKETING_VERSION: "1.4.0"
-    CURRENT_PROJECT_VERSION: "21"
+    MARKETING_VERSION: "1.4.1"
+    CURRENT_PROJECT_VERSION: "22"
     TARGETED_DEVICE_FAMILY: "1,2"
     ENABLE_BITCODE: NO
     ENABLE_USER_SCRIPT_SANDBOXING: NO
@@ -45,40 +45,6 @@ targets:
           - "Services/BridgingHeader.h"
           - "Support/Info.plist"
           - "Support/ePhone.entitlements"
-      # S5LBox's iPhone 3G engine, compiled into ePhone as the iPhone OS path.
-      # MIT licensed; see S5LBox/LICENSE. main.m, AppDelegate and the scene
-      # delegate are left out because ePhone owns the app lifecycle.
-      - path: S5LBox/app/Sources
-      - path: S5LBox/app/Resources/GuestPackages
-        buildPhase: resources
-      - path: S5LBox/S5LBox-LICENSE.txt
-        buildPhase: resources
-      - path: S5LBox/core/src
-        name: S5LBoxCore
-        excludes:
-          - "jit/**"
-      - path: S5LBox/Generated/a64_static_handlers.S
-        group: S5LBoxCore
-      - path: S5LBox/tools/a64_static.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/sha256.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/ios3_bringup_gate.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/ios3_hle.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/ios3_kernel_patch.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/guest_patch.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/file_block.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/rootfs_work.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/payload_tar.c
-        group: S5LBoxCore
-      - path: S5LBox/tools/net_host.c
-        group: S5LBoxCore
       # ePhone's own ARMv6 + Thumb core. It runs an S5L8900 platform test.
       - path: Engine/src
         name: EPhoneEngine
@@ -109,7 +75,7 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         NSMicrophoneUsageDescription: "ePhone uses the microphone for apps running inside its emulated phone screen."
-        NSLocalNetworkUsageDescription: "S5LBox uses the local network for its guest packages and device tools."
+        NSLocalNetworkUsageDescription: "ePhone uses the local network for its guest downloads and device tools."
         ITSAppUsesNonExemptEncryption: false
         LSApplicationQueriesSchemes:
           - stikdebug
@@ -137,9 +103,6 @@ targets:
         CODE_SIGN_STYLE: Automatic
         OTHER_LDFLAGS: "$(inherited) -lz -lbz2"
         HEADER_SEARCH_PATHS:
-          - "$(SRCROOT)/S5LBox/core/include"
-          - "$(SRCROOT)/S5LBox/tools"
-          - "$(SRCROOT)/S5LBox/app/Sources"
           - "$(SRCROOT)/Engine/include"
           - "$(SRCROOT)/Engine/src"
         GCC_C_LANGUAGE_STANDARD: c11
@@ -149,12 +112,6 @@ targets:
         GCC_PREPROCESSOR_DEFINITIONS:
           - "$(inherited)"
           - "_FILE_OFFSET_BITS=64"
-          - "S5LBOX_STATIC_A64_ENGINE=1"
-          - "S5LBOX_STATIC_A64_NATIVE=1"
-          - "S5LBOX_STATIC_A64_DEFAULT_COMPACT_RAW=1"
-          - "S5LBOX_STATIC_A64_DEFAULT_DIRECT_WRITES=1"
-          - "S5LBOX_IOS_WFI_REALTIME_PACING=1"
-          - "S5LBOX_IOS_ACTIVE_REALTIME_CLOCK=1"
 
 schemes:
   ePhone:

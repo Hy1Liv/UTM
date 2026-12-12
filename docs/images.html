@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.0 · build 21<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -95,7 +95,7 @@
           <tr><td><strong>Huawei OpenHarmony</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Huawei's OpenHarmony repository. ePhone does not mirror it.</td></tr>
           <tr><td><strong>Amazon Fire OS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Amazon's developer page. A system image alone is not a complete phone.</td></tr>
           <tr><td><strong>Windows 10 ARM32 VHD</strong></td><td><span class="pill info">Bring your own</span></td><td>You supply a licensed, prepared VHD. The app reads the local file and never uploads it.</td></tr>
-          <tr><td><strong>iPhone OS 3.1.3 (iPhone1,2)</strong></td><td><span class="pill warn">Owner only</span></td><td>Downloaded in the S5LBox screen or imported from Files. Apple firmware is not bundled or mirrored by ePhone.</td></tr>
+          <tr><td><strong>iPhone 3G firmware</strong></td><td><span class="pill warn">Owner only</span></td><td>Not used by the current original engine and not bundled. Apple firmware is outside this build's boot path.</td></tr>
         </tbody>
       </table>
     </div>
@@ -111,24 +111,8 @@
       <li>The Debian cloud image downloads from Debian's server.</li>
       <li>Vendor entries open a source page or use a direct link. A source page needs a local file or a direct link from you.</li>
       <li>Windows Phone accepts only a VHD/VHDX that you supply.</li>
-      <li>The iPhone tile opens <a href="brands.html#iphone">S5LBox</a>, which can download the iPhone 3.1.3 firmware for the iPhone 3G or import an IPSW from Files. The app does not bundle Apple firmware.</li>
+      <li>The current iPhone tile opens the <a href="engine.html">original engine</a>, which runs an S5L8900 platform test. It does not download Apple firmware.</li>
     </ul>
-
-    <h2 id="public-sources">Public image sources</h2>
-    <p>These pages are starting points, not a licence. Check each owner's terms before you download or share a file. ePhone links to the source and does not mirror proprietary images.</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Guest</th><th>Source</th><th>What you get</th></tr></thead>
-        <tbody>
-          <tr><td><strong>iPhone OS 3.1.3</strong></td><td><a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox</a> · <a href="https://ipsw.me/iPhone1,2">iPhone1,2 firmware index</a></td><td>The S5LBox screen has its own download button. You can also import an iPhone1,2 3.1.3 (7E18) IPSW from Files. Use a file you are entitled to use.</td></tr>
-          <tr><td><strong>Windows 10 ARM32 15035</strong></td><td><a href="https://archive.org/details/qemu-15035-pack">QEMU 15035 pack on archive.org</a> · <a href="https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU">BetaWiki guide</a></td><td>A WIM and a QEMU recipe, not a ready VHD. Build the VHD on a computer, then import it. The pack may include beta Microsoft software; use it only if you are licensed to.</td></tr>
-          <tr><td><strong>OpenHarmony ARM32 / ARM64</strong></td><td><a href="https://github.com/harmony-contrib/ohos-qemu/releases/tag/v20261209">ohos-qemu phone images</a></td><td>Free QEMU phone tarballs, including an ARMv7 <code>virt-phone</code> build. ePhone accepts an image, but an OpenHarmony image may need its own kernel or UEFI; test it as a bring-your-own image.</td></tr>
-          <tr><td><strong>Android GSI</strong></td><td><a href="https://developer.android.com/topic/generic-system-image/releases">Android GSI releases</a></td><td>A system image. Add a matching Treble <code>boot.img</code>; the GSI alone is not a complete phone.</td></tr>
-          <tr><td><strong>Debian 12 + Phosh</strong></td><td>In the app</td><td>The only ready phone image hosted by ePhone. The SHA-256 is checked after download.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="small">A direct link must point at a file, not a page. For the iPhone, use the S5LBox screen rather than the QEMU create sheet: it knows the iPhone 3G machine and installs the firmware in the right layout.</p>
 
     <h2 id="limits">Limits of this policy</h2>
     <p>Free software is not the same as a working phone image. A GSI still needs a matching kernel and boot image. A vendor page may require an account or a region check. A Windows VHD needs the right ARM32 drivers. The app can prepare a disk, but it cannot make an incomplete image boot.</p>
@@ -136,7 +120,7 @@
 
     <div class="callout note">
       <strong>Where to go next</strong>
-      <p>Read <a href="brands.html#images">how to import an image</a> or the <a href="brands.html#iphone">iPhone OS guide</a>. The <a href="download.html">download page</a> has the current IPA.</p>
+      <p>Read <a href="brands.html#images">how to import an image</a>, or see the <a href="engine.html">original engine</a> for the iPhone tile. The <a href="download.html">download page</a> has the current IPA.</p>
     </div>
 
     <div class="pager">

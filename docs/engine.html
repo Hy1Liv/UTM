@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Original engine · ePhone Docs</title>
-  <meta name="description" content="ePhone's own ARMv6 engine: a small machine, a built-in test ROM, and the limits that keep it honest. The iPhone OS path is S5LBox.">
+  <meta name="description" content="ePhone's own ARMv6 engine: a small machine, a built-in test ROM, and the limits that keep it honest. iPhone OS is not supported yet.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -55,23 +55,23 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.0 · build 21<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Original engine</span></nav>
     <h1>Original engine</h1>
-    <p class="lead">ePhone's own ARMv6 + Thumb engine is the separate <strong>ePhone Engine</strong> card. It is written for this project and runs an S5L8900 platform test. The iPhone tile no longer uses this engine; it opens <a href="brands.html#iphone">S5LBox</a> for iPhone OS 3.1.3.</p>
+    <p class="lead">The iPhone tile opens ePhone's own ARMv6 + Thumb engine. It is written for this project. It runs an S5L8900 platform test, not Apple firmware, and it does not use S5LBox.</p>
 
-    <div class="callout note">
-      <strong>This card is a platform test, not the iPhone OS path.</strong>
-      <p>The engine proves the CPU, memory bus, UART, VIC, timer, NAND command path, CLCD window and display path. It does not boot iPhone OS. The iPhone tile opens S5LBox, which is the iPhone OS 3.1.3 path. A phone that looks like an iPhone but does not boot a guest would be a fake, so the app keeps the test and the S5LBox path separate.</p>
+    <div class="callout warn">
+      <strong>The screen is a platform test, not iPhone OS.</strong>
+      <p>The engine does not boot iPhone OS. It proves the CPU, memory bus, UART, VIC, timer, NAND command path, CLCD window and display path. A phone that looks like an iPhone but does not boot a guest would be a fake, so the app says this plainly.</p>
     </div>
 
     <div class="callout note">
-      <strong>Published app: build 21.</strong>
-      <p>The download on this site is build 21. It contains this engine on the separate test card and S5LBox on the iPhone tile. This test has not been run on a physical device in the build record.</p>
+      <strong>Published app: build 20.</strong>
+      <p>The download on this site is build 20 and it contains this engine. The screen still runs a platform test, not iPhone OS, and it has not been tested on a physical device.</p>
     </div>
 
     <h2 id="what">What the engine is</h2>
@@ -137,13 +137,13 @@
     </div>
     <p>The built-in ROM is generated from the assembly file and committed as C bytes, so the iOS build needs no cross-assembler. See <a href="build.html#engine">build from source</a> for the host commands.</p>
 
-    <h2 id="original">Why both engines are in the app</h2>
-    <p>ePhone wrote this small core to have an engine it owns and can change. It is useful as a platform test and as a place to model the S5L8900 bus. It is not a full iPhone emulator.</p>
-    <p>S5LBox is a separate MIT-licensed project that already does the hard part: it boots iPhone OS 3.1.3 on an iPhone 3G machine. Build 21 restores it as the iPhone tile, keeps its licence and source in <code>S5LBox/</code>, and keeps this original engine on its own card. The two paths do not share state and can be tested one at a time.</p>
+    <h2 id="original">Why ePhone wrote its own core</h2>
+    <p>An emulator is a large piece of software. The earlier iPhone path used another project's MIT-licensed code, with its notice and its limits. The project chose an engine that ePhone owns and can change without carrying that code. This core is the first step: its own CPU, bus, devices and test ROM, with no S5LBox source in the app.</p>
+    <p>Writing a new core does not make the app a complete iPhone emulator. It makes the code original and the boot claim honest. The next work is a real boot chain and guest, not a rename of the test ROM.</p>
 
     <h2 id="limits">Limits</h2>
     <ul>
-      <li><strong>No iPhone OS on this card.</strong> There is no iBoot, LLB, Apple kernel, NAND FTL/HFS or restore support here. The iPhone OS path is S5LBox, not this engine.</li>
+      <li><strong>No iPhone OS.</strong> There is no iBoot, LLB, Apple kernel, NAND FTL/HFS or restore support. The iPhone row is a hardware bezel and a platform test, not a bootable phone OS.</li>
       <li><strong>No full chipset.</strong> SPI, I2C/PMU, USB, GPU, AES, SHA, DMA, audio and GPIO interrupt routing are not modelled. The NAND path reads pages and IDs; it does not program, erase or run the Apple FTL.</li>
       <li><strong>No Thumb-2 or VFP.</strong> ARMv6 Thumb-1 works. A 32-bit Thumb-2 encoding stops with a clear fault. There is no floating-point unit.</li>
       <li><strong>No network or audio.</strong> The machine has UART logs and a framebuffer. It has no network device.</li>

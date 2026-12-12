@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.0 · build 21<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -66,7 +66,7 @@
 
     <div class="callout note">
       <strong>Start with Linux for the QEMU path.</strong>
-      <p>Linux is the guest with a complete QEMU boot path. The iPhone tile opens S5LBox for iPhone OS 3.1.3 and needs an iPhone1,2 IPSW. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. The Android entries need their own boot files. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
+      <p>Linux is the guest with a complete QEMU boot path. The iPhone tile opens an original ARMv6 + Thumb platform test; it does not boot iPhone OS. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. The Android entries need their own boot files. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
     </div>
 
     <h2 id="before">Before you start</h2>
@@ -82,7 +82,7 @@
     <ol class="steps">
       <li>
         <h3>Download the IPA</h3>
-        <p>Get <a href="download/ePhone-1.4.0-adhoc.ipa" download>ePhone-1.4.0-adhoc.ipa</a>. The page also lists the SHA-256. The file is about 11.2 MB.</p>
+        <p>Get <a href="download/ePhone-1.3.0-adhoc.ipa" download>ePhone-1.3.0-adhoc.ipa</a>. The page also lists the SHA-256. The file is about 10.0 MB.</p>
       </li>
       <li>
         <h3>Sign and install</h3>
@@ -106,20 +106,14 @@
       </li>
     </ol>
 
-    <h2 id="iphone-os">iPhone OS 3.1.3 (S5LBox)</h2>
-    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile. The app opens <strong>S5LBox</strong>, the MIT-licensed iPhone 3G engine. It is a separate path from QEMU.</p>
-    <ol class="steps">
-      <li><h3>Get the firmware</h3><p>In S5LBox, use the firmware download button for the iPhone1,2 3.1.3 (7E18) IPSW, or import an IPSW from Files. The IPA does not contain Apple firmware.</p></li>
-      <li><h3>Wait for the import</h3><p>Keep the app open. S5LBox verifies the IPSW and writes the kernel, system image and disk. Keep several GB free.</p></li>
-      <li><h3>Create and boot the machine</h3><p>Create the iPhone 3G machine, open it and tap Boot. A cold first boot is slow because the engine is interpreted. The Home and Power buttons are on the S5LBox screen.</p></li>
-    </ol>
-    <p>The separate <strong>ePhone Engine (original)</strong> card still runs ePhone's own ARMv6 platform test. That test is not iPhone OS; read the <a href="engine.html">original engine page</a> for its limits. The iPhone OS guide is on <a href="brands.html#iphone">supported brands</a>.</p>
+    <h2 id="iphone-os">iPhone platform test</h2>
+    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 + Thumb engine. The test reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, draws four bands and an orange tile, prints its UART markers and stops. It does not download Apple firmware and does not boot iPhone OS. Build 20 contains this engine and platform test, but it still does not boot iPhone OS. Read the <a href="engine.html">original engine page</a> before you try it.</p>
 
     <h2 id="windows">Windows Phone</h2>
-    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 21. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware, and it prefers the <code>QEMU_EFI.fd</code> from your import ZIP. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Build a VHD from the <a href="https://archive.org/details/qemu-15035-pack">QEMU 15035 pack</a> and the <a href="https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU">BetaWiki guide</a>, then import it. This path is experimental and not device-tested.</p>
+    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 18. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Import a prepared Windows 10 ARM32 VHD; the <a href="brands.html#images">image guide</a> explains the source. This path is experimental and not device-tested.</p>
 
     <h2 id="first-boot">What the first boot looks like</h2>
-    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.4.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the <code>ephone</code> user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
+    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.3.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the <code>ephone</code> user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
     <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>Linux kernel</span><span>·</span><span>GDM</span><span>·</span><span>Phosh</span></div>
     <div class="callout warn">
       <strong>A phone shell, but slow and offline.</strong>
@@ -129,7 +123,7 @@
     <h2 id="check">Check that the core is real</h2>
     <p>Open the phone's <strong>Core Setup</strong> or the app log. A working build shows the library loaded and the engine started. If Boot stops with a core-load error, open Emulator Core and read the detail. The IPA from the <a href="download.html">download page</a> has the core inside, so this is usually a signing problem, not a missing file.</p>
     <pre><code><span class="c"># from a Mac, check the IPA itself</span>
-unzip -l ePhone-1.4.0-adhoc.ipa | grep -E 'libqemu|edk2'</code></pre>
+unzip -l ePhone-1.3.0-adhoc.ipa | grep -E 'libqemu|edk2'</code></pre>
 
     <h2 id="next">Next</h2>
     <p>Learn what the Linux guest can and cannot do, then read how the engine is built.</p>

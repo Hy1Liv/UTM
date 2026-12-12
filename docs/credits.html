@@ -55,14 +55,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.0 · build 21<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Credits and licenses</span></nav>
     <h1>Credits and licenses</h1>
-    <p class="lead">ePhone uses other people's work for QEMU, S5LBox and the Linux image, and its own code for the app and the original ARMv6 engine. This page names the projects and the licenses that matter.</p>
+    <p class="lead">ePhone uses other people's work for QEMU and the Linux image, and its own code for the app and the original ARMv6 engine. This page names the projects and the licenses that matter.</p>
 
     <h2 id="core-credits">The engine</h2>
     <div class="table-wrap">
@@ -73,18 +73,16 @@
           <tr><td><strong>UTM</strong></td><td>The QEMU 10.0.12 build and the shared-library patch the build applies.</td><td>GPL-2.0-or-later</td></tr>
           <tr><td><strong>Husk</strong></td><td>The iOS cross-compile recipe for QEMU and its dependencies.</td><td>See the Husk repository</td></tr>
           <tr><td><strong>ePhone adapter</strong></td><td><code>Core/ephone-adapter.c</code>: entry point, framebuffer, touch, keys and quit.</td><td>GPL-2.0-or-later</td></tr>
-          <tr><td><strong>S5LBox</strong></td><td><code>S5LBox/</code>: iPhone 3G machine, ARMv6 interpreter, iPhone OS 3.1.3 loader and UI. It is the iPhone OS path. Vendored from commit <code>e2da92f6</code>.</td><td>MIT; notice in <code>S5LBox/S5LBox-LICENSE.txt</code> and <code>S5LBox/LICENSE</code></td></tr>
           <tr><td><strong>ePhone ARMv6 engine</strong></td><td><code>Engine/</code>: original ARMv6 + Thumb CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer, test ROM and tests. It runs a platform test, not iPhone OS.</td><td>ePhone project code; no separate open-source licence is claimed</td></tr>
         </tbody>
       </table>
     </div>
     <p>The pin is deliberate: <code>Core/build-core-ios.sh</code> uses Husk commit <code>29abb512d81bf8cc08babcbe7f7007cb557208ef</code> and QEMU <code>10.0.12-utm</code>. If you redistribute the IPA, keep the GPL source and notices with it; the build scripts identify the exact upstream source.</p>
-    <p>S5LBox is the iPhone OS 3.1.3 path. It is an independent MIT-licensed project by j0shua-SYSON; ePhone vendors it in <code>S5LBox/</code> with its licence and upstream notes unchanged. It does not include Apple firmware. The original engine in <code>Engine/</code> is written for this project and is the separate platform-test card; see <a href="engine.html">original engine</a>.</p>
+    <p>The original engine in <code>Engine/</code> is written for this project. It does not use S5LBox, QEMU or Apple code. It is a platform test engine, not an iPhone OS emulator; see <a href="engine.html">original engine</a>.</p>
     <ul>
       <li><a href="https://www.qemu.org/">qemu.org</a></li>
       <li><a href="https://github.com/utmapp/UTM">UTM on GitHub</a></li>
       <li><a href="https://github.com/Leviidev/Husk">Husk on GitHub</a></li>
-      <li><a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox on GitHub</a></li>
     </ul>
 
     <h2 id="firmware">Firmware and guests</h2>
@@ -97,7 +95,7 @@
         </tbody>
       </table>
     </div>
-    <p>The firmware in the IPA comes from the QEMU tree when available, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The Debian 12 + Phosh phone image is downloaded by the app from the project's GitHub release; it is not inside the IPA. No Apple IPSW and no vendor firmware is included with the app. S5LBox downloads or imports the iPhone 3.1.3 firmware separately; read the <a href="images.html">image policy</a>.</p>
+    <p>The firmware in the IPA comes from the QEMU tree when available, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The Debian 12 + Phosh phone image is downloaded by the app from the project's GitHub release; it is not inside the IPA. No Apple IPSW and no vendor firmware is included with the app. The current iPhone engine does not use Apple firmware; read the <a href="images.html">image policy</a>.</p>
     <ul>
       <li><a href="https://github.com/tianocore/edk2">EDK2 on GitHub</a></li>
       <li><a href="https://www.debian.org/">Debian</a></li>
@@ -138,7 +136,7 @@
     </div>
 
     <h2 id="thanks">Thanks</h2>
-    <p>To the QEMU maintainers, the UTM team, Husk's author, j0shua-SYSON and the S5LBox contributors, Debian's release team, the Phosh and Squeekboard contributors, the EDK2 contributors, and everyone who keeps emulators honest by testing on real devices instead of only in a build log. The original engine and its test ROM are ePhone work.</p>
+    <p>To the QEMU maintainers, the UTM team, Husk's author, Debian's release team, the Phosh and Squeekboard contributors, the EDK2 contributors, and everyone who keeps emulators honest by testing on real devices instead of only in a build log. The original engine and its test ROM are ePhone work.</p>
 
     <div class="pager">
       <a href="build.html"><span class="pager-label">Previous</span><span class="pager-title">← Build from source</span></a>

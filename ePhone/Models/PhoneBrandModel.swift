@@ -122,7 +122,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Platform line shown under the brand name.
     var platformLine: String {
         switch self {
-        case .iphone: return "iPhone OS 3.1.3 · S5LBox"
+        case .iphone: return "iPhone OS 3.1.3"
         case .android: return "Pixel / LineageOS"
         case .linux: return "Debian · Phosh"
         case .xiaomi: return "HyperOS"
@@ -148,16 +148,9 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
 
     /// True when this build can boot the brand with the shipped QEMU core.
     /// The aarch64 core also runs 32-bit ARM guests, so Windows Phone is
-    /// available. The iPhone tile uses S5LBox and never QEMU.
+    /// available. The iPhone row has no booting core.
     var hasShippedCore: Bool {
         architecture != .armQemuIOS
-    }
-
-    /// True for the iPhone tile, which opens the bundled S5LBox iPhone 3G
-    /// engine. S5LBox boots iPhone OS 3.1.3 after the user downloads or imports
-    /// the matching iPhone 3G firmware. The MIT notice is kept in S5LBox/.
-    var opensIPhoneEngine: Bool {
-        self == .iphone
     }
 
     /// Why the brand cannot boot in this build, when `hasShippedCore` is false.
@@ -166,7 +159,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .aarch64:
             return nil
         case .armQemuIOS:
-            return "Tap the iPhone tile to open the iPhone OS 3.1.3 engine. Download or import the iPhone 3G firmware in the next screen."
+            return "ePhone's own ARMv6 core runs a platform test only. It has no iPhone OS loader, so the iPhone cannot boot in this build."
         case .arm32:
             return nil
         }
@@ -506,10 +499,9 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     }
 }
 
-/// Built-in catalogue for normal create paths. The iPhone tile uses S5LBox and is
-/// S5LBox and does not offer an Apple image in this sheet. Entries flag
-/// source pages so the UI can ask for a direct file when the vendor does not
-/// expose one.
+/// Built-in catalogue for normal create paths. The iPhone row does not offer
+/// an Apple image in this sheet. Entries flag source pages so the UI can ask
+/// for a direct file when the vendor does not expose one.
 enum FirmwareCatalog {
     static let linuxPhone = FirmwareCatalogItem(
         id: "linux-phone-phosh-arm64",
@@ -636,8 +628,8 @@ enum FirmwareCatalog {
         availabilityNote: "A licensed Windows ARM32 VHD must come from you. The app never uploads it."
     )
 
-    /// Entries offered as normal create paths. The iPhone tile opens S5LBox and is
-    /// S5LBox and does not offer an Apple image in this sheet.
+    /// Entries offered as normal create paths. The iPhone row does not offer an
+    /// Apple image in this sheet.
     static let defaultItems: [FirmwareCatalogItem] = [
         androidGSI,
         linuxPhone,
