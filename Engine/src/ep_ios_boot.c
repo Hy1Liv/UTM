@@ -86,6 +86,8 @@ static void write_le16(uint8_t *p, uint16_t value)
     p[1] = (uint8_t)(value >> 8);
 }
 
+static void set_error(char *error, size_t error_len, const char *text);
+
 /* Selects the ARM slice of a fat Mach-O. A thin image passes through. */
 static EPIosBootError select_arm_slice(const uint8_t *bytes,
                                        size_t length,
