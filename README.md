@@ -45,9 +45,10 @@ toolchain used by xtool.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
   framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
   built-in S5L8900 platform test.
-- iPhone OS kernel loader in the same engine: IMG3 unwrap, LZSS decode and ARM
-  Mach-O segment load into RAM, then a start at the kernel entry. Boot arguments
-  and a device tree are not built yet, so the kernel can stop early.
+- iPhone OS kernel loader in the same engine: IMG3 unwrap, LZSS decode, fat or
+  thin ARM Mach-O segment load into RAM, XNU boot arguments and a minimal
+  device tree in low RAM, then a start at the kernel entry with `r0` set. A
+  full boot still needs more S5L8900 devices, so the kernel can stop early.
 - Image rules sheet: free images, owner downloads and user-supplied files are
   labelled separately. No proprietary image is bundled.
 - JIT probe (`csops` CS_DEBUGGED plus a W^X executable-memory test) with an
@@ -190,17 +191,20 @@ instruction count. It does not pretend this is an iPhone boot.
 
 The **Kernelcache** button on that screen loads a real iPhone OS kernel with the
 engine's own C loader (`Engine/src/ep_ios_boot.c`). It accepts an optional IMG3
-container, an optional `complzss` stream and a 32-bit little-endian ARM Mach-O.
-It checks every size and maps each segment into the 128 MB RAM window, then sets
-the program counter and stack from the ARM thread state. Host tests cover the
-formats, the fail-closed paths and the engine entry.
+container, an optional `complzss` stream, a fat Mach-O with one ARM slice and a
+32-bit little-endian ARM Mach-O. It checks every size and maps each segment into
+the 128 MB RAM window. It writes an XNU `boot_args` copy and a minimal flattened
+device tree at the bottom of RAM, then sets the program counter, the stack and
+`r0` from the kernel thread state and the handoff. Host tests cover the formats,
+the fail-closed paths, the handoff fields and the engine entry.
 
-This is the first stage of a real boot, not a finished iPhone OS boot. XNU boot
-arguments and a device tree are not built yet. The engine has no iBoot or LLB
-chain, NAND FTL/HFS, SPI, I2C/PMU, USB, GPU, AES/SHA, DMA or VFP model. It does
-not parse an IPSW container or decrypt an Apple image. The old iPhone IPSW path
-still writes `restore-plan.json` and `nand.img` in the provisioner, but the tile
-does not call it. No Apple firmware is downloaded or bundled.
+This is the first stages of a real boot, not a finished iPhone OS boot. The
+kernel now gets boot arguments and a minimal device tree, but the engine has no
+iBoot or LLB chain, NAND FTL/HFS, interrupt controller, PMU, USB, GPU, AES/SHA,
+DMA or VFP model. It does not parse an IPSW container or decrypt an Apple image.
+The old iPhone IPSW path still writes `restore-plan.json` and `nand.img` in the
+provisioner, but the tile does not call it. No Apple firmware is downloaded or
+bundled.
 
 ## Linux and Windows
 
@@ -257,7 +261,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.4.4, build 25. The IPA in `docs/download/` and its SHA-256 are replaced by the build-22
+current app version is 1.4.5, build 26. The IPA in `docs/download/` and its SHA-256 are replaced by the build-22
 artifact after CI. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3

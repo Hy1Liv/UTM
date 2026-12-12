@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.4 · build 25<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.5 · build 26<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -157,12 +157,12 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 25 includes this engine and the loader.</strong>
+      <strong>Build 26 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">
       <strong>What is missing</strong>
-      <p>The loader handles IMG3, LZSS and the ARM Mach-O segments. XNU boot arguments, a device tree, the iBoot chain, NAND FTL/HFS and most drivers are still missing. SPI, I2C/PMU, USB, GPU, AES/SHA, DMA and VFP are also missing. A finished iPhone OS boot is future work, not a hidden setting.</p>
+      <p>The loader handles IMG3, LZSS, fat and thin ARM Mach-O, XNU boot arguments and a minimal device tree. The iBoot chain, NAND FTL/HFS and most S5L8900 drivers are still missing. SPI, I2C/PMU, USB, GPU, AES/SHA, DMA and VFP are also missing. A finished iPhone OS boot is future work, not a hidden setting.</p>
     </div>
 
     <h2 id="android">Android · Pixel / LineageOS 21</h2>
