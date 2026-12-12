@@ -148,7 +148,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
 
     /// True when this build can boot the brand with the shipped QEMU core.
     /// The aarch64 core also runs 32-bit ARM guests, so Windows Phone is
-    /// available. The iPhone tile uses the original engine and never QEMU.
+    /// available. The iPhone tile uses S5LBox and never QEMU.
     var hasShippedCore: Bool {
         architecture != .armQemuIOS
     }
@@ -506,8 +506,8 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     }
 }
 
-/// Built-in catalogue for normal create paths. The iPhone tile uses the
-/// original engine and does not offer an Apple image as a guest. Entries flag
+/// Built-in catalogue for normal create paths. The iPhone tile uses S5LBox and is
+/// S5LBox and does not offer an Apple image in this sheet. Entries flag
 /// source pages so the UI can ask for a direct file when the vendor does not
 /// expose one.
 enum FirmwareCatalog {
@@ -636,8 +636,8 @@ enum FirmwareCatalog {
         availabilityNote: "A licensed Windows ARM32 VHD must come from you. The app never uploads it."
     )
 
-    /// Entries offered as normal create paths. The iPhone tile opens the
-    /// original engine and does not offer an Apple image as a guest.
+    /// Entries offered as normal create paths. The iPhone tile opens S5LBox and is
+    /// S5LBox and does not offer an Apple image in this sheet.
     static let defaultItems: [FirmwareCatalogItem] = [
         androidGSI,
         linuxPhone,
