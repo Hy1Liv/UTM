@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.0 · build 21<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -82,7 +82,7 @@
 ├── edk2-arm-code.fd    <span class="c"># bundled Windows Phone firmware</span>
 └── snapshot.png        <span class="c"># library thumbnail, when saved</span></code></pre>
     <p>Only the files for that brand exist. The Phosh Linux phone has <code>system.img</code>, <code>kernel</code> and <code>initrd.img</code>. The older Debian server image has <code>system.qcow2</code> and a UEFI firmware file. An Android phone has <code>boot.img</code> when the archive supplies one.</p>
-    <p>The original ARMv6 + Thumb engine does not need an Apple firmware folder. Its 128 MB machine, 64 KB test ROM and NAND test image exist in memory and reset when the engine screen opens. Files from an older iPhone build, such as <code>nand.img</code> or <code>restore-plan.json</code>, may remain in a device folder but the current platform test does not use them.</p>
+    <p>S5LBox keeps its iPhone machines, imported firmware and disks in the app's Documents container, separate from the ePhone library. Use the S5LBox machine list to delete one and free its space. A full iPhone install can use several GB. The original ARMv6 + Thumb engine does not need an Apple firmware folder: its 128 MB machine, 64 KB test ROM and NAND test image exist in memory and reset when the engine-test card opens. Older iPhone files such as <code>nand.img</code> or <code>restore-plan.json</code> may remain in an ePhone device folder, but neither engine uses them.</p>
 
     <div class="table-wrap">
       <table>

@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.0 · build 21<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -93,14 +93,21 @@
     </div>
 
     <h2 id="arm-core">The iPhone tile or Windows Phone tile does nothing</h2>
-    <p>The iPhone tile opens ePhone's original ARMv6 + Thumb platform test. It does not create a QEMU phone, does not need <code>libqemu-system-arm-jit.dylib</code>, and does not use Apple firmware. If the engine screen does not open, close Create ePhone and try again. The card below the brand grid opens the same screen.</p>
-    <p>The Windows Phone tile creates a 32-bit ARM phone with the shipped aarch64 core. It needs a prepared Windows 10 ARM32 VHD. The catalogue link is a source page, so the Create button stays off until you import a file or paste a direct link. If you import a Lumia firmware file, the engine will not turn it into a bootable disk.</p>
-    <p>The iPhone platform test and the Windows Phone path have not been boot-tested on a physical device yet. The iPhone screen is a platform test, not a phone OS. If a path stops, report the exact message.</p>
+    <p>The iPhone tile opens <strong>S5LBox</strong>, not a QEMU phone. S5LBox needs the iPhone1,2 3.1.3 IPSW. Use its download button or import the IPSW from Files, then create the iPhone 3G machine. If the screen does not open, close Create ePhone and try again. The separate <strong>ePhone Engine</strong> card opens the original platform test.</p>
+    <p>The Windows Phone tile creates a 32-bit ARM phone with the shipped aarch64 core. It needs a prepared Windows 10 ARM32 VHD. The catalogue link is a source page, so the Create button stays off until you import a file or paste a direct link. If you import a Lumia firmware file, the engine will not turn it into a bootable disk. Start from the <a href="https://archive.org/details/qemu-15035-pack">QEMU 15035 pack</a> and its recipe.</p>
+    <p>S5LBox and the Windows Phone path have not been boot-tested on a physical device in this build record. If a boot stops, report the exact S5LBox console line or the QEMU error.</p>
+    <h3 id="s5lbox-stuck">S5LBox stops during firmware import or boot</h3>
+    <ul>
+      <li>Check the IPSW is for <strong>iPhone1,2</strong> and <strong>iPhone OS 3.1.3 (7E18)</strong>. Another iPhone model or version is not supported.</li>
+      <li>Keep several GB free. The download, unpacked system and disk need more space than the IPA.</li>
+      <li>Open the S5LBox console. The last line names the failing stage.</li>
+      <li>Delete the failed machine and create it again after the firmware import finishes. Do not kill the app during import.</li>
+    </ul>
 
     <h2 id="livecontainer">ePhone in LiveContainer</h2>
     <p>LiveContainer runs ePhone inside its own process. The QEMU library must be signed with LiveContainer's certificate before iOS will load it. Build 16 shows the real core state; older builds could say the app had no QEMU even when the library was present.</p>
     <ol>
-      <li>Install build 20 from the <a href="download.html">download page</a>.</li>
+      <li>Install build 21 from the <a href="download.html">download page</a>.</li>
       <li>Stop ePhone if it is running. Open the ePhone app settings in LiveContainer. Tap <strong>Force Sign</strong> and wait for it to finish.</li>
       <li>If <strong>Don't Sign New Apps</strong> is on, turn it off. Install ePhone again, then repeat Force Sign.</li>
       <li>Launch ePhone and open <strong>Emulator Core</strong>. <strong>Core in app bundle</strong> means the file is present; tap <strong>Test the core</strong>. Only <strong>Core loaded</strong> means the library is usable.</li>

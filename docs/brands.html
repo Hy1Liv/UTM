@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Supported brands · ePhone Docs</title>
-  <meta name="description" content="All eight ePhone brands, the image each needs, and which paths are real. The iPhone tile opens an original S5L8900 platform test, not iPhone OS.">
+  <meta name="description" content="All eight ePhone brands, the image each needs, and which paths are real. The iPhone tile opens S5LBox for iPhone OS 3.1.3; Windows Phone boots a prepared ARM32 VHD.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -55,14 +55,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.0 · build 21<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Supported brands</span></nav>
     <h1>Supported brands</h1>
-    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. The iPhone tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only. Windows Phone uses the same QEMU core in 32-bit ARM mode and accepts a prepared VHD. It does <strong>not</strong> mean every brand boots out of the box. This page gives the real state of each one.</p>
+    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. The iPhone tile now opens <strong>S5LBox</strong>, the MIT-licensed iPhone 3G engine, for <strong>iPhone OS 3.1.3</strong>. S5LBox can download the matching IPSW or import your own. Windows Phone uses the same QEMU core in 32-bit ARM mode and accepts a prepared ARM32 VHD. It does <strong>not</strong> mean every brand boots without a file. This page gives the real state of each one.</p>
 
     <h2 id="matrix">The honest matrix</h2>
     <div class="table-wrap">
@@ -70,7 +70,7 @@
         <thead><tr><th>Brand</th><th>Guest</th><th>Arch</th><th>Firmware</th><th>Status</th></tr></thead>
         <tbody>
           <tr><td><strong>Linux</strong></td><td>Debian 12</td><td>ARM64</td><td><code>.qcow2</code></td><td><span class="pill warn">Ready to test</span></td></tr>
-          <tr><td><strong>iPhone</strong></td><td>ePhone test ROM (3G bezel)</td><td>ARMv6 (original engine)</td><td>none</td><td><span class="pill warn">Test engine only</span></td></tr>
+          <tr><td><strong>iPhone 3G</strong></td><td>iPhone OS 3.1.3 (7E18)</td><td>ARMv6 (S5LBox)</td><td><code>.ipsw</code></td><td><span class="pill ok">S5LBox · firmware required</span></td></tr>
           <tr><td><strong>Android</strong></td><td>Pixel / LineageOS 21</td><td>ARM64</td><td><code>.img</code></td><td><span class="pill info">Needs boot files</span></td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>HyperOS 3</td><td>ARM64</td><td><code>.img</code></td><td><span class="pill info">Needs boot files</span></td></tr>
           <tr><td><strong>Samsung</strong></td><td>One UI 6</td><td>ARM64</td><td><code>.img</code></td><td><span class="pill info">Needs boot files</span></td></tr>
@@ -80,10 +80,10 @@
         </tbody>
       </table>
     </div>
-    <p class="small">“Needs image” means the catalogue points at a source page, not a direct file. You must bring a bootable image. “Needs boot files” means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships.</p>
+    <p class="small">“S5LBox · firmware required” means the engine is inside the app, but iPhone OS itself is not. Download it in the S5LBox screen or import an iPhone 3.1.3 IPSW for iPhone1,2. “Needs image” means the catalogue points at a source page, not a direct file. “Needs boot files” means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships.</p>
 
     <h2 id="images">How to emulate another system from a link or a file</h2>
-    <p>ePhone is the emulator. The guest system is a disk image. Linux can get its image from inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply. The iPhone tile does not take an image; it opens the platform test.</p>
+    <p>ePhone is the emulator. The guest system is a disk image. Linux can get its image from inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply. The iPhone tile opens S5LBox, which can download iPhone OS 3.1.3 itself or import an IPSW you provide.</p>
     <ol class="steps">
       <li>
         <h3>Install ePhone</h3>
@@ -95,7 +95,7 @@
       </li>
       <li>
         <h3>Pick the brand</h3>
-        <p>Tap <strong>Android</strong>, <strong>Linux</strong>, <strong>Xiaomi</strong>, <strong>Samsung</strong>, <strong>Huawei</strong>, <strong>Amazon</strong> or <strong>Windows Phone</strong>. The iPhone tile opens the original platform test instead.</p>
+        <p>Tap <strong>iPhone</strong> for the S5LBox screen, or <strong>Android</strong>, <strong>Linux</strong>, <strong>Xiaomi</strong>, <strong>Samsung</strong>, <strong>Huawei</strong>, <strong>Amazon</strong> and <strong>Windows Phone</strong> for QEMU. The separate <strong>ePhone Engine</strong> card still opens the original platform test.</p>
       </li>
       <li>
         <h3>Get the image</h3>
@@ -130,13 +130,13 @@
         <thead><tr><th>Brand</th><th>What to get</th><th>Where</th><th>Notes</th></tr></thead>
         <tbody>
           <tr><td><strong>Linux</strong></td><td>Debian 12 + Phosh <code>.img</code> with kernel and initramfs</td><td>In the app</td><td>One tap. The app downloads the phone image and starts Debian's EFI-stub kernel with the bundled UEFI firmware. No GRUB or disk boot menu.</td></tr>
-          <tr><td><strong>iPhone</strong></td><td>None</td><td><a href="engine.html">Original engine</a></td><td>The tile runs a built-in S5L8900 platform test. It does not download or import Apple firmware. Apple IPSWs are not part of this path.</td></tr>
+          <tr><td><strong>iPhone 3G</strong></td><td>iPhone OS 3.1.3 (7E18) IPSW for iPhone1,2</td><td><strong>S5LBox download</strong> · <a href="https://github.com/j0shua-SYSON/S5LBox">S5LBox source</a></td><td>The S5LBox screen downloads the matching firmware, or imports an IPSW from Files. Apple firmware is not inside the IPA. The engine is MIT licensed.</td></tr>
           <tr><td><strong>Android</strong></td><td>AOSP ARM64 GSI plus a matching <code>boot.img</code></td><td><a href="https://developer.android.com/topic/generic-system-image/releases">Android GSI releases</a></td><td>The GSI alone is not a complete phone. The installer extracts the kernel and ramdisk when a boot image is present.</td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>HyperOS ARM64 GSI plus boot image</td><td><a href="https://xiaomifirmwareupdater.com/hyperos/">Xiaomi Firmware Updater</a></td><td>The page is a source page, not a file. Supply the image and the boot files.</td></tr>
           <tr><td><strong>Samsung</strong></td><td>One UI ARM64 GSI plus boot image</td><td><a href="https://samfw.com/firmware">SamFW firmware</a></td><td>Same rule: a system image alone does not boot.</td></tr>
           <tr><td><strong>Huawei</strong></td><td>OpenHarmony ARM64 image</td><td><a href="https://repo.huaweicloud.com/openharmony/os/">OpenHarmony repository</a></td><td>Use an <code>.img</code> or <code>.xz</code>. A matching UEFI or kernel may be needed.</td></tr>
           <tr><td><strong>Amazon</strong></td><td>Fire OS ARM64 image</td><td><a href="https://developer.amazon.com/apps-and-games">Amazon developer downloads</a></td><td>Use the Android path. A system image alone does not boot.</td></tr>
-          <tr><td><strong>Windows Phone</strong></td><td>Windows 10 ARM32 build 15035 VHD</td><td><a href="https://betawiki.net/wiki/Windows_10_build_15035">BetaWiki</a> · <a href="https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU">install guide</a> · <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive recipe</a></td><td>No image ships. You must prepare a bootable VHD. A Lumia firmware image is not a QEMU disk.</td></tr>
+          <tr><td><strong>Windows Phone</strong></td><td>Windows 10 ARM32 build 15035 VHD</td><td><a href="https://archive.org/details/qemu-15035-pack">QEMU 15035 pack</a> · <a href="https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU">BetaWiki guide</a> · <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive recipe</a></td><td>The archive has the 15035 WIM and a QEMU recipe, not a ready VHD. Build the VHD on a computer, then import it. A Lumia firmware image is not a QEMU disk.</td></tr>
         </tbody>
       </table>
     </div>
@@ -151,18 +151,18 @@
     <p>The image is tested in QEMU. A physical-device boot is not in the test record yet. Phosh is slow under the interpreter, and the shipped core has no network or audio device.</p>
     <p><a href="linux.html">Linux phone guide →</a></p>
 
-    <h2 id="iphone">iPhone · original ARMv6 + Thumb platform test</h2>
-    <p><span class="pill warn">Platform test · no iPhone OS</span></p>
-    <p>The iPhone tile opens ePhone's own ARMv6 + Thumb engine. It is not an Apple emulator and it does not boot iPhone OS. The engine starts at address zero, sets an IRQ stack, reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, fills a 320 × 480 framebuffer and stops.</p>
-    <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
-    <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
+    <h2 id="iphone">iPhone · iPhone OS 3.1.3 with S5LBox</h2>
+    <p><span class="pill ok">S5LBox engine included</span></p>
+    <p>The iPhone tile opens <strong>S5LBox</strong>, an MIT-licensed iPhone 3G emulator. It is a separate engine from ePhone's original ARMv6 test core and from QEMU. S5LBox mounts the iPhone 3G hardware, loads the iPhone OS 3.1.3 (7E18) kernel and userland, and draws the real iPhone screen in the 3G bezel.</p>
+    <p><strong>You must provide the firmware.</strong> Open the S5LBox screen and use its download button for the iPhone1,2 3.1.3 IPSW, or import an IPSW from Files. The IPA does not contain Apple firmware. The first boot also needs several GB of free space for the disk and the unpacked system.</p>
+    <p>On the S5LBox screen, create the iPhone 3G machine, wait for the firmware import to finish, then tap boot. The screen has the home and power buttons. A cold first boot takes time because the engine is interpreted; later boots use the saved disk state.</p>
     <div class="callout note">
-      <strong>Build 20 includes this engine.</strong>
-      <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not an iPhone OS boot.</p>
+      <strong>What S5LBox does</strong>
+      <p>S5LBox enters the XNU kernel with patches. It does not emulate SecureROM or run the stock iBoot chain, so it is not a full hardware clone. It is the documented iPhone OS 3.1.3 path in the upstream project, and its source and MIT notice are in <code>S5LBox/</code>. The integration has not been run on a physical iPhone in this build record; if a boot stops, the S5LBox console and its log show the last step.</p>
     </div>
     <div class="callout warn">
-      <strong>What is missing</strong>
-      <p>There is no complete S5L8900 chipset, NAND FTL/HFS, boot chain or Apple kernel support yet. SPI, I2C/PMU, USB, GPU, AES/SHA, DMA and VFP are missing. A real iPhone OS boot is future work, not a hidden setting.</p>
+      <strong>Firmware and licence limits</strong>
+      <p>Use an IPSW you own. Apple firmware is not redistributed by ePhone. S5LBox supports the iPhone 3G (iPhone1,2) and iPhone OS 3.1.3; other models and versions are not part of this path. The original ARMv6 platform test remains on its own card for engine testing; read the <a href="engine.html">original engine page</a>.</p>
     </div>
 
     <h2 id="android">Android · Pixel / LineageOS 21</h2>
@@ -188,17 +188,17 @@
 
     <h2 id="windows">Windows Phone · Lumia</h2>
     <p><span class="pill warn">Unlocked · experimental</span></p>
-    <p>The Windows Phone tile is unlocked in build 18. The shipped core is named <code>libqemu-system-aarch64.dylib</code>, but QEMU's aarch64 system binary also emulates 32-bit ARM with <code>-M virt -cpu cortex-a15</code>. ePhone bundles the 32-bit ARM UEFI firmware, sets <code>highmem=false</code>, defaults to 4 GB of RAM, and adds VGA, a USB controller, a keyboard and a tablet. Lower the RAM only if iOS kills the app.</p>
-    <p>You must import a bootable ARM32 Windows VHD. No Windows Phone image ships with the app. A Lumia phone firmware is not a QEMU disk and is unlikely to boot. The public path is Windows 10 ARM32 build 15035, prepared with the <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive QEMU recipe</a> or the <a href="https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU">BetaWiki install guide</a>. That recipe adds the ARM32 storage driver and turns on test signing. ePhone does not build the VHD for you. No such image has been verified on a device with this engine yet.</p>
-    <p>The recipe also needs a 32-bit ARM UEFI firmware. If your ZIP contains <code>QEMU_EFI.fd</code> or <code>QEMU_EFI_1512.fd</code>, ePhone uses it first. That is the safest path for build 15035. Otherwise the app uses the bundled AAVMF32 firmware. A newer AAVMF32 firmware can stop this old build with <code>0xC0000017</code>.</p>
+    <p>The Windows Phone tile is unlocked. The shipped core is named <code>libqemu-system-aarch64.dylib</code>, but QEMU's aarch64 system binary also emulates 32-bit ARM with <code>-M virt,highmem=false -cpu cortex-a15</code>. ePhone bundles 32-bit ARM UEFI firmware, defaults to 4 GB of RAM, and adds VGA, a USB controller, a keyboard and a tablet. The RAM slider is 1–4 GB; lower it only if iOS kills the app. Build 21 prefers <code>QEMU_EFI.fd</code> or <code>QEMU_EFI_1512.fd</code> from your ZIP, then falls back to the bundled AAVMF32 firmware.</p>
+    <p>You must import a bootable ARM32 Windows VHD. No Windows Phone image ships with the app. A Lumia phone firmware is not a QEMU disk and is unlikely to boot. The public path is Windows 10 ARM32 build 15035. Start with the <a href="https://archive.org/details/qemu-15035-pack">QEMU 15035 pack</a> (WIM plus a recipe), then follow the <a href="https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU">BetaWiki install guide</a> or the <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive recipe</a>. That recipe adds the ARM32 storage driver and turns on test signing. Build the VHD on a computer; ePhone does not build it for you. The imported VHD is made writable so Windows can finish its first boot.</p>
+    <p>Use the 32-bit ARM UEFI firmware that comes with the 15035 pack when it is present. A newer AAVMF32 firmware can stop this old build with <code>0xC0000017</code>. This path is experimental and has not been device-tested with build 21 yet; the QEMU command and firmware selection are the same in the app and in the docs.</p>
 
     <h2 id="why-not-bundled">Why are the images not all inside the app?</h2>
     <p>An IPA can carry code, but it cannot carry every phone image. iPhone, Windows, One UI, HyperOS, Fire OS and most Android vendor images are proprietary. They are several gigabytes each. Their licences do not allow a repack and a public download, and a bundle that large would not fit an app install.</p>
-    <p>ePhone does what it can legally do. Linux is open, so the app offers a ready Debian 12 + Phosh phone image (606 MB) with one tap. The current iPhone engine uses no Apple firmware. Windows and the vendor Android images still need a file from you. The app prepares the disk; it does not hide the missing image. Read the <a href="images.html">image policy</a>.</p>
+    <p>ePhone does what it can legally do. Linux is open, so the app offers a ready Debian 12 + Phosh phone image (606 MB) with one tap. The iPhone path uses S5LBox, but Apple's iPhone OS image still comes from Apple's server or from your own IPSW; ePhone does not mirror it. Windows and the vendor Android images still need a file from you. The app prepares the disk; it does not hide the missing image. Read the <a href="images.html">image policy</a> and the <a href="images.html#public-sources">public image sources</a>.</p>
     <p class="small">A one-tap Linux phone is one download, not an offline copy inside the IPA. Keep space for the download and the unpacked disk.</p>
 
     <h2 id="why">Why are some entries still incomplete?</h2>
-    <p>The iPhone tile is not a normal QEMU phone. It opens a separate ARMv6 + Thumb platform test, so it does not use the QEMU core. Windows Phone is unlocked but still needs a prepared image: the app can boot a 32-bit ARM disk, but it cannot turn a Lumia firmware file into one. Build 18 starts every new phone as the Linux phone until you pick another brand.</p>
+    <p>The iPhone tile is not a normal QEMU phone. It opens S5LBox, a separate ARMv6 engine, so it does not use the QEMU core. Windows Phone is unlocked but still needs a prepared image: the app can boot a 32-bit ARM disk, but it cannot turn a Lumia firmware file into one. The original ARMv6 platform test stays on its own card for engine testing.</p>
     <p>The Android-family entries stay selectable because the ARM64 core can run them once you supply a matching boot image and kernel. The status column tells you what is missing before you spend a download on it.</p>
 
     <div class="callout note">

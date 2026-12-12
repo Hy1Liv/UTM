@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.3.0 · build 20<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.0 · build 21<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -121,7 +121,11 @@ open ePhone.xcodeproj</code></pre>
 ├── edk2-aarch64-code.fd
 └── edk2-arm-code.fd</code></pre>
     <p>The script refuses to finish if the library is missing or if <code>ephone_qemu_is_interpreter</code> is not exported. The AArch64 firmware is taken from the QEMU tree when present, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The IPA workflow adds the 32-bit ARM firmware from Debian's <code>qemu-efi-arm</code> package.</p>
-    <p>The QEMU core is used by Linux and Windows Phone. The iPhone tile does not load it; it uses the original engine described above.</p>
+    <p>The QEMU core is used by Linux and Windows Phone. The iPhone tile does not load it; it uses S5LBox. Before you generate the Xcode project, build the S5LBox handler table:</p>
+    <pre><code>mkdir -p S5LBox/Generated
+python3 S5LBox/tools/gen_a64_static.py S5LBox/Generated/a64_static_handlers.S
+xcodegen generate</code></pre>
+    <p>The generated file is 18 MB and is not committed; the IPA workflow recreates it before XcodeGen. The original engine is on the separate <strong>ePhone Engine</strong> card.</p>
     <div class="callout note">
       <strong>The adapter is the contract.</strong>
       <p><code>Core/ephone-adapter.c</code> is copied into <code>ui/</code> and integrated by <code>Core/integrate-ephone.py</code>. If you change the frame layout or a hook name, change <code>ePhone/Services/QEMUBridge.h</code> as well. A mismatch loads but fails the framebuffer check.</p>
