@@ -31,7 +31,18 @@ trap 'rm -rf "$OUT"' EXIT
     "$ROOT/Engine/src/ep_bus.c" \
     "$ROOT/Engine/src/ep_cpu.c" \
     "$ROOT/Engine/src/ep_rom.c" \
+    "$ROOT/Engine/src/ep_ios_boot.c" \
     "$ROOT/Engine/src/ep_engine.c" \
     "$ROOT/Engine/tests/test_engine.c" \
     -o "$OUT/test_engine"
 "$OUT/test_engine"
+
+"$CC" "${CFLAGS[@]}" -I"$ROOT/Engine/src" -I"$ROOT/Engine/include" \
+    "$ROOT/Engine/src/ep_bus.c" \
+    "$ROOT/Engine/src/ep_cpu.c" \
+    "$ROOT/Engine/src/ep_rom.c" \
+    "$ROOT/Engine/src/ep_ios_boot.c" \
+    "$ROOT/Engine/src/ep_engine.c" \
+    "$ROOT/Engine/tests/test_ios_boot.c" \
+    -o "$OUT/test_ios_boot"
+"$OUT/test_ios_boot"

@@ -1,0 +1,94 @@
+/*
+ * ep_ios_boot.h
+ * ePhone
+ *
+ * First stage of an iPhone OS boot in ePhone's own engine. It reads an Apple
+ * kernelcache (optional IMG3 container, optional LZSS compression, ARM
+ * Mach-O), copies the kernel segments into machine RAM and reports the entry
+ * point and initial stack.
+ *
+ * This file is original work written from public file-format documentation.
+ * It is a loader only. It does not build XNU boot arguments or a device tree,
+ * and it does not start a graphical iPhone OS.
+ */
+
+#ifndef EP_IOS_BOOT_H
+#define EP_IOS_BOOT_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "ep_bus.h"
+
+typedef enum EPIosBootError {
+    EP_IOS_OK = 0,
+    EP_IOS_ERR_TOO_SMALL,
+    EP_IOS_ERR_NOT_IMG3,
+    EP_IOS_ERR_IMG3_TRUNCATED,
+    EP_IOS_ERR_IMG3_TLV,
+    EP_IOS_ERR_IMG3_NO_DATA,
+    EP_IOS_ERR_LZSS_HEADER,
+    EP_IOS_ERR_LZSS_TRUNCATED,
+    EP_IOS_ERR_LZSS_RANGE,
+    EP_IOS_ERR_LZSS_OUTPUT,
+    EP_IOS_ERR_NOT_MACHO,
+    EP_IOS_ERR_NOT_ARM,
+    EP_IOS_ERR_MACHO_TRUNCATED,
+    EP_IOS_ERR_SEGMENT_RANGE,
+    EP_IOS_ERR_NO_ENTRY,
+    EP_IOS_ERR_NO_MEMORY,
+    EP_IOS_ERR_NO_SEGMENTS
+} EPIosBootError;
+
+typedef struct EPIosBootReport {
+    uint32_t entry;      /* physical address of the kernel entry point */
+    uint32_t stack;      /* physical initial stack pointer, or 0 */
+    uint32_t load_base;  /* lowest physical byte written */
+    uint32_t load_end;   /* one past the highest physical byte written */
+    uint32_t bytes;      /* bytes copied into RAM */
+    uint32_t image_size; /* size of the decompressed kernel image */
+    char container[5];   /* IMG3 type, for example "krnl", or empty */
+    char error[144];     /* reason when the load fails */
+} EPIosBootReport;
+
+/* Human-readable reason for an error code. */
+const char *ep_ios_boot_error_text(EPIosBootError error);
+
+/*
+ * Unwraps an IMG3 container. On success *data and *size point into `bytes`;
+ * type receives the four-letter IMG3 type (or an empty string). Returns
+ * EP_IOS_OK when the buffer is not IMG3 as well, so a raw image can pass
+ * through; use the return code only for a damaged IMG3.
+ */
+EPIosBootError ep_ios_img3_unwrap(const uint8_t *bytes,
+                                  size_t length,
+                                  const uint8_t **data,
+                                  size_t *size,
+                                  char type[5],
+                                  char *error,
+                                  size_t error_len);
+
+/*
+ * Decompresses an Apple LZSS stream. If the buffer has no 'complzss' header,
+ * *out is set to NULL and EP_IOS_OK is returned so a raw image can pass
+ * through. The caller frees *out with free().
+ */
+EPIosBootError ep_ios_lzss_decompress(const uint8_t *bytes,
+                                      size_t length,
+                                      uint8_t **out,
+                                      size_t *out_size,
+                                      char *error,
+                                      size_t error_len);
+
+/*
+ * Loads a kernelcache into bus RAM and fills the report. Accepts an optional
+ * IMG3 wrapper, optional LZSS compression and a 32-bit little-endian ARM
+ * Mach-O image. Fails closed: a bad field stops the load and leaves the
+ * reason in report->error.
+ */
+EPIosBootError ep_ios_boot_load_kernel(EPBus *bus,
+                                       const uint8_t *bytes,
+                                       size_t length,
+                                       EPIosBootReport *report);
+
+#endif /* EP_IOS_BOOT_H */

@@ -62,6 +62,28 @@ final class OriginalEngineModel: ObservableObject {
         uartText = currentUART
     }
 
+    /// Loads an iPhone OS kernelcache into RAM and points the CPU at its
+    /// entry. Returns an error text, or an empty string on success.
+    func loadKernel(from url: URL) -> String {
+        guard let engine = engine else { return "The engine did not start." }
+        do {
+            let data = try Data(contentsOf: url)
+            if data.isEmpty { return "That file is empty." }
+            let result = data.withUnsafeBytes { raw -> Int32 in
+                guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return -1 }
+                return ep_engine_load_ios_kernel(engine, base, raw.count)
+            }
+            status = String(cString: ep_engine_status(engine))
+            instructionCount = ep_engine_instruction_count(engine)
+            let currentUART = String(cString: ep_engine_uart(engine))
+            lastUARTText = currentUART
+            uartText = currentUART
+            return result == 0 ? "" : String(cString: ep_engine_status(engine))
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     var isHalted: Bool {
         guard let engine = engine else { return true }
         return ep_engine_is_halted(engine) != 0
@@ -71,6 +93,8 @@ final class OriginalEngineModel: ObservableObject {
 struct OriginalEngineView: View {
     @Environment(\.presentationMode) private var presentationMode
     @StateObject private var model = OriginalEngineModel()
+    @State private var showKernelPicker = false
+    @State private var kernelMessage: String?
 
     private let accent = Color(hex: "FFB45C")
 
@@ -83,6 +107,13 @@ struct OriginalEngineView: View {
                     badgeRow
                     screen
                     statusCard
+                    if let kernelMessage = kernelMessage {
+                        Text(kernelMessage)
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .foregroundColor(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     controls
                     footnote
                 }
@@ -92,6 +123,12 @@ struct OriginalEngineView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showKernelPicker) {
+            DocumentPicker { url in
+                showKernelPicker = false
+                kernelMessage = model.loadKernel(from: url)
+            }
+        }
     }
 
     private var background: some View {
@@ -238,6 +275,20 @@ struct OriginalEngineView: View {
             }
             .buttonStyle(PlainButtonStyle())
 
+            Button(action: { showKernelPicker = true }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "cpu.fill")
+                    Text("Kernelcache")
+                }
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(Color.white.opacity(0.09)))
+                .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 0.7))
+            }
+            .buttonStyle(PlainButtonStyle())
+
             Link(destination: URL(string: "https://runcontainer-7.github.io/ePhone/engine.html")!) {
                 Image(systemName: "book")
                     .font(.system(size: 13, weight: .semibold))
@@ -253,7 +304,7 @@ struct OriginalEngineView: View {
             Text("What this screen proves")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .foregroundColor(.white.opacity(0.5))
-            Text("The test runs ARM and Thumb code, reads a NAND page, takes a VIC interrupt, waits on the timer and draws the display. It is not an iPhone OS boot: there is no iBoot, LLB or Apple kernel. No Apple firmware is in this build.")
+            Text("The test runs ARM and Thumb code, reads a NAND page, takes a VIC interrupt, waits on the timer and draws the display. The Kernelcache button loads an iPhone OS kernelcache (IMG3 + LZSS + ARM Mach-O) into RAM and starts at the kernel entry. Boot arguments and a device tree are not built yet, so the kernel can stop early. It never draws a pretend iPhone. No Apple firmware is in this build.")
                 .font(.system(size: 9, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.32))
                 .fixedSize(horizontal: false, vertical: true)

@@ -1511,6 +1511,18 @@ void ep_cpu_reset(EPCpu *cpu, EPBus *bus)
     cpu->dacr = 0xFFFFFFFFu;
 }
 
+void ep_cpu_set_entry(EPCpu *cpu, uint32_t pc, uint32_t sp)
+{
+    if (cpu == NULL) return;
+    cpu->r[15] = pc & ~3u;
+    cpu->r[13] = sp;
+    cpu->cpsr = EP_MODE_SVC | EP_CPSR_I | EP_CPSR_F;
+    cpu->faulted = 0;
+    cpu->fault[0] = '\0';
+    cpu->ttb = 0;
+    cpu->control = 0;
+}
+
 void ep_cpu_registers(const EPCpu *cpu, uint32_t out[16])
 {
     unsigned i;

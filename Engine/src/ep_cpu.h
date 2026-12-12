@@ -54,6 +54,9 @@ typedef struct EPCpu {
 
 void ep_cpu_reset(EPCpu *cpu, EPBus *bus);
 
+/* Points the CPU at a loaded image: ARM state, SVC mode, IRQ and FIQ masked. */
+void ep_cpu_set_entry(EPCpu *cpu, uint32_t pc, uint32_t sp);
+
 /* Runs one instruction. Returns 0 on success, -1 on a guest fault. */
 int ep_cpu_step(EPCpu *cpu);
 

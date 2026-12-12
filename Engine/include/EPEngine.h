@@ -35,6 +35,18 @@ void ep_engine_reset(EPEngine *engine);
 /* Runs at most max_instructions. A halted machine runs nothing. */
 void ep_engine_run(EPEngine *engine, uint32_t max_instructions);
 
+/*
+ * Loads an iPhone OS kernelcache into RAM and points the CPU at the kernel
+ * entry. The loader accepts an optional IMG3 container, optional LZSS
+ * compression and a 32-bit ARM Mach-O image. It does not build XNU boot
+ * arguments or a device tree, so the kernel is expected to stop early.
+ * Returns 0 on success. The status string holds the entry or the reason.
+ */
+int ep_engine_load_ios_kernel(EPEngine *engine, const uint8_t *bytes, size_t length);
+
+/* Reloads the platform test ROM and resets the machine. */
+void ep_engine_restore_platform_test(EPEngine *engine);
+
 /* True after the test ROM writes the power-off register. */
 int ep_engine_is_halted(const EPEngine *engine);
 

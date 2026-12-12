@@ -14,6 +14,7 @@
 
 #include "ep_bus.h"
 #include "ep_cpu.h"
+#include "ep_ios_boot.h"
 #include "ep_rom.h"
 
 struct EPEngine {
@@ -91,6 +92,36 @@ void ep_engine_run(EPEngine *engine, uint32_t max_instructions)
     if (!engine->bus.halted && !engine->bus.faulted) {
         ep_bus_set_status(&engine->bus, "running");
     }
+}
+
+int ep_engine_load_ios_kernel(EPEngine *engine, const uint8_t *bytes, size_t length)
+{
+    if (engine == NULL || bytes == NULL) return -1;
+
+    EPIosBootReport report;
+    ep_bus_reset(&engine->bus);
+    if (ep_ios_boot_load_kernel(&engine->bus, bytes, length, &report) != EP_IOS_OK) {
+        char status[160];
+        snprintf(status, sizeof(status), "fault: %s", report.error[0] ? report.error : "the kernel did not load");
+        ep_bus_set_status(&engine->bus, status);
+        return -1;
+    }
+
+    ep_cpu_reset(&engine->cpu, &engine->bus);
+    ep_cpu_set_entry(&engine->cpu, report.entry, report.stack);
+    engine->started = 0;
+
+    char status[160];
+    snprintf(status, sizeof(status),
+             "kernel loaded \xC2\xB7 entry 0x%08X \xC2\xB7 %u bytes",
+             report.entry, report.bytes);
+    ep_bus_set_status(&engine->bus, status);
+    return 0;
+}
+
+void ep_engine_restore_platform_test(EPEngine *engine)
+{
+    ep_engine_reset(engine);
 }
 
 int ep_engine_is_halted(const EPEngine *engine)
