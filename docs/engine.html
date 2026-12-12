@@ -55,24 +55,34 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.2 · build 23<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.3 · build 24<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Original engine</span></nav>
     <h1>Original engine</h1>
-    <p class="lead">The iPhone tile opens ePhone's own ARMv6 + Thumb engine. It is written for this project. It runs an S5L8900 platform test, not Apple firmware, and it does not use S5LBox.</p>
+    <p class="lead">The iPhone tile opens ePhone's own ARMv6 + Thumb engine. It is written for this project. It runs an S5L8900 platform test and it has a real iPhone OS kernel loader. It does not use another emulator's code.</p>
 
     <div class="callout warn">
-      <strong>The screen is a platform test, not iPhone OS.</strong>
-      <p>The engine does not boot iPhone OS. It proves the CPU, memory bus, UART, VIC, timer, NAND command path, CLCD window and display path. A phone that looks like an iPhone but does not boot a guest would be a fake, so the app says this plainly.</p>
+      <strong>The screen starts with a platform test, not a finished iPhone OS boot.</strong>
+      <p>The test proves the CPU, memory bus, UART, VIC, timer, NAND command path, CLCD window and display path. The <strong>Kernelcache</strong> button loads a real iPhone OS kernel into RAM and starts it at the kernel entry. Boot arguments, a device tree and drivers are not built yet, so the kernel can stop early. The app shows the real stop. A phone that looks like an iPhone but does not boot a guest would be a fake, so the app never draws one.</p>
     </div>
 
     <div class="callout note">
-      <strong>Published app: build 23.</strong>
-      <p>The download on this site is build 23 and it contains this engine. The screen still runs a platform test, not iPhone OS, and it has not been tested on a physical device.</p>
+      <strong>Published app: build 24.</strong>
+      <p>The download on this site is build 24 and it contains this engine and the kernel loader. It has not been tested on a physical device.</p>
     </div>
+
+    <h2 id="kernel">iPhone OS kernel loader</h2>
+    <p>The <strong>Kernelcache</strong> button on the engine screen opens the Files picker. Choose an iPhone OS kernelcache that you are entitled to use. The loader runs in the C engine, not in Swift, and it works in this order:</p>
+    <ol class="steps">
+      <li><h3>IMG3</h3><p>The loader checks the <code>Img3</code> header and walks its tags. It needs a <code>DATA</code> tag inside the declared size. A cut or inconsistent tag stops the load.</p></li>
+      <li><h3>LZSS</h3><p>A <code>complzss</code> stream is expanded with the Apple LZSS variant. A match that points before the output, a short stream or an output larger than 64 MB stops the load.</p></li>
+      <li><h3>ARM Mach-O</h3><p>The loader reads the 32-bit little-endian Mach-O header, checks the ARM CPU type, and copies each segment into machine RAM at its physical address. A segment outside the 128 MB RAM window stops the load.</p></li>
+      <li><h3>Entry</h3><p>The ARM thread state gives the program counter and the stack pointer. The CPU enters SVC mode with IRQ and FIQ masked, and the screen reports the entry address.</p></li>
+    </ol>
+    <p>The loader is the first stage of a real boot path. It does not build XNU boot arguments or a device tree yet. Those are the next stages, together with the S5L8900 devices that XNU needs. Until then the kernel stops, and the UART shows where.</p>
 
     <h2 id="what">What the engine is</h2>
     <p>This is a small S5L8900-style machine, not a wrapper around QEMU or another emulator. The CPU is an interpreter for the ARM and Thumb-1 instruction states. The machine has 128 MB of RAM, a framebuffer, a UART, a VIC, a timer, a NAND command/FIFO subset, CLCD registers, touch registers and a short-descriptor MMU. The app compiles the C core into the IPA and starts it in a SwiftUI screen.</p>
@@ -85,7 +95,7 @@
           <tr><td>Display</td><td>320 × 480 RGB565</td><td>The app converts each frame to RGBA and draws it with a nearest-neighbour filter. CLCD window and control registers are stored; the test uses a fixed display aperture.</td></tr>
           <tr><td>Devices</td><td>UART, VIC, timer, NAND, CLCD, touch</td><td>UART0–4 register windows, PL192-style VIC0/1 with IRQ/FIQ selection and software interrupts, a free-running timer tick, NAND ID/status/page read with an 8-bank selector, CLCD registers and ePhone test registers.</td></tr>
           <tr><td>MMU</td><td>Sections and 4 KB pages</td><td>Enough for a small guest. Cache attributes and fine permission checks are limited.</td></tr>
-          <tr><td>Firmware</td><td>Built-in platform test</td><td>No Apple IPSW, no Windows image, no S5LBox resources.</td></tr>
+          <tr><td>Firmware</td><td>Platform test and kernel loader</td><td>No Apple firmware ships in the app. The loader reads an iPhone OS kernelcache that you supply.</td></tr>
           <tr><td>Core</td><td>In the app</td><td>No QEMU dylib, no JIT, no jailbreak, no separate download.</td></tr>
         </tbody>
       </table>

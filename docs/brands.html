@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.2 · build 23<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.3 · build 24<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -151,18 +151,18 @@
     <p>The image is tested in QEMU. A physical-device boot is not in the test record yet. Phosh is slow under the interpreter, and the shipped core has no network or audio device.</p>
     <p><a href="linux.html">Linux phone guide →</a></p>
 
-    <h2 id="iphone">iPhone · original ARMv6 + Thumb platform test</h2>
-    <p><span class="pill warn">Platform test · no iPhone OS</span></p>
-    <p>The iPhone tile opens ePhone's own ARMv6 + Thumb engine. It is not an Apple emulator and it does not boot iPhone OS. The engine starts at address zero, sets an IRQ stack, reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, fills a 320 × 480 framebuffer and stops.</p>
+    <h2 id="iphone">iPhone · original ARMv6 + Thumb engine and kernel loader</h2>
+    <p><span class="pill warn">Platform test and loader · no finished boot</span></p>
+    <p>The iPhone tile opens ePhone's own ARMv6 + Thumb engine. It is not an Apple emulator and it does not finish an iPhone OS boot. The engine starts at address zero, sets an IRQ stack, reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, fills a 320 × 480 framebuffer and stops. The <strong>Kernelcache</strong> button loads an iPhone OS kernel into RAM and starts at its entry; see the <a href="engine.html#kernel">kernel loader</a>.</p>
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 23 includes this engine.</strong>
-      <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not an iPhone OS boot.</p>
+      <strong>Build 24 includes this engine and the loader.</strong>
+      <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">
       <strong>What is missing</strong>
-      <p>There is no complete S5L8900 chipset, NAND FTL/HFS, boot chain or Apple kernel support yet. SPI, I2C/PMU, USB, GPU, AES/SHA, DMA and VFP are missing. A real iPhone OS boot is future work, not a hidden setting.</p>
+      <p>The loader handles IMG3, LZSS and the ARM Mach-O segments. XNU boot arguments, a device tree, the iBoot chain, NAND FTL/HFS and most drivers are still missing. SPI, I2C/PMU, USB, GPU, AES/SHA, DMA and VFP are also missing. A finished iPhone OS boot is future work, not a hidden setting.</p>
     </div>
 
     <h2 id="android">Android · Pixel / LineageOS 21</h2>

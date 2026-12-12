@@ -3,13 +3,13 @@
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
 realistic hardware bezels. It supports eight platforms. The source tree includes
 a QEMU core, a ready Debian 12 + Phosh Linux phone image and ePhone's own ARMv6
-+ Thumb engine. The iPhone tile opens the S5L8900 platform test; it does not boot
-iPhone OS. Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot
++ Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
+iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot
 a prepared Windows 10 ARM32 VHD:
 
 | Brand | Platform | Guest architecture | Firmware |
 | --- | --- | --- | --- |
-| iPhone | ePhone original platform test | ARMv6 + Thumb (built-in engine) | built-in S5L8900 test ROM |
+| iPhone | ePhone platform test + kernel loader | ARMv6 + Thumb (built-in engine) | built-in test ROM, or a kernelcache you supply |
 | Android | Pixel / LineageOS | ARM64 | `.img` |
 | Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
 | Xiaomi | HyperOS | ARM64 | `.img` |
@@ -23,7 +23,8 @@ a prepared Windows 10 ARM32 VHD:
 > Debian 12 + Phosh phone image downloads on first use. The bundled UEFI
 > firmware loads Debian's EFI-stub kernel, with no GRUB or disk boot menu. The
 > iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
-> does not need the QEMU core. The platform test does not boot iPhone OS. See
+> does not need the QEMU core. Its platform test does not boot iPhone OS; its
+> Kernelcache button loads an Apple kernel image into RAM and starts it. See
 > [Original engine](#original-engine) and [QEMU core](#qemu-core).
 
 The deployment target is iOS 15.0. The code uses `NavigationView`,
@@ -43,7 +44,10 @@ toolchain used by xtool.
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip` or `.xz` files.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
   framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
-  built-in S5L8900 platform test. It does not boot iPhone OS.
+  built-in S5L8900 platform test.
+- iPhone OS kernel loader in the same engine: IMG3 unwrap, LZSS decode and ARM
+  Mach-O segment load into RAM, then a start at the kernel entry. Boot arguments
+  and a device tree are not built yet, so the kernel can stop early.
 - Image rules sheet: free images, owner downloads and user-supplied files are
   labelled separately. No proprietary image is bundled.
 - JIT probe (`csops` CS_DEBUGGED plus a W^X executable-memory test) with an
@@ -169,9 +173,10 @@ engine adds no network device and no audio backend.
 
 ## Original engine
 
-The iPhone tile opens ePhone's own ARMv6 + Thumb engine, not iPhone OS. The core
-is in `Engine/`; it is compiled into the app and needs no QEMU dylib, JIT,
-jailbreak or Apple firmware. It has ARM and Thumb-1 interpreters, 128 MB of RAM,
+The iPhone tile opens ePhone's own ARMv6 + Thumb engine, not a finished iPhone
+OS. The core is in `Engine/`; it is compiled into the app and needs no QEMU
+dylib, JIT, jailbreak or Apple firmware. It has ARM and Thumb-1 interpreters,
+128 MB of RAM,
 a 320 × 480 RGB565 framebuffer, a UART, a PL192-style VIC, a timer, a NAND
 command/FIFO subset, CLCD registers, touch registers and a basic short-descriptor
 MMU.
@@ -183,11 +188,19 @@ writes `ePhone S5L8900 platform`, `NAND OK`, `Thumb OK`, `Timer OK`, `IRQ OK` an
 app shows the framebuffer and the UART text, and reports `halted` with the
 instruction count. It does not pretend this is an iPhone boot.
 
-This is still not an iPhone OS boot. The engine has no iBoot, LLB, Apple kernel,
-NAND FTL/HFS, SPI, I2C/PMU, USB, GPU, AES/SHA or DMA model. It does not parse an
-IPSW or decrypt an Apple image. The old iPhone IPSW path still writes
-`restore-plan.json` and `nand.img` in the provisioner, but the tile does not call
-it. No Apple firmware is downloaded or bundled.
+The **Kernelcache** button on that screen loads a real iPhone OS kernel with the
+engine's own C loader (`Engine/src/ep_ios_boot.c`). It accepts an optional IMG3
+container, an optional `complzss` stream and a 32-bit little-endian ARM Mach-O.
+It checks every size and maps each segment into the 128 MB RAM window, then sets
+the program counter and stack from the ARM thread state. Host tests cover the
+formats, the fail-closed paths and the engine entry.
+
+This is the first stage of a real boot, not a finished iPhone OS boot. XNU boot
+arguments and a device tree are not built yet. The engine has no iBoot or LLB
+chain, NAND FTL/HFS, SPI, I2C/PMU, USB, GPU, AES/SHA, DMA or VFP model. It does
+not parse an IPSW container or decrypt an Apple image. The old iPhone IPSW path
+still writes `restore-plan.json` and `nand.img` in the provisioner, but the tile
+does not call it. No Apple firmware is downloaded or bundled.
 
 ## Linux and Windows
 
@@ -244,7 +257,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.4.2, build 23. The IPA in `docs/download/` and its SHA-256 are replaced by the build-22
+current app version is 1.4.3, build 24. The IPA in `docs/download/` and its SHA-256 are replaced by the build-22
 artifact after CI. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3

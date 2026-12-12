@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.2 · build 23<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.3 · build 24<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -111,7 +111,7 @@
       </li>
       <li>
         <h3>Add the IPA</h3>
-        <p>Open the tool, choose <strong>Add IPA</strong> or <strong>Install IPA</strong>, and select <code>ePhone-1.4.2-adhoc.ipa</code>.</p>
+        <p>Open the tool, choose <strong>Add IPA</strong> or <strong>Install IPA</strong>, and select <code>ePhone-1.4.3-adhoc.ipa</code>.</p>
       </li>
       <li>
         <h3>Sign with your Apple ID</h3>
@@ -138,7 +138,7 @@
           <tr><td>“Unable to Install”</td><td>The certificate or profile does not match the bundle ID.</td><td>Re-sign with a development certificate. Do not edit the bundle ID.</td></tr>
           <tr><td>“App integrity could not be verified”</td><td>The app was not trusted yet.</td><td>Trust the developer in Settings, then open the app again.</td></tr>
           <tr><td>App closes on launch</td><td>Missing <code>get-task-allow</code>, or an expired certificate.</td><td>Re-sign with a development certificate and refresh the profile.</td></tr>
-          <tr><td>“No QEMU core found” or “The QEMU core file is present, but it did not load”</td><td>iOS could not load the bundled core. The current IPA has it; a re-sign tool may have skipped the nested dylib.</td><td>Reinstall build 23 from <a href="download.html">download</a> and sign the whole app, including <code>Frameworks</code>. The app now shows the loader's own error.</td></tr>
+          <tr><td>“No QEMU core found” or “The QEMU core file is present, but it did not load”</td><td>iOS could not load the bundled core. The current IPA has it; a re-sign tool may have skipped the nested dylib.</td><td>Reinstall build 24 from <a href="download.html">download</a> and sign the whole app, including <code>Frameworks</code>. The app now shows the loader's own error.</td></tr>
         </tbody>
       </table>
     </div>
