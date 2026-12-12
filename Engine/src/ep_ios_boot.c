@@ -35,9 +35,18 @@
 
 /* Low RAM holds the handoff data; the kernel text starts at 0x08008000. */
 #define EP_IOS_BOOT_ARGS_ADDR 0x08001000u
-#define EP_IOS_BOOT_ARGS_SIZE 304u
+/* ARM boot_args: Revision..topOfKernelData, Boot_Video, machineType,
+ * deviceTreeP, deviceTreeLength, CommandLine[256], bootFlags, memSizeActual. */
+#define EP_IOS_BOOT_ARGS_SIZE 320u
+#define EP_IOS_BOOT_ARGS_VIDEO 20u     /* Boot_Video, 24 bytes */
+#define EP_IOS_BOOT_ARGS_MACHINE 44u
+#define EP_IOS_BOOT_ARGS_TREE 48u
+#define EP_IOS_BOOT_ARGS_TREE_LEN 52u
+#define EP_IOS_BOOT_ARGS_CMDLINE 56u
+#define EP_IOS_BOOT_ARGS_FLAGS 312u
+#define EP_IOS_BOOT_ARGS_MEMSIZE 316u
 #define EP_IOS_DEVICE_TREE_ADDR 0x08002000u
-#define EP_IOS_DEVICE_TREE_MAX 0x6000u
+#define EP_IOS_DEVICE_TREE_MAX 0x1000u
 
 #define EP_FAT_MAGIC 0xCAFEBABEu
 #define EP_FAT_MAGIC_SWAPPED 0xBEBAFECAu
@@ -141,11 +150,15 @@ typedef struct EPFdtBuilder {
     size_t length;
     char strings[512];
     size_t strings_length;
+    int overflow;
 } EPFdtBuilder;
 
 static void fdt_append(EPFdtBuilder *fdt, const void *data, size_t length)
 {
-    if (fdt->length + length > fdt->cap) return;
+    if (fdt->length + length > fdt->cap) {
+        fdt->overflow = 1;
+        return;
+    }
     memcpy(fdt->base + fdt->length, data, length);
     fdt->length += length;
 }
@@ -165,7 +178,10 @@ static uint32_t fdt_string(EPFdtBuilder *fdt, const char *name)
         if (strcmp(fdt->strings + offset, name) == 0) return (uint32_t)offset;
         offset += strlen(fdt->strings + offset) + 1u;
     }
-    if (fdt->strings_length + name_length > sizeof(fdt->strings)) return 0;
+    if (fdt->strings_length + name_length > sizeof(fdt->strings)) {
+        fdt->overflow = 1;
+        return 0;
+    }
     memcpy(fdt->strings + fdt->strings_length, name, name_length);
     uint32_t result = (uint32_t)fdt->strings_length;
     fdt->strings_length += name_length;
@@ -253,7 +269,7 @@ static size_t build_device_tree(uint8_t *buffer, size_t capacity, uint32_t mem_b
     fdt_align(&fdt);
 
     size_t strings_offset = EP_FDT_STRUCT_OFFSET + fdt.length;
-    if (strings_offset + fdt.strings_length > capacity) return 0;
+    if (fdt.overflow || strings_offset + fdt.strings_length > capacity) return 0;
     memcpy(buffer + strings_offset, fdt.strings, fdt.strings_length);
 
     write_be32(buffer + 0, EP_FDT_MAGIC);
@@ -269,8 +285,9 @@ static size_t build_device_tree(uint8_t *buffer, size_t capacity, uint32_t mem_b
     return strings_offset + fdt.strings_length;
 }
 
-/* Writes the XNU boot_args structure in ARM layout. */
+/* Writes the XNU ARM boot_args structure. */
 static void build_boot_args(uint8_t *buffer,
+                            uint32_t virt_base,
                             uint32_t mem_base,
                             uint32_t mem_size,
                             uint32_t top_of_kernel,
@@ -278,18 +295,21 @@ static void build_boot_args(uint8_t *buffer,
                             uint32_t device_tree_size)
 {
     memset(buffer, 0, EP_IOS_BOOT_ARGS_SIZE);
-    write_le16(buffer + 0, 1u);  /* Revision */
+    write_le16(buffer + 0, 2u);  /* Revision, with bootFlags */
     write_le16(buffer + 2, 2u);  /* Version */
-    write_le32(buffer + 4, EP_IOS_KERNEL_VA_BASE_3X);
+    write_le32(buffer + 4, virt_base);
     write_le32(buffer + 8, mem_base);
     write_le32(buffer + 12, mem_size);
     write_le32(buffer + 16, top_of_kernel);
-    write_le32(buffer + 20, 0u);  /* machineType */
-    write_le32(buffer + 24, device_tree);
-    write_le32(buffer + 28, device_tree_size);
-    snprintf((char *)buffer + 32, 256, "-v debug=0x8");
-    write_le32(buffer + 288, 0u);  /* bootFlags */
-    write_le32(buffer + 292, mem_size);
+    /* Boot_Video stays zero: the display driver does not set a frame yet. */
+    write_le32(buffer + EP_IOS_BOOT_ARGS_MACHINE, 0u);
+    /* XNU reads the tree through the MMU, so the pointer is a kernel VA. */
+    write_le32(buffer + EP_IOS_BOOT_ARGS_TREE,
+               virt_base + (device_tree - mem_base));
+    write_le32(buffer + EP_IOS_BOOT_ARGS_TREE_LEN, device_tree_size);
+    snprintf((char *)buffer + EP_IOS_BOOT_ARGS_CMDLINE, 256, "-v debug=0x8");
+    write_le32(buffer + EP_IOS_BOOT_ARGS_FLAGS, 0u);
+    write_le32(buffer + EP_IOS_BOOT_ARGS_MEMSIZE, mem_size);
 }
 
 static void set_error(char *error, size_t error_len, const char *text)
@@ -673,17 +693,23 @@ EPIosBootError ep_ios_boot_load_kernel(EPBus *bus,
         }
     }
 
-    uint8_t *tree = bus->ram + (EP_IOS_DEVICE_TREE_ADDR - EP_RAM_BASE);
-    size_t tree_size = build_device_tree(tree, EP_IOS_DEVICE_TREE_MAX, EP_RAM_BASE, EP_RAM_SIZE);
-    if (tree_size == 0u ||
-        load_base < EP_IOS_DEVICE_TREE_ADDR + (uint32_t)tree_size) {
+    if (load_base < EP_IOS_DEVICE_TREE_ADDR + EP_IOS_DEVICE_TREE_MAX) {
         set_error(report->error, sizeof(report->error),
                   "the handoff data would overlap the kernel");
         return EP_IOS_ERR_BOOT_ARGS_RANGE;
     }
 
+    uint8_t *tree = bus->ram + (EP_IOS_DEVICE_TREE_ADDR - EP_RAM_BASE);
+    size_t tree_size = build_device_tree(tree, EP_IOS_DEVICE_TREE_MAX, EP_RAM_BASE, EP_RAM_SIZE);
+    if (tree_size == 0u) {
+        set_error(report->error, sizeof(report->error), "the device tree is too large");
+        return EP_IOS_ERR_NO_MEMORY;
+    }
+
+    uint32_t mapping_base = entry >= EP_IOS_KERNEL_VA_BASE_3X
+                          ? EP_IOS_KERNEL_VA_BASE_3X : EP_IOS_KERNEL_VA_BASE_4X;
     uint8_t *args = bus->ram + (EP_IOS_BOOT_ARGS_ADDR - EP_RAM_BASE);
-    build_boot_args(args, EP_RAM_BASE, EP_RAM_SIZE, load_end,
+    build_boot_args(args, mapping_base, EP_RAM_BASE, EP_RAM_SIZE, load_end,
                     EP_IOS_DEVICE_TREE_ADDR, (uint32_t)tree_size);
 
     report->entry = physical_entry;

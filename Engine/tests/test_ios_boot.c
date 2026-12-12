@@ -384,6 +384,7 @@ static void test_fat_macho(void)
     EPIosBootError result = ep_ios_boot_load_kernel(&bus, fat, fat_size, &report);
     check(result == EP_IOS_OK, "fat Mach-O with one ARM slice loads");
     check(report.entry == 0x08008000u, "fat slice entry is correct");
+    check(report.boot_args == 0x08001000u, "fat slice load writes boot_args");
     check(bus.ram[0x8000] == 0xFFu, "fat slice bytes reach RAM");
     ep_bus_free(&bus);
 
@@ -411,15 +412,19 @@ static void test_handoff(void)
     check(report.device_tree_size > 0u, "the device tree has a size");
 
     const uint8_t *args = bus.ram + (report.boot_args - EP_RAM_BASE);
-    check(args[0] == 1u && args[1] == 0u, "boot_args Revision is 1");
+    check(args[0] == 2u && args[1] == 0u, "boot_args Revision is 2");
     check(read_le32(args + 4) == 0xC0000000u, "boot_args virtBase is 0xC0000000");
     check(read_le32(args + 8) == EP_RAM_BASE, "boot_args physBase is the RAM base");
     check(read_le32(args + 12) == EP_RAM_SIZE, "boot_args memSize is 128 MB");
     check(read_le32(args + 16) == report.load_end, "topOfKernelData is the load end");
-    check(read_le32(args + 24) == report.device_tree, "deviceTreeP points at the tree");
-    check(read_le32(args + 28) == report.device_tree_size, "deviceTreeLength matches");
-    check(strcmp((const char *)args + 32, "-v debug=0x8") == 0, "CommandLine is set");
-    check(read_le32(args + 292) == EP_RAM_SIZE, "memSizeActual is set");
+    check(read_le32(args + 20) == 0u, "Boot_Video starts zeroed");
+    check(read_le32(args + 44) == 0u, "machineType is set");
+    check(read_le32(args + 48) == 0xC0002000u, "deviceTreeP is a kernel VA");
+    check(read_le32(args + 52) == report.device_tree_size, "deviceTreeLength matches");
+    check(strcmp((const char *)args + 56, "-v debug=0x8") == 0, "CommandLine is set");
+    check(read_le32(args + 312) == 0u, "bootFlags is set");
+    check(read_le32(args + 316) == EP_RAM_SIZE, "memSizeActual is set");
+    check(args[318] == 0u && args[319] == 0u, "boot_args is 320 bytes");
 
     const uint8_t *tree = bus.ram + (report.device_tree - EP_RAM_BASE);
     check(read_be32(tree) == 0xD00DFEEDu, "the device tree has an FDT header");
@@ -435,6 +440,16 @@ static void test_handoff(void)
     check(fdt_has_string(tree, report.device_tree_size, "clock-frequency"),
           "the FDT describes the CPU clock");
 
+    ep_bus_free(&bus);
+
+    /* An iOS 4 kernel maps through 0x80000000, so the handoff follows it. */
+    ep_bus_init(&bus);
+    image_size = build_macho(image, 0x80008000u, 0x8000B000u, 0x8000A000u);
+    check(ep_ios_boot_load_kernel(&bus, image, image_size, &report) == EP_IOS_OK,
+          "an iOS 4 kernel loads");
+    args = bus.ram + (report.boot_args - EP_RAM_BASE);
+    check(read_le32(args + 4) == 0x80000000u, "virtBase follows the iOS 4 map");
+    check(read_le32(args + 48) == 0x80002000u, "deviceTreeP follows the iOS 4 map");
     ep_bus_free(&bus);
 }
 
