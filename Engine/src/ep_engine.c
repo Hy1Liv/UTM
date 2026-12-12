@@ -81,8 +81,7 @@ void ep_engine_run(EPEngine *engine, uint32_t max_instructions)
             ep_bus_set_status(&engine->bus, "halted");
             return;
         }
-        ep_cpu_step(&engine->cpu);
-        ep_bus_tick(&engine->bus);
+        ep_cpu_step(&engine->cpu); /* The CPU advances the machine timer. */
         ran++;
     }
 
@@ -105,6 +104,11 @@ const char *ep_engine_status(const EPEngine *engine)
 uint64_t ep_engine_instruction_count(const EPEngine *engine)
 {
     return engine != NULL ? engine->cpu.instructions : 0;
+}
+
+uint32_t ep_engine_timer(const EPEngine *engine)
+{
+    return engine != NULL ? engine->bus.timer : 0;
 }
 
 const uint16_t *ep_engine_framebuffer(const EPEngine *engine)

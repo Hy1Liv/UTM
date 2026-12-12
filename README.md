@@ -1,7 +1,7 @@
 # ePhone
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
-realistic hardware bezels. It supports eight platforms. Build 18 includes a
+realistic hardware bezels. It supports eight platforms. Build 19 includes a
 QEMU core, a ready Debian 12 + Phosh Linux phone image and ePhone's own ARMv6
 engine. The iPhone tile opens that test engine; it does not boot iPhone OS.
 Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot a prepared
@@ -239,8 +239,8 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.2.0, build 18. The IPA in `docs/download/` and its
-SHA-256 are replaced by the build-18 artifact after CI. Preview locally with
+current app version is 1.2.0, build 19. The IPA in `docs/download/` and its
+SHA-256 are replaced by the build-19 artifact after CI. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
 scripts/docs-tool.py check`.

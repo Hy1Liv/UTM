@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.2.0 · build 19<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -76,7 +76,7 @@
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
           <tr><td>CPU</td><td>ARMv6, ARM state</td><td>Condition codes, data processing, multiplies, loads and stores, block transfers, exceptions and banked modes. Thumb state is rejected with a clear fault.</td></tr>
-          <tr><td>Memory</td><td>64 MB RAM, 64 KB boot ROM</td><td>Flat map for the bring-up machine. The test ROM is 316 bytes and sits at address zero.</td></tr>
+          <tr><td>Memory</td><td>64 MB RAM, 64 KB boot ROM</td><td>Flat map for the bring-up machine. The test ROM is 320 bytes and sits at address zero.</td></tr>
           <tr><td>Display</td><td>320 × 480 RGB565</td><td>The app converts each frame to RGBA and draws it with a nearest-neighbour filter.</td></tr>
           <tr><td>Devices</td><td>UART, timer, power, touch</td><td>The test program writes its result to the UART and stops through the power register.</td></tr>
           <tr><td>MMU</td><td>Short-descriptor sections and 4 KB pages</td><td>Enough for a small guest. Cache attributes and fine permission checks are limited.</td></tr>

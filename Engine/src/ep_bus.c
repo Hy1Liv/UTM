@@ -141,14 +141,24 @@ uint32_t ep_bus_read32(EPBus *bus, uint32_t address)
 {
     if (bus == NULL) return 0;
     if (in_range(address, EP_RAM_BASE, EP_RAM_SIZE)) {
+        uint32_t offset = address - EP_RAM_BASE;
+        if (offset + 4u > EP_RAM_SIZE) {
+            return (uint32_t)ep_bus_read16(bus, address) |
+                   ((uint32_t)ep_bus_read16(bus, address + 2u) << 16);
+        }
         uint32_t value;
-        memcpy(&value, bus->ram + (address - EP_RAM_BASE), sizeof(value));
+        memcpy(&value, bus->ram + offset, sizeof(value));
         bus->reads++;
         return value;
     }
     if (in_range(address, EP_ROM_BASE, EP_ROM_SIZE)) {
+        uint32_t offset = address - EP_ROM_BASE;
+        if (offset + 4u > EP_ROM_SIZE) {
+            return (uint32_t)ep_bus_read16(bus, address) |
+                   ((uint32_t)ep_bus_read16(bus, address + 2u) << 16);
+        }
         uint32_t value;
-        memcpy(&value, bus->rom + (address - EP_ROM_BASE), sizeof(value));
+        memcpy(&value, bus->rom + offset, sizeof(value));
         bus->reads++;
         return value;
     }
@@ -248,7 +258,13 @@ void ep_bus_write32(EPBus *bus, uint32_t address, uint32_t value)
 {
     if (bus == NULL) return;
     if (in_range(address, EP_RAM_BASE, EP_RAM_SIZE)) {
-        memcpy(bus->ram + (address - EP_RAM_BASE), &value, sizeof(value));
+        uint32_t offset = address - EP_RAM_BASE;
+        if (offset + 4u > EP_RAM_SIZE) {
+            ep_bus_write16(bus, address, (uint16_t)(value & 0xFFFFu));
+            ep_bus_write16(bus, address + 2u, (uint16_t)(value >> 16));
+            return;
+        }
+        memcpy(bus->ram + offset, &value, sizeof(value));
         bus->writes++;
         return;
     }

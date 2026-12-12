@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 1.2.0 build 18. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 test engine.">
+  <meta name="description" content="Download ePhone 1.2.0 build 19. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 test engine.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.2.0 · build 18<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.2.0 · build 19<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -69,7 +69,7 @@
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
         <h3>ePhone 1.2.0</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 18.</p>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 19.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>10.0 MB</span><span>·</span><span>arm64</span></div>
         <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">1d9100ec0fa6264f52adb2e400c735b69a3378e249dd8d6df02c8360dc752846</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
@@ -88,7 +88,8 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>1.2.0</code> (build 18)</td><td>SwiftUI app, minimum iOS 15.0.</td></tr>
+          <tr><td>App version</td><td><code>1.2.0</code> (build 19)</td><td>SwiftUI app, minimum iOS 15.0.</td></tr>
+          <tr><td>Changes in build 19</td><td>Engine correctness fixes</td><td>The original engine now advances its timer once per instruction, checks the last bytes of ROM and RAM before a 32-bit access, and has host tests for the timer, bus edges, 4 KB MMU pages and Thumb rejection. No iPhone OS boot is added.</td></tr>
           <tr><td>Changes in build 18</td><td>Original ARMv6 engine and image policy</td><td>The iPhone tile now opens ePhone's own ARMv6 engine. It runs a built-in test program, draws a test image and prints <code>Test ROM OK</code>; it does not boot iPhone OS and does not use Apple firmware. S5LBox is removed from the app. The app also shows an <strong>Image rules</strong> sheet: free images can be hosted, owner images are downloaded from the owner, and Windows needs your own VHD. Linux and Windows Phone still use the QEMU core and the UEFI firmware. The Linux path is unchanged.</td></tr>
           <tr><td>Changes in build 17</td><td>Linux phone (Phosh) and earlier iPhone path</td><td>The Linux preset loads a ready Debian 12 ARM64 phone image with <strong>Phosh</strong>. The bundled UEFI firmware loads Debian's EFI-stub kernel; there is no GRUB and no disk boot menu. Defaults are 2 GB of RAM and 8 GB of data. The Linux guest has no network or audio device. The iPhone path in build 17 was replaced in build 18 and is not part of this download.</td></tr>
           <tr><td>Changes in build 16</td><td>Windows Phone tile unlocked</td><td>The <strong>Windows Phone</strong> tile creates a 32-bit ARM phone and boots a prepared VHD with the bundled <code>edk2-arm-code.fd</code>. Build 16 accepts only VHD/VHDX, defaults to 4 GB of RAM and replaces the old firmware README. No Windows Phone image ships. The path is experimental and not device-tested.</td></tr>
@@ -157,7 +158,7 @@ shasum -a 256 ePhone-1.2.0-adhoc.ipa
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
-          <tr><td>IPA build</td><td>Build 18. The action link is added after the CI run finishes.</td></tr>
+          <tr><td>IPA build</td><td>Build 19.</td></tr>
           <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/48431002319">Actions run 48431002319</a></td></tr>
         </tbody>
       </table>

@@ -282,6 +282,34 @@ static void test_irq(void)
     check((cpu.cpsr & EP_CPSR_I) != 0u, "IRQ masks further IRQs");
 }
 
+static void test_thumb_rejected(void)
+{
+    reset_machine();
+    cpu.cpsr |= EP_CPSR_T;
+    check(ep_cpu_step(&cpu) == -1, "Thumb state is rejected");
+    check(strstr(cpu.fault, "Thumb") != NULL, "Thumb fault names the mode");
+}
+
+static void test_mmu_page(void)
+{
+    reset_machine();
+
+    /* Keep the code page at 0 mapped, then use a coarse table at 0x40000000. */
+    put32(0x4000u, 0x00000C02u);
+    put32(0x4000u + (0x400u * 4u), 0x00008001u);
+    /* One 4 KB page at VA 0x40000000 maps to PA 0x08000000. */
+    put32(0x8000u, 0x08000032u);
+
+    cpu.ttb = 0x4000u;
+    cpu.dacr = 1u;
+    cpu.control = 1u;
+    cpu.r[1] = 0x40000100u;
+    put32(EP_RAM_BASE + 0x100u, 0x12345678u);
+    run_at(0x100, 0xE5910000u); /* LDR r0,[r1] */
+    check(cpu.r[0] == 0x12345678u, "MMU 4 KB page translation");
+    check(cpu.faulted == 0, "MMU page translation has no fault");
+}
+
 static void test_mmu_section(void)
 {
     reset_machine();
@@ -311,6 +339,8 @@ int main(void)
     test_status_registers();
     test_exception();
     test_irq();
+    test_thumb_rejected();
+    test_mmu_page();
     test_mmu_section();
 
     if (failures != 0) {

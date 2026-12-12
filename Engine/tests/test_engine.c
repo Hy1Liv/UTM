@@ -72,6 +72,8 @@ int main(void)
     check(result == 0, "test ROM halts");
     check(ep_engine_is_halted(engine), "halted flag is set");
     check(ep_engine_instruction_count(engine) > 100000, "test ROM executed a real workload");
+    check(ep_engine_timer(engine) == (uint32_t)ep_engine_instruction_count(engine),
+          "timer advances once per instruction");
 
     const char *uart = ep_engine_uart(engine);
     check(strstr(uart, "Test ROM OK") != NULL, "UART contains the test message");
@@ -102,6 +104,7 @@ int main(void)
     check(!ep_engine_is_halted(engine), "reset clears the halted state");
     check(strcmp(ep_engine_status(engine), "ready") == 0, "reset returns to ready");
     check(ep_engine_instruction_count(engine) == 0, "reset clears the instruction count");
+    check(ep_engine_timer(engine) == 0, "reset clears the timer");
     check(run_to_halt(engine, 20000000) == 0, "reset machine can run again");
     check(strstr(ep_engine_uart(engine), "Test ROM OK") != NULL, "UART works after reset");
 

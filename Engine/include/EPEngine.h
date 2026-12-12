@@ -43,6 +43,9 @@ const char *ep_engine_status(const EPEngine *engine);
 /* Number of guest instructions run since reset. */
 uint64_t ep_engine_instruction_count(const EPEngine *engine);
 
+/* Free-running 32-bit machine timer. It advances once per instruction. */
+uint32_t ep_engine_timer(const EPEngine *engine);
+
 /* 16-bit RGB565 framebuffer, row-major, EP_FRAME_WIDTH pixels per row. */
 const uint16_t *ep_engine_framebuffer(const EPEngine *engine);
 

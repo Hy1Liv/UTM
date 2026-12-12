@@ -17,6 +17,12 @@ trap 'rm -rf "$OUT"' EXIT
     -o "$OUT/test_cpu"
 "$OUT/test_cpu"
 
+"$CC" "${CFLAGS[@]}" -I"$ROOT/Engine/src" \
+    "$ROOT/Engine/src/ep_bus.c" \
+    "$ROOT/Engine/tests/test_bus.c" \
+    -o "$OUT/test_bus"
+"$OUT/test_bus"
+
 "$CC" "${CFLAGS[@]}" -I"$ROOT/Engine/src" -I"$ROOT/Engine/include" \
     "$ROOT/Engine/src/ep_bus.c" \
     "$ROOT/Engine/src/ep_cpu.c" \
