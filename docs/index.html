@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ePhone Docs — a real phone, an original engine</title>
-  <meta name="description" content="ePhone ships a real QEMU core for Linux and an original ARMv6 engine for the iPhone tile. Install the IPA and read the limits.">
+  <meta name="description" content="ePhone ships a real QEMU core for Linux and an original ARMv6 + Thumb engine for the iPhone tile. Install the IPA and read the limits.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ePhone Docs">
   <meta property="og:title" content="ePhone Docs — a real phone, an original engine">
-  <meta property="og:description" content="A real QEMU core, a Debian 12 Linux phone, an original ARMv6 test engine, and the IPA to install it.">
+  <meta property="og:description" content="A real QEMU core, a Debian 12 Linux phone, an original ARMv6 + Thumb platform test, and the IPA to install it.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/">
   <meta name="twitter:card" content="summary">
@@ -73,7 +73,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span> Docs · v1.2.0</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
-        <p class="lead">ePhone creates virtual smartphones and ships a real QEMU core. It boots a Linux phone with Phosh (Debian 12 on ARM64). The iPhone tile opens ePhone's own ARMv6 engine, which runs a built-in test program. iPhone OS is not supported yet.</p>
+        <p class="lead">ePhone creates virtual smartphones and ships a real QEMU core. It boots a Linux phone with Phosh (Debian 12 on ARM64). The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
           <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">10.0 MB</span></a>
           <a class="btn ghost" href="linux.html">Boot Linux</a>
@@ -125,7 +125,7 @@
       <a class="card" href="engine.html">
         <span class="card-kicker">Under the screen</span>
         <h3>Read the engine notes</h3>
-        <p>The original ARMv6 core, its test ROM, and why iPhone OS is not supported yet.</p>
+        <p>The ARMv6 + Thumb core, the S5L8900 platform test, and why iPhone OS is not supported yet.</p>
         <span class="card-go">Original engine →</span>
       </a>
     </div>
@@ -146,7 +146,7 @@
             <td><strong>iPhone 3G</strong></td>
             <td>ePhone test ROM</td>
             <td><span class="pill info">Original engine · test only</span></td>
-            <td>The iPhone tile opens an ARMv6 engine written for ePhone. It draws a test image and prints <code>Test ROM OK</code>. It does not boot iPhone OS and does not use Apple firmware. <a href="engine.html">Read the engine notes</a>.</td>
+            <td>The iPhone tile opens an ARMv6 + Thumb engine written for ePhone. It reads NAND, takes a VIC interrupt, waits on the timer, draws a test image and prints its UART markers. It does not boot iPhone OS and does not use Apple firmware. <a href="engine.html">Read the engine notes</a>.</td>
           </tr>
           <tr>
             <td><strong>Android family</strong></td>
@@ -163,7 +163,11 @@
         </tbody>
       </table>
     </div>
-    <p class="small">No fake boots. If the QEMU core or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. The Linux phone is tested in QEMU; Windows Phone is built but not device-tested. The iPhone tile is a test engine, not a guest OS. Windows Phone can start only with a bootable ARM32 VHD that you supply.</p>
+    <div class="callout note">
+      <strong>The download is build 19.</strong>
+      <p>The S5L8900 subset, Thumb-1 support and 128 MB machine are in the development source. Build 19 still runs the earlier 64 MB test engine. A new IPA is needed to ship the new work.</p>
+    </div>
+    <p class="small">No fake boots. If the QEMU core or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. The Linux phone is tested in QEMU; Windows Phone is built but not device-tested. The iPhone tile is a platform test, not a guest OS. Windows Phone can start only with a bootable ARM32 VHD that you supply.</p>
 
     <h2 id="inside">What is inside the IPA</h2>
     <p>The build is not a shell. The QEMU library, both UEFI firmware files, the original ARMv6 engine and the app are all in the signed bundle.</p>
@@ -174,7 +178,7 @@
           <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The QEMU engine. arm64 iOS, minimum iOS 15.0.</td></tr>
           <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware that loads Debian's EFI-stub kernel for the Linux phone. No GRUB or disk boot menu.</td></tr>
           <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the Windows Phone <code>virt</code> machine.</td></tr>
-          <tr><td>Original ARMv6 engine</td><td>in app</td><td>ePhone's own CPU, bus, UART, framebuffer and test ROM. It does not boot iPhone OS. <a href="engine.html">Engine notes</a>.</td></tr>
+          <tr><td>Original ARMv6 + Thumb engine</td><td>in app</td><td>ePhone's own CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer and platform test. It does not boot iPhone OS. <a href="engine.html">Engine notes</a>.</td></tr>
           <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the original engine.</td></tr>
           <tr><td>The IPA itself</td><td>10.0 MB</td><td>Compressed download. About 167 MB after install.</td></tr>
         </tbody>

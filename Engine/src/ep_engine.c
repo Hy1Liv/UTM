@@ -2,7 +2,8 @@
  * ep_engine.c
  * ePhone
  *
- * Lifecycle and public API for ePhone's original ARMv6 bring-up machine.
+ * Lifecycle and public API for ePhone's original ARMv6 S5L8900-style
+ * bring-up machine. It runs a built-in platform test, not Apple firmware.
  */
 
 #include "EPEngine.h"
@@ -81,6 +82,8 @@ void ep_engine_run(EPEngine *engine, uint32_t max_instructions)
             ep_bus_set_status(&engine->bus, "halted");
             return;
         }
+        engine->cpu.irq_pending = (uint32_t)ep_bus_irq_pending(&engine->bus);
+        engine->cpu.fiq_pending = (uint32_t)ep_bus_fiq_pending(&engine->bus);
         ep_cpu_step(&engine->cpu); /* The CPU advances the machine timer. */
         ran++;
     }
@@ -109,6 +112,12 @@ uint64_t ep_engine_instruction_count(const EPEngine *engine)
 uint32_t ep_engine_timer(const EPEngine *engine)
 {
     return engine != NULL ? engine->bus.timer : 0;
+}
+
+void ep_engine_cpu_registers(const EPEngine *engine, uint32_t out[16])
+{
+    if (engine == NULL || out == NULL) return;
+    ep_cpu_registers(&engine->cpu, out);
 }
 
 const uint16_t *ep_engine_framebuffer(const EPEngine *engine)

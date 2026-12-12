@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Supported brands · ePhone Docs</title>
-  <meta name="description" content="All eight ePhone brands, the image each needs, and which paths are real. The iPhone tile opens an original test engine, not iPhone OS.">
+  <meta name="description" content="All eight ePhone brands, the image each needs, and which paths are real. The iPhone tile opens an original S5L8900 platform test, not iPhone OS.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -62,7 +62,7 @@
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Supported brands</span></nav>
     <h1>Supported brands</h1>
-    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. The iPhone tile opens ePhone's original ARMv6 engine, which runs a test program only. Windows Phone uses the same QEMU core in 32-bit ARM mode and accepts a prepared VHD. It does <strong>not</strong> mean every brand boots out of the box. This page gives the real state of each one.</p>
+    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. The iPhone tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only. Windows Phone uses the same QEMU core in 32-bit ARM mode and accepts a prepared VHD. It does <strong>not</strong> mean every brand boots out of the box. This page gives the real state of each one.</p>
 
     <h2 id="matrix">The honest matrix</h2>
     <div class="table-wrap">
@@ -83,7 +83,7 @@
     <p class="small">“Needs image” means the catalogue points at a source page, not a direct file. You must bring a bootable image. “Needs boot files” means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships.</p>
 
     <h2 id="images">How to emulate another system from a link or a file</h2>
-    <p>ePhone is the emulator. The guest system is a disk image. Linux can get its image from inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply. The iPhone tile does not take an image; it opens a test engine.</p>
+    <p>ePhone is the emulator. The guest system is a disk image. Linux can get its image from inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply. The iPhone tile does not take an image; it opens the platform test.</p>
     <ol class="steps">
       <li>
         <h3>Install ePhone</h3>
@@ -95,7 +95,7 @@
       </li>
       <li>
         <h3>Pick the brand</h3>
-        <p>Tap <strong>Android</strong>, <strong>Linux</strong>, <strong>Xiaomi</strong>, <strong>Samsung</strong>, <strong>Huawei</strong>, <strong>Amazon</strong> or <strong>Windows Phone</strong>. The iPhone tile opens the original test engine instead.</p>
+        <p>Tap <strong>Android</strong>, <strong>Linux</strong>, <strong>Xiaomi</strong>, <strong>Samsung</strong>, <strong>Huawei</strong>, <strong>Amazon</strong> or <strong>Windows Phone</strong>. The iPhone tile opens the original platform test instead.</p>
       </li>
       <li>
         <h3>Get the image</h3>
@@ -130,7 +130,7 @@
         <thead><tr><th>Brand</th><th>What to get</th><th>Where</th><th>Notes</th></tr></thead>
         <tbody>
           <tr><td><strong>Linux</strong></td><td>Debian 12 + Phosh <code>.img</code> with kernel and initramfs</td><td>In the app</td><td>One tap. The app downloads the phone image and starts Debian's EFI-stub kernel with the bundled UEFI firmware. No GRUB or disk boot menu.</td></tr>
-          <tr><td><strong>iPhone</strong></td><td>None</td><td><a href="engine.html">Original engine</a></td><td>The tile runs a built-in test program. It does not download or import Apple firmware. Apple IPSWs are not part of this path.</td></tr>
+          <tr><td><strong>iPhone</strong></td><td>None</td><td><a href="engine.html">Original engine</a></td><td>The tile runs a built-in S5L8900 platform test. It does not download or import Apple firmware. Apple IPSWs are not part of this path.</td></tr>
           <tr><td><strong>Android</strong></td><td>AOSP ARM64 GSI plus a matching <code>boot.img</code></td><td><a href="https://developer.android.com/topic/generic-system-image/releases">Android GSI releases</a></td><td>The GSI alone is not a complete phone. The installer extracts the kernel and ramdisk when a boot image is present.</td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>HyperOS ARM64 GSI plus boot image</td><td><a href="https://xiaomifirmwareupdater.com/hyperos/">Xiaomi Firmware Updater</a></td><td>The page is a source page, not a file. Supply the image and the boot files.</td></tr>
           <tr><td><strong>Samsung</strong></td><td>One UI ARM64 GSI plus boot image</td><td><a href="https://samfw.com/firmware">SamFW firmware</a></td><td>Same rule: a system image alone does not boot.</td></tr>
@@ -151,14 +151,18 @@
     <p>The image is tested in QEMU. A physical-device boot is not in the test record yet. Phosh is slow under the interpreter, and the shipped core has no network or audio device.</p>
     <p><a href="linux.html">Linux phone guide →</a></p>
 
-    <h2 id="iphone">iPhone · original test engine</h2>
-    <p><span class="pill warn">Test engine · no iPhone OS</span></p>
-    <p>The iPhone tile opens ePhone's own ARMv6 engine. It is not an Apple emulator and it does not boot iPhone OS. The engine starts at address zero, runs a small test program, fills a 320 × 480 framebuffer, writes <code>Test ROM OK</code> to its UART and stops.</p>
-    <p>The screen shows four dark bands and an orange tile with three bars. That proves the CPU, memory bus, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
+    <h2 id="iphone">iPhone · original ARMv6 + Thumb platform test</h2>
+    <p><span class="pill warn">Platform test · no iPhone OS</span></p>
+    <p>The iPhone tile opens ePhone's own ARMv6 + Thumb engine. It is not an Apple emulator and it does not boot iPhone OS. The engine starts at address zero, sets an IRQ stack, reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, fills a 320 × 480 framebuffer and stops.</p>
+    <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
+    <div class="callout note">
+      <strong>Source preview.</strong>
+      <p>The published build 19 IPA still has the earlier 64 MB test engine. The ARMv6 Thumb-1 and S5L8900 subset described here are in the repository source; a new build is needed to ship them.</p>
+    </div>
     <div class="callout warn">
       <strong>What is missing</strong>
-      <p>There is no S5L8900 chipset, NAND, boot chain or Apple kernel support yet. The CPU does not implement Thumb state. A real iPhone OS boot is future work, not a hidden setting.</p>
+      <p>There is no complete S5L8900 chipset, NAND FTL/HFS, boot chain or Apple kernel support yet. SPI, I2C/PMU, USB, GPU, AES/SHA, DMA and VFP are missing. A real iPhone OS boot is future work, not a hidden setting.</p>
     </div>
 
     <h2 id="android">Android · Pixel / LineageOS 21</h2>
@@ -193,7 +197,7 @@
     <p class="small">A one-tap Linux phone is one download, not an offline copy inside the IPA. Keep space for the download and the unpacked disk.</p>
 
     <h2 id="why">Why are some entries still incomplete?</h2>
-    <p>The iPhone tile is not a normal QEMU phone. It opens a separate ARMv6 test engine, so it does not use the QEMU core. Windows Phone is unlocked but still needs a prepared image: the app can boot a 32-bit ARM disk, but it cannot turn a Lumia firmware file into one. Build 18 starts every new phone as the Linux phone until you pick another brand.</p>
+    <p>The iPhone tile is not a normal QEMU phone. It opens a separate ARMv6 + Thumb platform test, so it does not use the QEMU core. Windows Phone is unlocked but still needs a prepared image: the app can boot a 32-bit ARM disk, but it cannot turn a Lumia firmware file into one. Build 18 starts every new phone as the Linux phone until you pick another brand.</p>
     <p>The Android-family entries stay selectable because the ARM64 core can run them once you supply a matching boot image and kernel. The status column tells you what is missing before you spend a download on it.</p>
 
     <div class="callout note">

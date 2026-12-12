@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
-# Compiles and runs the original ePhone ARMv6 engine tests on the host.
+# Compiles and runs the original ePhone ARMv6 + Thumb engine tests on the host.
 # Needs a C11 compiler (gcc or clang). The iOS build compiles the same C files.
+# Sanitizers are on by default; use SANITIZE=0 on a host without their runtime.
 
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CC=${CC:-cc}
-CFLAGS=(-std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined)
+CFLAGS=(-std=c11 -Wall -Wextra -Werror)
+if [[ ${SANITIZE:-1} == 1 ]]; then
+    CFLAGS+=(-fsanitize=address,undefined)
+fi
 
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT

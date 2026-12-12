@@ -147,7 +147,7 @@ struct CreatePhoneSheetView: View {
                         Text("ePhone Engine (original)")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(.white.opacity(0.9))
-                        Text("Original ARMv6 core. Runs a test program. iPhone OS is not supported yet.")
+                        Text("ARMv6 + Thumb core. Runs an S5L8900 platform test. iPhone OS is not supported yet.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.45))
                             .lineLimit(3)

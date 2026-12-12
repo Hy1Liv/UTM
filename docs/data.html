@@ -82,7 +82,7 @@
 ├── edk2-arm-code.fd    <span class="c"># bundled Windows Phone firmware</span>
 └── snapshot.png        <span class="c"># library thumbnail, when saved</span></code></pre>
     <p>Only the files for that brand exist. The Phosh Linux phone has <code>system.img</code>, <code>kernel</code> and <code>initrd.img</code>. The older Debian server image has <code>system.qcow2</code> and a UEFI firmware file. An Android phone has <code>boot.img</code> when the archive supplies one.</p>
-    <p>The original ARMv6 engine does not need an Apple firmware folder. Its 64 MB machine and 64 KB test ROM exist in memory and reset when the engine screen opens. Files from an older iPhone build, such as <code>nand.img</code> or <code>restore-plan.json</code>, may remain in a device folder but the current test engine does not use them.</p>
+    <p>The original ARMv6 + Thumb engine does not need an Apple firmware folder. Its 128 MB machine, 64 KB test ROM and NAND test image exist in memory and reset when the engine screen opens. Files from an older iPhone build, such as <code>nand.img</code> or <code>restore-plan.json</code>, may remain in a device folder but the current platform test does not use them.</p>
 
     <div class="table-wrap">
       <table>

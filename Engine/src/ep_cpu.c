@@ -3,9 +3,9 @@
  * ePhone
  *
  * Original ARMv6 integer core. This is a bring-up core for ePhone's own
- * machine. It is intentionally small: it implements the ARM instruction
- * state, banked exception modes and a short-descriptor MMU. Thumb state is
- * reported as unsupported instead of being emulated incorrectly.
+ * machine. It implements the ARM instruction state and the ARMv6 Thumb-1
+ * state, banked exception modes and a short-descriptor MMU. Thumb-2 is
+ * rejected with a clear fault instead of being decoded as Thumb-1.
  *
  * No code from S5LBox, QEMU or another emulator is used here.
  */
@@ -53,10 +53,19 @@ static uint32_t cpu_mode(const EPCpu *cpu)
 static uint32_t read_reg(const EPCpu *cpu, unsigned index)
 {
     if (index == 15) {
-        /* The pipeline has already advanced to the next instruction. */
-        return cpu->r[15] + 4u;
+        /* The pipeline has already advanced to the next instruction.
+         * ARM reads PC+8; Thumb reads PC+4. */
+        return cpu->r[15] + ((cpu->cpsr & EP_CPSR_T) ? 2u : 4u);
     }
     return cpu->r[index];
+}
+
+/* Enters or leaves Thumb state through an interworking branch. */
+static void branch_to(EPCpu *cpu, uint32_t target)
+{
+    if (target & 1u) cpu->cpsr |= EP_CPSR_T;
+    else cpu->cpsr &= ~EP_CPSR_T;
+    cpu->r[15] = target & ~1u;
 }
 
 static void write_reg(EPCpu *cpu, unsigned index, uint32_t value)
@@ -122,7 +131,8 @@ static void enter_exception(EPCpu *cpu, uint32_t vector, uint32_t mode,
     save_current_banks(cpu);
     bank = bank_index(mode);
     cpu->spsr[bank] = old_cpsr;
-    cpu->cpsr = (old_cpsr & (EP_CPSR_N | EP_CPSR_Z | EP_CPSR_C | EP_CPSR_V))
+    cpu->cpsr = (old_cpsr & (EP_CPSR_N | EP_CPSR_Z | EP_CPSR_C | EP_CPSR_V
+                           | EP_CPSR_E | EP_CPSR_A))
               | mode | EP_CPSR_I;
     if ((mode & 0x1Fu) == EP_MODE_FIQ) cpu->cpsr |= EP_CPSR_F;
     restore_target_banks(cpu);
@@ -166,8 +176,8 @@ static uint32_t shift_value(uint32_t value, unsigned type, unsigned amount,
             value = 0;
         }
         break;
-    case 1: /* LSR */
-        if (amount == 0) return value;
+    case 1: /* LSR; immediate #0 means #32 */
+        if (amount == 0) amount = 32u;
         if (amount < 32u) {
             c = (value >> (amount - 1u)) & 1u;
             value >>= amount;
@@ -179,8 +189,8 @@ static uint32_t shift_value(uint32_t value, unsigned type, unsigned amount,
             value = 0;
         }
         break;
-    case 2: /* ASR */
-        if (amount == 0) return value;
+    case 2: /* ASR; immediate #0 means #32 */
+        if (amount == 0) amount = 32u;
         if (amount < 32u) {
             c = (value >> (amount - 1u)) & 1u;
             value = (uint32_t)(((int32_t)value) >> amount);
@@ -302,8 +312,24 @@ static Translation translate_address(EPCpu *cpu, uint32_t va, int write)
 
 static int data_abort(EPCpu *cpu)
 {
-    enter_exception(cpu, 0x10u, EP_MODE_ABT, cpu->r[15] + 4u);
+    /* A data abort links to the faulting instruction plus 8 in both states. */
+    uint32_t return_address = cpu->r[15]
+                            + ((cpu->cpsr & EP_CPSR_T) ? 6u : 4u);
+    enter_exception(cpu, 0x10u, EP_MODE_ABT, return_address);
     return 0;
+}
+
+static uint16_t bswap16(uint16_t value)
+{
+    return (uint16_t)((value >> 8) | (value << 8));
+}
+
+static uint32_t bswap32(uint32_t value)
+{
+    return ((value & 0x000000FFu) << 24)
+         | ((value & 0x0000FF00u) << 8)
+         | ((value & 0x00FF0000u) >> 8)
+         | ((value & 0xFF000000u) >> 24);
 }
 
 static uint32_t read8(EPCpu *cpu, uint32_t va)
@@ -320,23 +346,29 @@ static uint16_t read16(EPCpu *cpu, uint32_t va)
     if ((t.physical & 1u) != 0u) {
         uint32_t lo = ep_bus_read8(cpu->bus, t.physical);
         uint32_t hi = ep_bus_read8(cpu->bus, t.physical + 1u);
-        return (uint16_t)(lo | (hi << 8));
+        uint16_t value = (uint16_t)(lo | (hi << 8));
+        return (cpu->cpsr & EP_CPSR_E) ? bswap16(value) : value;
     }
-    return ep_bus_read16(cpu->bus, t.physical);
+    {
+        uint16_t value = ep_bus_read16(cpu->bus, t.physical);
+        return (cpu->cpsr & EP_CPSR_E) ? bswap16(value) : value;
+    }
 }
 
 static uint32_t read32(EPCpu *cpu, uint32_t va)
 {
     Translation t = translate_address(cpu, va, 0);
+    uint32_t value;
     if (!t.valid) return 0;
     if ((t.physical & 3u) != 0u) {
-        uint32_t value = ep_bus_read8(cpu->bus, t.physical);
+        value = ep_bus_read8(cpu->bus, t.physical);
         value |= (uint32_t)ep_bus_read8(cpu->bus, t.physical + 1u) << 8;
         value |= (uint32_t)ep_bus_read8(cpu->bus, t.physical + 2u) << 16;
         value |= (uint32_t)ep_bus_read8(cpu->bus, t.physical + 3u) << 24;
-        return value;
+    } else {
+        value = ep_bus_read32(cpu->bus, t.physical);
     }
-    return ep_bus_read32(cpu->bus, t.physical);
+    return (cpu->cpsr & EP_CPSR_E) ? bswap32(value) : value;
 }
 
 static void write8(EPCpu *cpu, uint32_t va, uint8_t value)
@@ -350,6 +382,7 @@ static void write16(EPCpu *cpu, uint32_t va, uint16_t value)
 {
     Translation t = translate_address(cpu, va, 1);
     if (!t.valid) return;
+    if (cpu->cpsr & EP_CPSR_E) value = bswap16(value);
     ep_bus_write8(cpu->bus, t.physical, (uint8_t)(value & 0xFFu));
     ep_bus_write8(cpu->bus, t.physical + 1u, (uint8_t)(value >> 8));
 }
@@ -358,6 +391,7 @@ static void write32(EPCpu *cpu, uint32_t va, uint32_t value)
 {
     Translation t = translate_address(cpu, va, 1);
     if (!t.valid) return;
+    if (cpu->cpsr & EP_CPSR_E) value = bswap32(value);
     if ((t.physical & 3u) != 0u) {
         ep_bus_write8(cpu->bus, t.physical, (uint8_t)(value & 0xFFu));
         ep_bus_write8(cpu->bus, t.physical + 1u, (uint8_t)((value >> 8) & 0xFFu));
@@ -387,6 +421,23 @@ static uint32_t fetch32(EPCpu *cpu, uint32_t va, int *valid)
         return value;
     }
     return ep_bus_read32(cpu->bus, t.physical);
+}
+
+static uint16_t fetch16(EPCpu *cpu, uint32_t va, int *valid)
+{
+    Translation t = translate_address(cpu, va, 0);
+    if (!t.valid) {
+        cpu->translation_fault = 0;
+        *valid = 0;
+        return 0;
+    }
+    *valid = 1;
+    if ((t.physical & 1u) != 0u) {
+        uint32_t lo = ep_bus_read8(cpu->bus, t.physical);
+        uint32_t hi = ep_bus_read8(cpu->bus, t.physical + 1u);
+        return (uint16_t)(lo | (hi << 8));
+    }
+    return ep_bus_read16(cpu->bus, t.physical);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -767,11 +818,7 @@ static void branch_exchange(EPCpu *cpu, uint32_t instruction, uint32_t pc,
 {
     uint32_t target = read_reg(cpu, instruction & 0xFu);
     if (link) cpu->r[14] = pc + 4u;
-    if (target & 1u) {
-        guest_fault(cpu, "Thumb state is not supported");
-        return;
-    }
-    write_reg(cpu, 15, target);
+    branch_to(cpu, target);
 }
 
 static void branch_link_exchange_immediate(EPCpu *cpu, uint32_t instruction,
@@ -784,10 +831,8 @@ static void branch_link_exchange_immediate(EPCpu *cpu, uint32_t instruction,
     if (offset & 0x00800000u) offset |= 0xFF000000u;
     target = pc + 8u + (offset << 2) + (h << 1);
     cpu->r[14] = pc + 4u;
-    if (target & 1u) {
-        guest_fault(cpu, "Thumb state is not supported");
-        return;
-    }
+    /* BLX (immediate) always changes to Thumb state. */
+    cpu->cpsr |= EP_CPSR_T;
     write_reg(cpu, 15, target);
 }
 
@@ -925,6 +970,536 @@ static void coprocessor(EPCpu *cpu, uint32_t instruction)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Thumb-1 state                                                             */
+/*                                                                           */
+/* ARMv6 has the 16-bit Thumb-1 instruction set. The two-halfword BL and      */
+/* BLX forms are the only 32-bit instructions before ARMv6T2, so other        */
+/* 32-bit encodings are rejected rather than decoded as two instructions.     */
+/* ------------------------------------------------------------------------- */
+
+static uint32_t sign_extend(unsigned value, unsigned bits)
+{
+    uint32_t mask = 1u << (bits - 1u);
+    uint32_t result = value & ((1u << bits) - 1u);
+    return (result ^ mask) - mask;
+}
+
+/* Adds or subtracts and sets NZCV. carry_in follows ARM carry: for a
+ * subtraction a set carry means there is no borrow. */
+static uint32_t thumb_add_sub(EPCpu *cpu, uint32_t a, uint32_t b,
+                              int subtract, int carry_in)
+{
+    uint64_t wide;
+    uint32_t result;
+    int carry;
+    int overflow;
+
+    if (subtract) {
+        wide = (uint64_t)a - (uint64_t)b - (carry_in ? 0u : 1u);
+        result = (uint32_t)wide;
+        carry = (wide >> 32) == 0u;
+        overflow = (int)(((a ^ b) & (a ^ result)) >> 31) & 1;
+    } else {
+        wide = (uint64_t)a + (uint64_t)b + (carry_in ? 1u : 0u);
+        result = (uint32_t)wide;
+        carry = (wide >> 32) != 0u;
+        overflow = (int)(((a ^ result) & (b ^ result)) >> 31) & 1;
+    }
+
+    set_nz(cpu, result);
+    set_carry(cpu, carry);
+    set_overflow(cpu, overflow);
+    return result;
+}
+
+static uint32_t thumb_shift(EPCpu *cpu, uint32_t value, unsigned type,
+                            unsigned amount, int immediate)
+{
+    uint32_t carry = (cpu->cpsr & EP_CPSR_C) ? 1u : 0u;
+    uint32_t result = shift_value(value, type, amount, &carry, immediate);
+    set_nz(cpu, result);
+    set_carry(cpu, (int)carry);
+    return result;
+}
+
+static void thumb_alu(EPCpu *cpu, uint16_t instruction)
+{
+    unsigned op = (instruction >> 6) & 0xFu;
+    unsigned rs = (instruction >> 3) & 7u;
+    unsigned rd = instruction & 7u;
+    uint32_t a = cpu->r[rd];
+    uint32_t b = cpu->r[rs];
+    uint32_t result = 0;
+    uint32_t carry = (cpu->cpsr & EP_CPSR_C) ? 1u : 0u;
+
+    switch (op) {
+    case 0x0: /* AND */
+        result = a & b;
+        set_nz(cpu, result);
+        break;
+    case 0x1: /* EOR */
+        result = a ^ b;
+        set_nz(cpu, result);
+        break;
+    case 0x2: /* LSL register */
+        result = thumb_shift(cpu, a, 0u, b & 0xFFu, 0);
+        break;
+    case 0x3: /* LSR register */
+        result = thumb_shift(cpu, a, 1u, b & 0xFFu, 0);
+        break;
+    case 0x4: /* ASR register */
+        result = thumb_shift(cpu, a, 2u, b & 0xFFu, 0);
+        break;
+    case 0x5: /* ADC */
+        result = thumb_add_sub(cpu, a, b, 0, (int)carry);
+        break;
+    case 0x6: /* SBC */
+        result = thumb_add_sub(cpu, a, b, 1, (int)carry);
+        break;
+    case 0x7: /* ROR register */
+        result = thumb_shift(cpu, a, 3u, b & 0xFFu, 0);
+        break;
+    case 0x8: /* TST */
+        set_nz(cpu, a & b);
+        return;
+    case 0x9: /* NEG */
+        result = thumb_add_sub(cpu, 0u, b, 1, 1);
+        break;
+    case 0xA: /* CMP */
+        (void)thumb_add_sub(cpu, a, b, 1, 1);
+        return;
+    case 0xB: /* CMN */
+        (void)thumb_add_sub(cpu, a, b, 0, 0);
+        return;
+    case 0xC: /* ORR */
+        result = a | b;
+        set_nz(cpu, result);
+        break;
+    case 0xD: /* MUL */
+        result = a * b;
+        set_nz(cpu, result);
+        break;
+    case 0xE: /* BIC */
+        result = a & ~b;
+        set_nz(cpu, result);
+        break;
+    case 0xF: /* MVN */
+        result = ~b;
+        set_nz(cpu, result);
+        break;
+    default:
+        return;
+    }
+    cpu->r[rd] = result;
+}
+
+static void thumb_push_pop(EPCpu *cpu, uint16_t instruction)
+{
+    int pop = (instruction >> 11) & 1;
+    int extra = (instruction >> 8) & 1;
+    uint32_t list = instruction & 0xFFu;
+    uint32_t count = 0;
+    uint32_t address;
+    unsigned i;
+
+    for (i = 0; i < 8; i++) if (list & (1u << i)) count++;
+    if (extra) count++;
+    if (count == 0) return;
+
+    if (pop) {
+        address = cpu->r[13];
+        for (i = 0; i < 8; i++) {
+            if (list & (1u << i)) {
+                cpu->r[i] = read32(cpu, address);
+                address += 4u;
+            }
+        }
+        cpu->r[13] = address + (extra ? 4u : 0u);
+        if (extra) branch_to(cpu, read32(cpu, address));
+    } else {
+        address = cpu->r[13] - (count * 4u);
+        cpu->r[13] = address;
+        for (i = 0; i < 8; i++) {
+            if (list & (1u << i)) {
+                write32(cpu, address, cpu->r[i]);
+                address += 4u;
+            }
+        }
+        if (extra) write32(cpu, address, cpu->r[14]);
+    }
+}
+
+static int thumb_execute(EPCpu *cpu)
+{
+    uint32_t pc = cpu->r[15] & ~1u;
+    uint16_t instruction;
+    int fetch_valid = 0;
+    unsigned i;
+
+    instruction = fetch16(cpu, pc, &fetch_valid);
+    if (!fetch_valid) {
+        cpu->fault_address = pc;
+        enter_exception(cpu, 0x0Cu, EP_MODE_ABT, pc + 4u);
+        return 0;
+    }
+
+    /* A 32-bit BL or BLX is the only 32-bit form before ARMv6T2. The first
+     * halfword is 11110; the second is 11111 for BL or 11101 for BLX. */
+    if ((instruction & 0xF800u) == 0xF000u) {
+        uint16_t second;
+        int second_valid = 0;
+        uint32_t offset;
+        uint32_t target;
+        int link_exchange;
+
+        second = fetch16(cpu, pc + 2u, &second_valid);
+        if (!second_valid) {
+            cpu->fault_address = pc;
+            enter_exception(cpu, 0x0Cu, EP_MODE_ABT, pc + 4u);
+            return 0;
+        }
+        cpu->r[15] = pc + 4u;
+        link_exchange = (second & 0xF800u) == 0xE800u;
+        if ((second & 0xF800u) != 0xF800u && !link_exchange) {
+            return guest_fault(cpu, "Thumb-2 instruction is not supported");
+        }
+        offset = ((uint32_t)(instruction & 0x7FFu) << 12)
+               | ((uint32_t)(second & 0x7FFu) << 1);
+        offset = sign_extend(offset, 23u);
+        target = pc + 4u + offset;
+        cpu->r[14] = (pc + 4u) | 1u;
+        if (link_exchange) {
+            cpu->cpsr &= ~EP_CPSR_T;
+            cpu->r[15] = target & ~3u;
+        } else {
+            cpu->r[15] = target & ~1u;
+        }
+        return 0;
+    }
+
+    /* A suffix without its prefix, or a Thumb-2 32-bit encoding. */
+    if ((instruction & 0xF800u) == 0xF800u ||
+        (instruction & 0xF800u) == 0xE800u) {
+        return guest_fault(cpu, "Thumb-2 instruction is not supported");
+    }
+
+    cpu->r[15] = pc + 2u;
+
+    /* ARMv6 system instructions. */
+    if ((instruction & 0xFFE0u) == 0xB660u) {
+        int disable = (instruction & 0x10u) != 0u;
+        unsigned flags = instruction & 7u;
+        if (!is_privileged_mode(cpu_mode(cpu))) return 0;
+        if (flags & 1u) { /* f */
+            if (disable) cpu->cpsr |= EP_CPSR_F;
+            else cpu->cpsr &= ~EP_CPSR_F;
+        }
+        if (flags & 2u) { /* i */
+            if (disable) cpu->cpsr |= EP_CPSR_I;
+            else cpu->cpsr &= ~EP_CPSR_I;
+        }
+        if (flags & 4u) { /* a */
+            if (disable) cpu->cpsr |= EP_CPSR_A;
+            else cpu->cpsr &= ~EP_CPSR_A;
+        }
+        return 0;
+    }
+    if ((instruction & 0xFFF7u) == 0xB650u) {
+        if (instruction & 8u) cpu->cpsr |= EP_CPSR_E;
+        else cpu->cpsr &= ~EP_CPSR_E;
+        return 0;
+    }
+    if ((instruction & 0xFE00u) == 0xB200u) {
+        unsigned op = (instruction >> 6) & 3u;
+        unsigned rm = (instruction >> 3) & 7u;
+        unsigned rd = instruction & 7u;
+        uint32_t value = cpu->r[rm];
+        switch (op) {
+        case 0: value = (uint32_t)(int32_t)(int16_t)value; break;
+        case 1: value = (uint32_t)(int32_t)(int8_t)value; break;
+        case 2: value &= 0xFFFFu; break;
+        default: value &= 0xFFu; break;
+        }
+        cpu->r[rd] = value;
+        return 0;
+    }
+    if ((instruction & 0xFE00u) == 0xBA00u) {
+        unsigned op = (instruction >> 6) & 3u;
+        unsigned rm = (instruction >> 3) & 7u;
+        unsigned rd = instruction & 7u;
+        uint32_t value = cpu->r[rm];
+        switch (op) {
+        case 0: /* REV */
+            value = ((value & 0x000000FFu) << 24)
+                  | ((value & 0x0000FF00u) << 8)
+                  | ((value & 0x00FF0000u) >> 8)
+                  | ((value & 0xFF000000u) >> 24);
+            break;
+        case 1: /* REV16 */
+            value = ((value & 0x00FF00FFu) << 8)
+                  | ((value & 0xFF00FF00u) >> 8);
+            break;
+        case 3: { /* REVSH */
+            uint32_t swapped = ((value & 0xFFu) << 8) | ((value >> 8) & 0xFFu);
+            value = (uint32_t)(int32_t)(int16_t)swapped;
+            break;
+        }
+        default:
+            enter_exception(cpu, 0x04u, EP_MODE_UND, pc + 2u);
+            return 0;
+        }
+        cpu->r[rd] = value;
+        return 0;
+    }
+    if ((instruction & 0xFF00u) == 0xBE00u) {
+        return guest_fault(cpu, "BKPT instruction");
+    }
+
+    /* Format 1: move shifted register. */
+    if ((instruction & 0xF800u) != 0x1800u &&
+        (instruction & 0xE000u) == 0x0000u) {
+        unsigned op = (instruction >> 11) & 3u;
+        unsigned offset = (instruction >> 6) & 0x1Fu;
+        unsigned rs = (instruction >> 3) & 7u;
+        unsigned rd = instruction & 7u;
+        unsigned amount = offset;
+        if ((op == 1u || op == 2u) && amount == 0u) amount = 32u;
+        if (op == 3u) {
+            enter_exception(cpu, 0x04u, EP_MODE_UND, pc + 2u);
+            return 0;
+        }
+        cpu->r[rd] = thumb_shift(cpu, cpu->r[rs], op, amount, 1);
+        return 0;
+    }
+
+    /* Format 2: add or subtract register / 3-bit immediate. */
+    if ((instruction & 0xF800u) == 0x1800u) {
+        int immediate = (instruction >> 10) & 1;
+        int subtract = (instruction >> 9) & 1;
+        uint32_t rn_or_imm = (instruction >> 6) & 7u;
+        uint32_t rs = (instruction >> 3) & 7u;
+        uint32_t a = cpu->r[rs];
+        uint32_t b = immediate ? rn_or_imm : cpu->r[rn_or_imm];
+        uint32_t result = thumb_add_sub(cpu, a, b, subtract,
+                                        subtract ? 1 : 0);
+        cpu->r[instruction & 7u] = result;
+        return 0;
+    }
+
+    /* Format 3: move, compare, add or subtract 8-bit immediate. */
+    if ((instruction & 0xE000u) == 0x2000u) {
+        unsigned op = (instruction >> 11) & 3u;
+        unsigned rd = (instruction >> 8) & 7u;
+        uint32_t immediate = instruction & 0xFFu;
+        if (op == 0u) {
+            set_nz(cpu, immediate);
+            cpu->r[rd] = immediate;
+        } else if (op == 1u) {
+            (void)thumb_add_sub(cpu, cpu->r[rd], immediate, 1, 1);
+        } else {
+            uint32_t result = thumb_add_sub(cpu, cpu->r[rd], immediate,
+                                            op == 3u, op == 3u ? 1 : 0);
+            cpu->r[rd] = result;
+        }
+        return 0;
+    }
+
+    /* Format 4: data processing register. */
+    if ((instruction & 0xFC00u) == 0x4000u) {
+        thumb_alu(cpu, instruction);
+        return 0;
+    }
+
+    /* Format 5: high-register operations and branch exchange. */
+    if ((instruction & 0xFC00u) == 0x4400u) {
+        unsigned op = (instruction >> 8) & 3u;
+        unsigned hd = (instruction >> 7) & 1u;
+        unsigned hs = (instruction >> 6) & 1u;
+        unsigned rs = (instruction >> 3) & 7u;
+        unsigned rd = instruction & 7u;
+        unsigned rd_full = rd | (hd << 3);
+        unsigned rs_full = rs | (hs << 3);
+        uint32_t source = read_reg(cpu, rs_full);
+
+        if (op == 0u) { /* ADD */
+            uint32_t destination = (rd_full == 15u) ? read_reg(cpu, 15)
+                                                    : cpu->r[rd_full];
+            uint32_t result = destination + source;
+            if (rd_full == 15u) cpu->r[15] = result & ~1u;
+            else cpu->r[rd_full] = result;
+        } else if (op == 1u) { /* CMP */
+            uint32_t destination = (rd_full == 15u) ? read_reg(cpu, 15)
+                                                    : cpu->r[rd_full];
+            (void)thumb_add_sub(cpu, destination, source, 1, 1);
+        } else if (op == 2u) { /* MOV */
+            if (rd_full == 15u) branch_to(cpu, source);
+            else cpu->r[rd_full] = source;
+        } else { /* BX or BLX */
+            if ((instruction & 7u) != 0u) {
+                enter_exception(cpu, 0x04u, EP_MODE_UND, pc + 2u);
+                return 0;
+            }
+            if (hd) cpu->r[14] = (pc + 2u) | 1u;
+            branch_to(cpu, source);
+        }
+        return 0;
+    }
+
+    /* Format 6: PC-relative load. */
+    if ((instruction & 0xF800u) == 0x4800u) {
+        unsigned rd = (instruction >> 8) & 7u;
+        uint32_t address = ((pc + 4u) & ~3u)
+                         + ((uint32_t)(instruction & 0xFFu) << 2);
+        uint32_t value = read32(cpu, address);
+        if (rd == 15u) branch_to(cpu, value);
+        else cpu->r[rd] = value;
+        return 0;
+    }
+
+    /* Formats 7 and 8: register-offset loads and stores. */
+    if ((instruction & 0xF000u) == 0x5000u) {
+        unsigned ro = (instruction >> 6) & 7u;
+        unsigned rb = (instruction >> 3) & 7u;
+        unsigned rd = instruction & 7u;
+        uint32_t address = cpu->r[rb] + cpu->r[ro];
+
+        if ((instruction & 0x0200u) == 0u) {
+            int load = (instruction >> 11) & 1;
+            int byte = (instruction >> 10) & 1;
+            if (load) {
+                uint32_t value = byte ? read8(cpu, address) : read32(cpu, address);
+                cpu->r[rd] = value;
+            } else if (byte) {
+                write8(cpu, address, (uint8_t)cpu->r[rd]);
+            } else {
+                write32(cpu, address, cpu->r[rd]);
+            }
+        } else {
+            int h = (instruction >> 11) & 1;
+            int signed_transfer = (instruction >> 10) & 1;
+            if (h == 0 && signed_transfer) {
+                cpu->r[rd] = (uint32_t)(int32_t)(int8_t)read8(cpu, address);
+            } else if (h == 0) {
+                write16(cpu, address, (uint16_t)cpu->r[rd]);
+            } else if (signed_transfer) {
+                cpu->r[rd] = (uint32_t)(int32_t)(int16_t)read16(cpu, address);
+            } else {
+                cpu->r[rd] = read16(cpu, address);
+            }
+        }
+        return 0;
+    }
+
+    /* Format 9: immediate word or byte transfer. */
+    if ((instruction & 0xE000u) == 0x6000u) {
+        int byte = (instruction >> 12) & 1;
+        int load = (instruction >> 11) & 1;
+        unsigned offset = (instruction >> 6) & 0x1Fu;
+        unsigned rb = (instruction >> 3) & 7u;
+        unsigned rd = instruction & 7u;
+        uint32_t address = cpu->r[rb] + (byte ? offset : (offset << 2));
+        if (load) {
+            cpu->r[rd] = byte ? read8(cpu, address) : read32(cpu, address);
+        } else if (byte) {
+            write8(cpu, address, (uint8_t)cpu->r[rd]);
+        } else {
+            write32(cpu, address, cpu->r[rd]);
+        }
+        return 0;
+    }
+
+    /* Format 10: immediate halfword transfer. */
+    if ((instruction & 0xF000u) == 0x8000u) {
+        int load = (instruction >> 11) & 1;
+        unsigned offset = (instruction >> 6) & 0x1Fu;
+        unsigned rb = (instruction >> 3) & 7u;
+        unsigned rd = instruction & 7u;
+        uint32_t address = cpu->r[rb] + (offset << 1);
+        if (load) cpu->r[rd] = read16(cpu, address);
+        else write16(cpu, address, (uint16_t)cpu->r[rd]);
+        return 0;
+    }
+
+    /* Format 11: SP-relative word transfer. */
+    if ((instruction & 0xF000u) == 0x9000u) {
+        int load = (instruction >> 11) & 1;
+        unsigned rd = (instruction >> 8) & 7u;
+        uint32_t address = cpu->r[13]
+                         + ((uint32_t)(instruction & 0xFFu) << 2);
+        if (load) cpu->r[rd] = read32(cpu, address);
+        else write32(cpu, address, cpu->r[rd]);
+        return 0;
+    }
+
+    /* Format 12: add PC or SP and an immediate. */
+    if ((instruction & 0xF000u) == 0xA000u) {
+        int use_sp = (instruction >> 11) & 1;
+        unsigned rd = (instruction >> 8) & 7u;
+        uint32_t base = use_sp ? cpu->r[13] : ((pc + 4u) & ~3u);
+        cpu->r[rd] = base + ((uint32_t)(instruction & 0xFFu) << 2);
+        return 0;
+    }
+
+    /* Format 13: add or subtract SP immediate. */
+    if ((instruction & 0xFF00u) == 0xB000u) {
+        uint32_t offset = (uint32_t)(instruction & 0x7Fu) << 2;
+        if (instruction & 0x80u) cpu->r[13] -= offset;
+        else cpu->r[13] += offset;
+        return 0;
+    }
+
+    /* Format 14: push and pop. */
+    if ((instruction & 0xF600u) == 0xB400u) {
+        thumb_push_pop(cpu, instruction);
+        return 0;
+    }
+
+    /* Format 15: multiple load and store. */
+    if ((instruction & 0xF000u) == 0xC000u) {
+        int load = (instruction >> 11) & 1;
+        unsigned rb = (instruction >> 8) & 7u;
+        uint32_t list = instruction & 0xFFu;
+        uint32_t address = cpu->r[rb];
+        uint32_t base_was_listed = (list >> rb) & 1u;
+        for (i = 0; i < 8; i++) {
+            if (list & (1u << i)) {
+                if (load) cpu->r[i] = read32(cpu, address);
+                else write32(cpu, address, cpu->r[i]);
+                address += 4u;
+            }
+        }
+        if (!base_was_listed) cpu->r[rb] = address;
+        return 0;
+    }
+
+    /* Format 16: conditional branch. */
+    if ((instruction & 0xF000u) == 0xD000u) {
+        unsigned condition = (instruction >> 8) & 0xFu;
+        uint32_t offset = (uint32_t)sign_extend(instruction & 0xFFu, 8u) << 1;
+        if (condition < 0xEu) {
+            if (condition_passes(condition, cpu->cpsr)) {
+                cpu->r[15] = (pc + 4u + offset) & ~1u;
+            }
+        } else if (condition == 0xEu) {
+            enter_exception(cpu, 0x04u, EP_MODE_UND, pc + 2u);
+        } else {
+            enter_exception(cpu, 0x08u, EP_MODE_SVC, pc + 2u);
+        }
+        return 0;
+    }
+
+    /* Format 18: unconditional branch. */
+    if ((instruction & 0xF800u) == 0xE000u) {
+        uint32_t offset = (uint32_t)sign_extend(instruction & 0x7FFu, 11u) << 1;
+        cpu->r[15] = (pc + 4u + offset) & ~1u;
+        return 0;
+    }
+
+    enter_exception(cpu, 0x04u, EP_MODE_UND, pc + 2u);
+    return 0;
+}
+
+/* ------------------------------------------------------------------------- */
 /* Public API                                                                */
 /* ------------------------------------------------------------------------- */
 
@@ -970,7 +1545,14 @@ int ep_cpu_step(EPCpu *cpu)
     }
 
     if (cpu->cpsr & EP_CPSR_T) {
-        return guest_fault(cpu, "Thumb state is not supported");
+        if (thumb_execute(cpu) < 0) return -1;
+        if (cpu->translation_fault) {
+            cpu->translation_fault = 0;
+            data_abort(cpu);
+        }
+        ep_bus_tick(cpu->bus);
+        cpu->instructions++;
+        return cpu->faulted ? -1 : 0;
     }
 
     pc = cpu->r[15] & ~3u;

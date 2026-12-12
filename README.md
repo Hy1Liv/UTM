@@ -1,15 +1,15 @@
 # ePhone
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
-realistic hardware bezels. It supports eight platforms. Build 19 includes a
-QEMU core, a ready Debian 12 + Phosh Linux phone image and ePhone's own ARMv6
-engine. The iPhone tile opens that test engine; it does not boot iPhone OS.
-Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot a prepared
-Windows 10 ARM32 VHD:
+realistic hardware bezels. It supports eight platforms. The source tree includes
+a QEMU core, a ready Debian 12 + Phosh Linux phone image and ePhone's own ARMv6
++ Thumb engine. The iPhone tile opens the S5L8900 platform test; it does not boot
+iPhone OS. Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot
+a prepared Windows 10 ARM32 VHD:
 
 | Brand | Platform | Guest architecture | Firmware |
 | --- | --- | --- | --- |
-| iPhone | ePhone original test engine | ARMv6 (built-in engine) | built-in test ROM |
+| iPhone | ePhone original platform test | ARMv6 + Thumb (built-in engine) | built-in S5L8900 test ROM |
 | Android | Pixel / LineageOS | ARM64 | `.img` |
 | Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
 | Xiaomi | HyperOS | ARM64 | `.img` |
@@ -22,8 +22,8 @@ Windows 10 ARM32 VHD:
 > both UEFI firmware files, so it can boot 32-bit ARM Windows Phone. The ready
 > Debian 12 + Phosh phone image downloads on first use. The bundled UEFI
 > firmware loads Debian's EFI-stub kernel, with no GRUB or disk boot menu. The
-> iPhone tile runs the original ARMv6 engine compiled into the app and does not
-> need the QEMU core. The test engine does not boot iPhone OS. See
+> iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
+> does not need the QEMU core. The platform test does not boot iPhone OS. See
 > [Original engine](#original-engine) and [QEMU core](#qemu-core).
 
 The deployment target is iOS 15.0. The code uses `NavigationView`,
@@ -41,8 +41,9 @@ toolchain used by xtool.
   4. brand boot files (IPSW restore plan, boot.img kernel + ramdisk, UEFI/VHD)
   5. `instance.json` and `isProvisioned = true`
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip` or `.xz` files.
-- Original ARMv6 engine on the iPhone tile: 64 MB machine, 320 × 480
-  framebuffer, UART, timer and a built-in test ROM. It does not boot iPhone OS.
+- Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
+  framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
+  built-in S5L8900 platform test. It does not boot iPhone OS.
 - Image rules sheet: free images, owner downloads and user-supplied files are
   labelled separately. No proprietary image is bundled.
 - JIT probe (`csops` CS_DEBUGGED plus a W^X executable-memory test) with an
@@ -86,15 +87,15 @@ xcodebuild -project ePhone.xcodeproj -scheme ePhone \
 The engine is plain C11. Its host tests need no Apple SDK:
 
 ```sh
-gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
-  -IEngine/include -IEngine/src \
-  Engine/src/ep_bus.c Engine/src/ep_cpu.c Engine/src/ep_rom.c \
-  Engine/src/ep_engine.c Engine/tests/test_engine.c -o /tmp/test_engine
-/tmp/test_engine
+bash scripts/test-engine.sh
+```
 
-gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
-  -IEngine/src Engine/src/ep_cpu.c Engine/tests/test_cpu.c -o /tmp/test_cpu
-/tmp/test_cpu
+The script builds and runs the CPU, bus/device and full-engine tests with
+AddressSanitizer and UndefinedBehaviorSanitizer. If your host has no sanitizer
+runtime, turn them off:
+
+```sh
+SANITIZE=0 CC=gcc bash scripts/test-engine.sh
 ```
 
 ### GitHub Actions IPA
@@ -138,7 +139,7 @@ libqemu-system-arm-interp.dylib
 The `arm` QEMU names are legacy. This build has no separate `libqemu-system-arm`
 core: the aarch64 core also emulates 32-bit ARM with `-M virt -cpu cortex-a15`,
 which is the Windows Phone path. The iPhone tile does not use these files: it
-runs the original ARMv6 engine compiled into the app.
+runs the original ARMv6 + Thumb engine compiled into the app.
 
 The core must export one main entry and the framebuffer hook:
 
@@ -167,22 +168,25 @@ engine adds no network device and no audio backend.
 
 ## Original engine
 
-The iPhone tile opens ePhone's own ARMv6 engine, not iPhone OS. The core is in
-`Engine/`; it is compiled into the app and needs no QEMU dylib, JIT, jailbreak or
-Apple firmware. It has an ARM instruction-state interpreter, 64 MB of RAM, a
-320 × 480 RGB565 framebuffer, a UART, a timer, touch registers and a basic
-short-descriptor MMU. Thumb state is reported as unsupported.
+The iPhone tile opens ePhone's own ARMv6 + Thumb engine, not iPhone OS. The core
+is in `Engine/`; it is compiled into the app and needs no QEMU dylib, JIT,
+jailbreak or Apple firmware. It has ARM and Thumb-1 interpreters, 128 MB of RAM,
+a 320 × 480 RGB565 framebuffer, a UART, a PL192-style VIC, a timer, a NAND
+command/FIFO subset, CLCD registers, touch registers and a basic short-descriptor
+MMU.
 
-The built-in test ROM starts at address zero, writes `ePhone original ARMv6
-engine` and `Test ROM OK` to the UART, draws four dark bands and an orange tile,
-then writes the power register. The app shows the framebuffer and the UART text,
-and reports `halted` with the instruction count. It does not pretend this is an
-iPhone boot.
+The built-in platform test starts at address zero. It reads the NAND ID and page
+zero, runs a Thumb checksum, waits on the timer, takes a VIC software interrupt,
+writes `ePhone S5L8900 platform`, `NAND OK`, `Thumb OK`, `Timer OK`, `IRQ OK` and
+`Test ROM OK` to UART0, draws four dark bands and an orange tile, then stops. The
+app shows the framebuffer and the UART text, and reports `halted` with the
+instruction count. It does not pretend this is an iPhone boot.
 
-The old iPhone IPSW path still writes `restore-plan.json` and `nand.img` in the
-provisioner, but the tile does not call it. A real iPhone OS boot needs an
-S5L8900 chipset, NAND, boot-chain and kernel support that this engine does not
-have yet. No Apple firmware is downloaded or bundled.
+This is still not an iPhone OS boot. The engine has no iBoot, LLB, Apple kernel,
+NAND FTL/HFS, SPI, I2C/PMU, USB, GPU, AES/SHA or DMA model. It does not parse an
+IPSW or decrypt an Apple image. The old iPhone IPSW path still writes
+`restore-plan.json` and `nand.img` in the provisioner, but the tile does not call
+it. No Apple firmware is downloaded or bundled.
 
 ## Linux and Windows
 
@@ -284,7 +288,7 @@ project.yml                XcodeGen spec
   the workflow embeds both. A build without them can create a phone but cannot
   boot it.
 - The Linux phone is tested in QEMU; Windows Phone is built but not
-device-tested. The iPhone tile opens the original ARMv6 test engine; it does not
+device-tested. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
 boot iPhone OS, and the normal IPSW provisioner cannot make a bootable iPhone.
 Windows Phone needs a prepared Windows 10 ARM32 VHD; no Windows image ships.
 Android-family guests need a matching boot image.
@@ -293,9 +297,9 @@ Android-family guests need a matching boot image.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts
   W^X). Without it the app must use the TCG interpreter core. JIT also needs a
   development signature with `get-task-allow`.
-- The original engine is an ARMv6 interpreter with a test ROM, not an iPhone OS
-  emulator. It needs no JIT and no special entitlement. The old qemu-ios brand
-  path only prepares restore files and is not bootable; the iPhone tile opens the
-  test engine instead. No Apple firmware is used.
+  - The original engine is an ARMv6 + Thumb interpreter with an S5L8900 platform
+  test, not an iPhone OS emulator. It needs no JIT and no special entitlement.
+  The old qemu-ios brand path only prepares restore files and is not bootable;
+  the iPhone tile opens the platform test instead. No Apple firmware is used.
 - Always-on background emulation is not supported by iOS; the engine stops when
   the emulator view closes.

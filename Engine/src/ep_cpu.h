@@ -3,8 +3,8 @@
  * ePhone
  *
  * ARMv6 integer core for the ePhone machine. Written for this project.
- * ARM state is complete for the common integer, load/store, block and
- * coprocessor instructions. Thumb state is rejected instead of guessed.
+ * It executes the ARM and Thumb-1 instruction states, including the
+ * ARMv6 Thumb extensions used by boot code. Thumb-2 is not supported.
  */
 
 #ifndef EP_CPU_H
@@ -29,6 +29,8 @@
 #define EP_CPSR_T (1u << 5)
 #define EP_CPSR_F (1u << 6)
 #define EP_CPSR_I (1u << 7)
+#define EP_CPSR_A (1u << 8)
+#define EP_CPSR_E (1u << 9)
 
 typedef struct EPCpu {
     EPBus *bus;

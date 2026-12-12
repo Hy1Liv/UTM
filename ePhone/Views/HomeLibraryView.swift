@@ -71,7 +71,7 @@ struct HomeLibraryView: View {
                             }
                         }
 
-                        Text("The IPA includes the QEMU core and the UEFI firmware. The iPhone tile opens ePhone's original ARMv6 test engine; iPhone OS is not supported yet. Windows Phone runs a 32-bit ARM Windows disk in the same core; bring a bootable VHD.")
+                        Text("The IPA includes the QEMU core and the UEFI firmware. The iPhone tile opens ePhone's original ARMv6 + Thumb engine and its S5L8900 platform test; iPhone OS is not supported yet. Windows Phone runs a 32-bit ARM Windows disk in the same core; bring a bootable VHD.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.28))
                             .padding(.top, 8)

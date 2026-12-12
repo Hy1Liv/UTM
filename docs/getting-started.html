@@ -66,7 +66,7 @@
 
     <div class="callout note">
       <strong>Start with Linux for the QEMU path.</strong>
-      <p>Linux is the guest with a complete QEMU boot path. The iPhone tile opens an original ARMv6 test engine; it does not boot iPhone OS. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. The Android entries need their own boot files. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
+      <p>Linux is the guest with a complete QEMU boot path. The iPhone tile opens an original ARMv6 + Thumb platform test; it does not boot iPhone OS. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. The Android entries need their own boot files. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
     </div>
 
     <h2 id="before">Before you start</h2>
@@ -106,8 +106,8 @@
       </li>
     </ol>
 
-    <h2 id="iphone-os">iPhone test engine</h2>
-    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 engine. The engine runs a built-in test program, draws four bands and an orange tile, prints <code>Test ROM OK</code> to its UART and stops. It does not download Apple firmware and does not boot iPhone OS. Read the <a href="engine.html">original engine page</a> before you try it.</p>
+    <h2 id="iphone-os">iPhone platform test</h2>
+    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 + Thumb engine. The test reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, draws four bands and an orange tile, prints its UART markers and stops. It does not download Apple firmware and does not boot iPhone OS. The published build 19 has the earlier test; the S5L8900 subset is in the development source. Read the <a href="engine.html">original engine page</a> before you try it.</p>
 
     <h2 id="windows">Windows Phone</h2>
     <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 18. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Import a prepared Windows 10 ARM32 VHD; the <a href="brands.html#images">image guide</a> explains the source. This path is experimental and not device-tested.</p>

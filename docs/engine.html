@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Original engine · ePhone Docs">
-  <meta property="og:description" content="The ePhone ARMv6 core runs its own test program. It is not Apple firmware.">
+  <meta property="og:description" content="The ePhone ARMv6 + Thumb core runs its own S5L8900 platform test. It is not Apple firmware.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/engine.html">
   <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/engine.html">
@@ -62,25 +62,30 @@
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Original engine</span></nav>
     <h1>Original engine</h1>
-    <p class="lead">The iPhone tile opens ePhone's own ARMv6 engine. It is written for this project. It runs a built-in test program, not Apple firmware, and it does not use S5LBox.</p>
+    <p class="lead">The iPhone tile opens ePhone's own ARMv6 + Thumb engine. It is written for this project. It runs an S5L8900 platform test, not Apple firmware, and it does not use S5LBox.</p>
 
     <div class="callout warn">
-      <strong>The screen is a test ROM, not iPhone OS.</strong>
-      <p>The current engine does not boot iPhone OS. It proves the CPU, memory bus, UART and display path with a small program that draws four bands and an orange tile. The UART prints <code>Test ROM OK</code>. A phone that looks like an iPhone but does not boot a guest would be a fake, so the app says this plainly.</p>
+      <strong>The screen is a platform test, not iPhone OS.</strong>
+      <p>The engine does not boot iPhone OS. It proves the CPU, memory bus, UART, VIC, timer, NAND command path, CLCD window and display path. A phone that looks like an iPhone but does not boot a guest would be a fake, so the app says this plainly.</p>
+    </div>
+
+    <div class="callout note">
+      <strong>Published app: build 19.</strong>
+      <p>The download on this site is build 19. It contains the earlier test engine. This page documents the development source in the repository; a new IPA is needed to ship this update.</p>
     </div>
 
     <h2 id="what">What the engine is</h2>
-    <p>This is a small ARMv6 machine, not a wrapper around QEMU or another emulator. The CPU is an interpreter for the ARM instruction state. The machine has flat RAM, a framebuffer, a UART, a timer, touch registers and a short-descriptor MMU. The app compiles the C core into the IPA and starts it in a SwiftUI screen.</p>
+    <p>This is a small S5L8900-style machine, not a wrapper around QEMU or another emulator. The CPU is an interpreter for the ARM and Thumb-1 instruction states. The machine has 128 MB of RAM, a framebuffer, a UART, a VIC, a timer, a NAND command/FIFO subset, CLCD registers, touch registers and a short-descriptor MMU. The app compiles the C core into the IPA and starts it in a SwiftUI screen.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>CPU</td><td>ARMv6, ARM state</td><td>Condition codes, data processing, multiplies, loads and stores, block transfers, exceptions and banked modes. Thumb state is rejected with a clear fault.</td></tr>
-          <tr><td>Memory</td><td>64 MB RAM, 64 KB boot ROM</td><td>Flat map for the bring-up machine. The test ROM is 320 bytes and sits at address zero.</td></tr>
-          <tr><td>Display</td><td>320 × 480 RGB565</td><td>The app converts each frame to RGBA and draws it with a nearest-neighbour filter.</td></tr>
-          <tr><td>Devices</td><td>UART, timer, power, touch</td><td>The test program writes its result to the UART and stops through the power register.</td></tr>
-          <tr><td>MMU</td><td>Short-descriptor sections and 4 KB pages</td><td>Enough for a small guest. Cache attributes and fine permission checks are limited.</td></tr>
-          <tr><td>Firmware</td><td>Built-in test ROM</td><td>No Apple IPSW, no Windows image, no S5LBox resources.</td></tr>
+          <tr><td>CPU</td><td>ARMv6, ARM and Thumb-1</td><td>Condition codes, data processing, multiplies, loads and stores, block transfers, exceptions, banked modes and interworking. Thumb-2 is rejected with a clear fault. There is no VFP.</td></tr>
+          <tr><td>Memory</td><td>128 MB RAM, 64 KB boot ROM</td><td>The S5L8900 RAM base is <code>0x08000000</code>. The test ROM starts at address zero. NAND defaults to 2 MB of erased pages with one test page.</td></tr>
+          <tr><td>Display</td><td>320 × 480 RGB565</td><td>The app converts each frame to RGBA and draws it with a nearest-neighbour filter. CLCD window and control registers are stored; the test uses a fixed display aperture.</td></tr>
+          <tr><td>Devices</td><td>UART, VIC, timer, NAND, CLCD, touch</td><td>UART0–4 register windows, PL192-style VIC0/1 with IRQ/FIQ selection and software interrupts, a free-running timer tick, NAND ID/status/page read with an 8-bank selector, CLCD registers and ePhone test registers.</td></tr>
+          <tr><td>MMU</td><td>Sections and 4 KB pages</td><td>Enough for a small guest. Cache attributes and fine permission checks are limited.</td></tr>
+          <tr><td>Firmware</td><td>Built-in platform test</td><td>No Apple IPSW, no Windows image, no S5LBox resources.</td></tr>
           <tr><td>Core</td><td>In the app</td><td>No QEMU dylib, no JIT, no jailbreak, no separate download.</td></tr>
         </tbody>
       </table>
@@ -91,50 +96,59 @@
     <ol class="steps">
       <li>
         <h3>The CPU starts at zero</h3>
-        <p>The reset vector branches to the test program. The program sets a stack in RAM and the framebuffer address.</p>
+        <p>The reset vector sets an SVC stack and a separate IRQ stack, then branches to the platform test.</p>
       </li>
       <li>
-        <h3>The UART sends text</h3>
-        <p>The guest writes each byte of <code>ePhone original ARMv6 engine</code> and <code>Test ROM OK</code> to the UART. The app shows those bytes in its status card.</p>
+        <h3>NAND answers</h3>
+        <p>The test reads the NAND ID and page zero through the FMC command and FIFO registers. It checks the <code>EPND</code> marker and prints <code>NAND OK</code>.</p>
+      </li>
+      <li>
+        <h3>Thumb code runs</h3>
+        <p>The ARM code calls a Thumb checksum routine through BLX. The routine sums the four NAND marker bytes and returns through BX. The test prints <code>Thumb OK</code> when the sum matches.</p>
+      </li>
+      <li>
+        <h3>The timer and VIC work</h3>
+        <p>The test waits for 1,000 timer ticks, then enables VIC line 0, clears the IRQ mask and triggers a software interrupt. The ARM IRQ handler clears the line and prints <code>IRQ OK</code>.</p>
       </li>
       <li>
         <h3>The framebuffer is filled</h3>
-        <p>The program writes 153,600 pixels: four dark bands and an orange tile with three dark bars. This exercises halfword stores and a post-indexed pointer.</p>
+        <p>The program writes 153,600 pixels: four dark bands and an orange tile with three dark bars. It points the CLCD window at the image and enables the display.</p>
       </li>
       <li>
         <h3>The machine halts</h3>
-        <p>The guest writes to the power register. The engine reports <code>halted</code> and the instruction count freezes. There is no loop that pretends to boot a phone.</p>
+        <p>The guest writes the ePhone test halt register. The engine reports <code>halted</code> and the instruction count freezes. It never loops and pretends to boot a phone.</p>
       </li>
     </ol>
-    <p>Open <strong>Create ePhone → ePhone Engine (original)</strong> to see it. The screen card shows the test image. <strong>Run test again</strong> resets the machine and runs the same program.</p>
+    <p>The UART output is <code>ePhone S5L8900 platform</code>, <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. Open <strong>Create ePhone → ePhone Engine (original)</strong> to see it. The screen card shows the test image. <strong>Run test again</strong> resets the machine and runs the same program.</p>
 
     <h2 id="code">Where the code lives</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Path</th><th>Contents</th></tr></thead>
         <tbody>
-          <tr><td><code>Engine/include/EPEngine.h</code></td><td>The public C API: create, reset, run, framebuffer, UART, touch.</td></tr>
-          <tr><td><code>Engine/src/ep_cpu.c</code></td><td>The ARMv6 integer core, exceptions and MMU.</td></tr>
-          <tr><td><code>Engine/src/ep_bus.c</code></td><td>RAM, ROM, framebuffer, UART, timer, power and touch.</td></tr>
-          <tr><td><code>Engine/src/ep_engine.c</code></td><td>Lifecycle, the run loop, RGBA conversion and public API.</td></tr>
-          <tr><td><code>Engine/rom/ephone_test.S</code></td><td>The original ARM assembly test program.</td></tr>
-          <tr><td><code>Engine/tests/</code></td><td>Host tests for the CPU and the full engine.</td></tr>
+          <tr><td><code>Engine/include/EPEngine.h</code></td><td>The public C API: create, reset, run, registers, framebuffer, UART, touch.</td></tr>
+          <tr><td><code>Engine/src/ep_cpu.c</code></td><td>The ARMv6 core, Thumb-1 state, exceptions and MMU.</td></tr>
+          <tr><td><code>Engine/src/ep_bus.c</code></td><td>RAM, boot ROM, framebuffer, UART, VIC, timer, NAND, CLCD and test registers.</td></tr>
+          <tr><td><code>Engine/src/ep_engine.c</code></td><td>Lifecycle, the run loop, interrupt delivery, RGBA conversion and public API.</td></tr>
+          <tr><td><code>Engine/rom/ephone_test.S</code></td><td>The original ARM and Thumb platform test.</td></tr>
+          <tr><td><code>Engine/tests/</code></td><td>Host tests for the CPU, bus and full engine.</td></tr>
         </tbody>
       </table>
     </div>
     <p>The built-in ROM is generated from the assembly file and committed as C bytes, so the iOS build needs no cross-assembler. See <a href="build.html#engine">build from source</a> for the host commands.</p>
 
     <h2 id="original">Why ePhone wrote its own core</h2>
-    <p>An emulator is a large piece of software. The earlier iPhone path used another project's MIT-licensed code, with its notice and its limits. The project chose an engine that ePhone owns and can change without carrying that code. This core is the first step: its own CPU, bus and test ROM, with no S5LBox source in the shipped app.</p>
-    <p>Writing a new core does not make the app a complete iPhone emulator. It makes the code original and the boot claim honest. The next work is device emulation and a real guest, not a rename of the test ROM.</p>
+    <p>An emulator is a large piece of software. The earlier iPhone path used another project's MIT-licensed code, with its notice and its limits. The project chose an engine that ePhone owns and can change without carrying that code. This core is the first step: its own CPU, bus, devices and test ROM, with no S5LBox source in the app.</p>
+    <p>Writing a new core does not make the app a complete iPhone emulator. It makes the code original and the boot claim honest. The next work is a real boot chain and guest, not a rename of the test ROM.</p>
 
     <h2 id="limits">Limits</h2>
     <ul>
-      <li><strong>No iPhone OS.</strong> There is no S5L8900 chipset, NAND, boot chain or Apple kernel support. The iPhone row is a hardware bezel and a test engine, not a bootable phone OS.</li>
-      <li><strong>No Thumb state.</strong> The CPU reports a fault if a guest sets the T bit. The test ROM uses ARM state only.</li>
-      <li><strong>No network or audio.</strong> The machine has a UART for logs and a framebuffer. It has no network device.</li>
-      <li><strong>No app installs.</strong> The test program is not a phone shell. There are no apps, no files and no settings inside the guest.</li>
-      <li><strong>No speed promise.</strong> It is an interpreter. The test ROM is small, so it finishes quickly; a larger guest would be slow.</li>
+      <li><strong>No iPhone OS.</strong> There is no iBoot, LLB, Apple kernel, NAND FTL/HFS or restore support. The iPhone row is a hardware bezel and a platform test, not a bootable phone OS.</li>
+      <li><strong>No full chipset.</strong> SPI, I2C/PMU, USB, GPU, AES, SHA, DMA, audio and GPIO interrupt routing are not modelled. The NAND path reads pages and IDs; it does not program, erase or run the Apple FTL.</li>
+      <li><strong>No Thumb-2 or VFP.</strong> ARMv6 Thumb-1 works. A 32-bit Thumb-2 encoding stops with a clear fault. There is no floating-point unit.</li>
+      <li><strong>No network or audio.</strong> The machine has UART logs and a framebuffer. It has no network device.</li>
+      <li><strong>No app installs.</strong> The test is not a phone shell. There are no apps, no files and no settings inside the guest.</li>
+      <li><strong>No speed promise.</strong> It is an interpreter. The test is small, so it finishes quickly; a larger guest would be slow.</li>
     </ul>
 
     <div class="callout note">

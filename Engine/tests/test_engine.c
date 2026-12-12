@@ -2,8 +2,9 @@
  * test_engine.c
  * ePhone
  *
- * Host test for the public engine: run the built-in ROM, check the UART and
- * framebuffer, then reset and run it again. No Apple firmware is involved.
+ * Host test for the public engine: run the built-in S5L8900 platform ROM,
+ * check the devices and framebuffer, then reset and run it again. No Apple
+ * firmware is involved.
  */
 
 #include <stdio.h>
@@ -77,7 +78,12 @@ int main(void)
 
     const char *uart = ep_engine_uart(engine);
     check(strstr(uart, "Test ROM OK") != NULL, "UART contains the test message");
-    check(strstr(uart, "ePhone original ARMv6 engine") != NULL, "UART names the ePhone engine");
+    check(strstr(uart, "ePhone S5L8900 platform") != NULL,
+          "UART names the S5L8900 platform");
+    check(strstr(uart, "NAND OK") != NULL, "NAND page path runs");
+    check(strstr(uart, "Thumb OK") != NULL, "Thumb code runs");
+    check(strstr(uart, "Timer OK") != NULL, "timer reaches its target");
+    check(strstr(uart, "IRQ OK") != NULL, "VIC interrupt reaches the handler");
 
     const uint16_t *fb = ep_engine_framebuffer(engine);
     check(fb != NULL, "framebuffer is available");

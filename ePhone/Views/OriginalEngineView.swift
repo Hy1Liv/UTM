@@ -2,8 +2,8 @@
 //  OriginalEngineView.swift
 //  ePhone
 //
-//  Full-screen host for ePhone's own ARMv6 engine. It shows the built-in
-//  test program. It does not run Apple firmware and does not use S5LBox.
+//  Full-screen host for ePhone's own ARMv6 + Thumb engine. It shows the
+//  built-in S5L8900 platform test. It does not run Apple firmware.
 //
 
 import SwiftUI
@@ -17,6 +17,7 @@ final class OriginalEngineModel: ObservableObject {
     @Published private(set) var status: String = "ready"
     @Published private(set) var instructionCount: UInt64 = 0
     @Published private(set) var uartText: String = ""
+    private var lastUARTText = ""
 
     init() {
         let created = ep_engine_create()
@@ -43,7 +44,11 @@ final class OriginalEngineModel: ObservableObject {
             instructionCount = instructions
         }
         if let engine = engine {
-            uartText = String(cString: ep_engine_uart(engine))
+            let currentUART = String(cString: ep_engine_uart(engine))
+            if currentUART != lastUARTText {
+                lastUARTText = currentUART
+                uartText = currentUART
+            }
         }
     }
 
@@ -52,7 +57,9 @@ final class OriginalEngineModel: ObservableObject {
         ep_engine_reset(engine)
         status = String(cString: ep_engine_status(engine))
         instructionCount = ep_engine_instruction_count(engine)
-        uartText = String(cString: ep_engine_uart(engine))
+        let currentUART = String(cString: ep_engine_uart(engine))
+        lastUARTText = currentUART
+        uartText = currentUART
     }
 
     var isHalted: Bool {
@@ -106,7 +113,7 @@ struct OriginalEngineView: View {
                     .foregroundStyle(LinearGradient(colors: [.white, accent],
                                                     startPoint: .topLeading,
                                                     endPoint: .bottomTrailing))
-                Text("Original ARMv6 core · built by this project")
+                Text("ARMv6 + Thumb · S5L8900 register subset")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
             }
@@ -126,7 +133,8 @@ struct OriginalEngineView: View {
     private var badgeRow: some View {
         HStack(spacing: 7) {
             badge("ORIGINAL CODE", color: .green)
-            badge("BUILT-IN TEST ROM", color: accent)
+            badge("ARM + THUMB", color: accent)
+            badge("S5L8900 SUBSET", color: .cyan)
             badge("NO APPLE FIRMWARE", color: .white.opacity(0.5))
             Spacer(minLength: 0)
         }
@@ -201,7 +209,7 @@ struct OriginalEngineView: View {
             Text(model.uartText.isEmpty ? "The UART is waiting for bytes." : model.uartText)
                 .font(.system(size: 9, weight: .medium, design: .monospaced))
                 .foregroundColor(.white.opacity(0.55))
-                .lineLimit(3)
+                .lineLimit(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(13)
@@ -245,7 +253,7 @@ struct OriginalEngineView: View {
             Text("What this screen proves")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .foregroundColor(.white.opacity(0.5))
-            Text("The original CPU, memory bus, UART and display path run a test program. iPhone OS is not supported yet. No S5LBox code and no Apple firmware are in this build.")
+            Text("The test runs ARM and Thumb code, reads a NAND page, takes a VIC interrupt, waits on the timer and draws the display. It is not an iPhone OS boot: there is no iBoot, LLB or Apple kernel. No Apple firmware is in this build.")
                 .font(.system(size: 9, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.32))
                 .fixedSize(horizontal: false, vertical: true)

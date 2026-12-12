@@ -62,7 +62,7 @@
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Build from source</span></nav>
     <h1>Build from source</h1>
-    <p class="lead">There are four builds: the SwiftUI app (which includes the original ARMv6 engine), the QEMU core, the Linux phone image, and the docs. You can run the app and core in GitHub Actions, or build them on a Mac. The Linux image needs a Linux host. The original engine needs no QEMU core; Linux and Windows Phone do.</p>
+    <p class="lead">There are four builds: the SwiftUI app (which includes the original ARMv6 + Thumb engine), the QEMU core, the Linux phone image, and the docs. You can run the app and core in GitHub Actions, or build them on a Mac. The Linux image needs a Linux host. The original engine needs no QEMU core; Linux and Windows Phone do.</p>
 
     <h2 id="requirements">Requirements</h2>
     <div class="table-wrap">
@@ -88,7 +88,7 @@ open ePhone.xcodeproj</code></pre>
     <p>For a command-line build:</p>
     <pre><code>xcodebuild -project ePhone.xcodeproj -scheme ePhone \
   -sdk iphoneos -configuration Release build</code></pre>
-    <p>The deployment target is iOS 15.0 and the bundle ID is <code>com.ephone.app</code>. The app uses SwiftUI, Metal, URLSession, FileManager and an Objective-C bridge. It compiles the original ARMv6 engine directly and links no QEMU symbol at build time; the QEMU core is loaded at runtime.</p>
+    <p>The deployment target is iOS 15.0 and the bundle ID is <code>com.ephone.app</code>. The app uses SwiftUI, Metal, URLSession, FileManager and an Objective-C bridge. It compiles the original ARMv6 + Thumb engine directly and links no QEMU symbol at build time; the QEMU core is loaded at runtime.</p>
 
     <h2 id="engine">Build and test the original engine</h2>
     <p>The original engine is plain C11 under <code>Engine/</code>. It has no Swift Package, no cross-compiler and no simulator dependency. Build the host tests with the system compiler:</p>
@@ -98,11 +98,18 @@ open ePhone.xcodeproj</code></pre>
   Engine/src/ep_engine.c Engine/tests/test_engine.c \
   -o /tmp/test_engine
 /tmp/test_engine</code></pre>
-    <p>The engine test creates the machine, runs the built-in ROM and checks the UART, framebuffer, reset and RGBA conversion. For the CPU-only test:</p>
+    <p>The engine test creates the machine, runs the built-in ROM and checks the UART markers, NAND page, VIC interrupt, timer, framebuffer, reset and RGBA conversion. For the CPU-only test:</p>
     <pre><code>gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
   -IEngine/src Engine/src/ep_cpu.c Engine/tests/test_cpu.c \
   -o /tmp/test_cpu
 /tmp/test_cpu</code></pre>
+    <p>For the bus and device test:</p>
+    <pre><code>gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+  -IEngine/src -IEngine/include \
+  Engine/src/ep_bus.c Engine/tests/test_bus.c \
+  -o /tmp/test_bus
+/tmp/test_bus</code></pre>
+    <p>The commands above use sanitizers. If your host has no AddressSanitizer or UndefinedBehaviorSanitizer runtime, remove <code>-fsanitize=address,undefined</code>. The script does it for you: <code>SANITIZE=0 CC=gcc bash scripts/test-engine.sh</code>.</p>
     <p>The ROM bytes are committed. To rebuild them from <code>Engine/rom/ephone_test.S</code>, install the GNU <code>arm-none-eabi</code> binutils and run <code>bash Engine/scripts/build-rom.sh</code>. The iOS build does not need that toolchain.</p>
 
     <h2 id="core">Build the core</h2>

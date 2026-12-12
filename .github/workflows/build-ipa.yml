@@ -17,8 +17,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  engine-tests:
+    name: Engine tests (Linux, ASan + UBSan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show compiler
+        run: clang --version
+
+      - name: Run CPU, bus and engine tests
+        env:
+          CC: clang
+          SANITIZE: "1"
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: bash scripts/test-engine.sh
+
+      - name: Job summary
+        if: success()
+        run: echo "CPU, bus and full-engine tests passed with AddressSanitizer and UndefinedBehaviorSanitizer." >> "$GITHUB_STEP_SUMMARY"
+
   build:
     name: Build ad-hoc IPA
+    needs: engine-tests
     runs-on: macos-15-intel
     timeout-minutes: 90
 

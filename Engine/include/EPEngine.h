@@ -3,7 +3,8 @@
  * ePhone
  *
  * Public C API for ePhone's own ARMv6 machine. This file is original work.
- * The engine runs a built-in test ROM. It does not run Apple firmware.
+ * The engine runs a built-in platform test ROM. It models a subset of the
+ * S5L8900, but it does not run Apple firmware or boot iPhone OS.
  */
 
 #ifndef EP_ENGINE_H
@@ -22,7 +23,7 @@ extern "C" {
 
 typedef struct EPEngine EPEngine;
 
-/* Creates a stopped machine with the built-in test ROM loaded. */
+/* Creates a stopped S5L8900-style machine with the built-in test ROM. */
 EPEngine *ep_engine_create(void);
 
 /* Frees the machine and its memory. Safe with NULL. */
@@ -42,6 +43,9 @@ const char *ep_engine_status(const EPEngine *engine);
 
 /* Number of guest instructions run since reset. */
 uint64_t ep_engine_instruction_count(const EPEngine *engine);
+
+/* Copies the visible ARM register file. Useful for diagnostics. */
+void ep_engine_cpu_registers(const EPEngine *engine, uint32_t out[16]);
 
 /* Free-running 32-bit machine timer. It advances once per instruction. */
 uint32_t ep_engine_timer(const EPEngine *engine);

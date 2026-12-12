@@ -168,7 +168,7 @@ libqemu-system-aarch64.dylib</code></pre>
       <li><strong>No guest network.</strong> The command line has no network device and blocks catalogue <code>-netdev</code> extras.</li>
       <li><strong>No audio.</strong> <code>-audiodev none</code> is always present.</li>
       <li><strong>No GPU acceleration.</strong> The guest uses <code>virtio-gpu-pci</code>; the app copies the surface on the CPU.</li>
-      <li><strong>32-bit ARM uses the same library.</strong> QEMU's aarch64 system binary also runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code>. Windows Phone uses that mode and the bundled <code>edk2-arm-code.fd</code>. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 test engine, which does not boot iPhone OS. See <a href="engine.html">original engine</a>.</li>
+      <li><strong>32-bit ARM uses the same library.</strong> QEMU's aarch64 system binary also runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code>. Windows Phone uses that mode and the bundled <code>edk2-arm-code.fd</code>. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 + Thumb platform test, which does not boot iPhone OS. See <a href="engine.html">original engine</a>.</li>
       <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. Phosh has its own on-screen keyboard inside the guest; other guests do not.</li>
     </ul>
 

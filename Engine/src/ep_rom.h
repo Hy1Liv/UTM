@@ -2,7 +2,7 @@
  * ep_rom.h
  * ePhone
  *
- * Built-in test program. Generated from Engine/rom/ephone_test.S.
+ * Built-in S5L8900 platform test. Generated from Engine/rom/ephone_test.S.
  */
 
 #ifndef EP_ROM_H
