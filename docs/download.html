@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 1.4.5 build 26. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 + Thumb platform test.">
+  <meta name="description" content="Download ePhone 1.4.5 build 27. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 + Thumb platform test.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.5 · build 26<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.5 · build 27<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -69,9 +69,9 @@
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
         <h3>ePhone 1.4.5</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 26.</p>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 27.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>10.0 MB</span><span>·</span><span>arm64</span></div>
-        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">015c1b515cc10b177cf9556c466f0d02972e633df285288e626d754126def7b4</code><button type="button" data-copy="#sha-value">copy</button></div>
+        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">6a0c8c6ae53ddcd1f9e0277d6fd5750e330bfd77b6cc4883803901da301ddaa2</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
       <div class="dl-actions">
         <a class="btn primary" href="download/ePhone-1.4.5-adhoc.ipa" download="ePhone-1.4.5-adhoc.ipa">Download IPA</a>
@@ -88,13 +88,14 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>1.4.5</code> (build 26)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with the QEMU core and both UEFI firmware files inside.</td></tr>
+          <tr><td>App version</td><td><code>1.4.5</code> (build 27)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with the QEMU core and both UEFI firmware files inside.</td></tr>
+          <tr><td>Changes in build 27</td><td>Correct ARM boot_args</td><td>The loader now writes the real 320-byte ARM <code>boot_args</code> layout: Boot_Video, then machineType, deviceTreeP, deviceTreeLength, CommandLine, bootFlags and memSizeActual. deviceTreeP is a kernel virtual address, and virtBase follows the kernel map (0xC0000000 or 0x80000000). Tests now check the real offsets and both maps.</td></tr>
           <tr><td>Changes in build 26</td><td>Fat Mach-O, boot args, device tree</td><td>The loader picks the ARM slice from a fat Mach-O. It writes an XNU <code>boot_args</code> copy and a minimal flattened device tree in low RAM, then starts the CPU with <code>r0</code> pointing at <code>boot_args</code>. The kernel still needs more S5L8900 drivers to reach a home screen.</td></tr>
           <tr><td>Changes in build 25</td><td>Real LZSS and iOS 3 addresses</td><td>The kernel loader now reads the real Apple <code>complzss</code> header: 0x180 bytes, big-endian sizes, Adler-32 check and LSB-first flags with a 4 KiB window. iOS 3 kernels link at 0xC0000000, so segments now map to RAM correctly; iOS 4 addresses at 0x80000000 also work. Host tests build the real header layout and cover both bases.</td></tr>
           <tr><td>Changes in build 24</td><td>iPhone OS kernel loader</td><td>The engine can now load an iPhone OS kernelcache: optional IMG3 container, optional LZSS compression and a 32-bit ARM Mach-O. It copies the kernel into RAM and starts at the kernel entry. Boot arguments, a device tree and drivers are not built yet, so the kernel can stop early. The screen shows the real stop; it never draws a pretend iPhone. Host tests cover the formats and the fail-closed paths.</td></tr>
           <tr><td>Changes in build 23</td><td>iPhone tile fixed</td><td>The iPhone tile opens ePhone's own ARMv6 platform test again. Build 22 left it disabled while the docs said it worked. Four framework links that only the removed app needed are gone. This is still a platform test, not an iPhone OS boot.</td></tr>
           <tr><td>Changes in build 22</td><td>Copied app removed</td><td>Build 21 shipped a copy of another project's app inside the iPhone path. This build removes that copy. ePhone is again only its own code. The iPhone row runs ePhone's own ARMv6 platform test, and it does not boot iPhone OS. The Windows Phone fixes from build 21 stay.</td></tr>
-          <tr><td>Changes in build 21</td><td>Withdrawn</td><td>Do not use build 21. It included a copied third-party app for the iPhone path. Build 26 replaces it.</td></tr>
+          <tr><td>Changes in build 21</td><td>Withdrawn</td><td>Do not use build 21. It included a copied third-party app for the iPhone path. Build 27 replaces it.</td></tr>
           <tr><td>Changes in build 20</td><td>Engine correctness fixes</td><td>The original engine now has ARMv6 Thumb-1, BL/BLX interworking, an S5L8900 register subset (128 MB RAM, UART, VIC, timer, NAND bank/page read, CLCD, touch), a platform test ROM and fixes for ARM shift and NAND bank bugs. The CPU, bus and engine tests run under ASan and UBSan on Linux. No iPhone OS boot is added.</td></tr>
           <tr><td>Changes in build 19</td><td>Engine correctness fixes</td><td>The previous engine advanced its timer once per instruction, checked the last bytes of ROM and RAM before a 32-bit access, and had host tests for the timer, bus edges, 4 KB MMU pages and Thumb rejection.</td></tr>
           <tr><td>Changes in build 18</td><td>Original ARMv6 engine and image policy</td><td>The iPhone tile now opens ePhone's own ARMv6 engine. It runs a built-in test program, draws a test image and prints <code>Test ROM OK</code>; it does not boot iPhone OS and does not use Apple firmware. S5LBox is removed from the app. The app also shows an <strong>Image rules</strong> sheet: free images can be hosted, owner images are downloaded from the owner, and Windows needs your own VHD. Linux and Windows Phone still use the QEMU core and the UEFI firmware. The Linux path is unchanged.</td></tr>
@@ -103,14 +104,14 @@
           <tr><td>Original engine</td><td>Built in</td><td>ARMv6 + Thumb-1 CPU, 128 MB machine, 320 × 480 framebuffer, UART, VIC, timer, NAND bank/page read, CLCD, a platform test and an iPhone OS kernel loader. See <a href="engine.html">engine notes</a>.</td></tr>
           <tr><td>QEMU core</td><td><code>libqemu-system-aarch64.dylib</code></td><td>33,522,448 bytes. UTM QEMU 10.0.12, arm64 iOS, TCG interpreter.</td></tr>
           <tr><td>UEFI firmware</td><td><code>edk2-aarch64-code.fd</code><br><code>edk2-arm-code.fd</code></td><td>67,108,864 bytes each. AArch64 AAVMF firmware and 32-bit ARM AAVMF firmware.</td></tr>
-          <tr><td>IPA size</td><td>10,542,934 bytes</td><td>10.0 MB compressed; about 167 MB installed.</td></tr>
+          <tr><td>IPA size</td><td>10,543,210 bytes</td><td>10.0 MB compressed; about 167 MB installed.</td></tr>
           <tr><td>Signature</td><td>Ad-hoc</td><td>Contains <code>get-task-allow</code>. Re-sign before install.</td></tr>
         </tbody>
       </table>
     </div>
     <div class="callout note">
-      <strong>Build 26 is the current download.</strong>
-      <p>The IPA contains the ARMv6 + Thumb engine and its S5L8900 platform test. It still does not boot iPhone OS and has not been run on a physical device. Build 26 removes the copy of another project's app that build 21 shipped. The <a href="engine.html">engine notes</a> list the limits.</p>
+      <strong>Build 27 is the current download.</strong>
+      <p>The IPA contains the ARMv6 + Thumb engine and its S5L8900 platform test. It still does not boot iPhone OS and has not been run on a physical device. Build 27 removes the copy of another project's app that build 21 shipped. The <a href="engine.html">engine notes</a> list the limits.</p>
     </div>
 
     <h2 id="install">Install in three steps</h2>
@@ -156,7 +157,7 @@
 shasum -a 256 ePhone-1.4.5-adhoc.ipa
 
 <span class="c"># expected</span>
-015c1b515cc10b177cf9556c466f0d02972e633df285288e626d754126def7b4</code></pre>
+6a0c8c6ae53ddcd1f9e0277d6fd5750e330bfd77b6cc4883803901da301ddaa2</code></pre>
 
     <h2 id="record">Build record</h2>
     <div class="table-wrap">
@@ -169,7 +170,7 @@ shasum -a 256 ePhone-1.4.5-adhoc.ipa
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
-          <tr><td>IPA build</td><td>Build 26.</td></tr>
+          <tr><td>IPA build</td><td>Build 27.</td></tr>
           <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/48431002319">Actions run 48431002319</a></td></tr>
         </tbody>
       </table>
