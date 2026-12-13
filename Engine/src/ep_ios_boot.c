@@ -33,21 +33,6 @@
 #define EP_IOS_KERNEL_VA_BASE_3X 0xC0000000u
 #define EP_IOS_KERNEL_VA_BASE_4X 0x80000000u
 
-/* Low RAM holds the handoff data; the kernel text starts at 0x08008000. */
-#define EP_IOS_BOOT_ARGS_ADDR 0x08001000u
-/* ARM boot_args: Revision..topOfKernelData, Boot_Video, machineType,
- * deviceTreeP, deviceTreeLength, CommandLine[256], bootFlags, memSizeActual. */
-#define EP_IOS_BOOT_ARGS_SIZE 320u
-#define EP_IOS_BOOT_ARGS_VIDEO 20u     /* Boot_Video, 24 bytes */
-#define EP_IOS_BOOT_ARGS_MACHINE 44u
-#define EP_IOS_BOOT_ARGS_TREE 48u
-#define EP_IOS_BOOT_ARGS_TREE_LEN 52u
-#define EP_IOS_BOOT_ARGS_CMDLINE 56u
-#define EP_IOS_BOOT_ARGS_FLAGS 312u
-#define EP_IOS_BOOT_ARGS_MEMSIZE 316u
-#define EP_IOS_DEVICE_TREE_ADDR 0x08002000u
-#define EP_IOS_DEVICE_TREE_MAX 0x1000u
-
 #define EP_FAT_MAGIC 0xCAFEBABEu
 #define EP_FAT_MAGIC_SWAPPED 0xBEBAFECAu
 #define EP_CPU_TYPE_ARM 12u
