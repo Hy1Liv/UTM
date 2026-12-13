@@ -15,6 +15,13 @@
 #include "ep_bus.h"
 #include "ep_ios_boot.h"
 
+_Static_assert(EP_IOS_BOOT_ARGS_CMDLINE + 256u == EP_IOS_BOOT_ARGS_FLAGS,
+               "boot_args CommandLine ends at bootFlags");
+_Static_assert(EP_IOS_BOOT_ARGS_FLAGS + 4u == EP_IOS_BOOT_ARGS_MEMSIZE,
+               "boot_args bootFlags is before memSizeActual");
+_Static_assert(EP_IOS_BOOT_ARGS_MEMSIZE + 4u == EP_IOS_BOOT_ARGS_SIZE,
+               "boot_args ends at 320 bytes");
+
 static int failures = 0;
 
 static void check(int condition, const char *message)
@@ -404,6 +411,7 @@ static void test_handoff(void)
 
     EPBus bus;
     ep_bus_init(&bus);
+    bus.ram[(EP_IOS_BOOT_ARGS_ADDR - EP_RAM_BASE) + EP_IOS_BOOT_ARGS_SIZE] = 0xAAu;
     EPIosBootReport report;
     check(ep_ios_boot_load_kernel(&bus, image, image_size, &report) == EP_IOS_OK,
           "kernel loads for the handoff test");
@@ -424,7 +432,8 @@ static void test_handoff(void)
     check(strcmp((const char *)args + 56, "-v debug=0x8") == 0, "CommandLine is set");
     check(read_le32(args + 312) == 0u, "bootFlags is set");
     check(read_le32(args + 316) == EP_RAM_SIZE, "memSizeActual is set");
-    check(args[318] == 0u && args[319] == 0u, "boot_args is 320 bytes");
+    check(bus.ram[(EP_IOS_BOOT_ARGS_ADDR - EP_RAM_BASE) + EP_IOS_BOOT_ARGS_SIZE] == 0xAAu,
+          "boot_args writes stay inside its 320 bytes");
 
     const uint8_t *tree = bus.ram + (report.device_tree - EP_RAM_BASE);
     check(read_be32(tree) == 0xD00DFEEDu, "the device tree has an FDT header");
