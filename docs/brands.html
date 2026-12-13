@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.5 · build 27<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.6 · build 28<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -71,7 +71,7 @@
         <tbody>
           <tr><td><strong>Linux</strong></td><td>Debian 12</td><td>ARM64</td><td><code>.qcow2</code></td><td><span class="pill warn">Ready to test</span></td></tr>
           <tr><td><strong>iPhone</strong></td><td>ePhone test ROM (3G bezel)</td><td>ARMv6 (original engine)</td><td>none</td><td><span class="pill warn">Test engine only</span></td></tr>
-          <tr><td><strong>Android</strong></td><td>Pixel / LineageOS 21</td><td>ARM64</td><td><code>.img</code></td><td><span class="pill info">Needs boot files</span></td></tr>
+          <tr><td><strong>Android</strong></td><td>Pixel / LineageOS 24</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One-tap download · device test pending</span></td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>HyperOS 3</td><td>ARM64</td><td><code>.img</code></td><td><span class="pill info">Needs boot files</span></td></tr>
           <tr><td><strong>Samsung</strong></td><td>One UI 6</td><td>ARM64</td><td><code>.img</code></td><td><span class="pill info">Needs boot files</span></td></tr>
           <tr><td><strong>Huawei</strong></td><td>OpenHarmony 5.0</td><td>ARM64</td><td><code>.img</code> / <code>.xz</code></td><td><span class="pill info">Needs image</span></td></tr>
@@ -80,7 +80,7 @@
         </tbody>
       </table>
     </div>
-    <p class="small">“Needs image” means the catalogue points at a source page, not a direct file. You must bring a bootable image. “Needs boot files” means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships.</p>
+    <p class="small">“Needs image” means the catalogue points at a source page, not a direct file. You must bring a bootable image. The Pixel tile is the exception: it downloads a ready LineageOS 24 VM in one tap. “Needs boot files” means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships.</p>
 
     <h2 id="images">How to emulate another system from a link or a file</h2>
     <p>ePhone is the emulator. The guest system is a disk image. Linux can get its image from inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply. The iPhone tile does not take an image; it opens the platform test.</p>
@@ -157,7 +157,7 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 27 includes this engine and the loader.</strong>
+      <strong>Build 28 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">
@@ -165,10 +165,11 @@
       <p>The loader handles IMG3, LZSS, fat and thin ARM Mach-O, XNU boot arguments and a minimal device tree. The iBoot chain, NAND FTL/HFS and most S5L8900 drivers are still missing. SPI, I2C/PMU, USB, GPU, AES/SHA, DMA and VFP are also missing. A finished iPhone OS boot is future work, not a hidden setting.</p>
     </div>
 
-    <h2 id="android">Android · Pixel / LineageOS 21</h2>
-    <p><span class="pill info">GSI plus boot files</span></p>
-    <p>The catalogue entry is an ARM64 AOSP GSI (about 1.9 GB). A GSI is a system image, not a complete phone: the installer copies the largest system image, extracts <code>boot.img</code> into a kernel and ramdisk when one is present, and creates a data disk. Without a matching Treble boot image, QEMU boots the disk directly and the guest will not come up.</p>
-    <p>The Android path uses 4 GB of RAM and 32 GB of data by default. That is a lot for an iPhone under an interpreter, so start smaller if you try it.</p>
+    <h2 id="android">Android · Pixel / LineageOS 24</h2>
+    <p><span class="pill warn">One-tap download · device boot not yet seen</span></p>
+    <p>The Pixel tile now downloads a ready LineageOS 24 image for QEMU: 1.12 GB, two disks and a UEFI variable store, with no Google apps. The installer keeps both disks, copies the bundled UEFI firmware, and starts QEMU with USB input, a VirtIO network card and 2 GB of RAM. One button, no files from you.</p>
+    <p>The image comes from the <a href="https://github.com/jqssun/android-lineage-qemu">jqssun/android-lineage-qemu</a> project. It is a third-party build, not an official LineageOS release. ePhone links to the GitHub release and does not mirror it.</p>
+    <p>This path is new. A full boot has not been seen on a device yet, and the interpreter is slow: the first boot can take many minutes. The AOSP GSI entry is still there for advanced users who bring a matching kernel.</p>
 
     <h2 id="xiaomi">Xiaomi · HyperOS</h2>
     <p><span class="pill info">Source page, not a direct file</span></p>

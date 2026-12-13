@@ -10,7 +10,7 @@ a prepared Windows 10 ARM32 VHD:
 | Brand | Platform | Guest architecture | Firmware |
 | --- | --- | --- | --- |
 | iPhone | ePhone platform test + kernel loader | ARMv6 + Thumb (built-in engine) | built-in test ROM, or a kernelcache you supply |
-| Android | Pixel / LineageOS | ARM64 | `.img` |
+| Android | Pixel / LineageOS 24 | ARM64 | `.zip` QEMU VM |
 | Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
 | Xiaomi | HyperOS | ARM64 | `.img` |
 | Samsung | One UI | ARM64 | `.img` |
@@ -20,8 +20,9 @@ a prepared Windows 10 ARM32 VHD:
 
 > **One tap creates a phone.** The IPA embeds `libqemu-system-aarch64.dylib` and
 > both UEFI firmware files, so it can boot 32-bit ARM Windows Phone. The ready
-> Debian 12 + Phosh phone image downloads on first use. The bundled UEFI
-> firmware loads Debian's EFI-stub kernel, with no GRUB or disk boot menu. The
+> Debian 12 + Phosh phone image and the ready LineageOS 24 Android VM download
+> on first use. The bundled UEFI firmware loads Debian's EFI-stub kernel, with
+> no GRUB or disk boot menu. The
 > iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
 > does not need the QEMU core. Its platform test does not boot iPhone OS; its
 > Kernelcache button loads an Apple kernel image into RAM and starts it. See
@@ -39,7 +40,8 @@ toolchain used by xtool.
   1. isolated folder under `Documents/ePhones/<UUID>/`
   2. firmware download with percentage, transferred bytes and MB/s
   3. archive extraction (streaming ZIP/DEFLATE, XZ) and virtual disk creation
-  4. brand boot files (IPSW restore plan, boot.img kernel + ramdisk, UEFI/VHD)
+  4. brand boot files (IPSW restore plan, boot.img kernel + ramdisk, UEFI/VHD,
+     or the two disks and UEFI variables of a ready Android VM)
   5. `instance.json` and `isProvisioned = true`
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip` or `.xz` files.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
@@ -169,8 +171,9 @@ different library name. It will not load unless it is built with these hooks.
 See `ePhone/Services/QEMUBridge.h` for the frame layout and the loader order.
 Without a core the UI, library, provisioner, file manager and JIT detector still
 run; the screen shows a clear "The QEMU core did not load" message instead of a fake
-guest. The shipped core has no HMP hook, so snapshots are not available, and the
-engine adds no network device and no audio backend.
+guest. The shipped core has no HMP hook, so snapshots are not available. The
+Linux guest gets no network card; the ready LineageOS Android VM gets one
+user-mode card. Audio is disabled.
 
 ## Original engine
 
@@ -261,7 +264,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.4.5, build 27. The IPA in `docs/download/` and its SHA-256 are replaced by the build-22
+current app version is 1.4.6, build 28. The IPA in `docs/download/` and its SHA-256 are replaced by the build-22
 artifact after CI. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -309,7 +312,8 @@ project.yml                XcodeGen spec
 device-tested. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
 boot iPhone OS, and the normal IPSW provisioner cannot make a bootable iPhone.
 Windows Phone needs a prepared Windows 10 ARM32 VHD; no Windows image ships.
-Android-family guests need a matching boot image.
+The Pixel tile downloads a ready LineageOS 24 VM. The other Android-family
+guests need a matching boot image.
 - The current engine has no network device, no audio and no HMP snapshots. The
   app has no host on-screen keyboard; Phosh has its own on-screen keyboard.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts
