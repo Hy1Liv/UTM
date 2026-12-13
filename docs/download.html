@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 1.4.7 build 30. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 + Thumb platform test.">
+  <meta name="description" content="Download ePhone 1.4.7 build 31. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 + Thumb platform test.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.7 · build 30<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.7 · build 31<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -69,9 +69,9 @@
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
         <h3>ePhone 1.4.7</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 30.</p>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 31.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>10.1 MB</span><span>·</span><span>arm64</span></div>
-        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">ba0ccdb06bac74db3dad6aa2ffa109d17532f2fd682d85c8e498eaa1cfe06ec3</code><button type="button" data-copy="#sha-value">copy</button></div>
+        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">ee34009454ebb5fa79dd03e997d9fd90d01b66baf6644cadca54f46ae6fd5349</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
       <div class="dl-actions">
         <a class="btn primary" href="download/ePhone-1.4.7-adhoc.ipa" download="ePhone-1.4.7-adhoc.ipa">Download IPA</a>
@@ -88,7 +88,8 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>1.4.7</code> (build 30)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with the QEMU core and both UEFI firmware files inside.</td></tr>
+          <tr><td>App version</td><td><code>1.4.7</code> (build 31)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with the QEMU core and both UEFI firmware files inside.</td></tr>
+          <tr><td>Changes in build 31</td><td>The ready image can start</td><td>The image's <code>efi_vars.fd</code> is a qcow2 file with a 64 MiB virtual size, not a raw dump. A raw flash bank read only 327 KB, failed the size check and stopped QEMU before the first instruction. The app now reads the format from the file header and passes <code>qcow2</code>. A custom download URL is no longer checked against the catalogue checksum, so a good saved image is not dropped. The top line now says six platforms download in one tap.</td></tr>
           <tr><td>Changes in build 30</td><td>One tap for every Android brand</td><td>The Galaxy, Redmi, Mate and Fire tiles now download the same ready LineageOS 24 VM as the Pixel tile. One verified archive stays in <code>Documents/FirmwareCache</code>, so the next brand links it and does not download 1 GB again. The VM uses both UEFI flash banks, keeps 2 GB of RAM, and the stored memory now matches the guest. Fixed: the memory floor, the storage slider claim and a leaked file handle in the extractor. Windows Phone still needs your own VHD.</td></tr>
           <tr><td>Changes in build 29</td><td>Pixel one-tap LineageOS</td><td>The Pixel tile now downloads a ready LineageOS 24 VM (1.12 GB) and starts QEMU with two VirtIO disks, UEFI variables, USB input and a VirtIO network card. The image carries its own kernel. The path is new and a device boot is the test still to run. The first boot is slow under the interpreter.</td></tr>
           <tr><td>Changes in build 28</td><td>Pixel one-tap (first build)</td><td>The first build of the LineageOS download path. Build 29 tightens the VM file detection and the boot notes.</td></tr>
@@ -107,13 +108,13 @@
           <tr><td>Original engine</td><td>Built in</td><td>ARMv6 + Thumb-1 CPU, 128 MB machine, 320 × 480 framebuffer, UART, VIC, timer, NAND bank/page read, CLCD, a platform test and an iPhone OS kernel loader. See <a href="engine.html">engine notes</a>.</td></tr>
           <tr><td>QEMU core</td><td><code>libqemu-system-aarch64.dylib</code></td><td>33,522,448 bytes. UTM QEMU 10.0.12, arm64 iOS, TCG interpreter.</td></tr>
           <tr><td>UEFI firmware</td><td><code>edk2-aarch64-code.fd</code><br><code>edk2-arm-code.fd</code></td><td>67,108,864 bytes each. AArch64 AAVMF firmware and 32-bit ARM AAVMF firmware.</td></tr>
-          <tr><td>IPA size</td><td>10,551,913 bytes</td><td>10.1 MB compressed; about 167 MB installed.</td></tr>
+          <tr><td>IPA size</td><td>10,551,761 bytes</td><td>10.1 MB compressed; about 167 MB installed.</td></tr>
           <tr><td>Signature</td><td>Ad-hoc</td><td>Contains <code>get-task-allow</code>. Re-sign before install.</td></tr>
         </tbody>
       </table>
     </div>
     <div class="callout note">
-      <strong>Build 30 is the current download.</strong>
+      <strong>Build 31 is the current download.</strong>
       <p>The IPA contains the ARMv6 + Thumb engine and its S5L8900 platform test. It still does not boot iPhone OS and has not been run on a physical device. No Android-family boot has been seen on a phone yet either. The <a href="engine.html">engine notes</a> list the limits.</p>
     </div>
 
@@ -160,20 +161,20 @@
 shasum -a 256 ePhone-1.4.7-adhoc.ipa
 
 <span class="c"># expected</span>
-ba0ccdb06bac74db3dad6aa2ffa109d17532f2fd682d85c8e498eaa1cfe06ec3</code></pre>
+ee34009454ebb5fa79dd03e997d9fd90d01b66baf6644cadca54f46ae6fd5349</code></pre>
 
     <h2 id="record">Build record</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Field</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>ePhone 1.4.7 (30)</td></tr>
+          <tr><td>App</td><td>ePhone 1.4.7 (31)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
-          <tr><td>IPA build</td><td>Build 30. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/49153724833">Actions run 49153724833</a></td></tr>
+          <tr><td>IPA build</td><td>Build 31. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/49155101516">Actions run 49155101516</a></td></tr>
           <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/48431002319">Actions run 48431002319</a></td></tr>
         </tbody>
       </table>

@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.7 · build 30<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.7 · build 31<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -80,7 +80,7 @@
     <p>No for the interpreter core. A free Apple ID certificate can install and run it. The trade-off is the 7-day expiry and the need to refresh. A paid account gives a longer certificate and is more convenient.</p>
 
     <h2 id="iphone">Can it boot an iPhone?</h2>
-    <p>Not a finished boot, no. The <strong>iPhone</strong> tile opens ePhone's own ARMv6 + Thumb engine. It runs an S5L8900 platform test, and its <strong>Kernelcache</strong> button loads a real iPhone OS kernel: IMG3, LZSS and the ARM Mach-O segments go into RAM, the loader writes XNU boot arguments and a minimal device tree, and the CPU starts at the kernel entry. Build 30 contains this loader. The S5L8900 drivers are not built yet, so the kernel can stop early and the status line shows where the engine stopped. No Apple firmware ships in the app, and the screen never draws a pretend iPhone. See the <a href="engine.html#kernel">kernel loader</a> and <a href="brands.html#iphone">iPhone status</a>.</p>
+    <p>Not a finished boot, no. The <strong>iPhone</strong> tile opens ePhone's own ARMv6 + Thumb engine. It runs an S5L8900 platform test, and its <strong>Kernelcache</strong> button loads a real iPhone OS kernel: IMG3, LZSS and the ARM Mach-O segments go into RAM, the loader writes XNU boot arguments and a minimal device tree, and the CPU starts at the kernel entry. Build 31 contains this loader. The S5L8900 drivers are not built yet, so the kernel can stop early and the status line shows where the engine stopped. No Apple firmware ships in the app, and the screen never draws a pretend iPhone. See the <a href="engine.html#kernel">kernel loader</a> and <a href="brands.html#iphone">iPhone status</a>.</p>
 
     <h2 id="linux-login">Why does Linux not reach Phosh?</h2>
     <p>The ready image boots Debian 12 with Phosh, logs in the <code>ephone</code> user and shows a phone shell with an on-screen keyboard. A text login can appear on the serial console while GDM starts; wait several minutes under the interpreter. A text login that never changes means you picked the older <strong>Debian 12 ARM64 (server)</strong> preset. If Phosh never appears, read <code>serial.log</code> for a GDM error. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
