@@ -311,8 +311,8 @@ final class QEMUEngineManager: ObservableObject {
             // banks: the code read-only in bank 0 and the variables in bank 1.
             // This is the layout the ready Android image was built with. Do
             // not mix it with -bios, which also claims bank 0.
-            arguments += ["-drive", "if=pflash,unit=0,format=raw,readonly=on,file=\(bios.path)"]
-            arguments += ["-drive", "if=pflash,unit=1,format=raw,file=\(vars.path)"]
+            arguments += ["-drive", "if=pflash,unit=0,format=\(flashFormat(for: bios)),readonly=on,file=\(bios.path)"]
+            arguments += ["-drive", "if=pflash,unit=1,format=\(flashFormat(for: vars)),file=\(vars.path)"]
         } else if let bios = bios {
             arguments += ["-bios", bios.path]
         }
@@ -396,6 +396,24 @@ final class QEMUEngineManager: ObservableObject {
         }
 
         return arguments
+    }
+
+    /// Real format of a flash file, read from its first four bytes.
+    ///
+    /// The ready Android image ships its UEFI variable store as a qcow2 file
+    /// with a 64 MiB virtual size. A raw read sees only the 327 KB container,
+    /// and QEMU stops with a flash size error before the first instruction.
+    private func flashFormat(for url: URL) -> String {
+        guard let handle = try? FileHandle(forReadingFrom: url),
+              let header = try? handle.read(upToCount: 4),
+              header.count == 4 else {
+            return "raw"
+        }
+        try? handle.close()
+        if [UInt8](header) == [0x51, 0x46, 0x49, 0xFB] {
+            return "qcow2"
+        }
+        return "raw"
     }
 
     /// Removes flags that the builder owns, so the catalogue extras cannot

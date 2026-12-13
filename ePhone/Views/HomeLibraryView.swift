@@ -140,7 +140,7 @@ struct HomeLibraryView: View {
                     .foregroundStyle(LinearGradient(colors: [.white, Color(hex: "9CC4F0")],
                                                     startPoint: .topLeading,
                                                     endPoint: .bottomTrailing))
-                Text("Eight platforms. Create in one tap.")
+                Text("Eight platforms. Six download in one tap.")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
             }

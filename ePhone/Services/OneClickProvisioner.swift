@@ -99,15 +99,19 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         reset()
         setCancelled(false)
 
+        var item = preset
         var link = preset.downloadURL
         if let override = overrideURL?.trimmingCharacters(in: .whitespacesAndNewlines), !override.isEmpty {
             link = override
+            // A custom file is not the catalogue file. Its checksum cannot
+            // match, and a mismatch must not drop a good saved image.
+            item.sha256 = nil
         }
 
         workQueue.async { [weak self] in
             self?.runPipeline(name: name,
                               brand: brand,
-                              preset: preset,
+                              preset: item,
                               ramMB: ramMB,
                               storageGB: storageGB,
                               downloadLink: link,
