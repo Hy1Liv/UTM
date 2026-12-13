@@ -71,7 +71,7 @@ struct HomeLibraryView: View {
                             }
                         }
 
-                        Text("The IPA includes the QEMU core and the UEFI firmware. Linux boots with the shipped core. Windows Phone runs a 32-bit ARM Windows disk in the same core; bring a bootable VHD. The iPhone tile runs the original engine; you can load a kernelcache, but it does not finish an iPhone OS boot. The ePhone Engine card runs the original ARMv6 platform test.")
+                        Text("The IPA includes the QEMU core and the UEFI firmware. Linux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image and boot with the shipped core. Those Android-family bodies all run the same free LineageOS build, not One UI, HyperOS, HarmonyOS or Fire OS. Windows Phone runs a 32-bit ARM Windows disk in the same core; bring a bootable VHD. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.28))
                             .padding(.top, 8)
@@ -140,7 +140,7 @@ struct HomeLibraryView: View {
                     .foregroundStyle(LinearGradient(colors: [.white, Color(hex: "9CC4F0")],
                                                     startPoint: .topLeading,
                                                     endPoint: .bottomTrailing))
-                Text("Six platforms. Create in one tap.")
+                Text("Eight platforms. Create in one tap.")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
             }
@@ -275,7 +275,7 @@ struct HomeLibraryView: View {
                 Text("No ePhones yet")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
-                Text("Create a Linux phone with a real phone UI.\nThe Pixel tile can download LineageOS in one tap. Other Android images still need a boot image.")
+                Text("Create a phone in one tap.\nLinux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image. Windows Phone needs a disk from you.")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
                     .multilineTextAlignment(.center)

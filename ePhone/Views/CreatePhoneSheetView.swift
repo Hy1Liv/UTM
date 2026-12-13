@@ -396,13 +396,21 @@ struct CreatePhoneSheetView: View {
                 sliderRow(title: "Guest RAM",
                           value: ramMB >= 1024 ? String(format: "%.0f GB", Double(ramMB) / 1024.0) : "\(ramMB) MB",
                           binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                          range: selectedBrand == .windowsPhone ? 1024.0...4096.0 : 256.0...8192.0,
+                          range: ramSliderRange,
                           step: 256)
                 sliderRow(title: "Data disk",
                           value: "\(storageGB) GB",
                           binding: Binding<Double>(get: { Double(storageGB) }, set: { storageGB = Int($0) }),
                           range: 1...128,
                           step: 1)
+
+                if preset.shipsOwnDisks {
+                    Label("The image carries its own disks and needs 2 GB of RAM. The storage slider does not resize it.",
+                          systemImage: "shippingbox")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.45))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 HStack(spacing: 8) {
                     architectureChip(selectedBrand.architecture.displayName)
@@ -531,6 +539,17 @@ struct CreatePhoneSheetView: View {
                         .stroke(accent.opacity(0.22), lineWidth: 0.8)
                 )
         )
+    }
+
+    /// LineageOS stops below 2 GB, so the slider starts there for Android.
+    private var ramSliderRange: ClosedRange<Double> {
+        if selectedBrand == .windowsPhone {
+            return 1024.0...4096.0
+        }
+        if selectedBrand.isAndroidFamily {
+            return 2048.0...8192.0
+        }
+        return 256.0...8192.0
     }
 
     private var needsLocalImage: Bool {

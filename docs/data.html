@@ -74,14 +74,18 @@
 ├── serial.log          <span class="c"># guest serial output</span>
 ├── nand.img            <span class="c"># iPhone path, not bootable</span>
 ├── restore-plan.json   <span class="c"># iPhone path, IPSW plan</span>
-├── system.img          <span class="c"># Android path</span>
+├── system.img          <span class="c"># Android GSI path</span>
+├── vda.qcow2           <span class="c"># one-tap LineageOS system disk</span>
+├── vdb.qcow2           <span class="c"># one-tap LineageOS data disk</span>
+├── efi_vars.fd         <span class="c"># one-tap LineageOS UEFI variables</span>
+├── edk2-aarch64-code.fd <span class="c"># bundled UEFI firmware</span>
 ├── kernel              <span class="c"># Android boot image, if found</span>
 ├── ramdisk.img         <span class="c"># Android boot image, if found</span>
 ├── os.vhd              <span class="c"># Windows Phone disk</span>
 ├── uefi.fd             <span class="c"># Windows Phone firmware, if found</span>
 ├── edk2-arm-code.fd    <span class="c"># bundled Windows Phone firmware</span>
 └── snapshot.png        <span class="c"># library thumbnail, when saved</span></code></pre>
-    <p>Only the files for that brand exist. The Phosh Linux phone has <code>system.img</code>, <code>kernel</code> and <code>initrd.img</code>. The older Debian server image has <code>system.qcow2</code> and a UEFI firmware file. An Android phone has <code>boot.img</code> when the archive supplies one.</p>
+    <p>Only the files for that brand exist. The Phosh Linux phone has <code>system.img</code>, <code>kernel</code> and <code>initrd.img</code>. The older Debian server image has <code>system.qcow2</code> and a UEFI firmware file. An Android phone has <code>boot.img</code> when the archive supplies one. A one-tap LineageOS phone has <code>vda.qcow2</code>, <code>vdb.qcow2</code>, <code>efi_vars.fd</code> and the copied <code>edk2-aarch64-code.fd</code>; it has no kernel or ramdisk file, because the kernel is inside the disk.</p>
     <p>The original ARMv6 + Thumb engine does not need an Apple firmware folder. Its 128 MB machine, 64 KB test ROM and NAND test image exist in memory and reset when the engine screen opens. Files from an older iPhone build, such as <code>nand.img</code> or <code>restore-plan.json</code>, may remain in a device folder but the current platform test does not use them.</p>
 
     <div class="table-wrap">
@@ -138,10 +142,22 @@
       <strong>Delete is permanent.</strong>
       <p>The app removes the entire UUID folder, including <code>instance.json</code> and every disk. There is no trash and no undo. Copy the folder first if you may want the phone again.</p>
     </div>
-    <p>Deleting a phone does not delete the IPA, the core, or the Debian image in another phone's folder. Each phone keeps its own copy of the firmware it installed.</p>
+    <p>Deleting a phone does not delete the IPA, the core, or the files in another phone's folder. It also does not delete the saved image in <code>Documents/FirmwareCache</code>, so the next Android-family phone still skips the download. See <a href="#cache">the image cache</a>.</p>
+
+    <h2 id="cache">The saved image cache</h2>
+    <p>One LineageOS 24 image is 1.12 GB, and the Pixel, Galaxy, Redmi, Mate and Fire tiles all use it. The app keeps one verified archive in <code>Documents/FirmwareCache</code>.</p>
+    <pre><code>Documents/FirmwareCache/
+└── &lt;sha256&gt;.zip    <span class="c"># newest verified image only</span></code></pre>
+    <ul>
+      <li><strong>First tile:</strong> the ZIP downloads, the SHA-256 is checked, and the app keeps the file.</li>
+      <li><strong>Next tile:</strong> the app hard-links the saved file into the new device folder. The data is shared, so the second phone does not download 1 GB again and does not take another 1 GB of space.</li>
+      <li><strong>Limit:</strong> the cache keeps one archive only. A new image replaces the old one, so the cache stays near 1 GB.</li>
+      <li><strong>Delete a device:</strong> the saved archive stays. Delete the <code>FirmwareCache</code> folder in Files to free the space; the next Android-family setup downloads it again.</li>
+    </ul>
+    <p>The cache is not a phone. It cannot be booted, cloned or opened. It only saves the next download.</p>
 
     <h2 id="space">Disk space</h2>
-    <p>The Linux phone ZIP is 606 MB, its system disk is 6 GB and its data disk starts at 8 GB. The data disk is mounted at <code>/home</code> and is named by its QEMU serial, not by a fixed vda/vdb order. Android uses 32 GB of virtual data by default, though a qcow2 disk only uses what the guest writes. Keep at least 15 GB free before creating a Linux phone, and more for Android.</p>
+    <p>The Linux phone ZIP is 606 MB, its system disk is 6 GB and its data disk starts at 8 GB. The data disk is mounted at <code>/home</code> and is named by its QEMU serial, not by a fixed vda/vdb order. A one-tap Android-family phone uses the disks inside the 1.12 GB LineageOS image, about 2.2 GB unpacked, plus the saved archive. Keep at least 15 GB free before creating a Linux phone, and about 6 GB free for an Android-family phone.</p>
     <p>Check free space in <strong>iOS Settings → General → iPhone Storage</strong> before you create a phone. If the download or disk creation fails, free space is the first thing to check.</p>
 
     <h2 id="privacy">What leaves the device</h2>

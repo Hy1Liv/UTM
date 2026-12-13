@@ -235,11 +235,17 @@ struct FirmwareInstaller {
             try FileManager.default.copyItem(at: firmware, to: firmwareDestination)
         }
 
-        let notes = [
+        var notes = [
             "LineageOS 24 for QEMU starts from the bundled UEFI firmware. No Google apps are included.",
             "A full boot has not been seen on a device yet. The first boot can take many minutes with the interpreter core.",
             "The image's own data disk is used; the storage setting does not resize it."
         ]
+        switch instance.brand {
+        case .samsung, .xiaomi, .huawei, .amazon:
+            notes.insert("This \(instance.brand.displayName) phone runs the same free LineageOS image as the Pixel tile. The brand's own system is proprietary and is not included.", at: 0)
+        default:
+            break
+        }
         log("Android VM: \(primaryDisk), \(userDataDisk), \(firmwareVars).")
         log("Attached the bundled UEFI firmware.")
 

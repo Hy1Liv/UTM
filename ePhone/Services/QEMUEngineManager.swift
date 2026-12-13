@@ -269,8 +269,9 @@ final class QEMUEngineManager: ObservableObject {
         var guestRAM = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
         let usesAndroidVM = instance.brand.isAndroidFamily && manifest.firmwareVars != nil
         if usesAndroidVM {
-            // The QEMU LineageOS image expects 2 GB, and iOS limits app memory.
-            guestRAM = min(guestRAM, 2048)
+            // The QEMU LineageOS image expects 2 GB and iOS limits app memory.
+            // A lower value stops the boot, so the setting cannot lower it.
+            guestRAM = 2048
         }
         arguments += ["-m", "\(guestRAM)"]
         let cpuCount: Int

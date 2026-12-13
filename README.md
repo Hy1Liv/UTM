@@ -2,27 +2,30 @@
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
 realistic hardware bezels. It supports eight platforms. The source tree includes
-a QEMU core, a ready Debian 12 + Phosh Linux phone image and ePhone's own ARMv6
-+ Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
+a QEMU core, a ready Debian 12 + Phosh Linux phone image, one ready LineageOS
+24 VM for the five Android-family tiles and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
 iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot
 a prepared Windows 10 ARM32 VHD:
 
-| Brand | Platform | Guest architecture | Firmware |
+| Brand | Guest system | Guest architecture | Firmware |
 | --- | --- | --- | --- |
 | iPhone | ePhone platform test + kernel loader | ARMv6 + Thumb (built-in engine) | built-in test ROM, or a kernelcache you supply |
-| Android | Pixel / LineageOS 24 | ARM64 | `.zip` QEMU VM |
+| Android | LineageOS 24 (Pixel body) | ARM64 | `.zip` QEMU VM |
 | Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
-| Xiaomi | HyperOS | ARM64 | `.img` |
-| Samsung | One UI | ARM64 | `.img` |
-| Huawei | HarmonyOS / OpenHarmony | ARM64 | `.img` |
-| Amazon | Fire OS | ARM64 | `.bin` |
+| Xiaomi | LineageOS 24 (Redmi body) | ARM64 | `.zip` QEMU VM |
+| Samsung | LineageOS 24 (Galaxy body) | ARM64 | `.zip` QEMU VM |
+| Huawei | LineageOS 24 (Mate body) | ARM64 | `.zip` QEMU VM |
+| Amazon | LineageOS 24 (Fire body) | ARM64 | `.zip` QEMU VM |
 | Windows Phone | Lumia | ARM32 | `.vhd` |
 
 > **One tap creates a phone.** The IPA embeds `libqemu-system-aarch64.dylib` and
 > both UEFI firmware files, so it can boot 32-bit ARM Windows Phone. The ready
-> Debian 12 + Phosh phone image and the ready LineageOS 24 Android VM download
-> on first use. The bundled UEFI firmware loads Debian's EFI-stub kernel, with
-> no GRUB or disk boot menu. The
+> Debian 12 + Phosh phone image and one ready LineageOS 24 VM download on first
+> use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
+> LineageOS image, so they run LineageOS 24, not One UI, HyperOS, HarmonyOS or
+> Fire OS. The app saves one verified archive and links it into the next phone,
+> so only the first Android-family setup downloads 1 GB. The bundled UEFI
+> firmware loads Debian's EFI-stub kernel, with no GRUB or disk boot menu. The
 > iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
 > does not need the QEMU core. Its platform test does not boot iPhone OS; its
 > Kernelcache button loads an Apple kernel image into RAM and starts it. See
@@ -51,6 +54,9 @@ toolchain used by xtool.
   thin ARM Mach-O segment load into RAM, XNU boot arguments and a minimal
   device tree in low RAM, then a start at the kernel entry with `r0` set. A
   full boot still needs more S5L8900 devices, so the kernel can stop early.
+- One saved image cache: after a verified download, the app keeps the archive
+  in `Documents/FirmwareCache` and hard-links it into the next Android-family
+  phone. One archive only, so the cache stays near 1 GB.
 - Image rules sheet: free images, owner downloads and user-supplied files are
   labelled separately. No proprietary image is bundled.
 - JIT probe (`csops` CS_DEBUGGED plus a W^X executable-memory test) with an
@@ -278,6 +284,14 @@ it), **Owner download** (the app opens the owner's server or page and does not
 mirror it), or **Bring your own** (a Windows VHD you are licensed to use). The
 create sheet and the **Image rules** sheet show the rule. See `docs/images.html`.
 
+One free LineageOS 24 image serves the Pixel, Galaxy, Redmi, Mate and Fire
+tiles. It is a third-party build from the jqssun/android-lineage-qemu project,
+and the app links to its GitHub release. After the first verified download the
+app keeps the archive in `Documents/FirmwareCache` and hard-links it into the
+next phone folder, so only one 1 GB download is needed. The cache keeps one
+archive; a new image replaces it. The guest is LineageOS 24 on all five bodies:
+One UI, HyperOS, HarmonyOS and Fire OS are proprietary and do not ship.
+
 XZ archives are decompressed in memory and limited to 1.5 GB compressed. ZIP
 extraction streams to disk and supports ZIP64.
 
@@ -312,8 +326,10 @@ project.yml                XcodeGen spec
 device-tested. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
 boot iPhone OS, and the normal IPSW provisioner cannot make a bootable iPhone.
 Windows Phone needs a prepared Windows 10 ARM32 VHD; no Windows image ships.
-The Pixel tile downloads a ready LineageOS 24 VM. The other Android-family
-guests need a matching boot image.
+The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download one ready
+LineageOS 24 VM, so they run LineageOS, not the vendor system. A device boot is
+not recorded yet. Their secondary GSI entries need a matching boot image. An
+iPhone app cannot host One UI, HyperOS, HarmonyOS or Fire OS.
 - The current engine has no network device, no audio and no HMP snapshots. The
   app has no host on-screen keyboard; Phosh has its own on-screen keyboard.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts

@@ -196,7 +196,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
 
             // Step 2: obtain the firmware.
             let firmwareURL: URL
-            var wasDownloaded = false
+            var shouldVerifyChecksum = false
             if let localFile = localFile {
                 setPhase(.downloading, progress: 0.10,
                          status: "Copying the selected firmware file",
@@ -216,18 +216,33 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 setPhase(.downloading, progress: 0.04,
                          status: "Contacting \(url.host ?? "the server")",
                          detail: preset.displayLabel)
-                appendLog("Downloading \(preset.displayLabel) (\(preset.sizeText)).")
-                firmwareURL = try downloadFirmware(url: url,
-                                                   destination: destination,
-                                                   expectedBytes: Int64(preset.sizeMB) * 1_048_576)
-                wasDownloaded = true
+                // The big Android images are the same file for five brands.
+                // A saved copy turns the next brand into a local link instead
+                // of a second 1 GB download.
+                if let cached = FirmwareCache.archive(for: preset, extension: extensionName) {
+                    try FirmwareCache.link(cached, to: destination)
+                    appendLog("Using the saved \(preset.title) image. No new download.")
+                } else {
+                    appendLog("Downloading \(preset.displayLabel) (\(preset.sizeText)).")
+                    _ = try downloadFirmware(url: url,
+                                             destination: destination,
+                                             expectedBytes: Int64(preset.sizeMB) * 1_048_576)
+                }
+                firmwareURL = destination
+                shouldVerifyChecksum = true
             }
-            if wasDownloaded, let expected = preset.sha256?.lowercased(), !expected.isEmpty {
+            if shouldVerifyChecksum, let expected = preset.sha256?.lowercased(), !expected.isEmpty {
                 let actual = try Self.sha256(of: firmwareURL)
                 guard actual == expected else {
+                    // A saved copy with a bad checksum can only fail again.
+                    FirmwareCache.clear()
                     throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
                 }
                 appendLog("Verified the SHA-256 checksum.")
+                FirmwareCache.adopt(firmwareURL,
+                                    preset: preset,
+                                    extension: firmwareURL.pathExtension,
+                                    log: { [weak self] message in self?.appendLog(message) })
             }
             try checkCancelled()
 
@@ -466,6 +481,101 @@ final class OneClickProvisioner: NSObject, ObservableObject {
     private func checkCancelled() throws {
         if isCancelled() {
             throw DownloadError.cancelled
+        }
+    }
+}
+
+// MARK: - Image cache
+
+/// Keeps one verified firmware archive between device setups.
+///
+/// The Pixel, Galaxy, Redmi, Huawei and Fire tiles all use the same LineageOS
+/// image. Without this cache each new brand downloads another 1 GB. With it the
+/// next phone links the saved file, which costs no extra space.
+enum FirmwareCache {
+    /// Folder that holds the saved archive.
+    static var directory: URL {
+        AppPaths.documents.appendingPathComponent("FirmwareCache", isDirectory: true)
+    }
+
+    /// Saved archive for a preset, when a complete copy exists.
+    static func archive(for preset: FirmwareCatalogItem, extension ext: String) -> URL? {
+        guard let url = url(for: preset, extension: ext),
+              FileManager.default.fileExists(atPath: url.path) else {
+            return nil
+        }
+        let size = ArchiveExtractor.fileSize(url)
+        let expected = Int64(preset.sizeMB) * 1_048_576
+        let tolerance = max(Int64(4) * 1_048_576, expected / 50)
+        guard size > 0, abs(size - expected) <= tolerance else {
+            try? FileManager.default.removeItem(at: url)
+            return nil
+        }
+        return url
+    }
+
+    /// Path of the saved archive. Nil when the preset has no checksum, because
+    /// an unchecked file must not be reused.
+    static func url(for preset: FirmwareCatalogItem, extension ext: String) -> URL? {
+        guard let sha = preset.sha256?.lowercased(), !sha.isEmpty, !ext.isEmpty else { return nil }
+        return directory.appendingPathComponent("\(sha).\(ext.lowercased())")
+    }
+
+    /// Links a saved archive into the device folder. A hard link shares the
+    /// data, so the copy costs no space. A copy is the fallback.
+    static func link(_ source: URL, to destination: URL) throws {
+        try AppPaths.ensureDirectory(destination.deletingLastPathComponent())
+        if FileManager.default.fileExists(atPath: destination.path) {
+            try FileManager.default.removeItem(at: destination)
+        }
+        do {
+            try FileManager.default.linkItem(at: source, to: destination)
+        } catch {
+            try FileManager.default.copyItem(at: source, to: destination)
+        }
+    }
+
+    /// Keeps a fresh, verified download for the next brand, so the setup does
+    /// not download the same 1 GB again. The device file stays in place.
+    static func adopt(_ archive: URL,
+                      preset: FirmwareCatalogItem,
+                      extension ext: String,
+                      log: (String) -> Void) {
+        guard let target = url(for: preset, extension: ext) else { return }
+        guard archive.standardizedFileURL != target.standardizedFileURL else { return }
+        do {
+            try AppPaths.ensureDirectory(directory)
+            if FileManager.default.fileExists(atPath: target.path) {
+                try FileManager.default.removeItem(at: target)
+            }
+            try FileManager.default.linkItem(at: archive, to: target)
+            prune(keeping: target)
+            log("Saved the image for the next brand. It is not downloaded again.")
+        } catch {
+            // The setup still works from the device folder. A failed cache
+            // write must not stop it.
+        }
+    }
+
+    /// Deletes every saved archive, after a checksum mismatch.
+    static func clear() {
+        guard let entries = try? FileManager.default.contentsOfDirectory(at: directory,
+                                                                       includingPropertiesForKeys: nil) else {
+            return
+        }
+        for entry in entries {
+            try? FileManager.default.removeItem(at: entry)
+        }
+    }
+
+    /// Keeps one archive only, so the cache has a clear size limit.
+    private static func prune(keeping keep: URL) {
+        guard let entries = try? FileManager.default.contentsOfDirectory(at: directory,
+                                                                       includingPropertiesForKeys: nil) else {
+            return
+        }
+        for entry in entries where entry.standardizedFileURL != keep.standardizedFileURL {
+            try? FileManager.default.removeItem(at: entry)
         }
     }
 }

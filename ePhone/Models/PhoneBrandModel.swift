@@ -125,10 +125,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return "iPhone OS 3.1.3"
         case .android: return "Pixel / LineageOS"
         case .linux: return "Debian · Phosh"
-        case .xiaomi: return "HyperOS"
-        case .samsung: return "One UI"
-        case .huawei: return "HarmonyOS / OpenHarmony"
-        case .amazon: return "Fire OS"
+        // The free image for these bodies is LineageOS. One UI, HyperOS,
+        // HarmonyOS and Fire OS are proprietary, so the label says what boots.
+        case .xiaomi: return "Redmi body · LineageOS"
+        case .samsung: return "Galaxy body · LineageOS"
+        case .huawei: return "Mate body · LineageOS"
+        case .amazon: return "Fire body · LineageOS"
         case .windowsPhone: return "Lumia"
         }
     }
@@ -182,8 +184,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var firmwareFormat: FirmwareFormat {
         switch self {
         case .iphone: return .ipsw
-        case .android, .linux, .xiaomi, .samsung, .huawei: return .img
-        case .amazon: return .bin
+        case .android, .linux, .xiaomi, .samsung, .huawei, .amazon: return .img
         case .windowsPhone: return .vhd
         }
     }
@@ -193,10 +194,10 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return "ePhone Engine (original)"
         case .android: return "Pixel / LineageOS 24 (QEMU VM)"
         case .linux: return "ePhone Linux Phone (Phosh)"
-        case .xiaomi: return "Xiaomi HyperOS 2/3 ARM64 GSI"
-        case .samsung: return "Galaxy One UI Ported GSI"
-        case .huawei: return "OpenHarmony ARM64 QEMU"
-        case .amazon: return "Fire OS ARM64"
+        case .xiaomi: return "Redmi / LineageOS 24 (QEMU VM)"
+        case .samsung: return "Galaxy / LineageOS 24 (QEMU VM)"
+        case .huawei: return "Mate / LineageOS 24 (QEMU VM)"
+        case .amazon: return "Fire / LineageOS 24 (QEMU VM)"
         case .windowsPhone: return "Windows 10 ARM32 (experimental)"
         }
     }
@@ -483,6 +484,9 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     var availability: FirmwareAvailability = .ownerDownload
     /// A one-line reason shown next to the image in the rules sheet.
     var availabilityNote: String? = nil
+    /// True when the archive is a complete QEMU VM: its own disks, UEFI
+    /// variables and kernel. The storage slider cannot resize such an image.
+    var shipsOwnDisks: Bool = false
 
     /// Note to show, falling back to the policy for this class.
     var resolvedAvailabilityNote: String {
@@ -545,20 +549,88 @@ enum FirmwareCatalog {
     )
 
     /// A ready LineageOS image for the QEMU virt machine. It brings its own
-    /// kernel, both disks and a UEFI variable store, so the Pixel tile sets up
-    /// with one download. It is a third-party build; ePhone links to it.
+    /// kernel, both disks and a UEFI variable store, so the tile sets up with
+    /// one download. It is a third-party build; ePhone links to it. One free
+    /// image serves every Android-family tile. The installer keeps one verified
+    /// archive and links it for the next brand, so a second phone does not
+    /// download the same 1 GB again.
+    static let lineageVMURL = "https://github.com/jqssun/android-lineage-qemu/releases/download/v2026.11.29/UTM-VM-lineage-24.0-20261129-jqssun-virtio_arm64only.zip"
+    static let lineageVMSHA256 = "a3f70a6fb2b354fe15a18daeaaeae55617d0436c5e4a1e40b710adf51fcc2480"
+    static let lineageVMSizeMB = 1071
+
     static let androidLineageVM = FirmwareCatalogItem(
         id: "android-lineage-qemu-arm64",
         brand: .android,
         title: "Pixel / LineageOS 24 (QEMU VM)",
         version: "LineageOS 24 · Android 17 · ARM64",
-        downloadURL: "https://github.com/jqssun/android-lineage-qemu/releases/download/v2026.11.29/UTM-VM-lineage-24.0-20261129-jqssun-virtio_arm64only.zip",
+        downloadURL: lineageVMURL,
         archiveType: .zip,
-        sizeMB: 1071,
+        sizeMB: lineageVMSizeMB,
         qemuArgs: [],
-        sha256: "a3f70a6fb2b354fe15a18daeaaeae55617d0436c5e4a1e40b710adf51fcc2480",
+        sha256: lineageVMSHA256,
         availability: .ownerDownload,
-        availabilityNote: "Built by the jqssun project from LineageOS. Downloaded from its GitHub release; ePhone does not mirror it. No Google apps."
+        availabilityNote: "Built by the jqssun project from LineageOS. Downloaded from its GitHub release; ePhone does not mirror it. No Google apps.",
+        shipsOwnDisks: true
+    )
+
+    static let samsungLineageVM = FirmwareCatalogItem(
+        id: "samsung-lineage-qemu-arm64",
+        brand: .samsung,
+        title: "Galaxy / LineageOS 24 (QEMU VM)",
+        version: "LineageOS 24 · Android 17 · ARM64",
+        downloadURL: lineageVMURL,
+        archiveType: .zip,
+        sizeMB: lineageVMSizeMB,
+        qemuArgs: [],
+        sha256: lineageVMSHA256,
+        availability: .ownerDownload,
+        availabilityNote: "The same free LineageOS image as the Pixel tile. Samsung's One UI is proprietary, so it does not ship.",
+        shipsOwnDisks: true
+    )
+
+    static let xiaomiLineageVM = FirmwareCatalogItem(
+        id: "xiaomi-lineage-qemu-arm64",
+        brand: .xiaomi,
+        title: "Redmi / LineageOS 24 (QEMU VM)",
+        version: "LineageOS 24 · Android 17 · ARM64",
+        downloadURL: lineageVMURL,
+        archiveType: .zip,
+        sizeMB: lineageVMSizeMB,
+        qemuArgs: [],
+        sha256: lineageVMSHA256,
+        availability: .ownerDownload,
+        availabilityNote: "The same free LineageOS image as the Pixel tile. Xiaomi's HyperOS is proprietary, so it does not ship.",
+        shipsOwnDisks: true
+    )
+
+    static let amazonLineageVM = FirmwareCatalogItem(
+        id: "amazon-lineage-qemu-arm64",
+        brand: .amazon,
+        title: "Fire / LineageOS 24 (QEMU VM)",
+        version: "LineageOS 24 · Android 17 · ARM64",
+        downloadURL: lineageVMURL,
+        archiveType: .zip,
+        sizeMB: lineageVMSizeMB,
+        qemuArgs: [],
+        sha256: lineageVMSHA256,
+        availability: .ownerDownload,
+        availabilityNote: "The same free LineageOS image as the Pixel tile. Amazon's Fire OS is proprietary, so it does not ship.",
+        shipsOwnDisks: true
+    )
+
+    static let huaweiLineageVM = FirmwareCatalogItem(
+        id: "huawei-lineage-qemu-arm64",
+        brand: .huawei,
+        title: "Mate / LineageOS 24 (QEMU VM)",
+        version: "LineageOS 24 · Android 17 · ARM64",
+        downloadURL: lineageVMURL,
+        archiveType: .zip,
+        sizeMB: lineageVMSizeMB,
+        qemuArgs: [],
+        sha256: lineageVMSHA256,
+        availability: .ownerDownload,
+        availabilityNote: "The same free LineageOS image as the Pixel tile. Huawei's HarmonyOS is proprietary, so it does not ship.",
+        shipsOwnDisks: true
     )
 
     static let androidGSI = FirmwareCatalogItem(
@@ -581,7 +653,7 @@ enum FirmwareCatalog {
     static let xiaomiHyperOS = FirmwareCatalogItem(
         id: "xiaomi-hyperos-arm64",
         brand: .xiaomi,
-        title: "Xiaomi HyperOS 2/3 ARM64 GSI",
+        title: "HyperOS 2/3 GSI (bring a boot image)",
         version: "HyperOS 3 (ARM64)",
         downloadURL: "https://xiaomifirmwareupdater.com/hyperos/",
         archiveType: .zip,
@@ -598,7 +670,7 @@ enum FirmwareCatalog {
     static let samsungOneUI = FirmwareCatalogItem(
         id: "samsung-oneui-gsi",
         brand: .samsung,
-        title: "Galaxy One UI Ported GSI",
+        title: "One UI Ported GSI (bring a boot image)",
         version: "One UI 6 (ARM64)",
         downloadURL: "https://samfw.com/firmware",
         archiveType: .zip,
@@ -615,7 +687,7 @@ enum FirmwareCatalog {
     static let huaweiOpenHarmony = FirmwareCatalogItem(
         id: "huawei-openharmony-arm64",
         brand: .huawei,
-        title: "OpenHarmony ARM64 QEMU",
+        title: "OpenHarmony 5.0 (bring an image)",
         version: "OpenHarmony 5.0",
         downloadURL: "https://repo.huaweicloud.com/openharmony/os/",
         archiveType: .xz,
@@ -632,7 +704,7 @@ enum FirmwareCatalog {
     static let amazonFireOS = FirmwareCatalogItem(
         id: "amazon-fireos-arm64",
         brand: .amazon,
-        title: "Fire OS ARM64",
+        title: "Fire OS image (bring a boot image)",
         version: "Fire OS 8",
         downloadURL: "https://developer.amazon.com/apps-and-games",
         archiveType: .zip,
@@ -663,6 +735,10 @@ enum FirmwareCatalog {
     /// Apple image in this sheet.
     static let defaultItems: [FirmwareCatalogItem] = [
         androidLineageVM,
+        samsungLineageVM,
+        xiaomiLineageVM,
+        amazonLineageVM,
+        huaweiLineageVM,
         androidGSI,
         linuxPhone,
         linuxDebian,

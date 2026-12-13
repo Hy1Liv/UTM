@@ -65,8 +65,8 @@
     <p class="lead">This guide takes you from the IPA to the first Linux boot. It takes about ten minutes, plus the time Debian needs to start.</p>
 
     <div class="callout note">
-      <strong>Start with Linux for the QEMU path.</strong>
-      <p>Linux is the guest with a complete QEMU boot path. The iPhone tile opens an original ARMv6 + Thumb platform test and a kernel loader; it does not finish an iPhone OS boot. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. The Android entries need their own boot files. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
+      <strong>Two one-tap QEMU paths.</strong>
+      <p>Linux is the guest with the longest test record. The five Android-family tiles (Pixel, Samsung, Xiaomi, Huawei and Amazon) download one ready LineageOS 24 image in one tap, but no device boot has been seen yet. The iPhone tile opens an original ARMv6 + Thumb platform test and a kernel loader; it does not finish an iPhone OS boot. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
     </div>
 
     <h2 id="before">Before you start</h2>
@@ -105,6 +105,10 @@
         <p>Open the new phone and tap <strong>Boot</strong>. The bundled UEFI firmware loads Debian's EFI-stub kernel, GDM logs in the <code>ephone</code> user, and Phosh draws the phone shell. The first boot can be slow under the interpreter. Read the <a href="linux.html">Linux page</a> before you judge a black screen.</p>
       </li>
     </ol>
+
+    <h2 id="android-family">One-tap Android-family phone</h2>
+    <p>The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles each have a ready preset. Tap <strong>+</strong>, pick the brand, keep the first preset (<strong>LineageOS 24 QEMU VM</strong>) and tap <strong>Create</strong>. The app downloads 1.12 GB once, checks the SHA-256, keeps both disks and the UEFI variable store, and copies the bundled UEFI firmware.</p>
+    <p>The second Android-family phone does not download again. The app saves one verified archive in <code>Documents/FirmwareCache</code> and links it into the new phone folder. The guest is LineageOS 24 (Android 17) on all five bodies, not One UI, HyperOS, HarmonyOS or Fire OS. No Google apps are included. No device boot has been seen yet, and the first boot can take many minutes under the interpreter.</p>
 
     <h2 id="iphone-os">iPhone platform test</h2>
     <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 + Thumb engine. The test reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, draws four bands and an orange tile, prints its UART markers and stops. It does not download Apple firmware. Build 29 contains this engine and platform test, and its <strong>Kernelcache</strong> button loads an iPhone OS kernel that you supply. It still does not finish an iPhone OS boot. Read the <a href="engine.html#kernel">kernel loader notes</a> before you try it.</p>

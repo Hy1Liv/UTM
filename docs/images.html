@@ -89,11 +89,12 @@
         <tbody>
           <tr><td><strong>ePhone Linux Phone (Debian 12 + Phosh)</strong></td><td><span class="pill info">Free image</span></td><td>Hosted by this project on GitHub Releases. One tap downloads the 606 MB ZIP.</td></tr>
           <tr><td><strong>Debian 12 ARM64 cloud image</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from Debian's own server. It is a server image, not a phone shell.</td></tr>
+          <tr><td><strong>LineageOS 24 QEMU VM</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the jqssun/android-lineage-qemu GitHub release. One image serves the Pixel, Galaxy, Redmi, Mate and Fire tiles, and the app saves one verified copy for all of them. ePhone does not mirror it.</td></tr>
           <tr><td><strong>Google AOSP ARM64 GSI</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from Google's Android developer server. It is a system image; a matching boot image is also needed.</td></tr>
-          <tr><td><strong>Xiaomi HyperOS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Xiaomi Firmware Updater. ePhone does not host the file.</td></tr>
-          <tr><td><strong>Samsung One UI</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens a Samsung firmware index. ePhone does not host the file.</td></tr>
-          <tr><td><strong>Huawei OpenHarmony</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Huawei's OpenHarmony repository. ePhone does not mirror it.</td></tr>
-          <tr><td><strong>Amazon Fire OS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Amazon's developer page. A system image alone is not a complete phone.</td></tr>
+          <tr><td><strong>Xiaomi HyperOS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Xiaomi Firmware Updater. The one-tap Redmi tile runs LineageOS instead. ePhone does not host the HyperOS file.</td></tr>
+          <tr><td><strong>Samsung One UI</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens a Samsung firmware index. The one-tap Galaxy tile runs LineageOS instead. ePhone does not host the One UI file.</td></tr>
+          <tr><td><strong>Huawei OpenHarmony</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Huawei's OpenHarmony repository. The one-tap Mate tile runs LineageOS instead. ePhone does not mirror it.</td></tr>
+          <tr><td><strong>Amazon Fire OS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Amazon's developer page. The one-tap Fire tile runs LineageOS instead. A system image alone is not a complete phone.</td></tr>
           <tr><td><strong>Windows 10 ARM32 VHD</strong></td><td><span class="pill info">Bring your own</span></td><td>You supply a licensed, prepared VHD. The app reads the local file and never uploads it.</td></tr>
           <tr><td><strong>iPhone 3G firmware</strong></td><td><span class="pill warn">Owner only</span></td><td>Not used by the current original engine and not bundled. Apple firmware is outside this build's boot path.</td></tr>
         </tbody>
@@ -108,6 +109,8 @@
     <h2 id="what-app-does">What the app does</h2>
     <ul>
       <li>The Linux image downloads from this project's release and its SHA-256 is checked.</li>
+      <li>The LineageOS 24 VM downloads from the jqssun GitHub release and its SHA-256 is checked.</li>
+      <li>One verified LineageOS archive is saved in <code>Documents/FirmwareCache</code>. The next Android-family tile links it instead of downloading another 1 GB.</li>
       <li>The Debian cloud image downloads from Debian's server.</li>
       <li>Vendor entries open a source page or use a direct link. A source page needs a local file or a direct link from you.</li>
       <li>Windows Phone accepts only a VHD/VHDX that you supply.</li>
@@ -116,6 +119,7 @@
 
     <h2 id="limits">Limits of this policy</h2>
     <p>Free software is not the same as a working phone image. A GSI still needs a matching kernel and boot image. A vendor page may require an account or a region check. A Windows VHD needs the right ARM32 drivers. The app can prepare a disk, but it cannot make an incomplete image boot.</p>
+    <p>Free software is also not the same as the vendor's own system. LineageOS 24 is an Android build, so the Galaxy, Redmi, Mate and Fire tiles show LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. Those systems are proprietary. No free QEMU image of them exists, so ePhone cannot download or host one.</p>
     <p>This page is a product rule, not legal advice. If you are unsure about a file, use the owner's official download or do not use it.</p>
 
     <div class="callout note">

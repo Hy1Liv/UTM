@@ -56,18 +56,18 @@ struct ArchiveExtractor {
             return .xz
         }
 
-        if let handle = try? FileHandle(forReadingFrom: url),
-           let header = try? handle.read(upToCount: 6),
-           header.count == 6 {
-            let bytes = [UInt8](header)
-            if bytes[0] == 0x50, bytes[1] == 0x4B {
-                return .zip
+        if let handle = try? FileHandle(forReadingFrom: url) {
+            defer { try? handle.close() }
+            if let header = try? handle.read(upToCount: 6), header.count == 6 {
+                let bytes = [UInt8](header)
+                if bytes[0] == 0x50, bytes[1] == 0x4B {
+                    return .zip
+                }
+                if bytes[0] == 0xFD, bytes[1] == 0x37, bytes[2] == 0x7A,
+                   bytes[3] == 0x58, bytes[4] == 0x5A, bytes[5] == 0x00 {
+                    return .xz
+                }
             }
-            if bytes[0] == 0xFD, bytes[1] == 0x37, bytes[2] == 0x7A,
-               bytes[3] == 0x58, bytes[4] == 0x5A, bytes[5] == 0x00 {
-                return .xz
-            }
-            try? handle.close()
         }
         return .raw
     }
