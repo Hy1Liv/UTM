@@ -266,9 +266,19 @@ final class QEMUEngineManager: ObservableObject {
         arguments += ["-cpu", cpu]
         // A 32-bit Windows guest cannot use more than 4 GB. Highmem is off for
         // the Windows path, so a larger value would also break PCI placement.
-        let guestRAM = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
+        var guestRAM = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
+        let usesAndroidVM = instance.brand.isAndroidFamily && manifest.firmwareVars != nil
+        if usesAndroidVM {
+            // The QEMU LineageOS image expects 2 GB, and iOS limits app memory.
+            guestRAM = min(guestRAM, 2048)
+        }
         arguments += ["-m", "\(guestRAM)"]
-        let cpuCount = instance.brand == .linux ? 2 : (instance.brand == .windowsPhone ? 2 : (instance.brand.architecture == .aarch64 ? 4 : 1))
+        let cpuCount: Int
+        if instance.brand == .windowsPhone || instance.brand == .linux || usesAndroidVM {
+            cpuCount = 2
+        } else {
+            cpuCount = instance.brand.architecture == .aarch64 ? 4 : 1
+        }
         arguments += ["-smp", "\(cpuCount)"]
         // The interpreter core has no JIT backend, so multi-threaded TCG is not
         // available. Ask for it only when a JIT-capable core is loaded.
@@ -295,6 +305,11 @@ final class QEMUEngineManager: ObservableObject {
 
         if let bios = manifest.url(for: manifest.bios, directory: directory) {
             arguments += ["-bios", bios.path]
+        }
+        if let vars = manifest.url(for: manifest.firmwareVars, directory: directory) {
+            // UEFI variables live in the second pflash bank. The Android VM
+            // needs them for its boot entries.
+            arguments += ["-drive", "if=pflash,unit=1,format=raw,file=\(vars.path)"]
         }
         if let kernel = manifest.url(for: manifest.kernel, directory: directory) {
             arguments += ["-kernel", kernel.path]
@@ -340,6 +355,17 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-nic", "none"]
         }
 
+        if usesAndroidVM {
+            // The LineageOS image expects USB input, a VirtIO network card
+            // and an entropy device. Android has no VirtIO input driver.
+            arguments += ["-device", "virtio-rng-pci"]
+            arguments += ["-netdev", "user,id=net0"]
+            arguments += ["-device", "virtio-net-pci,netdev=net0"]
+            arguments += ["-device", "qemu-xhci,id=usb-bus"]
+            arguments += ["-device", "usb-tablet,bus=usb-bus.0"]
+            arguments += ["-device", "usb-kbd,bus=usb-bus.0"]
+        }
+
         if instance.brand == .windowsPhone {
             // The proven Windows 10 ARM32 recipe uses VGA and USB input, not
             // virtio devices that Windows has no drivers for.
@@ -356,10 +382,10 @@ final class QEMUEngineManager: ObservableObject {
                 let height = max(manifest.displayHeight, 480)
                 arguments += ["-device", "virtio-gpu-pci,xres=\(width),yres=\(height)"]
             }
-            if !extra.contains("virtio-tablet") {
+            if !extra.contains("virtio-tablet") && !usesAndroidVM {
                 arguments += ["-device", "virtio-tablet"]
             }
-            if !extra.contains("virtio-keyboard") {
+            if !extra.contains("virtio-keyboard") && !usesAndroidVM {
                 arguments += ["-device", "virtio-keyboard"]
             }
         }

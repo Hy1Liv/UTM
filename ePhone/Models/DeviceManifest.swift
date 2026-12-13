@@ -17,6 +17,8 @@ struct DeviceManifest: Codable {
     var kernel: String?
     var ramdisk: String?
     var bios: String?
+    /// Writable UEFI variable store for pflash unit 1, when the image needs it.
+    var firmwareVars: String? = nil
     var bootArguments: String?
     var machine: String
     var cpu: String
@@ -43,6 +45,7 @@ struct DeviceManifest: Codable {
                        kernel: nil,
                        ramdisk: nil,
                        bios: nil,
+                       firmwareVars: nil,
                        bootArguments: nil,
                        machine: brand.qemuMachine,
                        cpu: brand.architecture.defaultCPU,

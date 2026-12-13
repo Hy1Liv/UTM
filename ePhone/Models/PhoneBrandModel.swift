@@ -159,13 +159,21 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         self == .iphone
     }
 
+    /// True for the brands that use an Android boot path.
+    var isAndroidFamily: Bool {
+        switch self {
+        case .android, .xiaomi, .samsung, .huawei, .amazon: return true
+        case .iphone, .linux, .windowsPhone: return false
+        }
+    }
+
     /// Why the brand cannot boot in this build, when `hasShippedCore` is false.
     var coreUnavailableReason: String? {
         switch architecture {
         case .aarch64:
             return nil
         case .armQemuIOS:
-            return "ePhone's own ARMv6 core runs a platform test only. It has no iPhone OS loader, so the iPhone cannot boot in this build."
+            return "ePhone's own ARMv6 core runs a platform test and can load a kernelcache, but it cannot finish an iPhone OS boot in this build."
         case .arm32:
             return nil
         }
@@ -183,7 +191,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var defaultPresetName: String {
         switch self {
         case .iphone: return "ePhone Engine (original)"
-        case .android: return "Pixel / LineageOS 21 ARM64"
+        case .android: return "Pixel / LineageOS 24 (QEMU VM)"
         case .linux: return "ePhone Linux Phone (Phosh)"
         case .xiaomi: return "Xiaomi HyperOS 2/3 ARM64 GSI"
         case .samsung: return "Galaxy One UI Ported GSI"
@@ -264,7 +272,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return 64
         case .linux: return 2048
         case .windowsPhone: return 4096
-        case .android, .xiaomi, .samsung, .huawei, .amazon: return 4096
+        case .android, .xiaomi, .samsung, .huawei, .amazon: return 2048
         }
     }
 
@@ -536,6 +544,23 @@ enum FirmwareCatalog {
         availabilityNote: "Debian's own ARM64 cloud image. Free software, downloaded from Debian."
     )
 
+    /// A ready LineageOS image for the QEMU virt machine. It brings its own
+    /// kernel, both disks and a UEFI variable store, so a Pixel phone boots
+    /// with one download. It is a third-party build; ePhone links to it.
+    static let androidLineageVM = FirmwareCatalogItem(
+        id: "android-lineage-qemu-arm64",
+        brand: .android,
+        title: "Pixel / LineageOS 24 (QEMU VM)",
+        version: "LineageOS 24 · Android 17 · ARM64",
+        downloadURL: "https://github.com/jqssun/android-lineage-qemu/releases/download/v2026.11.29/UTM-VM-lineage-24.0-20261129-jqssun-virtio_arm64only.zip",
+        archiveType: .zip,
+        sizeMB: 1071,
+        qemuArgs: [],
+        sha256: "a3f70a6fb2b354fe15a18daeaaeae55617d0436c5e4a1e40b710adf51fcc2480",
+        availability: .ownerDownload,
+        availabilityNote: "Built by the jqssun project from LineageOS. Downloaded from its GitHub release; ePhone does not mirror it. No Google apps."
+    )
+
     static let androidGSI = FirmwareCatalogItem(
         id: "android-aosp-arm64",
         brand: .android,
@@ -637,6 +662,7 @@ enum FirmwareCatalog {
     /// Entries offered as normal create paths. The iPhone row does not offer an
     /// Apple image in this sheet.
     static let defaultItems: [FirmwareCatalogItem] = [
+        androidLineageVM,
         androidGSI,
         linuxPhone,
         linuxDebian,

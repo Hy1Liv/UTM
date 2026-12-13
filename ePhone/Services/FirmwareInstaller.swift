@@ -78,7 +78,18 @@ struct FirmwareInstaller {
                                        catalogItem: FirmwareCatalogItem?,
                                        directory: URL,
                                        files: [URL],
-                                       log: (String) -> Void) throws -> DeviceManifest {
+                                                                               log: (String) -> Void) throws -> DeviceManifest {
+        // A ready QEMU Android VM (the LineageOS builds) ships two qcow2 disks
+        // and a UEFI variable store instead of a system image and boot.img.
+        if let vda = files.first(where: { $0.lastPathComponent.lowercased() == "vda.qcow2" }) {
+            return try installAndroidVM(instance: instance,
+                                        catalogItem: catalogItem,
+                                        directory: directory,
+                                        files: files,
+                                        vda: vda,
+                                        log: log)
+        }
+
         let payloadExtensions = ["img", "bin", "raw", "iso"]
         guard let payload = largest(files,
                                     extensions: payloadExtensions,
@@ -176,6 +187,73 @@ struct FirmwareInstaller {
                                       notes: notes,
                                       installedAt: Date())
         return manifest
+    }
+
+    /// Installs a QEMU-ready Android VM: two VirtIO disks, a writable UEFI
+    /// variable store and the bundled UEFI code. The image carries its own
+    /// kernel, so there is no boot.img and no kernel argument line.
+    private static func installAndroidVM(instance: VirtualPhoneInstance,
+                                         catalogItem: FirmwareCatalogItem?,
+                                         directory: URL,
+                                         files: [URL],
+                                         vda: URL,
+                                         log: (String) -> Void) throws -> DeviceManifest {
+        guard let vdb = files.first(where: { $0.lastPathComponent.lowercased() == "vdb.qcow2" }) else {
+            throw InstallerError.noPayloadFound("The Android VM has vda.qcow2 but no vdb.qcow2 data disk.")
+        }
+        guard let varsSource = files.first(where: { $0.lastPathComponent.lowercased() == "efi_vars.fd" }) else {
+            throw InstallerError.noPayloadFound("The Android VM has no efi_vars.fd UEFI variable store.")
+        }
+
+        func adopt(_ source: URL, as name: String) throws -> String {
+            let destination = directory.appendingPathComponent(name)
+            if source.standardizedFileURL != destination.standardizedFileURL {
+                if FileManager.default.fileExists(atPath: destination.path) {
+                    try FileManager.default.removeItem(at: destination)
+                }
+                // Move, not copy: the disks are gigabytes.
+                try FileManager.default.moveItem(at: source, to: destination)
+            }
+            guard FileManager.default.fileExists(atPath: destination.path) else {
+                throw InstallerError.noPayloadFound("The Android \(name) file is missing after extraction.")
+            }
+            return name
+        }
+
+        let primaryDisk = try adopt(vda, as: "vda.qcow2")
+        let userDataDisk = try adopt(vdb, as: "vdb.qcow2")
+        let firmwareVars = try adopt(varsSource, as: "efi_vars.fd")
+
+        guard let firmware = Bundle.main.url(forResource: "edk2-aarch64-code", withExtension: "fd") else {
+            throw InstallerError.noPayloadFound("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
+        }
+        let firmwareDestination = directory.appendingPathComponent("edk2-aarch64-code.fd")
+        if !FileManager.default.fileExists(atPath: firmwareDestination.path) {
+            try FileManager.default.copyItem(at: firmware, to: firmwareDestination)
+        }
+
+        let notes = [
+            "LineageOS 24 for QEMU boots from the bundled UEFI firmware. No Google apps are included.",
+            "The first boot can take many minutes with the interpreter core. Keep the app in the foreground."
+        ]
+        log("Android VM: \(primaryDisk), \(userDataDisk), \(firmwareVars).")
+        log("Attached the bundled UEFI firmware.")
+
+        return DeviceManifest(primaryDisk: primaryDisk,
+                              userDataDisk: userDataDisk,
+                              snapshotDisk: nil,
+                              kernel: nil,
+                              ramdisk: nil,
+                              bios: "edk2-aarch64-code.fd",
+                              firmwareVars: firmwareVars,
+                              bootArguments: nil,
+                              machine: "virt",
+                              cpu: "max,pauth-impdef=on",
+                              extraQEMUArgs: catalogItem?.qemuArgs ?? [],
+                              displayWidth: Int(instance.brand.defaultDisplaySize.width),
+                              displayHeight: Int(instance.brand.defaultDisplaySize.height),
+                              notes: notes,
+                              installedAt: Date())
     }
 
     // MARK: - Linux
