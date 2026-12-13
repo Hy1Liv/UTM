@@ -89,7 +89,7 @@
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
           <tr><td>App version</td><td><code>1.4.6</code> (build 28)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with the QEMU core and both UEFI firmware files inside.</td></tr>
-          <tr><td>Changes in build 28</td><td>Pixel one-tap LineageOS</td><td>The Pixel tile now downloads a ready LineageOS 24 VM (1.12 GB) and boots it with two VirtIO disks, UEFI variables, USB input and a VirtIO network card. The image carries its own kernel. The path is new and a device boot is the test still to run. The first boot is slow under the interpreter.</td></tr>
+          <tr><td>Changes in build 28</td><td>Pixel one-tap LineageOS</td><td>The Pixel tile now downloads a ready LineageOS 24 VM (1.12 GB) and starts QEMU with two VirtIO disks, UEFI variables, USB input and a VirtIO network card. The image carries its own kernel. The path is new and a device boot is the test still to run. The first boot is slow under the interpreter.</td></tr>
           <tr><td>Changes in build 27</td><td>Correct ARM boot_args</td><td>The loader now writes the real 320-byte ARM <code>boot_args</code> layout: Boot_Video, then machineType, deviceTreeP, deviceTreeLength, CommandLine, bootFlags and memSizeActual. deviceTreeP is a kernel virtual address, and virtBase follows the kernel map (0xC0000000 or 0x80000000). Tests now check the real offsets and both maps.</td></tr>
           <tr><td>Changes in build 26</td><td>Fat Mach-O, boot args, device tree</td><td>The loader picks the ARM slice from a fat Mach-O. It writes an XNU <code>boot_args</code> copy and a minimal flattened device tree in low RAM, then starts the CPU with <code>r0</code> pointing at <code>boot_args</code>. The kernel still needs more S5L8900 drivers to reach a home screen.</td></tr>
           <tr><td>Changes in build 25</td><td>Real LZSS and iOS 3 addresses</td><td>The kernel loader now reads the real Apple <code>complzss</code> header: 0x180 bytes, big-endian sizes, Adler-32 check and LSB-first flags with a 4 KiB window. iOS 3 kernels link at 0xC0000000, so segments now map to RAM correctly; iOS 4 addresses at 0x80000000 also work. Host tests build the real header layout and cover both bases.</td></tr>
@@ -132,7 +132,7 @@
     </ol>
 
     <h2 id="other-os">How to emulate another system</h2>
-    <p>The IPA is the emulator. The guest system is a separate disk image. Linux can download its image inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply. The iPhone tile is a test engine, not a guest image. Read the <a href="images.html">image policy</a>.</p>
+    <p>The IPA is the emulator. The guest system is a separate disk image. Linux and the Pixel LineageOS tile can download their images inside the app. Xiaomi, Samsung, Huawei, Amazon, Windows Phone and the AOSP GSI need an image that you supply. The iPhone tile is a test engine, not a guest image. Read the <a href="images.html">image policy</a>.</p>
     <ol class="steps">
       <li>
         <h3>Get one image file</h3>
@@ -165,7 +165,7 @@ ffeb2a4b2d7d5ecdb04b5f75e22f06c7d0ede504254f435a7534ebf949f99283</code></pre>
       <table>
         <thead><tr><th>Field</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>ePhone 1.4.6 (22)</td></tr>
+          <tr><td>App</td><td>ePhone 1.4.6 (28)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0</td></tr>

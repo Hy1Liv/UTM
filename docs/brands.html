@@ -83,7 +83,7 @@
     <p class="small">“Needs image” means the catalogue points at a source page, not a direct file. You must bring a bootable image. The Pixel tile is the exception: it downloads a ready LineageOS 24 VM in one tap. “Needs boot files” means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships.</p>
 
     <h2 id="images">How to emulate another system from a link or a file</h2>
-    <p>ePhone is the emulator. The guest system is a disk image. Linux can get its image from inside the app. Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone need an image that you supply. The iPhone tile does not take an image; it opens the platform test.</p>
+    <p>ePhone is the emulator. The guest system is a disk image. Linux and the Pixel LineageOS tile can get their images from inside the app. Xiaomi, Samsung, Huawei, Amazon, Windows Phone and the AOSP GSI need an image that you supply. The iPhone tile does not take an image; it opens the platform test.</p>
     <ol class="steps">
       <li>
         <h3>Install ePhone</h3>
@@ -167,7 +167,7 @@
 
     <h2 id="android">Android · Pixel / LineageOS 24</h2>
     <p><span class="pill warn">One-tap download · device boot not yet seen</span></p>
-    <p>The Pixel tile now downloads a ready LineageOS 24 image for QEMU: 1.12 GB, two disks and a UEFI variable store, with no Google apps. The installer keeps both disks, copies the bundled UEFI firmware, and starts QEMU with USB input, a VirtIO network card and 2 GB of RAM. One button, no files from you.</p>
+    <p>The Pixel tile now downloads a ready LineageOS 24 image for QEMU: 1.12 GB, two disks and a UEFI variable store, with no Google apps. The installer keeps both disks, copies the bundled UEFI firmware, and starts QEMU with USB input, a VirtIO network card and 2 GB of RAM. One button, no files from you. Setup needs about 3.5 GB free while the ZIP and the unpacked disks exist together.</p>
     <p>The image comes from the <a href="https://github.com/jqssun/android-lineage-qemu">jqssun/android-lineage-qemu</a> project. It is a third-party build, not an official LineageOS release. ePhone links to the GitHub release and does not mirror it.</p>
     <p>This path is new. A full boot has not been seen on a device yet, and the interpreter is slow: the first boot can take many minutes. The AOSP GSI entry is still there for advanced users who bring a matching kernel.</p>
 

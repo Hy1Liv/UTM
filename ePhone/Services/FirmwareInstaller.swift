@@ -81,13 +81,16 @@ struct FirmwareInstaller {
                                                                                log: (String) -> Void) throws -> DeviceManifest {
         // A ready QEMU Android VM (the LineageOS builds) ships two qcow2 disks
         // and a UEFI variable store instead of a system image and boot.img.
-        if let vda = files.first(where: { $0.lastPathComponent.lowercased() == "vda.qcow2" }) {
+        let hasVMData = files.contains { $0.lastPathComponent.lowercased() == "vdb.qcow2" }
+        let hasVMVars = files.contains { $0.lastPathComponent.lowercased() == "efi_vars.fd" }
+        if let vda = files.first(where: { $0.lastPathComponent.lowercased() == "vda.qcow2" }),
+           hasVMData, hasVMVars {
             return try installAndroidVM(instance: instance,
-                                        catalogItem: catalogItem,
-                                        directory: directory,
-                                        files: files,
-                                        vda: vda,
-                                        log: log)
+                                       catalogItem: catalogItem,
+                                       directory: directory,
+                                       files: files,
+                                       vda: vda,
+                                       log: log)
         }
 
         let payloadExtensions = ["img", "bin", "raw", "iso"]
@@ -233,8 +236,9 @@ struct FirmwareInstaller {
         }
 
         let notes = [
-            "LineageOS 24 for QEMU boots from the bundled UEFI firmware. No Google apps are included.",
-            "The first boot can take many minutes with the interpreter core. Keep the app in the foreground."
+            "LineageOS 24 for QEMU starts from the bundled UEFI firmware. No Google apps are included.",
+            "A full boot has not been seen on a device yet. The first boot can take many minutes with the interpreter core.",
+            "The image's own data disk is used; the storage setting does not resize it."
         ]
         log("Android VM: \(primaryDisk), \(userDataDisk), \(firmwareVars).")
         log("Attached the bundled UEFI firmware.")

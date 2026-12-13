@@ -545,7 +545,7 @@ enum FirmwareCatalog {
     )
 
     /// A ready LineageOS image for the QEMU virt machine. It brings its own
-    /// kernel, both disks and a UEFI variable store, so a Pixel phone boots
+    /// kernel, both disks and a UEFI variable store, so the Pixel tile sets up
     /// with one download. It is a third-party build; ePhone links to it.
     static let androidLineageVM = FirmwareCatalogItem(
         id: "android-lineage-qemu-arm64",
@@ -564,7 +564,7 @@ enum FirmwareCatalog {
     static let androidGSI = FirmwareCatalogItem(
         id: "android-aosp-arm64",
         brand: .android,
-        title: "Pixel / LineageOS 21 ARM64",
+        title: "AOSP GSI (bring a boot image)",
         version: "Android 17 AOSP GSI (ARM64)",
         downloadURL: "https://dl.google.com/developers/android/cinnamonbun/images/gsi/aosp_arm64-exp-DP11.261109.008-17035420-a06d64a4.zip",
         archiveType: .zip,
@@ -575,7 +575,7 @@ enum FirmwareCatalog {
             "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
         ],
         availability: .ownerDownload,
-        availabilityNote: "Google's AOSP GSI build. Downloaded from Google; no mirror."
+        availabilityNote: "A GSI is not a full phone. You must add a matching kernel and boot image."
     )
 
     static let xiaomiHyperOS = FirmwareCatalogItem(
