@@ -183,11 +183,14 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             try AppPaths.ensureDirectory(directory)
             try checkCancelled()
 
+            // A ready VM has a fixed memory size. Store the value the guest
+            // really gets, so the library card does not show a larger one.
+            let storedRAM = preset.shipsOwnDisks ? min(ramMB, 2048) : ramMB
             var instance = VirtualPhoneInstance(id: id,
                                                 name: name,
                                                 brand: brand,
                                                 presetName: preset.title,
-                                                ramMB: ramMB,
+                                                ramMB: storedRAM,
                                                 storageGB: storageGB,
                                                 diskImagePath: AppPaths.relativePath(for: directory.appendingPathComponent("system.img")),
                                                 snapshotPath: AppPaths.relativePath(for: directory.appendingPathComponent("userdata.qcow2")),

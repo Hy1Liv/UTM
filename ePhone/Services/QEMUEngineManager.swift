@@ -304,13 +304,17 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-serial", "file:\(serialLog)"]
         }
 
-        if let bios = manifest.url(for: manifest.bios, directory: directory) {
-            arguments += ["-bios", bios.path]
-        }
-        if let vars = manifest.url(for: manifest.firmwareVars, directory: directory) {
-            // UEFI variables live in the second pflash bank. The Android VM
-            // needs them for its boot entries.
+        let bios = manifest.url(for: manifest.bios, directory: directory)
+        let vars = manifest.url(for: manifest.firmwareVars, directory: directory)
+        if let bios = bios, let vars = vars {
+            // A guest with a writable UEFI variable store uses both pflash
+            // banks: the code read-only in bank 0 and the variables in bank 1.
+            // This is the layout the ready Android image was built with. Do
+            // not mix it with -bios, which also claims bank 0.
+            arguments += ["-drive", "if=pflash,unit=0,format=raw,readonly=on,file=\(bios.path)"]
             arguments += ["-drive", "if=pflash,unit=1,format=raw,file=\(vars.path)"]
+        } else if let bios = bios {
+            arguments += ["-bios", bios.path]
         }
         if let kernel = manifest.url(for: manifest.kernel, directory: directory) {
             arguments += ["-kernel", kernel.path]
