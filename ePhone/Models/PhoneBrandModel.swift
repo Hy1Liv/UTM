@@ -660,7 +660,7 @@ enum FirmwareCatalog {
         sizeMB: 3200,
         qemuArgs: [],
         availability: .userImport,
-        availabilityNote: "A licensed 32-bit ARM Windows VHD must come from you. Microsoft's own phone images are x86 and cannot run on this ARM core."
+        availabilityNote: "A licensed 32-bit ARM Windows VHD must come from you. Microsoft's phone emulator images are x86 and cannot run on this ARM core."
     )
 
     /// Entries offered as normal create paths. The iPhone row does not offer an

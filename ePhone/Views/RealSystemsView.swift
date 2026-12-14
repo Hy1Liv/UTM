@@ -60,7 +60,7 @@ struct RealSystemsView: View {
                 Circle()
                     .fill(Color.orange.opacity(0.14))
                     .frame(width: 46, height: 46)
-                Image(systemName: "shippingbox.and.arrow.backward.fill")
+                Image(systemName: "shippingbox.fill")
                     .font(.system(size: 19, weight: .bold))
                     .foregroundColor(.orange.opacity(0.9))
             }
@@ -70,7 +70,7 @@ struct RealSystemsView: View {
                 .foregroundColor(.white)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Every brand here has a real system. Most of them are signed for one phone and cannot start in a virtual machine. This list opens the owner's own page for each one.")
+            Text("Every brand here has a real system. Most of them are signed for one device and cannot start in a virtual machine. This list opens the page that publishes each one.")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
@@ -146,7 +146,7 @@ struct RealSystemsView: View {
             if let url = source.url {
                 Link(destination: url) {
                     HStack(spacing: 5) {
-                        Text("Open the owner's page")
+                        Text("Open the source page")
                             .font(.system(size: 9.5, weight: .bold, design: .rounded))
                         Image(systemName: "arrow.up.right")
                             .font(.system(size: 8, weight: .bold))
@@ -174,12 +174,12 @@ struct RealSystemsView: View {
                 .tracking(1.5)
                 .foregroundColor(.white.opacity(0.35))
 
-            Text("A phone system needs the chip, bootloader and drivers it was built for. A virtual machine has none of them. Only OpenHarmony publishes a free QEMU image, and that image needs a PC class host. ePhone therefore boots the free LineageOS build on the Android-family tiles and says so on every card.")
+            Text("A phone system needs the chip, bootloader and drivers it was built for. A virtual machine has none of them. Of these five brands, only OpenHarmony has a free QEMU image, and that image needs a PC class host. ePhone therefore boots the free LineageOS build on the Android-family tiles and says so on every card.")
                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Links checked 13 December 2026. ePhone opens these pages and never mirrors the files.")
+            Text("Links checked 14 December 2026. ePhone opens these pages and never mirrors the files.")
                 .font(.system(size: 8.5, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.3))
                 .fixedSize(horizontal: false, vertical: true)

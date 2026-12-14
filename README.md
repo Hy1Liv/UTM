@@ -270,7 +270,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.4.7, build 31. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.4.9, build 33. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -282,7 +282,11 @@ Firmware is not bundled. The catalogue in `PhoneBrandModel.swift` marks every
 image with one of three rules: **Free image** (the project or the owner hosts
 it), **Owner download** (the app opens the owner's server or page and does not
 mirror it), or **Bring your own** (a Windows VHD you are licensed to use). The
-create sheet and the **Image rules** sheet show the rule. See `docs/images.html`.
+create sheet and the **Image rules** sheet show the rule. A second sheet,
+**Real systems**, covers One UI, HyperOS, Fire OS, HarmonyOS, OpenHarmony and
+Windows Phone. It opens the source page for each and gives the status: a PC
+QEMU image, a PC installer, a device-only package, or no image. See
+`docs/images.html`.
 
 One free LineageOS 24 image serves the Pixel, Galaxy, Redmi, Mate and Fire
 tiles. It is a third-party build from the jqssun/android-lineage-qemu project,
@@ -290,7 +294,11 @@ and the app links to its GitHub release. After the first verified download the
 app keeps the archive in `Documents/FirmwareCache` and hard-links it into the
 next phone folder, so only one 1 GB download is needed. The cache keeps one
 archive; a new image replaces it. The guest is LineageOS 24 on all five bodies:
-One UI, HyperOS, HarmonyOS and Fire OS are proprietary and do not ship.
+One UI, HyperOS, HarmonyOS and Fire OS are proprietary and do not ship. The
+vendor entries that used to point at dead or misleading pages are removed.
+Microsoft's Windows Phone emulator images are x86, so they cannot run on the
+ARM core; Lumia firmware is device-only. The Windows Phone tile still accepts a
+32-bit ARM VHD from you.
 
 XZ archives are decompressed in memory and limited to 1.5 GB compressed. ZIP
 extraction streams to disk and supports ZIP64.
@@ -325,11 +333,13 @@ project.yml                XcodeGen spec
 - The Linux phone is tested in QEMU; Windows Phone is built but not
 device-tested. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
 boot iPhone OS, and the normal IPSW provisioner cannot make a bootable iPhone.
-Windows Phone needs a prepared Windows 10 ARM32 VHD; no Windows image ships.
+Windows Phone needs a prepared 32-bit ARM Windows VHD; no Windows image ships,
+and Microsoft's own Windows Phone images are x86.
 The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download one ready
 LineageOS 24 VM, so they run LineageOS, not the vendor system. A device boot is
-not recorded yet. Their secondary GSI entries need a matching boot image. An
-iPhone app cannot host One UI, HyperOS, HarmonyOS or Fire OS.
+not recorded yet. The Android tile still offers an AOSP GSI entry, which needs a
+matching boot image. An iPhone app cannot host One UI, HyperOS, HarmonyOS or
+Fire OS.
 - The current engine has no network device, no audio and no HMP snapshots. The
   app has no host on-screen keyboard; Phosh has its own on-screen keyboard.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts

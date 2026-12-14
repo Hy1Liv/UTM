@@ -16,9 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-IPA = DOCS / "download" / "ePhone-1.4.7-adhoc.ipa"
-IPA_SIZE = 10_551_761
-IPA_SHA256 = "ee34009454ebb5fa79dd03e997d9fd90d01b66baf6644cadca54f46ae6fd5349"
+SHA_FILE = DOCS / "download" / "SHA256.txt"
 
 PAGES = [
     "index.html",
@@ -242,23 +240,18 @@ def check_links() -> int:
                 if anchor not in target_parser.ids:
                     problems.append(f"{path.name}: missing anchor {value}")
 
-    if not IPA.exists():
-        problems.append(f"missing IPA: {IPA.relative_to(ROOT)}")
-    else:
-        size = IPA.stat().st_size
-        if size != IPA_SIZE:
-            problems.append(f"IPA size is {size}, expected {IPA_SIZE}")
-        digest = hashlib.sha256(IPA.read_bytes()).hexdigest()
-        if digest != IPA_SHA256:
-            problems.append(f"IPA SHA-256 is {digest}, expected {IPA_SHA256}")
-
-    sha_file = DOCS / "download" / "SHA256.txt"
-    if not sha_file.exists():
+    if not SHA_FILE.exists():
         problems.append("missing download/SHA256.txt")
     else:
-        sha_text = sha_file.read_text(encoding="utf-8")
-        if IPA_SHA256 not in sha_text or IPA.name not in sha_text:
-            problems.append("download/SHA256.txt does not match the IPA")
+        sha_text = SHA_FILE.read_text(encoding="utf-8")
+        # The file lists "<sha256>  <file name>".
+        digest, _, name = sha_text.strip().partition("  ")
+        name = name.strip()
+        ipa = DOCS / "download" / name
+        if not name or not digest or not ipa.exists():
+            problems.append(f"missing IPA: download/{name}")
+        elif hashlib.sha256(ipa.read_bytes()).hexdigest() != digest:
+            problems.append(f"download/SHA256.txt does not match {name}")
 
     sitemap = (DOCS / "sitemap.xml").read_text(encoding="utf-8")
     for name in PAGES:

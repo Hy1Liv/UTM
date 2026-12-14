@@ -215,7 +215,7 @@ struct CreatePhoneSheetView: View {
                         Circle()
                             .fill(Color.orange.opacity(0.13))
                             .frame(width: 30, height: 30)
-                        Image(systemName: "shippingbox.and.arrow.backward.fill")
+                        Image(systemName: "shippingbox.fill")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(.orange.opacity(0.85))
                     }

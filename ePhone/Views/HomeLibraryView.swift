@@ -71,7 +71,7 @@ struct HomeLibraryView: View {
                             }
                         }
 
-                        Text("The IPA includes the QEMU core and the UEFI firmware. Linux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image and boot with the shipped core. Those Android-family bodies all run the same free LineageOS build, not One UI, HyperOS, HarmonyOS or Fire OS. Windows Phone runs a 32-bit ARM Windows disk in the same core; bring a bootable VHD. Microsoft's own Windows Phone images are x86 and cannot run on this ARM core. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
+                        Text("The IPA includes the QEMU core and the UEFI firmware. Linux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image and boot with the shipped core. Those Android-family bodies all run the same free LineageOS build, not One UI, HyperOS, HarmonyOS or Fire OS. Windows Phone runs a 32-bit ARM Windows disk in the same core; bring a bootable VHD. Microsoft's Windows Phone emulator images are x86 and cannot run on this ARM core. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.28))
                             .padding(.top, 8)

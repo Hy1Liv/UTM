@@ -3,42 +3,40 @@
 //  ePhone
 //
 //  Where the real system of each brand lives, and what a phone virtual
-//  machine can do with it. Links point at the owner's own page. Checked on
-//  13 December 2026.
+//  machine can do with it. Links point at the page that publishes it.
+//  Checked on 14 December 2026.
 //
 
 import Foundation
 
-/// What a real system image can do here.
+/// What a real system source provides.
 enum RealSystemStatus: String {
     /// A free image that runs in QEMU, but needs a PC with hardware
     /// acceleration. The phone interpreter is too slow for it.
     case pcImage
-    /// Signed for one phone model. It cannot start in a virtual machine.
-    case phoneOnly
-    /// The owner publishes no system image at all.
+    /// A PC installer for a Microsoft emulator. It is x86 and not a QEMU
+    /// image.
+    case pcInstaller
+    /// Signed or built for one device model. It cannot start in a virtual
+    /// machine.
+    case deviceOnly
+    /// The source publishes no system image at all.
     case noImage
 
     var label: String {
         switch self {
         case .pcImage: return "PC QEMU image"
-        case .phoneOnly: return "Phone only"
+        case .pcInstaller: return "PC installer"
+        case .deviceOnly: return "Device only"
         case .noImage: return "No image"
-        }
-    }
-
-    var shortLabel: String {
-        switch self {
-        case .pcImage: return "PC"
-        case .phoneOnly: return "PHONE"
-        case .noImage: return "NONE"
         }
     }
 
     var colorHex: String {
         switch self {
         case .pcImage: return "3DDC84"
-        case .phoneOnly: return "FFA53D"
+        case .pcInstaller: return "00A4EF"
+        case .deviceOnly: return "FFA53D"
         case .noImage: return "8A94A6"
         }
     }
@@ -110,8 +108,8 @@ enum RealSystemsCatalog {
         ),
         RealSystemBrandNote(
             brand: .windowsPhone,
-            headline: "Every Microsoft phone image is x86.",
-            note: "The Microsoft emulator VHD uses a BIOS and an IDE disk on x86. This app's QEMU core is ARM only, so it cannot start one. A 32-bit ARM Windows disk is the only Windows path in this build."
+            headline: "Microsoft's phone emulator images are x86.",
+            note: "The Microsoft emulator VHD uses a BIOS and an IDE disk on x86. This app's QEMU core is ARM only, so it cannot start one. Lumia firmware is also device-only. A 32-bit ARM Windows disk is the only Windows path in this build."
         )
     ]
 
@@ -124,7 +122,7 @@ enum RealSystemsCatalog {
             sourceName: "SamMobile firmware archive",
             urlString: "https://www.sammobile.com/firmwares/archive/",
             license: "Samsung proprietary",
-            status: .phoneOnly,
+            status: .deviceOnly,
             detail: "Signed firmware for a real Galaxy model: AP, BL, CP and CSC files. It needs the phone's bootloader and chip. A virtual machine cannot start it."
         ),
         RealSystemSource(
@@ -146,7 +144,7 @@ enum RealSystemsCatalog {
             sourceName: "Xiaomi ROM download",
             urlString: "https://c.mi.com/global/miuidownload/index",
             license: "Xiaomi proprietary",
-            status: .phoneOnly,
+            status: .deviceOnly,
             detail: "A 2 GB to 11 GB package for one Xiaomi model. It carries that phone's bootloader, modem and vendor files. It does not boot on a generic machine."
         ),
 
@@ -168,7 +166,7 @@ enum RealSystemsCatalog {
             sourceName: "Huawei HiSuite",
             urlString: "https://consumer.huawei.com/en/support/hisuite/",
             license: "Huawei proprietary",
-            status: .noImage,
+            status: .deviceOnly,
             detail: "Huawei updates real phones through HiSuite and the on-device updater. It publishes no system image and no emulator image that another app can use."
         ),
 
@@ -180,7 +178,7 @@ enum RealSystemsCatalog {
             sourceName: "Amazon Fire tablet software updates",
             urlString: "https://www.amazon.com/gp/help/customer/display.html?nodeId=G2JXLC4L34GX73TE",
             license: "Amazon proprietary",
-            status: .phoneOnly,
+            status: .deviceOnly,
             detail: "An update file that patches blocks on a Fire tablet. It is not a disk image. Amazon has no Fire OS virtual machine."
         ),
 
@@ -192,7 +190,7 @@ enum RealSystemsCatalog {
             sourceName: "Microsoft Download Center",
             urlString: "https://download.microsoft.com/download/b/b/5/bb55e3e7-6f82-400a-969f-9b5bb116ef3b/MobileTools_EmulatorWP81.exe",
             license: "Microsoft SDK licence",
-            status: .pcImage,
+            status: .pcInstaller,
             detail: "The real Windows Phone image for developers. It is x86 with a legacy BIOS and an IDE disk, and Microsoft ships it inside an installer. This app's core is ARM, so it cannot start it."
         ),
         RealSystemSource(
@@ -202,7 +200,7 @@ enum RealSystemsCatalog {
             sourceName: "Microsoft Windows SDK archive",
             urlString: "https://download.microsoft.com/download/E/3/4/E347E8C5-BD79-49AF-941C-D08893A45268/emulator/EmulatorSetup.exe",
             license: "Microsoft SDK licence",
-            status: .pcImage,
+            status: .pcInstaller,
             detail: "The last Microsoft phone emulator, build 14393. It is x86 too, with a BIOS and an IDE disk. It runs on a PC. It cannot run on this app's ARM core."
         )
     ]
