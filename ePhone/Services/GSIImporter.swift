@@ -13,6 +13,7 @@ enum GSIImportError: LocalizedError {
     case noImageFound
     case imageTooSmall(Int64)
     case copyFailed(String)
+    case notEnoughSpace(needed: Int64, available: Int64)
 
     var errorDescription: String? {
         switch self {
@@ -24,6 +25,8 @@ enum GSIImportError: LocalizedError {
             return "The image is only \(bytes / 1_048_576) MB. A GSI must be a full system image, usually several GB."
         case .copyFailed(let detail):
             return "The system image could not be copied: \(detail)"
+        case .notEnoughSpace(let needed, let available):
+            return "This image needs about \(needed / 1_073_741_824) GB free. Only \(available / 1_073_741_824) GB is free. Free space, or use a smaller GSI."
         }
     }
 }
@@ -31,9 +34,10 @@ enum GSIImportError: LocalizedError {
 enum GSIImporter {
     /// Fixed name so the manifest and QEMU always agree.
     static let fileName = "gsi.img"
+    private static let minimumBytes: Int64 = 200 * 1_048_576
 
     /// Copies, unpacks and converts the image, then records it in the manifest.
-    /// Returns the file name written to the device folder.
+    /// The old image and manifest stay valid until the new disk is complete.
     @discardableResult
     static func attach(from source: URL,
                        to instance: VirtualPhoneInstance,
@@ -44,17 +48,33 @@ enum GSIImporter {
             throw GSIImportError.notAndroidVM
         }
 
+        let fileSize = (try? source.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        let sourceBytes = Int64(fileSize)
+        guard sourceBytes > 0 else {
+            throw GSIImportError.copyFailed("the file is empty or unreadable.")
+        }
+        // Peak use is the staging copy plus the unpacked image plus the final
+        // disk. A ZIP is the worst case, so ask for three times the file size.
+        try requireFreeSpace(sourceBytes * 3, at: directory)
+
         let staging = directory.appendingPathComponent("gsi-staging")
         try? FileManager.default.removeItem(at: staging)
         try AppPaths.ensureDirectory(staging)
+        defer { try? FileManager.default.removeItem(at: staging) }
 
         let copy = staging.appendingPathComponent(source.lastPathComponent)
         do {
-            try FileManager.default.copyItem(at: source, to: copy)
+            // A document picker copy lives in the app's temporary folder.
+            // Move it when possible so a 6 GB image is not copied twice.
+            try FileManager.default.moveItem(at: source, to: copy)
         } catch {
-            throw GSIImportError.copyFailed(error.localizedDescription)
+            do {
+                try FileManager.default.copyItem(at: source, to: copy)
+            } catch {
+                throw GSIImportError.copyFailed(error.localizedDescription)
+            }
         }
-        log("Copied \(source.lastPathComponent).")
+        log("Received \(source.lastPathComponent).")
 
         var image: URL?
         let extensionName = copy.pathExtension.lowercased()
@@ -72,40 +92,40 @@ enum GSIImporter {
             let images = ArchiveExtractor.files(in: unpacked)
                 .filter { $0.pathExtension.lowercased() == "img" }
                 .sorted { ArchiveExtractor.fileSize($0) > ArchiveExtractor.fileSize($1) }
-            image = images.first
+            image = images.first { $0.lastPathComponent.lowercased() == "system.img" } ?? images.first
             log("Unpacked the archive.")
         }
 
         guard let image = image else {
-            try? FileManager.default.removeItem(at: staging)
             throw GSIImportError.noImageFound
         }
 
-        let size = ArchiveExtractor.fileSize(image)
-        guard size > 200 * 1_048_576 else {
-            try? FileManager.default.removeItem(at: staging)
-            throw GSIImportError.imageTooSmall(size)
+        let temporary = directory.appendingPathComponent("gsi-new.img")
+        try? FileManager.default.removeItem(at: temporary)
+        try FileManager.default.moveItem(at: image, to: temporary)
+
+        if AndroidSparseImage.isSparse(temporary) {
+            log("The image is sparse. Converting it to raw...")
+            let raw = staging.appendingPathComponent("gsi-raw.img")
+            try AndroidSparseImage.convert(temporary, to: raw)
+            try? FileManager.default.removeItem(at: temporary)
+            try FileManager.default.moveItem(at: raw, to: temporary)
+            log("Sparse image converted to raw.")
         }
+
+        let finalBytes = ArchiveExtractor.fileSize(temporary)
+        guard finalBytes > minimumBytes else {
+            try? FileManager.default.removeItem(at: temporary)
+            throw GSIImportError.imageTooSmall(finalBytes)
+        }
+        log("System image: \(ByteCountFormatter.string(fromByteCount: finalBytes, countStyle: .file)).")
 
         let destination = directory.appendingPathComponent(fileName)
         if FileManager.default.fileExists(atPath: destination.path) {
             try FileManager.default.removeItem(at: destination)
         }
-        // Move, not copy: a GSI is several GB.
-        try FileManager.default.moveItem(at: image, to: destination)
-        log("System image: \(ByteCountFormatter.string(fromByteCount: size, countStyle: .file)).")
+        try FileManager.default.moveItem(at: temporary, to: destination)
 
-        if AndroidSparseImage.isSparse(destination) {
-            log("The image is sparse. Converting it to raw...")
-            let raw = directory.appendingPathComponent("gsi-raw.img")
-            try? FileManager.default.removeItem(at: raw)
-            try AndroidSparseImage.convert(destination, to: raw)
-            try FileManager.default.removeItem(at: destination)
-            try FileManager.default.moveItem(at: raw, to: destination)
-            log("Sparse image converted to raw.")
-        }
-
-        try? FileManager.default.removeItem(at: staging)
         manifest.gsiDisk = fileName
         try manifest.save(to: directory)
         log("Added the GSI as the third disk (vdc).")
@@ -118,5 +138,13 @@ enum GSIImporter {
               let name = manifest.gsiDisk else { return false }
         return FileManager.default.fileExists(atPath:
             instance.directoryURL.appendingPathComponent(name).path)
+    }
+
+    private static func requireFreeSpace(_ needed: Int64, at directory: URL) throws {
+        let values = try? directory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        if let available = values?.volumeAvailableCapacityForImportantUsage,
+           available > 0, available < needed {
+            throw GSIImportError.notEnoughSpace(needed: needed, available: available)
+        }
     }
 }

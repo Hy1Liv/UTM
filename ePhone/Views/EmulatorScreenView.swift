@@ -16,6 +16,7 @@ struct EmulatorScreenView: View {
     @State private var hasGSI: Bool
     @State private var showGSIAlert = false
     @State private var gsiAlertText = ""
+    @State private var isImportingGSI = false
 
     init(instance: VirtualPhoneInstance) {
         _engine = StateObject(wrappedValue: QEMUEngineManager(instance: instance))
@@ -140,6 +141,7 @@ struct EmulatorScreenView: View {
                         Label(hasGSI ? "Replace System Image (GSI)" : "Add System Image (GSI)",
                               systemImage: "internaldrive")
                     }
+                    .disabled(isImportingGSI)
                 }
                 Button(action: { activeSheet = .jit }) {
                     Label("JIT Details", systemImage: "bolt.horizontal")
@@ -187,6 +189,17 @@ struct EmulatorScreenView: View {
                 bootFailureCard(message)
                     .padding(.horizontal, 22)
                     .frame(maxHeight: .infinity, alignment: .center)
+            }
+
+            if isImportingGSI {
+                Text("Copying the system image. Keep ePhone open.")
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(Color.black.opacity(0.78)))
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 14)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -319,18 +332,27 @@ struct EmulatorScreenView: View {
     /// Copies a GSI into the phone and records it as the third disk. The next
     /// boot shows it in the LineageOS boot menu. No boot is claimed here.
     private func importGSI(_ url: URL) {
-        gsiAlertText = "Copying the system image. Keep ePhone open."
-        showGSIAlert = true
+        guard !isImportingGSI else { return }
+        guard !engine.state.isActive else {
+            gsiAlertText = "Power off the phone first. Then add the system image."
+            showGSIAlert = true
+            return
+        }
+        isImportingGSI = true
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 try GSIImporter.attach(from: url, to: engine.instance)
                 DispatchQueue.main.async {
+                    isImportingGSI = false
                     hasGSI = true
-                    gsiAlertText = "The GSI is on the third disk. Power off if the phone is running, then tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. A GSI from a phone can stop. This is experimental."
+                    gsiAlertText = "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. ePhone runs this VM with 2 GB and 2 cores on an interpreter. The reference boot used more, so this can be very slow or stop."
+                    showGSIAlert = true
                 }
             } catch {
                 DispatchQueue.main.async {
+                    isImportingGSI = false
                     gsiAlertText = error.localizedDescription
+                    showGSIAlert = true
                 }
             }
         }
