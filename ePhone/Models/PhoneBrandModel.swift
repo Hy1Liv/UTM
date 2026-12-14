@@ -650,85 +650,17 @@ enum FirmwareCatalog {
         availabilityNote: "A GSI is not a full phone. You must add a matching kernel and boot image."
     )
 
-    static let xiaomiHyperOS = FirmwareCatalogItem(
-        id: "xiaomi-hyperos-arm64",
-        brand: .xiaomi,
-        title: "HyperOS 2/3 GSI (bring a boot image)",
-        version: "HyperOS 3 (ARM64)",
-        downloadURL: "https://xiaomifirmwareupdater.com/hyperos/",
-        archiveType: .zip,
-        sizeMB: 4200,
-        qemuArgs: [
-            "-device", "virtio-tablet",
-            "-device", "virtio-keyboard",
-            "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
-        ],
-        availability: .ownerDownload,
-        availabilityNote: "A vendor source page. Sign in at the owner and follow its terms."
-    )
-
-    static let samsungOneUI = FirmwareCatalogItem(
-        id: "samsung-oneui-gsi",
-        brand: .samsung,
-        title: "One UI Ported GSI (bring a boot image)",
-        version: "One UI 6 (ARM64)",
-        downloadURL: "https://samfw.com/firmware",
-        archiveType: .zip,
-        sizeMB: 3800,
-        qemuArgs: [
-            "-device", "virtio-tablet",
-            "-device", "virtio-keyboard",
-            "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
-        ],
-        availability: .ownerDownload,
-        availabilityNote: "A Samsung firmware source page. ePhone does not host the file."
-    )
-
-    static let huaweiOpenHarmony = FirmwareCatalogItem(
-        id: "huawei-openharmony-arm64",
-        brand: .huawei,
-        title: "OpenHarmony 5.0 (bring an image)",
-        version: "OpenHarmony 5.0",
-        downloadURL: "https://repo.huaweicloud.com/openharmony/os/",
-        archiveType: .xz,
-        sizeMB: 900,
-        qemuArgs: [
-            "-device", "virtio-tablet",
-            "-device", "virtio-keyboard",
-            "-append", "console=ttyAMA0 root=/dev/vda rw"
-        ],
-        availability: .ownerDownload,
-        availabilityNote: "Huawei's OpenHarmony repository. Downloaded from the owner."
-    )
-
-    static let amazonFireOS = FirmwareCatalogItem(
-        id: "amazon-fireos-arm64",
-        brand: .amazon,
-        title: "Fire OS image (bring a boot image)",
-        version: "Fire OS 8",
-        downloadURL: "https://developer.amazon.com/apps-and-games",
-        archiveType: .zip,
-        sizeMB: 2600,
-        qemuArgs: [
-            "-device", "virtio-tablet",
-            "-device", "virtio-keyboard",
-            "-append", "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
-        ],
-        availability: .ownerDownload,
-        availabilityNote: "An Amazon developer page. The app does not mirror Fire OS."
-    )
-
     static let windowsPhoneVHD = FirmwareCatalogItem(
         id: "windowsphone-10-arm32",
         brand: .windowsPhone,
-        title: "Windows 10 ARM32 (bring a VHD)",
-        version: "build 15035 · experimental",
+        title: "Windows disk (bring a VHD)",
+        version: "32-bit ARM Windows · experimental",
         downloadURL: "https://betawiki.net/wiki/Windows_10_build_15035",
         archiveType: .raw,
         sizeMB: 3200,
         qemuArgs: [],
         availability: .userImport,
-        availabilityNote: "A licensed Windows ARM32 VHD must come from you. The app never uploads it."
+        availabilityNote: "A licensed 32-bit ARM Windows VHD must come from you. Microsoft's own phone images are x86 and cannot run on this ARM core."
     )
 
     /// Entries offered as normal create paths. The iPhone row does not offer an
@@ -742,10 +674,6 @@ enum FirmwareCatalog {
         androidGSI,
         linuxPhone,
         linuxDebian,
-        xiaomiHyperOS,
-        samsungOneUI,
-        huaweiOpenHarmony,
-        amazonFireOS,
         windowsPhoneVHD
     ]
 

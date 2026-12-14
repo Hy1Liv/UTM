@@ -94,6 +94,8 @@ struct CreatePhoneSheetView: View {
                 }
             case .rules:
                 FirmwareRulesView()
+            case .realSystems:
+                RealSystemsView(selectedBrand: selectedBrand)
             }
         }
         .onAppear(perform: prepareInitialState)
@@ -202,6 +204,43 @@ struct CreatePhoneSheetView: View {
                         .overlay(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .stroke(Color.cyan.opacity(0.14), lineWidth: 0.7)
+                        )
+                )
+            }
+            .buttonStyle(PlainButtonStyle())
+
+            Button(action: { activeSheet = .realSystems }) {
+                HStack(spacing: 10) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.orange.opacity(0.13))
+                            .frame(width: 30, height: 30)
+                        Image(systemName: "shippingbox.and.arrow.backward.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(.orange.opacity(0.85))
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Real systems")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(.white.opacity(0.9))
+                        Text("Where One UI, HyperOS, Fire OS, HarmonyOS and Windows Phone live.")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.white.opacity(0.45))
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 6)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.white.opacity(0.3))
+                }
+                .padding(.horizontal, 11)
+                .padding(.vertical, 9)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.orange.opacity(0.04))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(Color.orange.opacity(0.14), lineWidth: 0.7)
                         )
                 )
             }
@@ -799,6 +838,7 @@ private enum CreateSheet: String, Identifiable {
     case picker
     case core
     case rules
+    case realSystems
 
     var id: String { rawValue }
 }
