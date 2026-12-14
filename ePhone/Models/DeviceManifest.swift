@@ -19,6 +19,8 @@ struct DeviceManifest: Codable {
     var bios: String?
     /// Writable UEFI variable store for pflash unit 1, when the image needs it.
     var firmwareVars: String? = nil
+    /// Optional raw ARM64 GSI, attached as the third virtio disk (`vdc`).
+    var gsiDisk: String? = nil
     var bootArguments: String?
     var machine: String
     var cpu: String

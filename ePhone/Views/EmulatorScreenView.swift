@@ -13,9 +13,13 @@ struct EmulatorScreenView: View {
     @Environment(\.presentationMode) private var presentationMode
 
     @State private var activeSheet: EmulatorSheet?
+    @State private var hasGSI: Bool
+    @State private var showGSIAlert = false
+    @State private var gsiAlertText = ""
 
     init(instance: VirtualPhoneInstance) {
         _engine = StateObject(wrappedValue: QEMUEngineManager(instance: instance))
+        _hasGSI = State(initialValue: GSIImporter.hasImage(in: instance))
     }
 
     private var brand: PhoneBrand { engine.instance.brand }
@@ -49,7 +53,17 @@ struct EmulatorScreenView: View {
                         engine.boot()
                     }
                 }
+            case .gsiPicker:
+                DocumentPicker { url in
+                    activeSheet = nil
+                    importGSI(url)
+                }
             }
+        }
+        .alert("System image", isPresented: $showGSIAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(gsiAlertText)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             engine.refreshJITStatus()
@@ -120,6 +134,12 @@ struct EmulatorScreenView: View {
             Menu {
                 Button(action: { activeSheet = .bootLog }) {
                     Label("Boot Log", systemImage: "text.alignleft")
+                }
+                if brand.isAndroidFamily {
+                    Button(action: { activeSheet = .gsiPicker }) {
+                        Label(hasGSI ? "Replace System Image (GSI)" : "Add System Image (GSI)",
+                              systemImage: "internaldrive")
+                    }
                 }
                 Button(action: { activeSheet = .jit }) {
                     Label("JIT Details", systemImage: "bolt.horizontal")
@@ -295,6 +315,26 @@ struct EmulatorScreenView: View {
             }
         }
     }
+
+    /// Copies a GSI into the phone and records it as the third disk. The next
+    /// boot shows it in the LineageOS boot menu. No boot is claimed here.
+    private func importGSI(_ url: URL) {
+        gsiAlertText = "Copying the system image. Keep ePhone open."
+        showGSIAlert = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                try GSIImporter.attach(from: url, to: engine.instance)
+                DispatchQueue.main.async {
+                    hasGSI = true
+                    gsiAlertText = "The GSI is on the third disk. Power off if the phone is running, then tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. A GSI from a phone can stop. This is experimental."
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    gsiAlertText = error.localizedDescription
+                }
+            }
+        }
+    }
 }
 
 // MARK: - Boot log
@@ -303,6 +343,7 @@ private enum EmulatorSheet: String, Identifiable {
     case bootLog
     case jit
     case core
+    case gsiPicker
 
     var id: String { rawValue }
 }

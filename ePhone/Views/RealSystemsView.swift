@@ -174,7 +174,7 @@ struct RealSystemsView: View {
                 .tracking(1.5)
                 .foregroundColor(.white.opacity(0.35))
 
-            Text("A phone system needs the chip, bootloader and drivers it was built for. A virtual machine has none of them. Of these five brands, only OpenHarmony has a free QEMU image, and that image needs a PC class host. ePhone therefore boots the free LineageOS build on the Android-family tiles and says so on every card.")
+            Text("A phone system needs the chip, bootloader and drivers it was built for. A virtual machine has none of them. Of these five brands, only OpenHarmony has a free QEMU image, and that image needs a PC class host. ePhone boots the free LineageOS build on the Android-family tiles. To try a vendor system, power off the phone, open the menu and choose Add System Image (GSI).")
                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)

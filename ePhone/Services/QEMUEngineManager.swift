@@ -255,6 +255,9 @@ final class QEMUEngineManager: ObservableObject {
     /// Builds the full QEMU command line for this device.
     func buildArguments() -> [String] {
         let directory = instance.directoryURL
+        // Read the manifest from disk so a GSI added after this screen opened
+        // is attached on the next boot.
+        let manifest = DeviceManifest.load(from: directory) ?? self.manifest
         var arguments: [String] = []
 
         arguments += ["-name", "ePhone-\(instance.name)"]
@@ -350,6 +353,14 @@ final class QEMUEngineManager: ObservableObject {
         if let userData = manifest.url(for: manifest.userDataDisk, directory: directory) {
             arguments += ["-drive", "file=\(userData.path),format=qcow2,if=none,id=userdata,media=disk"]
             arguments += ["-device", "\(diskDevice),drive=userdata,bootindex=1\(userDataSerial)"]
+        }
+
+        // A raw ARM64 GSI goes on the third virtio disk. The LineageOS VM
+        // boots from vda, keeps its data on vdb, and offers the GSI on vdc
+        // from its own boot menu. No bootindex: vdc is not a boot disk.
+        if let gsi = manifest.url(for: manifest.gsiDisk, directory: directory) {
+            arguments += ["-drive", "file=\(gsi.path),format=raw,if=none,id=vdc,media=disk"]
+            arguments += ["-device", "\(diskDevice),drive=vdc"]
         }
 
         if instance.brand == .linux {

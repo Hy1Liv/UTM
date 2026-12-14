@@ -20,6 +20,9 @@ enum RealSystemStatus: String {
     /// Signed or built for one device model. It cannot start in a virtual
     /// machine.
     case deviceOnly
+    /// A raw ARM64 system image that can be attached as the third disk of the
+    /// LineageOS VM. Boot support depends on the image.
+    case gsi
     /// The source publishes no system image at all.
     case noImage
 
@@ -28,6 +31,7 @@ enum RealSystemStatus: String {
         case .pcImage: return "PC QEMU image"
         case .pcInstaller: return "PC installer"
         case .deviceOnly: return "Device only"
+        case .gsi: return "GSI image"
         case .noImage: return "No image"
         }
     }
@@ -37,6 +41,7 @@ enum RealSystemStatus: String {
         case .pcImage: return "3DDC84"
         case .pcInstaller: return "00A4EF"
         case .deviceOnly: return "FFA53D"
+        case .gsi: return "4C8DFF"
         case .noImage: return "8A94A6"
         }
     }
@@ -89,12 +94,12 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .samsung,
             headline: "One UI exists only on a Galaxy phone.",
-            note: "Samsung signs One UI for each model. It needs Samsung's bootloader and chip. The Galaxy tile runs the free LineageOS image instead."
+            note: "Samsung signs One UI for each model. It needs Samsung's bootloader and chip. A third-party One UI GSI can be attached to the LineageOS VM, but no QEMU boot of One UI is documented."
         ),
         RealSystemBrandNote(
             brand: .xiaomi,
             headline: "HyperOS exists only on Xiaomi hardware.",
-            note: "Xiaomi ships HyperOS as a fastboot package for one model. The Redmi tile runs the free LineageOS image instead."
+            note: "Xiaomi ships HyperOS as a fastboot package for one model. A third-party HyperOS GSI has been shown booting in QEMU on the LineageOS VM."
         ),
         RealSystemBrandNote(
             brand: .huawei,
@@ -135,6 +140,16 @@ enum RealSystemsCatalog {
             status: .noImage,
             detail: "Samsung publishes a frame and a screen size for Android Studio. The system inside is Google's, not One UI. ePhone draws its own Galaxy body."
         ),
+        RealSystemSource(
+            id: "samsung-oneui-gsi",
+            brand: .samsung,
+            system: "One UI GSI",
+            sourceName: "Mystic GSI One UI folder",
+            urlString: "https://sourceforge.net/projects/mystic-gsi-updates/files/OneUI/",
+            license: "Samsung firmware port, no open licence",
+            status: .gsi,
+            detail: "An ARM64 system image. Attach it to the LineageOS VM as the third disk. No One UI boot in QEMU is documented, so expect it to stop. ePhone does not host it."
+        ),
 
         // MARK: Xiaomi
         RealSystemSource(
@@ -149,6 +164,17 @@ enum RealSystemsCatalog {
         ),
 
         // MARK: Huawei
+        RealSystemSource(
+            id: "xiaomi-hyperos-gsi",
+            brand: .xiaomi,
+            system: "HyperOS 3 GSI",
+            sourceName: "Mystic GSI",
+            urlString: "https://t.me/mysticgsi/3778",
+            license: "Xiaomi firmware port, no open licence",
+            status: .gsi,
+            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows this GSI booting in QEMU. In ePhone, open the phone menu, choose Add System Image (GSI), then Boot GSI from /dev/block/vdc. ePhone does not host it."
+        ),
+
         RealSystemSource(
             id: "huawei-openharmony-qemu",
             brand: .huawei,
