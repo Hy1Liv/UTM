@@ -55,14 +55,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.7 · build 31<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.9 · build 33<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Supported brands</span></nav>
     <h1>Supported brands</h1>
-    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. Five Android-family tiles download one ready LineageOS 24 image in one tap. The iPhone tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only. Windows Phone uses the same QEMU core in 32-bit ARM mode and needs a prepared VHD from you. This page gives the real state of each one.</p>
+    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. Five Android-family tiles download one ready LineageOS 24 image in one tap. The iPhone tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only. Windows Phone uses the same QEMU core in 32-bit ARM mode and needs a prepared 32-bit ARM VHD from you; Microsoft's own phone emulator images are x86 and cannot run here. This page gives the real state of each one.</p>
 
     <h2 id="matrix">The honest matrix</h2>
     <div class="table-wrap">
@@ -80,7 +80,7 @@
         </tbody>
       </table>
     </div>
-    <p class="small">“One tap” means the tile downloads a ready LineageOS 24 QEMU VM. The Pixel, Galaxy, Redmi, Mate and Fire bodies all run that same free image. It is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS, and no Google apps are included. The boot is new and no device boot has been seen yet. “Needs boot files” on a secondary entry means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships.</p>
+    <p class="small">“One tap” means the tile downloads a ready LineageOS 24 QEMU VM. The Pixel, Galaxy, Redmi, Mate and Fire bodies all run that same free image. It is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS, and no Google apps are included. The boot is new and no device boot has been seen yet. “Needs boot files” on a secondary entry means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships, and Microsoft's phone emulator images are x86, so they cannot start on this ARM core, and Lumia firmware is device-only. The <strong>Real systems</strong> sheet in Create ePhone opens the owner's page for One UI, HyperOS, Fire OS, HarmonyOS and Windows Phone and gives the status of each.</p>
 
     <h2 id="images">How to emulate another system from a link or a file</h2>
     <p>ePhone is the emulator. The guest system is a disk image. Linux and the five Android-family tiles can get their images from inside the app. Windows Phone and the secondary GSI entries need an image that you supply. The iPhone tile does not take an image; it opens the platform test.</p>
@@ -132,11 +132,11 @@
           <tr><td><strong>Linux</strong></td><td>Debian 12 + Phosh <code>.img</code> with kernel and initramfs</td><td>In the app</td><td>One tap. The app downloads the phone image and starts Debian's EFI-stub kernel with the bundled UEFI firmware. No GRUB or disk boot menu.</td></tr>
           <tr><td><strong>iPhone</strong></td><td>iPhone OS kernelcache you supply</td><td><a href="engine.html#kernel">Kernel loader</a></td><td>The tile runs a built-in S5L8900 platform test. Its <strong>Kernelcache</strong> button loads a file from Files: IMG3, LZSS and ARM Mach-O. The app downloads and bundles no Apple firmware.</td></tr>
           <tr><td><strong>Android</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap. Two qcow2 disks and a UEFI variable store, 2 GB of RAM, no Google apps. The AOSP GSI entry is still there for a <code>boot.img</code> you supply.</td></tr>
-          <tr><td><strong>Xiaomi</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image as the Pixel tile. The guest is LineageOS, not HyperOS. The HyperOS GSI entry needs its own boot image.</td></tr>
-          <tr><td><strong>Samsung</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not One UI. The One UI GSI entry needs its own boot image.</td></tr>
-          <tr><td><strong>Huawei</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not HarmonyOS. The OpenHarmony entry needs a bootable image from you.</td></tr>
-          <tr><td><strong>Amazon</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not Fire OS. The Fire OS entry needs its own boot image.</td></tr>
-          <tr><td><strong>Windows Phone</strong></td><td>Windows 10 ARM32 build 15035 VHD</td><td><a href="https://betawiki.net/wiki/Windows_10_build_15035">BetaWiki</a> · <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive recipe</a></td><td>No image ships. You must prepare a bootable VHD. A Lumia firmware image is not a QEMU disk.</td></tr>
+          <tr><td><strong>Xiaomi</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image as the Pixel tile. The guest is LineageOS, not HyperOS. The Real systems sheet opens Xiaomi's own ROM page; that package is signed for one phone and cannot boot here.</td></tr>
+          <tr><td><strong>Samsung</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not One UI. The Real systems sheet opens the SamMobile firmware archive; One UI needs each Galaxy model's bootloader and chip.</td></tr>
+          <tr><td><strong>Huawei</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not HarmonyOS. The Real systems sheet opens Huawei's HiSuite page and the free OpenHarmony QEMU image; that image needs a PC with KVM or HVF.</td></tr>
+          <tr><td><strong>Amazon</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not Fire OS. The Real systems sheet opens Amazon's Fire update page; the update is not a disk image.</td></tr>
+          <tr><td><strong>Windows Phone</strong></td><td>Windows 10 ARM32 build 15035 VHD</td><td><a href="https://betawiki.net/wiki/Windows_10_build_15035">BetaWiki</a> · <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive recipe</a></td><td>No image ships. You must prepare a bootable 32-bit ARM VHD. A Lumia firmware image is not a QEMU disk, and Microsoft's phone emulator images are x86.</td></tr>
         </tbody>
       </table>
     </div>
@@ -157,7 +157,7 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 31 includes this engine and the loader.</strong>
+      <strong>Build 33 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">
@@ -204,7 +204,7 @@
 
     <h2 id="why">Why are some entries still incomplete?</h2>
     <p>The iPhone tile is not a normal QEMU phone. It opens a separate ARMv6 + Thumb platform test, so it does not use the QEMU core. Windows Phone is unlocked but still needs a prepared image: the app can boot a 32-bit ARM disk, but it cannot turn a Lumia firmware file into one.</p>
-    <p>The five Android-family tiles are complete one-tap paths. Their secondary GSI entries stay selectable so you can try a vendor system image with your own kernel. The status column tells you what is missing before you spend a download on it.</p>
+    <p>The five Android-family tiles are complete one-tap paths. The Android tile also keeps an AOSP GSI entry, which needs your own kernel and boot image. The status column tells you what is missing before you spend a download on it.</p>
 
     <div class="callout note">
       <strong>One QEMU detail that matters</strong>

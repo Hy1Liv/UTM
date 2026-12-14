@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.7 · build 31<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.4.9 · build 33<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -91,15 +91,27 @@
           <tr><td><strong>Debian 12 ARM64 cloud image</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from Debian's own server. It is a server image, not a phone shell.</td></tr>
           <tr><td><strong>LineageOS 24 QEMU VM</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the jqssun/android-lineage-qemu GitHub release. One image serves the Pixel, Galaxy, Redmi, Mate and Fire tiles, and the app saves one verified copy for all of them. ePhone does not mirror it.</td></tr>
           <tr><td><strong>Google AOSP ARM64 GSI</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from Google's Android developer server. It is a system image; a matching boot image is also needed.</td></tr>
-          <tr><td><strong>Xiaomi HyperOS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Xiaomi Firmware Updater. The one-tap Redmi tile runs LineageOS instead. ePhone does not host the HyperOS file.</td></tr>
-          <tr><td><strong>Samsung One UI</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens a Samsung firmware index. The one-tap Galaxy tile runs LineageOS instead. ePhone does not host the One UI file.</td></tr>
-          <tr><td><strong>Huawei OpenHarmony</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Huawei's OpenHarmony repository. The one-tap Mate tile runs LineageOS instead. ePhone does not mirror it.</td></tr>
-          <tr><td><strong>Amazon Fire OS</strong></td><td><span class="pill warn">Owner download</span></td><td>The catalogue opens Amazon's developer page. The one-tap Fire tile runs LineageOS instead. A system image alone is not a complete phone.</td></tr>
-          <tr><td><strong>Windows 10 ARM32 VHD</strong></td><td><span class="pill info">Bring your own</span></td><td>You supply a licensed, prepared VHD. The app reads the local file and never uploads it.</td></tr>
+          <tr><td><strong>Windows 10 ARM32 VHD</strong></td><td><span class="pill info">Bring your own</span></td><td>You supply a licensed, prepared 32-bit ARM VHD. The app reads the local file and never uploads it. Microsoft's phone emulator images are x86 and cannot run on this core.</td></tr>
           <tr><td><strong>iPhone 3G firmware</strong></td><td><span class="pill warn">Owner only</span></td><td>Not used by the current original engine and not bundled. Apple firmware is outside this build's boot path.</td></tr>
         </tbody>
       </table>
     </div>
+
+    <h2 id="real-systems">Where each real system lives</h2>
+    <p>The app has a <strong>Real systems</strong> sheet in <strong>Create ePhone</strong>. It covers Samsung, Xiaomi, Huawei, Amazon and Windows Phone, opens the source page for each system and gives its status: a PC QEMU image, a PC installer, a device-only package, or no image.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>System</th><th>Status</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><strong>One UI (Samsung)</strong></td><td><span class="pill warn">Device only</span></td><td>Samsung signs One UI for each Galaxy model. It needs that model's bootloader and chip. The SamMobile archive has the firmware, but a virtual machine cannot start it.</td></tr>
+          <tr><td><strong>HyperOS (Xiaomi)</strong></td><td><span class="pill warn">Device only</span></td><td>Xiaomi ships a fastboot package for one model. The Xiaomi ROM page has it. It does not boot on a generic machine.</td></tr>
+          <tr><td><strong>Fire OS (Amazon)</strong></td><td><span class="pill warn">Device only</span></td><td>Amazon publishes block updates for Fire tablets, not a disk image. It cannot be a QEMU guest.</td></tr>
+          <tr><td><strong>OpenHarmony (Huawei)</strong></td><td><span class="pill info">PC QEMU image</span></td><td>OpenHarmony is the free base of HarmonyOS. The harmony-contrib project publishes ready QEMU images. They need a PC with KVM or HVF and 4 GB of RAM, so they cannot run on the phone interpreter.</td></tr>
+          <tr><td><strong>Windows Phone 8.1 and 10 Mobile</strong></td><td><span class="pill info">PC installer</span></td><td>Microsoft's emulator images are x86 with a BIOS and an IDE disk. They come inside an installer. This app's core is ARM, so it cannot start them.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">The sheet links only to the source page. ePhone does not mirror these files.</p>
 
     <h2 id="why">Why not bundle every image?</h2>
     <p>A file being online does not give ePhone the right to redistribute it. Apple, Microsoft and most phone vendors own their system images. Their licences do not allow a repackaged public copy. A user who owns a phone still does not get a licence to share its firmware.</p>
@@ -119,7 +131,7 @@
 
     <h2 id="limits">Limits of this policy</h2>
     <p>Free software is not the same as a working phone image. A GSI still needs a matching kernel and boot image. A vendor page may require an account or a region check. A Windows VHD needs the right ARM32 drivers. The app can prepare a disk, but it cannot make an incomplete image boot.</p>
-    <p>Free software is also not the same as the vendor's own system. LineageOS 24 is an Android build, so the Galaxy, Redmi, Mate and Fire tiles show LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. Those systems are proprietary. No free QEMU image of them exists, so ePhone cannot download or host one.</p>
+    <p>Free software is also not the same as the vendor's own system. LineageOS 24 is an Android build, so the Galaxy, Redmi, Mate and Fire tiles show LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. Those systems are proprietary. No free QEMU image of them exists, so ePhone cannot download or host one. OpenHarmony, the free base of HarmonyOS, does have a QEMU image, but it needs a PC class host. The Real systems sheet explains each case and links to the owner.</p>
     <p>This page is a product rule, not legal advice. If you are unsure about a file, use the owner's official download or do not use it.</p>
 
     <div class="callout note">
