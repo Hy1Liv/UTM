@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.4.9 · build 33<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.5.1 · build 35<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -145,6 +145,33 @@
       <p>An ARM64 Linux disk will not boot a 32-bit Windows Phone. A phone firmware file is not a QEMU disk. The installer copies what you give it, but it cannot add a missing kernel, bootloader or driver.</p>
     </div>
 
+    <h2 id="gsi">Real HyperOS or One UI on the LineageOS VM</h2>
+    <p><span class="pill warn">Experimental · no boot seen in ePhone</span></p>
+    <p>A GSI is a system image. It is not a whole phone. The LineageOS VM already has the kernel, the vendor files and the boot menu. ePhone can attach a raw ARM64 GSI as the third disk, and LineageOS can start it.</p>
+    <ol class="steps">
+      <li>
+        <h3>Create a phone</h3>
+        <p>Create a Pixel, Galaxy, Redmi, Mate or Fire phone with the one-tap LineageOS image.</p>
+      </li>
+      <li>
+        <h3>Get a GSI</h3>
+        <p>Get a raw ARM64 <code>.img</code>. A ZIP or XZ that contains it also works. The HyperOS 3 GSI from Mystic GSI has a third-party QEMU boot report. One UI GSIs exist, but no One UI boot in QEMU is documented. You must have the right to use the file.</p>
+      </li>
+      <li>
+        <h3>Add it to the phone</h3>
+        <p>Power off the phone. Open the menu and tap <strong>Add System Image (GSI)</strong>. Pick the file. ePhone copies it, unpacks it and converts a sparse image to raw.</p>
+      </li>
+      <li>
+        <h3>Boot the GSI</h3>
+        <p>Tap <strong>Boot</strong>. In the LineageOS boot menu, open <strong>Settings</strong> and set <strong>SELinux</strong> to <strong>Permissive</strong>. Then open <strong>Advanced options</strong> and choose <strong>Boot GSI from /dev/block/vdc</strong>.</p>
+      </li>
+    </ol>
+    <div class="callout warn">
+      <strong>A vendor GSI can stop.</strong>
+      <p>A vendor GSI expects a phone vendor. The LineageOS vendor is generic. The SamuraiArtem project shows the HyperOS 3 GSI booting in QEMU. No One UI QEMU boot is documented. ePhone does not host the file and does not promise a vendor system. The image stays on your device.</p>
+      <p>ePhone starts this VM with 2 GB of RAM and 2 cores on an interpreter. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. This GSI can be very slow or stop.</p>
+    </div>
+
     <h2 id="linux">Linux · Debian 12 + Phosh</h2>
     <p><span class="pill info">Tested in QEMU · device test pending</span></p>
     <p>ePhone ships a ready Debian 12 ARM64 phone image with Phosh, a touch phone shell. One tap downloads it, unpacks the kernel, initramfs and disk, and starts the core. The bundled UEFI firmware loads Debian's EFI-stub kernel on the <code>virt</code> machine; there is no GRUB and no disk boot menu. The image defaults to 2048 MB of RAM and an 8 GB data disk at <code>/home</code>. It writes its boot output to <code>serial.log</code>.</p>
@@ -157,7 +184,7 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 33 includes this engine and the loader.</strong>
+      <strong>Build 35 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">

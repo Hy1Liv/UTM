@@ -270,7 +270,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.4.9, build 33. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.5.1, build 35. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -302,6 +302,11 @@ ARM core; Lumia firmware is device-only. The Windows Phone tile still accepts a
 
 XZ archives are decompressed in memory and limited to 1.5 GB compressed. ZIP
 extraction streams to disk and supports ZIP64.
+
+Android-family phones accept a raw ARM64 GSI in the phone menu (**Add System
+Image (GSI)**). QEMU attaches it as the third disk (`vdc`). In the LineageOS boot
+menu, set SELinux to **Permissive** and choose **Boot GSI from /dev/block/vdc**.
+The file stays on the device. No vendor image is hosted.
 
 Apple IPSWs and vendor firmware are subject to their owners' licences. Use them
 only where you have the right to do so. A file being online does not give the
@@ -337,9 +342,10 @@ Windows Phone needs a prepared 32-bit ARM Windows VHD; no Windows image ships,
 and Microsoft's own Windows Phone images are x86.
 The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download one ready
 LineageOS 24 VM, so they run LineageOS, not the vendor system. A device boot is
-not recorded yet. The Android tile still offers an AOSP GSI entry, which needs a
-matching boot image. An iPhone app cannot host One UI, HyperOS, HarmonyOS or
-Fire OS.
+not recorded yet. A raw ARM64 GSI can be attached as the third disk of any
+Android-family VM: a third-party HyperOS 3 GSI has a QEMU boot report, and no
+One UI QEMU boot is documented. An iPhone app cannot host the signed One UI,
+HyperOS, HarmonyOS or Fire OS system itself.
 - The current engine has no network device, no audio and no HMP snapshots. The
   app has no host on-screen keyboard; Phosh has its own on-screen keyboard.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts
