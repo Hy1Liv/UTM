@@ -9,6 +9,21 @@
 import Foundation
 import CoreGraphics
 
+/// One extra raw disk attached to the VM after the primary disk. OpenHarmony
+/// needs six disks with fixed virtio serials, so the manifest names each file
+/// and serial instead of hard-coding them in the argument builder.
+struct ManifestDisk: Codable, Equatable {
+    var file: String
+    var serial: String
+    var readOnly: Bool
+
+    init(file: String, serial: String, readOnly: Bool = false) {
+        self.file = file
+        self.serial = serial
+        self.readOnly = readOnly
+    }
+}
+
 struct DeviceManifest: Codable {
     /// Relative to the device folder.
     var primaryDisk: String
@@ -21,6 +36,8 @@ struct DeviceManifest: Codable {
     var firmwareVars: String? = nil
     /// Optional raw ARM64 GSI, attached as the third virtio disk (`vdc`).
     var gsiDisk: String? = nil
+    /// Extra raw disks with fixed virtio serials, in attach order.
+    var extraDisks: [ManifestDisk]? = nil
     var bootArguments: String?
     var machine: String
     var cpu: String

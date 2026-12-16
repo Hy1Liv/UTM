@@ -418,6 +418,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             return "zip"
         case .xz:
             return "xz"
+        case .tarGz:
+            return "tar.gz"
         case .raw:
             return preset.brand.firmwareFormat.rawValue
         }

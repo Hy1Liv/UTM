@@ -451,6 +451,14 @@ struct CreatePhoneSheetView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
+                if preset.id == FirmwareCatalog.openHarmonyID {
+                    Label("The upstream OpenHarmony profile uses 4 GB of RAM and 4 cores. Raise Guest RAM to 4 GB if your phone has memory headroom. The archive is 1.06 GB and expands to several GB. The first boot is very slow on the interpreter and no phone boot has been seen yet.",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.orange.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 HStack(spacing: 8) {
                     architectureChip(selectedBrand.architecture.displayName)
                     architectureChip(selectedBrand.firmwareFormat.displayName)

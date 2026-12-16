@@ -63,13 +63,125 @@ struct FirmwareInstaller {
                                     directory: directory,
                                     files: allFiles,
                                     log: log)
-        case .android, .xiaomi, .samsung, .huawei, .amazon:
+        case .huawei:
+            if isOpenHarmony(catalogItem: catalogItem, files: allFiles) {
+                return try installOpenHarmony(instance: instance,
+                                              catalogItem: catalogItem,
+                                              directory: directory,
+                                              files: allFiles,
+                                              log: log)
+            }
+            return try installAndroid(instance: instance,
+                                      catalogItem: catalogItem,
+                                      directory: directory,
+                                      files: allFiles,
+                                      log: log)
+        case .android, .xiaomi, .samsung, .amazon:
             return try installAndroid(instance: instance,
                                       catalogItem: catalogItem,
                                       directory: directory,
                                       files: allFiles,
                                       log: log)
         }
+    }
+
+    // MARK: - OpenHarmony
+
+    /// True for the OpenHarmony QEMU package. The catalogue id marks the
+    /// preset; the file-name check also lets a local tar.gz import use the
+    /// same path.
+    private static func isOpenHarmony(catalogItem: FirmwareCatalogItem?, files: [URL]) -> Bool {
+        if catalogItem?.id == FirmwareCatalog.openHarmonyID {
+            return true
+        }
+        let names = Set(files.map { $0.lastPathComponent.lowercased() })
+        return names.contains("sys_prod.img") && names.contains("updater.img") && names.contains("ramdisk.img")
+    }
+
+    /// Installs the OpenHarmony 7.0 arm64 QEMU phone package from
+    /// harmony-contrib/ohos-qemu. The layout matches the upstream
+    /// vendor/ohemu qemu_profile.json: Image + ramdisk.img are loaded with
+    /// -kernel and -initrd, and six raw disks attach in the order updater,
+    /// system, vendor, sys_prod, chip_prod, userdata. Linux names the virtio
+    /// block devices in reverse attach order, which gives the /dev/block/vda
+    /// to vde mapping in the kernel command line below.
+    private static func installOpenHarmony(instance: VirtualPhoneInstance,
+                                           catalogItem: FirmwareCatalogItem?,
+                                           directory: URL,
+                                           files: [URL],
+                                           log: (String) -> Void) throws -> DeviceManifest {
+        let required = ["Image", "ramdisk.img", "updater.img", "system.img",
+                        "vendor.img", "sys_prod.img", "chip_prod.img", "userdata.img"]
+        var located: [String: URL] = [:]
+        for name in required {
+            guard let file = files.first(where: { $0.lastPathComponent.lowercased() == name.lowercased() }) else {
+                throw InstallerError.noPayloadFound("The OpenHarmony package is missing \(name). Use the full upstream arm64 phone tar.gz.")
+            }
+            located[name] = file
+        }
+
+        func adopt(_ source: URL, as name: String) throws {
+            let destination = directory.appendingPathComponent(name)
+            if source.standardizedFileURL == destination.standardizedFileURL {
+                return
+            }
+            if FileManager.default.fileExists(atPath: destination.path) {
+                try FileManager.default.removeItem(at: destination)
+            }
+            do {
+                // Move, not copy: the six images are several gigabytes.
+                try FileManager.default.moveItem(at: source, to: destination)
+            } catch {
+                try FileManager.default.copyItem(at: source, to: destination)
+                try? FileManager.default.removeItem(at: source)
+            }
+        }
+
+        for name in required {
+            guard let source = located[name] else { continue }
+            try adopt(source, as: name)
+            log("OpenHarmony disk: \(name)")
+        }
+
+        let bootArguments = "default_boot_device=a003e00.virtio_mmio sn=ephone0001 ip=dhcp loglevel=4 console=ttyAMA0,115200 init=/bin/init ohos.boot.hardware=virt root=/dev/ram0 rw ohos.required_mount.system=/dev/block/vde@/usr@ext4@ro,barrier=1@wait,required ohos.required_mount.vendor=/dev/block/vdd@/vendor@ext4@ro,barrier=1@wait,required ohos.required_mount.sys_prod=/dev/block/vdc@/sys_prod@ext4@rw,barrier=1@wait,required ohos.required_mount.chip_prod=/dev/block/vdb@/chip_prod@ext4@rw,barrier=1@wait,required ohos.required_mount.data=/dev/block/vda@/data@ext4@nosuid,nodev,noatime,barrier=1,data=ordered,noauto_da_alloc@wait,reservedsize=104857600"
+
+        let extraDisks = [
+            ManifestDisk(file: "system.img", serial: "system"),
+            ManifestDisk(file: "vendor.img", serial: "vendor"),
+            ManifestDisk(file: "sys_prod.img", serial: "sys_prod"),
+            ManifestDisk(file: "chip_prod.img", serial: "chip_prod"),
+            ManifestDisk(file: "userdata.img", serial: "userdata", readOnly: false)
+        ]
+
+        var notes = [
+            "OpenHarmony 7.0 arm64 phone image from harmony-contrib/ohos-qemu. ePhone checks its SHA-256 and uses its own kernel, ramdisk and six disks.",
+            "The VM boots with the upstream TCG recipe: virt machine, cortex-a57, 4 cores, user-mode network, virtio-gpu and PCI tablet and keyboard.",
+            "Upstream warns that TCG can be too slow for a reliable standard-system boot. The ePhone core is an interpreter, which is slower than TCG. No OpenHarmony phone boot has been seen yet.",
+            "The userdata image is the data disk. The storage slider does not resize it."
+        ]
+        if instance.brand != .huawei {
+            notes.insert("This preset targets the Mate body. The guest system is OpenHarmony, not HarmonyOS.", at: 0)
+        }
+        if catalogItem == nil {
+            notes.insert("Local OpenHarmony import detected from the package files.", at: 0)
+        }
+        log("OpenHarmony: Image, ramdisk.img and six raw disks are ready.")
+
+        return DeviceManifest(primaryDisk: "updater.img",
+                              userDataDisk: nil,
+                              snapshotDisk: "userdata.img",
+                              kernel: "Image",
+                              ramdisk: "ramdisk.img",
+                              bios: nil,
+                              extraDisks: extraDisks,
+                              bootArguments: bootArguments,
+                              machine: "virt",
+                              cpu: "cortex-a57",
+                              extraQEMUArgs: [],
+                              displayWidth: 720,
+                              displayHeight: 1280,
+                              notes: notes,
+                              installedAt: Date())
     }
 
     // MARK: - Android / HyperOS / One UI / Fire OS / OpenHarmony

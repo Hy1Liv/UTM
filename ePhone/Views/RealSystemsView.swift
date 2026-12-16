@@ -174,12 +174,12 @@ struct RealSystemsView: View {
                 .tracking(1.5)
                 .foregroundColor(.white.opacity(0.35))
 
-            Text("A phone system needs the chip, bootloader and drivers it was built for. A virtual machine has none of them. Of these five brands, only OpenHarmony has a free QEMU image, and that image needs a PC class host. ePhone boots the free LineageOS build on the Android-family tiles. To try a vendor system, power off the phone, open the menu and choose Add System Image (GSI).")
+            Text("A phone system needs the chip, bootloader and drivers it was built for. A virtual machine has none of them. Of these five brands, only OpenHarmony has a free QEMU image. The Mate tile now has a one-tap OpenHarmony 7.0 preset that uses the upstream TCG recipe, but upstream warns TCG can be too slow for a reliable boot and ePhone uses a slower interpreter. ePhone boots the free LineageOS build on the default Android-family tiles. To try a vendor system, power off the phone, open the menu and choose Add System Image (GSI).")
                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Links checked 14 December 2026. ePhone opens these pages and never mirrors the files.")
+            Text("Links checked 16 December 2026. ePhone opens these pages and never mirrors the files.")
                 .font(.system(size: 8.5, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.3))
                 .fixedSize(horizontal: false, vertical: true)

@@ -81,7 +81,7 @@ enum FirmwareFormat: String, Codable, CaseIterable {
         case .ipsw:
             return ["ipsw"]
         case .img:
-            return ["img", "qcow2", "zip", "xz", "tar", "gz"]
+            return ["img", "qcow2", "zip", "xz", "tar", "gz", "tgz"]
         case .bin:
             return ["bin", "img", "zip", "xz"]
         case .vhd:
@@ -423,12 +423,14 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
 enum FirmwareArchiveType: String, Codable, CaseIterable {
     case zip
     case xz
+    case tarGz
     case raw
 
     var displayName: String {
         switch self {
         case .zip: return "ZIP"
         case .xz: return "XZ"
+        case .tarGz: return "TAR.GZ"
         case .raw: return "RAW"
         }
     }
@@ -641,6 +643,28 @@ enum FirmwareCatalog {
         shipsOwnDisks: true
     )
 
+    // OpenHarmony is the free base of HarmonyOS. The harmony-contrib project
+    // publishes a ready arm64 QEMU phone package built from OpenHarmony 7.0.
+    // ePhone links to that GitHub release, checks its SHA-256, unpacks the
+    // tar.gz and sets up the six disks from the upstream boot profile.
+    static let openHarmonyID = "huawei-openharmony-qemu-arm64"
+    static let openHarmonyURL = "https://github.com/harmony-contrib/ohos-qemu/releases/download/v20261117/openharmony-qemu-arm64-arm64_virt-phone.tar.gz"
+    static let openHarmonySHA256 = "15fc2ce08fd2a8f1fc370de9c6e916f003f8db2e9a5346ddc882be5c74e5664c"
+
+    static let huaweiOpenHarmony = FirmwareCatalogItem(
+        id: openHarmonyID,
+        brand: .huawei,
+        title: "Mate / OpenHarmony 7.0 (QEMU phone)",
+        version: "OpenHarmony 7.0 · ARM64 · TCG",
+        downloadURL: openHarmonyURL,
+        archiveType: .tarGz,
+        sizeMB: 1006,
+        qemuArgs: [],
+        sha256: openHarmonySHA256,
+        availability: .ownerDownload,
+        availabilityNote: "OpenHarmony 7.0 arm64 phone image from the harmony-contrib/ohos-qemu release. ePhone checks the SHA-256 and sets up the upstream six-disk boot recipe. Upstream warns that TCG can be too slow for a reliable boot and the ePhone core is an interpreter, so no phone boot is claimed yet. The archive is 1.06 GB and needs several GB free to unpack."
+    )
+
     static let androidGSI = FirmwareCatalogItem(
         id: "android-aosp-arm64",
         brand: .android,
@@ -679,6 +703,7 @@ enum FirmwareCatalog {
         xiaomiLineageVM,
         amazonLineageVM,
         huaweiLineageVM,
+        huaweiOpenHarmony,
         androidGSI,
         linuxPhone,
         linuxDebian,

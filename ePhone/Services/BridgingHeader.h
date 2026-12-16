@@ -10,6 +10,7 @@
 
 #import "QEMUBridge.h"
 #import "ZipInflate.h"
+#import "TarGzExtract.h"
 #import "EPEngine.h"
 
 #endif /* BridgingHeader_h */

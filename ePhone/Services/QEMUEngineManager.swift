@@ -258,6 +258,8 @@ final class QEMUEngineManager: ObservableObject {
         // Read the manifest from disk so a GSI added after this screen opened
         // is attached on the next boot.
         let manifest = DeviceManifest.load(from: directory) ?? self.manifest
+        // OpenHarmony's boot profile carries its own kernel command line.
+        let isOpenHarmony = (manifest.bootArguments ?? "").contains("ohos.boot.hardware=virt")
         var arguments: [String] = []
 
         arguments += ["-name", "ePhone-\(instance.name)"]
@@ -288,6 +290,9 @@ final class QEMUEngineManager: ObservableObject {
             // Windows 10 ARM32 build 15035 has expired certificates. The date
             // the BetaArchive recipe uses keeps its boot loader happy.
             arguments += ["-rtc", "base=2017-02-11,clock=vm"]
+        } else if isOpenHarmony {
+            // Same clock as the upstream OpenHarmony QEMU profile.
+            arguments += ["-rtc", "base=localtime,clock=host"]
         } else {
             arguments += ["-rtc", "base=utc"]
         }
@@ -331,7 +336,14 @@ final class QEMUEngineManager: ObservableObject {
         let diskDevice = manifest.bios == nil ? "virtio-blk-device" : "virtio-blk-pci"
         // Linux identifies its two disks by serial, not by vda/vdb order.
         // The serial belongs on the virtio device, not on the raw drive.
-        let primarySerial = instance.brand == .linux ? ",serial=ephone-root" : ""
+        let primarySerial: String
+        if instance.brand == .linux {
+            primarySerial = ",serial=ephone-root"
+        } else if isOpenHarmony {
+            primarySerial = ",serial=updater"
+        } else {
+            primarySerial = ""
+        }
         let userDataSerial = instance.brand == .linux ? ",serial=ephone-data" : ""
 
         let primary = manifest.url(for: manifest.primaryDisk, directory: directory)
@@ -353,6 +365,28 @@ final class QEMUEngineManager: ObservableObject {
            FileManager.default.fileExists(atPath: gsi.path) {
             arguments += ["-drive", "file=\(gsi.path),format=raw,if=none,id=vdc,media=disk"]
             arguments += ["-device", "\(diskDevice),drive=vdc"]
+        }
+
+        // Extra raw disks with fixed serials, in manifest order. OpenHarmony
+        // uses five here after the primary updater disk; the attach order
+        // decides the /dev/block/vd* names in its kernel command line.
+        for (index, disk) in (manifest.extraDisks ?? []).enumerated() {
+            guard let url = manifest.url(for: disk.file, directory: directory),
+                  FileManager.default.fileExists(atPath: url.path) else { continue }
+            let driveID = "extra\(index)"
+            var drive = "file=\(url.path),format=\(diskFormat(for: url)),if=none,id=\(driveID),media=disk"
+            if disk.readOnly {
+                drive += ",readonly=on"
+            }
+            arguments += ["-drive", drive]
+            arguments += ["-device", "\(diskDevice),drive=\(driveID),serial=\(disk.serial)"]
+        }
+
+        if isOpenHarmony {
+            // The upstream boot profile uses a virtio network device and
+            // virtio-net-device is the cheapest NIC for the interpreter.
+            arguments += ["-netdev", "user,id=net0"]
+            arguments += ["-device", "virtio-net-device,netdev=net0"]
         }
 
         if instance.brand == .linux {
@@ -390,11 +424,18 @@ final class QEMUEngineManager: ObservableObject {
                 let height = max(manifest.displayHeight, 480)
                 arguments += ["-device", "virtio-gpu-pci,xres=\(width),yres=\(height)"]
             }
-            if !extra.contains("virtio-tablet") && !usesAndroidVM {
-                arguments += ["-device", "virtio-tablet"]
-            }
-            if !extra.contains("virtio-keyboard") && !usesAndroidVM {
-                arguments += ["-device", "virtio-keyboard"]
+            if isOpenHarmony {
+                // OpenHarmony's QEMU image expects the PCI input devices from
+                // its own boot profile, not the virtio-mmio ones Linux uses.
+                arguments += ["-device", "virtio-tablet-pci"]
+                arguments += ["-device", "virtio-keyboard-pci"]
+            } else {
+                if !extra.contains("virtio-tablet") && !usesAndroidVM {
+                    arguments += ["-device", "virtio-tablet"]
+                }
+                if !extra.contains("virtio-keyboard") && !usesAndroidVM {
+                    arguments += ["-device", "virtio-keyboard"]
+                }
             }
         }
 

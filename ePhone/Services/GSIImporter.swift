@@ -85,7 +85,7 @@ enum GSIImporter {
         switch ArchiveExtractor.kind(for: copy) {
         case .raw:
             image = copy
-        case .zip, .xz:
+        case .zip, .xz, .tarGz:
             let unpacked = staging.appendingPathComponent("unpacked")
             do {
                 _ = try ArchiveExtractor.extract(archive: copy,

@@ -41,6 +41,7 @@ enum ArchiveError: LocalizedError {
 enum ArchiveKind: String {
     case zip
     case xz
+    case tarGz
     case raw
 }
 
@@ -55,6 +56,10 @@ struct ArchiveExtractor {
         if ["xz", "txz"].contains(extensionName) {
             return .xz
         }
+        let lowerName = url.lastPathComponent.lowercased()
+        if lowerName.hasSuffix(".tar.gz") || extensionName == "tgz" {
+            return .tarGz
+        }
 
         if let handle = try? FileHandle(forReadingFrom: url) {
             defer { try? handle.close() }
@@ -66,6 +71,10 @@ struct ArchiveExtractor {
                 if bytes[0] == 0xFD, bytes[1] == 0x37, bytes[2] == 0x7A,
                    bytes[3] == 0x58, bytes[4] == 0x5A, bytes[5] == 0x00 {
                     return .xz
+                }
+                // gzip magic: the only gzip file ePhone accepts is a tar.gz.
+                if bytes[0] == 0x1F, bytes[1] == 0x8B {
+                    return .tarGz
                 }
             }
         }
@@ -95,6 +104,8 @@ struct ArchiveExtractor {
             return try unzip(archive: archive, to: directory, progress: progress)
         case .xz:
             return try unxz(archive: archive, to: directory, progress: progress)
+        case .tarGz:
+            return try untarGz(archive: archive, to: directory, progress: progress)
         }
     }
 
@@ -415,6 +426,27 @@ struct ArchiveExtractor {
 
         progress(1.0)
         return [destination]
+    }
+
+    // MARK: - TAR.GZ
+
+    private static func untarGz(archive: URL,
+                                to directory: URL,
+                                progress: @escaping (Double) -> Void) throws -> [URL] {
+        progress(0.05)
+        var errorBuffer = [CChar](repeating: 0, count: 512)
+        let count = archive.path.withCString { source in
+            directory.path.withCString { destination in
+                ephone_extract_tar_gz(source, destination, &errorBuffer, errorBuffer.count)
+            }
+        }
+        if count < 0 {
+            let message = String(cString: errorBuffer)
+            throw ArchiveError.decompressionFailed(message.isEmpty ? "The tar.gz archive could not be unpacked." : message)
+        }
+        progress(1.0)
+        let archiveURL = archive.standardizedFileURL
+        return files(in: directory).filter { $0.standardizedFileURL != archiveURL }
     }
 
     // MARK: - Helpers

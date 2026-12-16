@@ -4,7 +4,7 @@
 //
 //  Where the real system of each brand lives, and what a phone virtual
 //  machine can do with it. Links point at the page that publishes it.
-//  Checked on 14 December 2026.
+//  Checked on 16 December 2026.
 //
 
 import Foundation
@@ -23,6 +23,9 @@ enum RealSystemStatus: String {
     /// A raw ARM64 system image that can be attached as the third disk of the
     /// LineageOS VM. Boot support depends on the image.
     case gsi
+    /// A free QEMU image with a one-tap preset in Create ePhone. It may be
+    /// very slow on the interpreter and needs a device boot report.
+    case qemuPreset
     /// The source publishes no system image at all.
     case noImage
 
@@ -32,6 +35,7 @@ enum RealSystemStatus: String {
         case .pcInstaller: return "PC installer"
         case .deviceOnly: return "Device only"
         case .gsi: return "GSI image"
+        case .qemuPreset: return "One-tap preset"
         case .noImage: return "No image"
         }
     }
@@ -42,6 +46,7 @@ enum RealSystemStatus: String {
         case .pcInstaller: return "00A4EF"
         case .deviceOnly: return "FFA53D"
         case .gsi: return "4C8DFF"
+        case .qemuPreset: return "3DDC84"
         case .noImage: return "8A94A6"
         }
     }
@@ -108,7 +113,7 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .huawei,
             headline: "HarmonyOS has no public image. OpenHarmony does.",
-            note: "OpenHarmony is the free base of HarmonyOS. It has ready QEMU images, but they need a PC with KVM or HVF. The Mate tile runs LineageOS."
+            note: "OpenHarmony is the free base of HarmonyOS. The Mate tile has a one-tap OpenHarmony 7.0 QEMU preset that downloads the upstream arm64 package and sets up its own kernel, ramdisk and six disks. Upstream warns TCG can be too slow for a reliable boot, and ePhone uses an interpreter. No phone boot has been seen yet. The default Mate tile still runs LineageOS."
         ),
         RealSystemBrandNote(
             brand: .amazon,
@@ -185,9 +190,9 @@ enum RealSystemsCatalog {
             system: "OpenHarmony 7.0 (arm64)",
             sourceName: "harmony-contrib/ohos-qemu",
             urlString: "https://github.com/harmony-contrib/ohos-qemu/releases",
-            license: "MIT",
-            status: .pcImage,
-            detail: "A ready QEMU image of the free OpenHarmony phone system, about 1 GB. It needs a PC with KVM or HVF and 4 GB of RAM. Its own notes say a slow interpreter cannot boot it in good time."
+            license: "MIT packaging · OpenHarmony 7.0",
+            status: .qemuPreset,
+            detail: "OpenHarmony 7.0 arm64 phone package, 1.06 GB, from harmony-contrib/ohos-qemu. Pick Mate, choose the OpenHarmony 7.0 preset, then tap Create ePhone. ePhone verifies the SHA-256, unpacks the tar.gz and uses the upstream kernel, ramdisk, six disks and command line. Upstream warns TCG can be too slow for a reliable boot; the phone interpreter is slower, so no boot is claimed yet. Use 4 GB of RAM and 4 cores."
         ),
         RealSystemSource(
             id: "huawei-harmonyos",
