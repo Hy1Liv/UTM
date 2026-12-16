@@ -233,10 +233,11 @@ struct EmulatorScreenView: View {
     }
 
     private var bottomBar: some View {
-        HStack(spacing: 8) {
-            infoChip(icon: "memorychip", text: hasGSI ? "\(GuestResources.gsiMemoryMB()) MB" : "\(engine.instance.ramMB) MB")
-            infoChip(icon: "internaldrive", text: "\(engine.instance.storageGB) GB")
-            infoChip(icon: "cpu", text: hasGSI ? "\(GuestResources.gsiCPUCount) cores" : brand.architecture.displayName)
+        let resources = GuestResources.resolve(for: engine.instance)
+        return HStack(spacing: 8) {
+            infoChip(icon: "memorychip", text: ramLabel(resources.ramMB))
+            infoChip(icon: "internaldrive", text: engine.isOpenHarmony ? "6 disks" : "\(engine.instance.storageGB) GB")
+            infoChip(icon: "cpu", text: (hasGSI || engine.isOpenHarmony) ? "\(resources.cpuCount) cores" : brand.architecture.displayName)
             Spacer(minLength: 4)
 
             if engine.state.isActive {
@@ -332,6 +333,14 @@ struct EmulatorScreenView: View {
         case .stopped, .idle: return .gray
         default: return .yellow
         }
+    }
+
+    private func ramLabel(_ mb: Int) -> String {
+        if mb >= 1024 {
+            let gb = Double(mb) / 1024.0
+            return gb == gb.rounded() ? String(format: "%.0f GB", gb) : String(format: "%.1f GB", gb)
+        }
+        return "\(mb) MB"
     }
 
     private func infoChip(icon: String, text: String) -> some View {

@@ -113,6 +113,11 @@ final class QEMUEngineManager: ObservableObject {
     let instance: VirtualPhoneInstance
     let manifest: DeviceManifest
 
+    /// True for the OpenHarmony preset. The installer writes this profile
+    /// name into the manifest so the argument builder does not sniff the
+    /// kernel command line.
+    var isOpenHarmony: Bool { manifest.guestProfile == "openharmony" }
+
     private var frameCounter = 0
     private var statsDate = Date()
     private var statsTimer: Timer?
@@ -259,7 +264,7 @@ final class QEMUEngineManager: ObservableObject {
         // is attached on the next boot.
         let manifest = DeviceManifest.load(from: directory) ?? self.manifest
         // OpenHarmony's boot profile carries its own kernel command line.
-        let isOpenHarmony = (manifest.bootArguments ?? "").contains("ohos.boot.hardware=virt")
+        let isOpenHarmony = manifest.guestProfile == "openharmony"
         var arguments: [String] = []
 
         arguments += ["-name", "ePhone-\(instance.name)"]

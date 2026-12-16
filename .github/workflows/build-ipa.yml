@@ -38,9 +38,12 @@ jobs:
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
         run: bash scripts/test-engine.sh
 
+      - name: Run tar.gz extractor tests
+        run: python3 scripts/test_tar_gz.py
+
       - name: Job summary
         if: success()
-        run: echo "CPU, bus and full-engine tests passed with AddressSanitizer and UndefinedBehaviorSanitizer." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "CPU, bus and full-engine tests passed with AddressSanitizer and UndefinedBehaviorSanitizer. The streaming tar.gz extractor tests passed too." >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build ad-hoc IPA

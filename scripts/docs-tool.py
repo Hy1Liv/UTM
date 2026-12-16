@@ -24,6 +24,7 @@ PAGES = [
     "installation.html",
     "download.html",
     "linux.html",
+    "quantumos.html",
     "brands.html",
     "data.html",
     "troubleshooting.html",

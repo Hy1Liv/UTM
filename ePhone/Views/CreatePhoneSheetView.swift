@@ -432,31 +432,36 @@ struct CreatePhoneSheetView: View {
     private var resourcesSection: some View {
         section("Resources") {
             VStack(spacing: 14) {
-                sliderRow(title: "Guest RAM",
-                          value: ramMB >= 1024 ? String(format: "%.0f GB", Double(ramMB) / 1024.0) : "\(ramMB) MB",
-                          binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                          range: ramSliderRange,
-                          step: 256)
-                sliderRow(title: "Data disk",
-                          value: "\(storageGB) GB",
-                          binding: Binding<Double>(get: { Double(storageGB) }, set: { storageGB = Int($0) }),
-                          range: 1...128,
-                          step: 1)
-
-                if preset.shipsOwnDisks {
-                    Label("The image carries its own disks and needs at least 2 GB of RAM. A GSI added later gets up to 4 GB and 8 cores. The storage slider does not resize it.",
-                          systemImage: "shippingbox")
-                        .font(.system(size: 9, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.45))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
                 if preset.id == FirmwareCatalog.openHarmonyID {
-                    Label("The upstream OpenHarmony profile uses 4 GB of RAM and 4 cores. Raise Guest RAM to 4 GB if your phone has memory headroom. The archive is 1.06 GB and expands to several GB. The first boot is very slow on the interpreter and no phone boot has been seen yet.",
+                    VStack(alignment: .leading, spacing: 6) {
+                        resourceFact(title: "Guest RAM", value: "2 to 4 GB from iPhone headroom")
+                        resourceFact(title: "CPU", value: "4 cores")
+                        resourceFact(title: "Disks", value: "6 fixed raw images")
+                    }
+                    Label("OpenHarmony uses 4 GB of RAM when iOS reports enough headroom, with a 2 GB floor. The package fixes the six disks, so the resource sliders do not apply. The archive is 1.06 GB and expands to several GB. Upstream warns TCG can be too slow and ePhone uses an interpreter; no phone boot has been seen yet.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    sliderRow(title: "Guest RAM",
+                              value: ramMB >= 1024 ? String(format: "%.0f GB", Double(ramMB) / 1024.0) : "\(ramMB) MB",
+                              binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
+                              range: ramSliderRange,
+                              step: 256)
+                    sliderRow(title: "Data disk",
+                              value: "\(storageGB) GB",
+                              binding: Binding<Double>(get: { Double(storageGB) }, set: { storageGB = Int($0) }),
+                              range: 1...128,
+                              step: 1)
+
+                    if preset.shipsOwnDisks {
+                        Label("The image carries its own disks and needs at least 2 GB of RAM. A GSI added later gets up to 4 GB and 8 cores. The storage slider does not resize it.",
+                              systemImage: "shippingbox")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.white.opacity(0.45))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 HStack(spacing: 8) {
@@ -466,6 +471,18 @@ struct CreatePhoneSheetView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    private func resourceFact(title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundColor(.white.opacity(0.7))
+            Spacer()
+            Text(value)
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundColor(accent)
         }
     }
 

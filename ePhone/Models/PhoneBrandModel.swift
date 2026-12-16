@@ -405,7 +405,8 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
     /// Short "4 GB / 32 GB" line for cards. It shows the memory the VM really
     /// gets, including the GSI boost when a GSI is attached.
     var resourceSummary: String {
-        let effective = GuestResources.resolve(for: self).ramMB
+        let manifest = DeviceManifest.load(from: directoryURL)
+        let effective = GuestResources.resolve(for: self, manifest: manifest).ramMB
         let ram: String
         if effective >= 1024 {
             let gb = Double(effective) / 1024.0
@@ -413,7 +414,8 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
         } else {
             ram = "\(effective) MB"
         }
-        return "\(ram) RAM · \(storageGB) GB"
+        let storage = manifest?.guestProfile == "openharmony" ? "6 disks" : "\(storageGB) GB"
+        return "\(ram) RAM · \(storage)"
     }
 }
 
@@ -662,7 +664,7 @@ enum FirmwareCatalog {
         qemuArgs: [],
         sha256: openHarmonySHA256,
         availability: .ownerDownload,
-        availabilityNote: "OpenHarmony 7.0 arm64 phone image from the harmony-contrib/ohos-qemu release. ePhone checks the SHA-256 and sets up the upstream six-disk boot recipe. Upstream warns that TCG can be too slow for a reliable boot and the ePhone core is an interpreter, so no phone boot is claimed yet. The archive is 1.06 GB and needs several GB free to unpack."
+        availabilityNote: "OpenHarmony 7.0 arm64 phone image from the harmony-contrib/ohos-qemu release. ePhone checks the SHA-256 and sets up the upstream six-disk boot recipe with 4 cores. It gets 4 GB of RAM when iPhone headroom allows, with a 2 GB floor. Upstream warns that TCG can be too slow for a reliable boot and the ePhone core is an interpreter, so no phone boot is claimed yet. The archive is 1.06 GB and needs several GB free to unpack."
     )
 
     static let androidGSI = FirmwareCatalogItem(

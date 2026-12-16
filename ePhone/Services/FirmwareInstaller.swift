@@ -174,6 +174,7 @@ struct FirmwareInstaller {
                               ramdisk: "ramdisk.img",
                               bios: nil,
                               extraDisks: extraDisks,
+                              guestProfile: "openharmony",
                               bootArguments: bootArguments,
                               machine: "virt",
                               cpu: "cortex-a57",

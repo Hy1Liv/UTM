@@ -38,6 +38,9 @@ struct DeviceManifest: Codable {
     var gsiDisk: String? = nil
     /// Extra raw disks with fixed virtio serials, in attach order.
     var extraDisks: [ManifestDisk]? = nil
+    /// Optional guest machine profile. "openharmony" selects its network,
+    /// PCI input, RTC and memory rules in one place.
+    var guestProfile: String? = nil
     var bootArguments: String?
     var machine: String
     var cpu: String
@@ -114,6 +117,12 @@ struct GuestResources: Equatable {
     /// It reaches 4 GB only when iOS reports at least 4.5 GB of headroom.
     /// iOS can still stop the app if the guest uses too much memory.
     static func gsiMemoryMB() -> Int {
+        headroomMemoryMB()
+    }
+
+    /// Guest RAM sized from the memory headroom iOS reports for this app,
+    /// between 2 GB and 4 GB. Shared by the GSI path and OpenHarmony.
+    static func headroomMemoryMB() -> Int {
         let availableMB = Int(ephone_available_memory() / 1_048_576)
         let headroomMB: Int
         if availableMB > 0 {
@@ -131,6 +140,12 @@ struct GuestResources: Equatable {
     static func resolve(for instance: VirtualPhoneInstance,
                         manifest loaded: DeviceManifest? = nil) -> GuestResources {
         let manifest = loaded ?? DeviceManifest.load(from: instance.directoryURL)
+        // OpenHarmony's upstream profile asks for 4 GB of RAM and 4 cores.
+        // Use the same iOS headroom rule as a GSI: 4 GB when headroom allows,
+        // with a 2 GB floor, so iOS is less likely to stop the app.
+        if manifest?.guestProfile == "openharmony" {
+            return GuestResources(ramMB: headroomMemoryMB(), cpuCount: 4, gsiAttached: false)
+        }
         let usesAndroidVM = instance.brand.isAndroidFamily && manifest?.firmwareVars != nil
         let gsiURL = manifest.flatMap { $0.url(for: $0.gsiDisk, directory: instance.directoryURL) }
         let gsiAttached = usesAndroidVM && (gsiURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false)

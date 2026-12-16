@@ -1,29 +1,51 @@
 //
-//  TarGzExtract.m
+//  TarGzExtract.c
 //  ePhone
 //
+//  Pure C streaming tar.gz reader. It handles ustar names, GNU long names
+//  and PAX path records, checks tar header checksums and the gzip CRC/trailer,
+//  rejects unsafe paths and writes regular files straight to disk.
+//
 
-#import "TarGzExtract.h"
+#include "TarGzExtract.h"
 
-#import <errno.h>
-#import <stdio.h>
-#import <stdlib.h>
-#import <string.h>
-#import <sys/mount.h>
-#import <sys/stat.h>
-#import <zlib.h>
+#include <errno.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <zlib.h>
 
-static void ephoneTarSetError(char *buffer, size_t size, NSString *message) {
+#if defined(__linux__)
+#include <sys/vfs.h>
+#else
+#include <sys/mount.h>
+#endif
+
+static void ephoneTarSetError(char *buffer, size_t size, const char *message) {
     if (buffer == NULL || size == 0) {
         return;
     }
-    snprintf(buffer, size, "%s", message.UTF8String ?: "The tar.gz archive could not be read.");
+    snprintf(buffer, size, "%s", message ? message : "The tar.gz archive could not be read.");
+}
+
+static void ephoneTarSetErrorFormat(char *buffer, size_t size, const char *format, ...) {
+    if (buffer == NULL || size == 0) {
+        return;
+    }
+    va_list arguments;
+    va_start(arguments, format);
+    vsnprintf(buffer, size, format, arguments);
+    va_end(arguments);
 }
 
 static int ephoneTarReadExact(gzFile file, uint8_t *buffer, size_t length, size_t *readOut) {
     size_t total = 0;
     while (total < length) {
-        unsigned int chunk = (unsigned int)MIN(length - total, (size_t)262144);
+        size_t remaining = length - total;
+        unsigned int chunk = (unsigned int)(remaining < 262144 ? remaining : 262144);
         int got = gzread(file, buffer + total, chunk);
         if (got < 0) {
             return -1;
@@ -40,16 +62,16 @@ static int ephoneTarReadExact(gzFile file, uint8_t *buffer, size_t length, size_
 static int ephoneTarSkip(gzFile file, uint64_t length, char *errorBuffer, size_t errorBufferSize) {
     uint8_t *scratch = malloc(65536);
     if (scratch == NULL) {
-        ephoneTarSetError(errorBuffer, errorBufferSize, @"Out of memory while unpacking the archive.");
+        ephoneTarSetError(errorBuffer, errorBufferSize, "Out of memory while unpacking the archive.");
         return -1;
     }
     uint64_t remaining = length;
     int failed = 0;
     while (remaining > 0) {
-        size_t wanted = (size_t)MIN(remaining, (uint64_t)65536);
+        size_t wanted = (size_t)(remaining < 65536 ? remaining : 65536);
         size_t got = 0;
         if (ephoneTarReadExact(file, scratch, wanted, &got) != 0 || got != wanted) {
-            ephoneTarSetError(errorBuffer, errorBufferSize, @"The tar.gz archive is damaged or truncated.");
+            ephoneTarSetError(errorBuffer, errorBufferSize, "The tar.gz archive is damaged or truncated.");
             failed = 1;
             break;
         }
@@ -207,10 +229,7 @@ static int ephoneTarMakeParents(const char *path) {
     }
     memcpy(scratch, path, length + 1);
     char *lastSlash = strrchr(scratch, '/');
-    if (lastSlash == NULL) {
-        return 0;
-    }
-    if (lastSlash == scratch) {
+    if (lastSlash == NULL || lastSlash == scratch) {
         return 0;
     }
     *lastSlash = '\0';
@@ -226,24 +245,67 @@ static int ephoneTarHasSpace(const char *folder, uint64_t bytes) {
     return bytes <= available;
 }
 
+/// Finds a "path=" record inside a PAX extended header. Returns a malloc'd
+/// string, or NULL when there is no path record or the header is malformed.
+static char *ephoneTarPaxPath(const uint8_t *data, size_t size) {
+    size_t position = 0;
+    while (position < size) {
+        size_t length = 0;
+        size_t digits = 0;
+        while (position + digits < size && data[position + digits] >= '0' && data[position + digits] <= '9') {
+            length = length * 10 + (size_t)(data[position + digits] - '0');
+            digits++;
+            if (length > 1000000) {
+                return NULL;
+            }
+        }
+        if (digits == 0 || length <= digits + 1 || position + length > size) {
+            return NULL;
+        }
+        if (data[position + digits] != ' ') {
+            return NULL;
+        }
+        const char *record = (const char *)(data + position + digits + 1);
+        size_t recordLength = length - digits - 1;
+        if (recordLength > 0 && record[recordLength - 1] == '\n') {
+            recordLength--;
+        }
+        if (recordLength > 5 && strncmp(record, "path=", 5) == 0) {
+            size_t pathLength = recordLength - 5;
+            char *path = malloc(pathLength + 1);
+            if (path == NULL) {
+                return NULL;
+            }
+            memcpy(path, record + 5, pathLength);
+            path[pathLength] = '\0';
+            return path;
+        }
+        position += length;
+    }
+    return NULL;
+}
+
 int64_t ephone_extract_tar_gz(const char *archivePath,
                               const char *destinationPath,
                               char *errorBuffer,
                               size_t errorBufferSize) {
+    if (errorBuffer != NULL && errorBufferSize > 0) {
+        errorBuffer[0] = '\0';
+    }
     if (archivePath == NULL || destinationPath == NULL) {
-        ephoneTarSetError(errorBuffer, errorBufferSize, @"Missing archive or destination path.");
+        ephoneTarSetError(errorBuffer, errorBufferSize, "Missing archive or destination path.");
         return -1;
     }
 
     gzFile file = gzopen(archivePath, "rb");
     if (file == NULL) {
-        ephoneTarSetError(errorBuffer, errorBufferSize, @"Cannot open the tar.gz archive.");
+        ephoneTarSetError(errorBuffer, errorBufferSize, "Cannot open the tar.gz archive.");
         return -1;
     }
 
     if (ephoneTarMakeDirectories(destinationPath) != 0) {
         gzclose(file);
-        ephoneTarSetError(errorBuffer, errorBufferSize, @"Cannot create the extraction folder.");
+        ephoneTarSetError(errorBuffer, errorBufferSize, "Cannot create the extraction folder.");
         return -1;
     }
 
@@ -253,7 +315,7 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
         free(header);
         free(buffer);
         gzclose(file);
-        ephoneTarSetError(errorBuffer, errorBufferSize, @"Out of memory while unpacking the archive.");
+        ephoneTarSetError(errorBuffer, errorBufferSize, "Out of memory while unpacking the archive.");
         return -1;
     }
 
@@ -266,9 +328,9 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
         if (ephoneTarReadExact(file, header, 512, &got) != 0) {
             int zlibError = 0;
             const char *message = gzerror(file, &zlibError);
-            ephoneTarSetError(errorBuffer, errorBufferSize,
-                              [NSString stringWithFormat:@"Cannot decompress the tar.gz archive: %s",
-                               message ?: "zlib error"]);
+            ephoneTarSetErrorFormat(errorBuffer, errorBufferSize,
+                                    "Cannot decompress the tar.gz archive: %s",
+                                    message ? message : "zlib error");
             failed = 1;
             break;
         }
@@ -276,7 +338,7 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
             break;
         }
         if (got != 512) {
-            ephoneTarSetError(errorBuffer, errorBufferSize, @"The tar.gz archive is damaged or truncated.");
+            ephoneTarSetError(errorBuffer, errorBufferSize, "The tar.gz archive is damaged or truncated.");
             failed = 1;
             break;
         }
@@ -284,30 +346,30 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
             break;
         }
         if (!ephoneTarChecksumOK(header)) {
-            ephoneTarSetError(errorBuffer, errorBufferSize, @"The tar header checksum is wrong. The archive is damaged.");
+            ephoneTarSetError(errorBuffer, errorBufferSize, "The tar header checksum is wrong. The archive is damaged.");
             failed = 1;
             break;
         }
 
         uint64_t size = 0;
         if (ephoneTarParseNumber(header + 124, 12, &size) != 0) {
-            ephoneTarSetError(errorBuffer, errorBufferSize, @"The tar entry size is not valid.");
+            ephoneTarSetError(errorBuffer, errorBufferSize, "The tar entry size is not valid.");
             failed = 1;
             break;
         }
         uint64_t padding = (512 - (size % 512)) % 512;
         unsigned char typeFlag = header[156];
 
-        // GNU long name entry: the next block holds the real name.
+        // GNU long name entry: the next data block holds the real name.
         if (typeFlag == 'L') {
             if (size == 0 || size > 4096) {
-                ephoneTarSetError(errorBuffer, errorBufferSize, @"The tar long name entry is not valid.");
+                ephoneTarSetError(errorBuffer, errorBufferSize, "The tar long name entry is not valid.");
                 failed = 1;
                 break;
             }
             char *longName = malloc((size_t)size + 1);
             if (longName == NULL) {
-                ephoneTarSetError(errorBuffer, errorBufferSize, @"Out of memory while unpacking the archive.");
+                ephoneTarSetError(errorBuffer, errorBufferSize, "Out of memory while unpacking the archive.");
                 failed = 1;
                 break;
             }
@@ -315,7 +377,7 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
             if (ephoneTarReadExact(file, (uint8_t *)longName, (size_t)size, &nameBytes) != 0
                 || nameBytes != (size_t)size) {
                 free(longName);
-                ephoneTarSetError(errorBuffer, errorBufferSize, @"The tar.gz archive is damaged or truncated.");
+                ephoneTarSetError(errorBuffer, errorBufferSize, "The tar.gz archive is damaged or truncated.");
                 failed = 1;
                 break;
             }
@@ -332,9 +394,30 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
             continue;
         }
 
-        // PAX extended headers: skip the data block and keep going.
+        // PAX extended headers: keep a path record, skip global headers.
         if (typeFlag == 'x' || typeFlag == 'g') {
-            if (ephoneTarSkip(file, size + padding, errorBuffer, errorBufferSize) != 0) {
+            if (typeFlag == 'x' && size > 0 && size <= 65536) {
+                uint8_t *pax = malloc((size_t)size);
+                size_t paxBytes = 0;
+                if (pax == NULL
+                    || ephoneTarReadExact(file, pax, (size_t)size, &paxBytes) != 0
+                    || paxBytes != (size_t)size) {
+                    free(pax);
+                    ephoneTarSetError(errorBuffer, errorBufferSize, "The tar.gz archive is damaged or truncated.");
+                    failed = 1;
+                    break;
+                }
+                char *paxPath = ephoneTarPaxPath(pax, (size_t)size);
+                if (paxPath != NULL) {
+                    free(pendingLongName);
+                    pendingLongName = paxPath;
+                }
+                free(pax);
+            } else if (ephoneTarSkip(file, size, errorBuffer, errorBufferSize) != 0) {
+                failed = 1;
+                break;
+            }
+            if (ephoneTarSkip(file, padding, errorBuffer, errorBufferSize) != 0) {
                 failed = 1;
             }
             continue;
@@ -358,15 +441,15 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
 
         char outputPath[4096];
         if (ephoneTarSafePath(combined, destinationPath, outputPath, sizeof(outputPath)) != 0) {
-            ephoneTarSetError(errorBuffer, errorBufferSize,
-                              [NSString stringWithFormat:@"The archive contains an unsafe path: %s", combined]);
+            ephoneTarSetErrorFormat(errorBuffer, errorBufferSize,
+                                    "The archive contains an unsafe path: %s", combined);
             failed = 1;
             break;
         }
 
         if (typeFlag == '5') {
             if (ephoneTarMakeDirectories(outputPath) != 0) {
-                ephoneTarSetError(errorBuffer, errorBufferSize, @"Cannot create an archive folder.");
+                ephoneTarSetError(errorBuffer, errorBufferSize, "Cannot create an archive folder.");
                 failed = 1;
                 break;
             }
@@ -378,45 +461,46 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
 
         if (typeFlag == '0' || typeFlag == '\0' || typeFlag == '7') {
             if (ephoneTarMakeParents(outputPath) != 0) {
-                ephoneTarSetError(errorBuffer, errorBufferSize, @"Cannot create an archive folder.");
+                ephoneTarSetError(errorBuffer, errorBufferSize, "Cannot create an archive folder.");
                 failed = 1;
                 break;
             }
             if (!ephoneTarHasSpace(destinationPath, size)) {
                 ephoneTarSetError(errorBuffer, errorBufferSize,
-                                  @"Not enough free space to unpack the image. Free some space and try again.");
+                                  "Not enough free space to unpack the image. Free some space and try again.");
                 failed = 1;
                 break;
             }
             FILE *output = fopen(outputPath, "wb");
             if (output == NULL) {
-                ephoneTarSetError(errorBuffer, errorBufferSize,
-                                  [NSString stringWithFormat:@"Cannot write the extracted file: %s", strerror(errno)]);
+                ephoneTarSetErrorFormat(errorBuffer, errorBufferSize,
+                                        "Cannot write the extracted file: %s", strerror(errno));
                 failed = 1;
                 break;
             }
             uint64_t remaining = size;
             while (remaining > 0) {
-                size_t wanted = (size_t)MIN(remaining, (uint64_t)262144);
+                size_t wanted = (size_t)(remaining < 262144 ? remaining : 262144);
                 size_t received = 0;
                 if (ephoneTarReadExact(file, buffer, wanted, &received) != 0 || received != wanted) {
-                    ephoneTarSetError(errorBuffer, errorBufferSize, @"The tar.gz archive is damaged or truncated.");
+                    ephoneTarSetError(errorBuffer, errorBufferSize, "The tar.gz archive is damaged or truncated.");
                     failed = 1;
                     break;
                 }
                 if (fwrite(buffer, 1, wanted, output) != wanted) {
-                    int writeError = errno;
-                    const char *reason = (writeError == ENOSPC)
-                        ? "Not enough free space to unpack the image."
-                        : "Cannot write the extracted file.";
-                    ephoneTarSetError(errorBuffer, errorBufferSize, [NSString stringWithUTF8String:reason]);
+                    if (errno == ENOSPC) {
+                        ephoneTarSetError(errorBuffer, errorBufferSize, "Not enough free space to unpack the image.");
+                    } else {
+                        ephoneTarSetError(errorBuffer, errorBufferSize, "Cannot write the extracted file.");
+                    }
                     failed = 1;
                     break;
                 }
                 remaining -= wanted;
             }
             if (fclose(output) != 0 && !failed) {
-                ephoneTarSetError(errorBuffer, errorBufferSize, @"Cannot close the extracted file. The disk may be full.");
+                ephoneTarSetError(errorBuffer, errorBufferSize,
+                                  "Cannot close the extracted file. The disk may be full.");
                 failed = 1;
             }
             if (failed) {
@@ -438,16 +522,40 @@ int64_t ephone_extract_tar_gz(const char *archivePath,
         }
     }
 
+    // Drain the rest of the gzip stream so zlib checks the CRC and trailer.
+    if (!failed) {
+        for (;;) {
+            int drained = gzread(file, buffer, 262144);
+            if (drained < 0) {
+                int zlibError = 0;
+                const char *message = gzerror(file, &zlibError);
+                ephoneTarSetErrorFormat(errorBuffer, errorBufferSize,
+                                        "Cannot decompress the tar.gz archive: %s",
+                                        message ? message : "zlib error");
+                failed = 1;
+                break;
+            }
+            if (drained == 0) {
+                break;
+            }
+        }
+    }
+
     free(pendingLongName);
     free(header);
     free(buffer);
-    gzclose(file);
+    int closeStatus = gzclose(file);
+    if (!failed && closeStatus != Z_OK) {
+        ephoneTarSetError(errorBuffer, errorBufferSize,
+                          "The gzip checksum or trailer is wrong. The archive is damaged.");
+        failed = 1;
+    }
 
     if (failed) {
         return -1;
     }
     if (fileCount == 0) {
-        ephoneTarSetError(errorBuffer, errorBufferSize, @"The tar.gz archive has no files.");
+        ephoneTarSetError(errorBuffer, errorBufferSize, "The tar.gz archive has no files.");
         return -1;
     }
     return fileCount;

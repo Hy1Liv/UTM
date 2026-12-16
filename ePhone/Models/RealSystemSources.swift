@@ -11,9 +11,6 @@ import Foundation
 
 /// What a real system source provides.
 enum RealSystemStatus: String {
-    /// A free image that runs in QEMU, but needs a PC with hardware
-    /// acceleration. The phone interpreter is too slow for it.
-    case pcImage
     /// A PC installer for a Microsoft emulator. It is x86 and not a QEMU
     /// image.
     case pcInstaller
@@ -31,7 +28,6 @@ enum RealSystemStatus: String {
 
     var label: String {
         switch self {
-        case .pcImage: return "PC QEMU image"
         case .pcInstaller: return "PC installer"
         case .deviceOnly: return "Device only"
         case .gsi: return "GSI image"
@@ -42,7 +38,6 @@ enum RealSystemStatus: String {
 
     var colorHex: String {
         switch self {
-        case .pcImage: return "3DDC84"
         case .pcInstaller: return "00A4EF"
         case .deviceOnly: return "FFA53D"
         case .gsi: return "4C8DFF"
@@ -192,7 +187,7 @@ enum RealSystemsCatalog {
             urlString: "https://github.com/harmony-contrib/ohos-qemu/releases",
             license: "MIT packaging · OpenHarmony 7.0",
             status: .qemuPreset,
-            detail: "OpenHarmony 7.0 arm64 phone package, 1.06 GB, from harmony-contrib/ohos-qemu. Pick Mate, choose the OpenHarmony 7.0 preset, then tap Create ePhone. ePhone verifies the SHA-256, unpacks the tar.gz and uses the upstream kernel, ramdisk, six disks and command line. Upstream warns TCG can be too slow for a reliable boot; the phone interpreter is slower, so no boot is claimed yet. Use 4 GB of RAM and 4 cores."
+            detail: "OpenHarmony 7.0 arm64 phone package, 1.06 GB, from harmony-contrib/ohos-qemu. Pick Mate, choose the OpenHarmony 7.0 preset, then tap Create ePhone. ePhone verifies the SHA-256, unpacks the tar.gz and uses the upstream kernel, ramdisk, six disks and command line. Upstream warns TCG can be too slow for a reliable boot; the phone interpreter is slower, so no boot is claimed yet. ePhone uses 4 cores and sizes RAM to 4 GB when iPhone headroom allows, with a 2 GB floor."
         ),
         RealSystemSource(
             id: "huawei-harmonyos",
