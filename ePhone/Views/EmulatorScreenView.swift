@@ -10,6 +10,7 @@ import UIKit
 
 struct EmulatorScreenView: View {
     @StateObject private var engine: QEMUEngineManager
+    @StateObject private var gsiDownload = GSIDownloadHandle()
     @Environment(\.presentationMode) private var presentationMode
 
     @State private var activeSheet: EmulatorSheet?
@@ -17,6 +18,7 @@ struct EmulatorScreenView: View {
     @State private var showGSIAlert = false
     @State private var gsiAlertText = ""
     @State private var isImportingGSI = false
+    @State private var isDownloadingGSI = false
 
     init(instance: VirtualPhoneInstance) {
         _engine = StateObject(wrappedValue: QEMUEngineManager(instance: instance))
@@ -209,14 +211,22 @@ struct EmulatorScreenView: View {
             }
 
             if isImportingGSI {
-                Text("Adding the system image. Keep ePhone open.")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(Color.black.opacity(0.78)))
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 14)
+                HStack(spacing: 10) {
+                    Text("Adding the system image. Keep ePhone open.")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                    if isDownloadingGSI {
+                        Button("Cancel") { gsiDownload.cancel() }
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundColor(.orange)
+                            .buttonStyle(PlainButtonStyle())
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(Color.black.opacity(0.78)))
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .padding(.bottom, 14)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -362,23 +372,27 @@ struct EmulatorScreenView: View {
             return
         }
         isImportingGSI = true
+        let instance = engine.instance
         DispatchQueue.global(qos: .userInitiated).async {
             do {
-                try GSIImporter.attach(from: url, to: engine.instance)
-                DispatchQueue.main.async {
-                    isImportingGSI = false
-                    hasGSI = true
-                    gsiAlertText = gsiReadyMessage
-                    showGSIAlert = true
-                }
+                try GSIImporter.attach(from: url, to: instance)
+                DispatchQueue.main.async { finishGSI(nil) }
             } catch {
-                DispatchQueue.main.async {
-                    isImportingGSI = false
-                    gsiAlertText = error.localizedDescription
-                    showGSIAlert = true
-                }
+                DispatchQueue.main.async { finishGSI(error.localizedDescription) }
             }
         }
+    }
+
+    /// One end for both import paths: close the busy state and show the result.
+    private func finishGSI(_ error: String?) {
+        isImportingGSI = false
+        isDownloadingGSI = false
+        gsiDownload.downloader = nil
+        if error == nil {
+            hasGSI = true
+        }
+        gsiAlertText = error ?? gsiReadyMessage
+        showGSIAlert = true
     }
 
     /// Downloads a GSI from a direct link, then attaches it like a local file.
@@ -397,14 +411,25 @@ struct EmulatorScreenView: View {
             return
         }
         let instance = engine.instance
-        let destination = instance.directoryURL
-            .appendingPathComponent("gsi-download.\(gsiExtension(for: url))")
+        // A neutral extension makes GSIImporter read the magic bytes.
+        let destination = instance.directoryURL.appendingPathComponent("gsi-download.bin")
+        let downloader = FirmwareDownloader()
+        gsiDownload.downloader = downloader
+        isDownloadingGSI = true
         isImportingGSI = true
         DispatchQueue.global(qos: .userInitiated).async {
-            let downloader = FirmwareDownloader()
             let semaphore = DispatchSemaphore(value: 0)
             var result: Result<URL, Error>?
-            downloader.download(from: url, to: destination, progress: { _, _, _ in }, completion: { downloadResult in
+            var spaceMessage: String?
+            var checkedSpace = false
+            downloader.download(from: url, to: destination, progress: { _, expected, _ in
+                guard !checkedSpace, expected > 0 else { return }
+                checkedSpace = true
+                if let message = GSIImporter.freeSpaceMessage(needed: expected * 3, at: instance.directoryURL) {
+                    spaceMessage = message
+                    downloader.cancel()
+                }
+            }, completion: { downloadResult in
                 result = downloadResult
                 semaphore.signal()
             })
@@ -421,30 +446,13 @@ struct EmulatorScreenView: View {
                 }
             case .failure(let error):
                 try? FileManager.default.removeItem(at: destination)
-                failure = error.localizedDescription
+                failure = spaceMessage ?? error.localizedDescription
             case .none:
                 failure = "The download did not start."
             }
 
-            DispatchQueue.main.async {
-                isImportingGSI = false
-                if failure == nil {
-                    hasGSI = true
-                }
-                gsiAlertText = failure ?? gsiReadyMessage
-                showGSIAlert = true
-            }
+            DispatchQueue.main.async { finishGSI(failure) }
         }
-    }
-
-    /// File extension used for the downloaded GSI. GSIImporter accepts .img,
-    /// .xz and .zip. Any other link is saved as .img and checked there.
-    private func gsiExtension(for url: URL) -> String {
-        let ext = url.pathExtension.lowercased()
-        if ext == "img" || ext == "xz" || ext == "zip" {
-            return ext
-        }
-        return "img"
     }
 
     private var gsiReadyMessage: String {
@@ -453,6 +461,15 @@ struct EmulatorScreenView: View {
 }
 
 // MARK: - GSI URL sheet
+
+/// Holds the active GSI downloader so the Cancel button can stop it.
+private final class GSIDownloadHandle: ObservableObject {
+    weak var downloader: FirmwareDownloader?
+
+    func cancel() {
+        downloader?.cancel()
+    }
+}
 
 private struct GSIURLSheet: View {
     @Environment(\.presentationMode) private var presentationMode
@@ -489,9 +506,7 @@ private struct GSIURLSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button(action: {
-                        let value = trimmedLink
-                        presentationMode.wrappedValue.dismiss()
-                        onDownload(value)
+                        onDownload(trimmedLink)
                     }) {
                         Text("Download and add")
                             .font(.system(size: 13, weight: .bold, design: .rounded))

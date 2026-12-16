@@ -13,7 +13,7 @@ enum GSIImportError: LocalizedError {
     case noImageFound
     case imageTooSmall(Int64)
     case copyFailed(String)
-    case notEnoughSpace(needed: Int64, available: Int64)
+    case notEnoughSpace(String)
 
     var errorDescription: String? {
         switch self {
@@ -25,8 +25,8 @@ enum GSIImportError: LocalizedError {
             return "The image is only \(bytes / 1_048_576) MB. A GSI must be a full system image, usually several GB."
         case .copyFailed(let detail):
             return "The system image could not be copied: \(detail)"
-        case .notEnoughSpace(let needed, let available):
-            return "This image needs about \(needed / 1_073_741_824) GB free. Only \(available / 1_073_741_824) GB is free. Free space, or use a smaller GSI."
+        case .notEnoughSpace(let message):
+            return message
         }
     }
 }
@@ -55,7 +55,9 @@ enum GSIImporter {
         }
         // Peak use is the staging copy plus the unpacked image plus the final
         // disk. A ZIP is the worst case, so ask for three times the file size.
-        try requireFreeSpace(sourceBytes * 3, at: directory)
+        if let message = freeSpaceMessage(needed: sourceBytes * 3, at: directory) {
+            throw GSIImportError.notEnoughSpace(message)
+        }
 
         let staging = directory.appendingPathComponent("gsi-staging")
         try? FileManager.default.removeItem(at: staging)
@@ -76,11 +78,14 @@ enum GSIImporter {
         }
         log("Received \(source.lastPathComponent).")
 
+        // Read the magic bytes, not the file name. A redirect or a CDN link
+        // can serve a ZIP or XZ file with any extension. ArchiveExtractor
+        // sniffs PK and XZ headers when the extension is not zip or xz.
         var image: URL?
-        let extensionName = copy.pathExtension.lowercased()
-        if extensionName == "img" {
+        switch ArchiveExtractor.kind(for: copy) {
+        case .raw:
             image = copy
-        } else if extensionName == "zip" || extensionName == "xz" {
+        case .zip, .xz:
             let unpacked = staging.appendingPathComponent("unpacked")
             do {
                 _ = try ArchiveExtractor.extract(archive: copy,
@@ -140,11 +145,15 @@ enum GSIImporter {
             instance.directoryURL.appendingPathComponent(name).path)
     }
 
-    private static func requireFreeSpace(_ needed: Int64, at directory: URL) throws {
+    /// Returns a user message when the volume has less free space than
+    /// `needed`. The download path calls this as soon as the server reports a
+    /// size, so a large link is stopped before it fills the iPhone.
+    static func freeSpaceMessage(needed: Int64, at directory: URL) -> String? {
         let values = try? directory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-        if let available = values?.volumeAvailableCapacityForImportantUsage,
-           available > 0, available < needed {
-            throw GSIImportError.notEnoughSpace(needed: needed, available: available)
+        guard let available = values?.volumeAvailableCapacityForImportantUsage,
+              available > 0, available < needed else {
+            return nil
         }
+        return "This image needs about \(needed / 1_073_741_824) GB free. Only \(available / 1_073_741_824) GB is free. Free space, or use a smaller GSI."
     }
 }

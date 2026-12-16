@@ -27,26 +27,33 @@ because they need only three calls: draw, read touch, read and write files.
 | RAM | 512 MB default, adjustable 512 to 2048 MB |
 | Cores | 2 |
 | Display | 720 x 1280, 32-bit colour |
-| Root filesystem | raw ext4, 64 MB |
+| Root filesystem | raw ext4, 64 MB with a built-in kernel (96 to 128 MB with Debian's modules) |
 | Data disk | qcow2, 2 to 8 GB, mounted at `/home` |
 | Boot on the interpreter | home screen in under 60 s in the PC test; may be slower on a phone |
 | Network and audio | none in v1 |
 
 ## Parts
 
-1. **Kernel and initramfs.** A Linux arm64 kernel with virtio-gpu, DRM
-   framebuffer emulation, evdev input and ext4. M1 uses the Debian arm64 kernel
-   package (the same one the Linux phone uses) so we do not build a kernel first.
-   The initramfs is BusyBox or our small C init. It mounts the root disk, mounts
-   the data disk by its virtio serial `ephone-data` at `/home`, then starts
-   `/init` from the root disk. No systemd, no X11, no Wayland, no GDM and no
-   login prompt.
+1. **Kernel and initramfs.** Debian's arm64 kernel ships virtio-gpu, virtio-blk,
+   ext4 and evdev as loadable modules, not built in. A BusyBox-only initramfs
+   therefore cannot mount the root disk or find `/dev/fb0` with it. Two steps:
+   - M1 quick proof: use Debian's own initramfs and modules with the Debian
+     kernel. It is larger (about 30 to 60 MB with modules) but needs no kernel
+     build. Keep the modules in the root disk for the GPU and input drivers.
+   - M2 and the release image: build our own arm64 kernel in CI with
+     `virtio_pci`, `virtio_blk`, `virtio_gpu`, `DRM_FBDEV_EMULATION` (or
+     `simpledrm`), `evdev`, `virtio_input` and `ext4` built in, no modules. Our
+     BusyBox or C initramfs then mounts the root disk, mounts the data disk by
+     its virtio serial `ephone-data` at `/home`, and starts `/init`. No systemd,
+     no X11, no Wayland, no GDM and no login prompt.
 2. **`quantum-init` (C).** Mounts `/proc`, `/sys`, `/dev` and `/tmp`, starts
    `quantum-shell`, restarts it if it exits, and powers off cleanly.
 3. **`quantum-shell` (C, LVGL 9).** LVGL (MIT licence) draws to the Linux
    framebuffer or a DRM buffer and reads touch from `/dev/input/event*`. M1
    checks the backend; a direct framebuffer path is the fallback. One binary
    holds the shell and all apps, so the image stays small and starts fast.
+   Bundle one LVGL font with Latin glyphs (about 0.5 to 1 MB); no system fonts
+   are installed.
    Screens: lock screen with time, home grid, status bar (clock, data disk
    state), app switcher, and Back and Home buttons.
 4. **Apps in v1 (our own, in the same binary).**
@@ -80,8 +87,13 @@ adds that option to the Linux manifest path.
 
 ## One-tap tile in ePhone
 
-- Add `PhoneBrand.quantum` (name "QuantumOS") with its own accent, symbol and
-  generic body; ARM64, 720 x 1280, `.img`, default 512 MB RAM, 4 GB data disk.
+- Add `PhoneBrand.quantum` (name "QuantumOS"): ARM64, 720 x 1280, `.img`,
+  default 512 MB RAM, 4 GB data disk, its own accent, symbol and a generic body.
+  `PhoneBrand` is switched exhaustively in several files, so this step touches
+  `PhoneBrandModel.swift` (all brand properties), `BrandTheme.swift`,
+  `DeviceBezelView.swift`, `CreatePhoneSheetView.swift` (tile and defaults),
+  `FirmwareInstaller.swift` (`install`: route `.quantum` to `installLinux`) and
+  `HomeLibraryView.swift` (card). Budget one day for these edits and a build.
 - Add a catalogue entry `quantumos-arm64`: title "QuantumOS 1.0", download URL
   on the ePhone GitHub release `quantumos-v1`, SHA-256, about 40 MB,
   availability `.freeHosted`.
@@ -104,14 +116,18 @@ New workflow `.github/workflows/build-quantumos.yml` on `ubuntu-latest`:
    mounts it and switches to `/init`.
 4. Create `system.img` with `mke2fs -t ext4 -d rootfs` at 64 MB (or the smallest
    size that fits).
-5. Take the arm64 kernel from Debian bookworm's `linux-image-arm64` package
-   (pinned URL and SHA-256).
+5. Kernel: for the M1 proof, take Debian bookworm's `linux-image-arm64` and its
+   initramfs package (pinned URL and SHA-256). For the release image, install
+   `gcc-aarch64-linux-gnu`, `flex`, `bison`, `libssl-dev` and `bc`, fetch a
+   pinned Linux 6.x arm64 source, enable the built-in drivers in `.config` with
+   `scripts/config`, and build `Image`.
 6. QEMU smoke test, TCG only:
    `qemu-system-aarch64 -M virt -cpu cortex-a57 -m 512 -smp 2 -display none`,
    serial to a file, the image disks by serial, UEFI firmware and the kernel.
-   The job passes only if the serial log shows `QUANTUMOS_READY` and
-   `QUANTUMOS_UI_OK` within 180 s. A QMP `screendump` saves a screenshot
-   artifact for review.
+   Add `-qmp unix:qmp.sock,server=on,wait=off`. The job passes only if the
+   serial log shows `QUANTUMOS_READY` and `QUANTUMOS_UI_OK` within 180 s.
+   Then send `qmp_capabilities` and `screendump` on the QMP socket to save
+   `screen.ppm` as a screenshot artifact for review.
 7. Zip the image, print SHA-256, upload the artifact. A release job attaches
    `quantum-os-1.0.zip` and `SHA256.txt` to the GitHub Release.
 

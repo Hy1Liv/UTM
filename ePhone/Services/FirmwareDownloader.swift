@@ -24,7 +24,7 @@ enum DownloadError: LocalizedError {
         case .httpStatus(let code):
             return "The server answered with HTTP \(code)."
         case .sourcePage(let host):
-            return "This catalogue entry links to a download page (\(host)), not to a firmware file. Paste a direct .zip, .xz or .img link in Custom URL, or use Manual Import."
+            return "This link opens a web page (\(host)), not a firmware file. Paste a direct link to the .zip, .xz or .img file."
         case .emptyFile:
             return "The downloaded file is empty."
         case .cannotStore(let detail):
