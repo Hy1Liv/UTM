@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.1 · build 35<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.5.2 · build 36<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -155,7 +155,7 @@
       </li>
       <li>
         <h3>Get a GSI</h3>
-        <p>Get a raw ARM64 <code>.img</code>. A ZIP or XZ that contains it also works. The HyperOS 3 GSI from Mystic GSI has a third-party QEMU boot report. One UI GSIs exist, but no One UI boot in QEMU is documented. You must have the right to use the file.</p>
+        <p>Get a raw ARM64 <code>.img</code>. A ZIP or XZ that contains it also works. The HyperOS 3 GSI from Mystic GSI has a third-party QEMU boot report. One UI GSIs exist, but no One UI boot in QEMU is documented. You must have the right to use the file. The phone menu has <strong>Open HyperOS 3 GSI page</strong> and <strong>Open One UI GSI page</strong> buttons for these sources. The Real systems sheet has the same two buttons.</p>
       </li>
       <li>
         <h3>Add it to the phone</h3>
@@ -169,7 +169,7 @@
     <div class="callout warn">
       <strong>A vendor GSI can stop.</strong>
       <p>A vendor GSI expects a phone vendor. The LineageOS vendor is generic. The SamuraiArtem project shows the HyperOS 3 GSI booting in QEMU. No One UI QEMU boot is documented. ePhone does not host the file and does not promise a vendor system. The image stays on your device.</p>
-      <p>ePhone starts this VM with 2 GB of RAM and 2 cores on an interpreter. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. This GSI can be very slow or stop.</p>
+      <p>When a GSI is attached, ePhone raises the VM to 4 GB of RAM and 8 cores. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. On an iPhone with 4 GB of memory the cap is 3 GB, and on a smaller iPhone it is 2 GB, so iOS does not stop the app. ePhone's core is an interpreter, not JIT, so this GSI can still be slow or stop.</p>
     </div>
 
     <h2 id="linux">Linux · Debian 12 + Phosh</h2>
@@ -184,7 +184,7 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 35 includes this engine and the loader.</strong>
+      <strong>Build 36 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">

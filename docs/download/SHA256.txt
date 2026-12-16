@@ -1,1 +1,1 @@
-ffbafe5e5ea9ac63087ed889226cefaa5ecf89050e249865c05b916fd4581e92  ePhone-1.5.1-adhoc.ipa
+c8e230fea4dc38fbfeca8810dc1f4201aeed3839ff860aa88e7e41a9dbdb9f46  ePhone-1.5.2-adhoc.ipa
