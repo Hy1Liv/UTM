@@ -142,6 +142,12 @@ struct EmulatorScreenView: View {
                               systemImage: "internaldrive")
                     }
                     .disabled(isImportingGSI)
+                    Button(action: { openSourcePage(RealSystemsCatalog.hyperOSGSIPage) }) {
+                        Label("Open HyperOS 3 GSI page", systemImage: "sparkles")
+                    }
+                    Button(action: { openSourcePage(RealSystemsCatalog.oneUIGSIPage) }) {
+                        Label("Open One UI GSI page", systemImage: "square.stack.3d.up.fill")
+                    }
                 }
                 Button(action: { activeSheet = .jit }) {
                     Label("JIT Details", systemImage: "bolt.horizontal")
@@ -207,9 +213,9 @@ struct EmulatorScreenView: View {
 
     private var bottomBar: some View {
         HStack(spacing: 8) {
-            infoChip(icon: "memorychip", text: "\(engine.instance.ramMB) MB")
+            infoChip(icon: "memorychip", text: hasGSI ? "\(QEMUEngineManager.gsiMemoryMB()) MB" : "\(engine.instance.ramMB) MB")
             infoChip(icon: "internaldrive", text: "\(engine.instance.storageGB) GB")
-            infoChip(icon: "cpu", text: brand.architecture.displayName)
+            infoChip(icon: "cpu", text: hasGSI ? "\(QEMUEngineManager.gsiCPUCount) cores" : brand.architecture.displayName)
             Spacer(minLength: 4)
 
             if engine.state.isActive {
@@ -329,6 +335,12 @@ struct EmulatorScreenView: View {
         }
     }
 
+    /// Opens a vendor source page in Safari.
+    private func openSourcePage(_ string: String) {
+        guard let url = URL(string: string) else { return }
+        UIApplication.shared.open(url)
+    }
+
     /// Copies a GSI into the phone and records it as the third disk. The next
     /// boot shows it in the LineageOS boot menu. No boot is claimed here.
     private func importGSI(_ url: URL) {
@@ -345,7 +357,7 @@ struct EmulatorScreenView: View {
                 DispatchQueue.main.async {
                     isImportingGSI = false
                     hasGSI = true
-                    gsiAlertText = "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. ePhone runs this VM with 2 GB and 2 cores on an interpreter. The reference boot used more, so this can be very slow or stop."
+                    gsiAlertText = "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. This boot uses \(QEMUEngineManager.gsiMemoryMB()) MB of RAM and \(QEMUEngineManager.gsiCPUCount) cores. ePhone uses an interpreter, not JIT, so it can be slow or stop."
                     showGSIAlert = true
                 }
             } catch {

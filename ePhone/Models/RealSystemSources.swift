@@ -65,6 +65,18 @@ struct RealSystemSource: Identifiable {
     }
 }
 
+/// A vendor GSI download page with its own button in the app.
+struct RealSystemPageLink: Identifiable {
+    let id: String
+    let title: String
+    let source: String
+    let urlString: String
+
+    var url: URL? {
+        URL(string: urlString)
+    }
+}
+
 /// Short honest summary for one brand.
 struct RealSystemBrandNote: Identifiable {
     let brand: PhoneBrand
@@ -75,6 +87,21 @@ struct RealSystemBrandNote: Identifiable {
 }
 
 enum RealSystemsCatalog {
+    /// Vendor GSI source pages opened by the buttons in the app.
+    static let hyperOSGSIPage = "https://t.me/mysticgsi/3778"
+    static let oneUIGSIPage = "https://sourceforge.net/projects/mystic-gsi-updates/files/OneUI/"
+
+    static let gsiPageLinks: [RealSystemPageLink] = [
+        RealSystemPageLink(id: "hyperos-gsi",
+                           title: "HyperOS 3 GSI page",
+                           source: "Mystic GSI on Telegram",
+                           urlString: hyperOSGSIPage),
+        RealSystemPageLink(id: "oneui-gsi",
+                           title: "One UI GSI page",
+                           source: "Mystic GSI on SourceForge",
+                           urlString: oneUIGSIPage)
+    ]
+
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {
         let covered: [PhoneBrand] = [.samsung, .xiaomi, .huawei, .amazon, .windowsPhone]
@@ -145,10 +172,10 @@ enum RealSystemsCatalog {
             brand: .samsung,
             system: "One UI GSI",
             sourceName: "Mystic GSI One UI folder",
-            urlString: "https://sourceforge.net/projects/mystic-gsi-updates/files/OneUI/",
+            urlString: oneUIGSIPage,
             license: "Samsung firmware port, no open licence",
             status: .gsi,
-            detail: "An ARM64 system image. Attach it to the LineageOS VM as the third disk. No One UI boot in QEMU is documented, so expect it to stop. ePhone does not host it."
+            detail: "An ARM64 system image. Download it from the button or the phone menu, then attach it to the LineageOS VM as the third disk. No One UI boot in QEMU is documented, so expect it to stop. ePhone does not host it."
         ),
 
         // MARK: Xiaomi
@@ -169,10 +196,10 @@ enum RealSystemsCatalog {
             brand: .xiaomi,
             system: "HyperOS 3 GSI",
             sourceName: "Mystic GSI",
-            urlString: "https://t.me/mysticgsi/3778",
+            urlString: hyperOSGSIPage,
             license: "Xiaomi firmware port, no open licence",
             status: .gsi,
-            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows this GSI booting in QEMU. In ePhone, open the phone menu, choose Add System Image (GSI), then Boot GSI from /dev/block/vdc. ePhone does not host it."
+            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows this GSI booting in QEMU. Open it from the button or the phone menu, save the image, then choose Add System Image (GSI) and Boot GSI from /dev/block/vdc. ePhone does not host it."
         ),
 
         RealSystemSource(

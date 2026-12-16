@@ -156,7 +156,7 @@ final class QEMUEngineManager: ObservableObject {
         state = .preparing
         jitStatus = JITDetector.current()
         coreReport = QEMUCoreSupport.report(for: instance.brand)
-        appendLog("Preparing \(instance.brand.displayName) · \(manifest.machine) · \(instance.ramMB) MB RAM")
+        appendLog("Preparing \(instance.brand.displayName) · \(manifest.machine)")
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.prepareAndStart()
@@ -271,14 +271,22 @@ final class QEMUEngineManager: ObservableObject {
         // the Windows path, so a larger value would also break PCI placement.
         var guestRAM = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
         let usesAndroidVM = instance.brand.isAndroidFamily && manifest.firmwareVars != nil
+        // A GSI boot needs the memory and cores the HyperOS 3 boot report
+        // used: 4 GB and 8 cores. The value is capped on small iPhones so iOS
+        // does not kill the app for using too much of the device memory.
+        let gsiURL = manifest.url(for: manifest.gsiDisk, directory: directory)
+        let gsiAttached = usesAndroidVM && (gsiURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false)
         if usesAndroidVM {
-            // The QEMU LineageOS image expects 2 GB and iOS limits app memory.
-            // A lower value stops the boot, so the setting cannot lower it.
-            guestRAM = 2048
+            // The QEMU LineageOS image alone expects 2 GB and iOS limits app
+            // memory. A lower value stops the boot, so the setting cannot
+            // lower it. A GSI raises it to the values above.
+            guestRAM = gsiAttached ? Self.gsiMemoryMB() : 2048
         }
         arguments += ["-m", "\(guestRAM)"]
         let cpuCount: Int
-        if instance.brand == .windowsPhone || instance.brand == .linux || usesAndroidVM {
+        if usesAndroidVM {
+            cpuCount = gsiAttached ? Self.gsiCPUCount : 2
+        } else if instance.brand == .windowsPhone || instance.brand == .linux {
             cpuCount = 2
         } else {
             cpuCount = instance.brand.architecture == .aarch64 ? 4 : 1
@@ -358,7 +366,7 @@ final class QEMUEngineManager: ObservableObject {
         // A raw ARM64 GSI goes on the third virtio disk. The LineageOS VM
         // boots from vda, keeps its data on vdb, and offers the GSI on vdc
         // from its own boot menu. No bootindex: vdc is not a boot disk.
-        if let gsi = manifest.url(for: manifest.gsiDisk, directory: directory) {
+        if let gsi = gsiURL, FileManager.default.fileExists(atPath: gsi.path) {
             arguments += ["-drive", "file=\(gsi.path),format=raw,if=none,id=vdc,media=disk"]
             arguments += ["-device", "\(diskDevice),drive=vdc"]
         }
@@ -460,6 +468,19 @@ final class QEMUEngineManager: ObservableObject {
         }
         return result
     }
+
+    /// Guest memory for a GSI boot. The published HyperOS 3 GSI boot uses
+    /// 4 GB of RAM and 8 cores. iOS kills an app that holds too much of the
+    /// device memory, so a smaller iPhone gets a lower value.
+    static func gsiMemoryMB() -> Int {
+        let physical = ProcessInfo.processInfo.physicalMemory
+        if physical >= 5_500_000_000 { return 4096 }
+        if physical >= 3_400_000_000 { return 3072 }
+        return 2048
+    }
+
+    /// Virtual cores given to a GSI boot, as in the published boot report.
+    static let gsiCPUCount = 8
 
     private func diskFormat(for url: URL) -> String {
         switch url.pathExtension.lowercased() {
