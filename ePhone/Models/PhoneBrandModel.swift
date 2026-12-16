@@ -402,9 +402,17 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
         FileManager.default.fileExists(atPath: diskURL.path)
     }
 
-    /// Short "4 GB / 32 GB" line for cards.
+    /// Short "4 GB / 32 GB" line for cards. It shows the memory the VM really
+    /// gets, including the GSI boost when a GSI is attached.
     var resourceSummary: String {
-        let ram = ramMB >= 1024 ? String(format: "%.0f GB", Double(ramMB) / 1024.0) : "\(ramMB) MB"
+        let effective = GuestResources.resolve(for: self).ramMB
+        let ram: String
+        if effective >= 1024 {
+            let gb = Double(effective) / 1024.0
+            ram = gb == gb.rounded() ? String(format: "%.0f GB", gb) : String(format: "%.1f GB", gb)
+        } else {
+            ram = "\(effective) MB"
+        }
         return "\(ram) RAM · \(storageGB) GB"
     }
 }

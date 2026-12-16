@@ -11,6 +11,7 @@
 #import "QEMUBridge.h"
 
 #import <dlfcn.h>
+#import <os/proc.h>
 #import <pthread.h>
 #import <stdatomic.h>
 #import <stdlib.h>
@@ -535,4 +536,8 @@ const char *ephone_qemu_last_error(void) {
     const char *copy = gError;
     pthread_mutex_unlock(&gLock);
     return copy;
+}
+
+uint64_t ephone_available_memory(void) {
+    return (uint64_t)os_proc_available_memory();
 }

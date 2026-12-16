@@ -444,7 +444,7 @@ struct CreatePhoneSheetView: View {
                           step: 1)
 
                 if preset.shipsOwnDisks {
-                    Label("The image carries its own disks and needs 2 GB of RAM. The storage slider does not resize it.",
+                    Label("The image carries its own disks and needs at least 2 GB of RAM. A GSI added later gets up to 4 GB and 8 cores. The storage slider does not resize it.",
                           systemImage: "shippingbox")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.45))

@@ -118,4 +118,8 @@ int ephone_qemu_interpreter_core(void);
 /// Last bridge error, never NULL.
 const char *ephone_qemu_last_error(void);
 
+/// Memory headroom in bytes that iOS still lets this app use before it stops
+/// the app. Returns 0 when the system does not report a value.
+uint64_t ephone_available_memory(void);
+
 NS_ASSUME_NONNULL_END

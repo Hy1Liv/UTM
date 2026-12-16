@@ -213,9 +213,9 @@ struct EmulatorScreenView: View {
 
     private var bottomBar: some View {
         HStack(spacing: 8) {
-            infoChip(icon: "memorychip", text: hasGSI ? "\(QEMUEngineManager.gsiMemoryMB()) MB" : "\(engine.instance.ramMB) MB")
+            infoChip(icon: "memorychip", text: hasGSI ? "\(GuestResources.gsiMemoryMB()) MB" : "\(engine.instance.ramMB) MB")
             infoChip(icon: "internaldrive", text: "\(engine.instance.storageGB) GB")
-            infoChip(icon: "cpu", text: hasGSI ? "\(QEMUEngineManager.gsiCPUCount) cores" : brand.architecture.displayName)
+            infoChip(icon: "cpu", text: hasGSI ? "\(GuestResources.gsiCPUCount) cores" : brand.architecture.displayName)
             Spacer(minLength: 4)
 
             if engine.state.isActive {
@@ -357,7 +357,7 @@ struct EmulatorScreenView: View {
                 DispatchQueue.main.async {
                     isImportingGSI = false
                     hasGSI = true
-                    gsiAlertText = "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. This boot uses \(QEMUEngineManager.gsiMemoryMB()) MB of RAM and \(QEMUEngineManager.gsiCPUCount) cores. ePhone uses an interpreter, not JIT, so it can be slow or stop."
+                    gsiAlertText = "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. This boot uses \(GuestResources.gsiMemoryMB()) MB of RAM and \(GuestResources.gsiCPUCount) cores. ePhone uses an interpreter, not JIT, so it can be slow or stop."
                     showGSIAlert = true
                 }
             } catch {

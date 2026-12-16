@@ -78,6 +78,65 @@ struct DeviceManifest: Codable {
     }
 }
 
+/// The VM memory and core count that QEMU really receives. One resolver serves
+/// the argument builder, the emulator bottom bar and the library card.
+struct GuestResources: Equatable {
+    let ramMB: Int
+    let cpuCount: Int
+    let gsiAttached: Bool
+
+    /// The published HyperOS 3 GSI boot used 4 GB of RAM and 8 cores.
+    static let gsiMaxMemoryMB = 4096
+    static let gsiMinMemoryMB = 2048
+    /// Room for QEMU itself, the framebuffer and the app.
+    static let gsiOverheadMB = 512
+    static let gsiCPUCount = 8
+
+    /// Guest RAM for a GSI boot. The value comes from the memory headroom
+    /// iOS reports for this app, minus overhead, rounded down to 256 MB.
+    /// It reaches 4 GB only when iOS reports at least 4.5 GB of headroom.
+    /// iOS can still stop the app if the guest uses too much memory.
+    static func gsiMemoryMB() -> Int {
+        let availableMB = Int(ephone_available_memory() / 1_048_576)
+        let headroomMB: Int
+        if availableMB > 0 {
+            headroomMB = availableMB
+        } else {
+            // No headroom value: use half of the device memory as a guess.
+            headroomMB = Int(ProcessInfo.processInfo.physicalMemory / 1_048_576 / 2)
+        }
+        let usable = headroomMB - gsiOverheadMB
+        let rounded = (usable / 256) * 256
+        return min(gsiMaxMemoryMB, max(gsiMinMemoryMB, rounded))
+    }
+
+    /// Resolves the memory and cores for one phone from its manifest.
+    static func resolve(for instance: VirtualPhoneInstance,
+                        manifest loaded: DeviceManifest? = nil) -> GuestResources {
+        let manifest = loaded ?? DeviceManifest.load(from: instance.directoryURL)
+        let usesAndroidVM = instance.brand.isAndroidFamily && manifest?.firmwareVars != nil
+        let gsiURL = manifest.flatMap { $0.url(for: $0.gsiDisk, directory: instance.directoryURL) }
+        let gsiAttached = usesAndroidVM && (gsiURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false)
+        if usesAndroidVM {
+            if gsiAttached {
+                return GuestResources(ramMB: gsiMemoryMB(),
+                                      cpuCount: gsiCPUCount,
+                                      gsiAttached: true)
+            }
+            // The LineageOS VM alone expects 2 GB and iOS limits app memory.
+            return GuestResources(ramMB: 2048, cpuCount: 2, gsiAttached: false)
+        }
+        let ram = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
+        let cores: Int
+        if instance.brand == .windowsPhone || instance.brand == .linux {
+            cores = 2
+        } else {
+            cores = instance.brand.architecture == .aarch64 ? 4 : 1
+        }
+        return GuestResources(ramMB: ram, cpuCount: cores, gsiAttached: false)
+    }
+}
+
 /// Restore plan produced by the qemu-ios pipeline.
 struct IPSWRestorePlan: Codable {
     var buildManifest: String?

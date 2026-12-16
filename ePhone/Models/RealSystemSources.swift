@@ -91,16 +91,15 @@ enum RealSystemsCatalog {
     static let hyperOSGSIPage = "https://t.me/mysticgsi/3778"
     static let oneUIGSIPage = "https://sourceforge.net/projects/mystic-gsi-updates/files/OneUI/"
 
-    static let gsiPageLinks: [RealSystemPageLink] = [
-        RealSystemPageLink(id: "hyperos-gsi",
-                           title: "HyperOS 3 GSI page",
-                           source: "Mystic GSI on Telegram",
-                           urlString: hyperOSGSIPage),
-        RealSystemPageLink(id: "oneui-gsi",
-                           title: "One UI GSI page",
-                           source: "Mystic GSI on SourceForge",
-                           urlString: oneUIGSIPage)
-    ]
+    /// The GSI entries above, turned into buttons. No URL is listed twice.
+    static var gsiPageLinks: [RealSystemPageLink] {
+        sources.filter { $0.status == .gsi }.map { source in
+            RealSystemPageLink(id: source.id,
+                               title: "\(source.system) page",
+                               source: source.sourceName,
+                               urlString: source.urlString)
+        }
+    }
 
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {
