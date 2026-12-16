@@ -43,6 +43,7 @@
     <a href="download.html">Download the IPA</a>
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
+    <a href="quantumos.html">QuantumOS</a>
     <a href="brands.html">Supported brands</a>
     <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
@@ -55,14 +56,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.5 · build 39<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Supported brands</span></nav>
     <h1>Supported brands</h1>
-    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. Five Android-family tiles download one ready LineageOS 24 image in one tap. The iPhone tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only. Windows Phone uses the same QEMU core in 32-bit ARM mode and needs a prepared 32-bit ARM VHD from you; Microsoft's own phone emulator images are x86 and cannot run here. This page gives the real state of each one.</p>
+    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. Five Android-family tiles download one ready LineageOS 24 image in one tap. The iPhone tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only. Windows Phone uses the same QEMU core in 32-bit ARM mode and needs a prepared 32-bit ARM VHD from you; Microsoft's own phone emulator images are x86 and cannot run here. The Huawei Mate tile also has an experimental one-tap OpenHarmony 7.0 preset. This page gives the real state of each one.</p>
 
     <h2 id="matrix">The honest matrix</h2>
     <div class="table-wrap">
@@ -74,7 +75,7 @@
           <tr><td><strong>Android</strong></td><td>LineageOS 24 (Pixel body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>LineageOS 24 (Redmi body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
           <tr><td><strong>Samsung</strong></td><td>LineageOS 24 (Galaxy body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
-          <tr><td><strong>Huawei</strong></td><td>LineageOS 24 (Mate body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
+          <tr><td><strong>Huawei</strong></td><td>LineageOS 24 / OpenHarmony 7.0 preset</td><td>ARM64</td><td><code>.zip</code> VM · <code>.tar.gz</code> preset</td><td><span class="pill warn">One tap · OpenHarmony preset experimental</span></td></tr>
           <tr><td><strong>Amazon</strong></td><td>LineageOS 24 (Fire body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
           <tr><td><strong>Windows Phone</strong></td><td>Windows 10 ARM32</td><td>ARM32</td><td><code>.vhd</code></td><td><span class="pill warn">Unlocked · bring a VHD</span></td></tr>
         </tbody>
@@ -134,7 +135,7 @@
           <tr><td><strong>Android</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap. Two qcow2 disks and a UEFI variable store, 2 GB of RAM, no Google apps. The AOSP GSI entry is still there for a <code>boot.img</code> you supply.</td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image as the Pixel tile. The guest is LineageOS, not HyperOS. The Real systems sheet opens Xiaomi's own ROM page; that package is signed for one phone and cannot boot here.</td></tr>
           <tr><td><strong>Samsung</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not One UI. The Real systems sheet opens the SamMobile firmware archive; One UI needs each Galaxy model's bootloader and chip.</td></tr>
-          <tr><td><strong>Huawei</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not HarmonyOS. The Real systems sheet opens Huawei's HiSuite page and the free OpenHarmony QEMU image; that image needs a PC with KVM or HVF.</td></tr>
+          <tr><td><strong>Huawei</strong></td><td>Ready LineageOS 24 QEMU VM, or the OpenHarmony 7.0 QEMU phone preset</td><td>In the app</td><td>Two presets. The default is the same LineageOS image as the Pixel tile. The second is OpenHarmony 7.0 (arm64), a 1.06 GB <code>.tar.gz</code> package from the harmony-contrib/ohos-qemu release. ePhone checks its SHA-256, unpacks it and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and the phone interpreter is slower, so no phone boot is claimed. ePhone uses 4 cores and sizes RAM from iPhone headroom: 4 GB when possible, with a 2 GB floor.</td></tr>
           <tr><td><strong>Amazon</strong></td><td>Ready LineageOS 24 QEMU VM</td><td>In the app</td><td>One tap, the same image. The guest is LineageOS, not Fire OS. The Real systems sheet opens Amazon's Fire update page; the update is not a disk image.</td></tr>
           <tr><td><strong>Windows Phone</strong></td><td>Windows 10 ARM32 build 15035 VHD</td><td><a href="https://betawiki.net/wiki/Windows_10_build_15035">BetaWiki</a> · <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive recipe</a></td><td>No image ships. You must prepare a bootable 32-bit ARM VHD. A Lumia firmware image is not a QEMU disk, and Microsoft's phone emulator images are x86.</td></tr>
         </tbody>
@@ -170,7 +171,7 @@
       <strong>A vendor GSI can stop.</strong>
       <p>A vendor GSI expects a phone vendor. The LineageOS vendor is generic. The SamuraiArtem project shows the HyperOS 3 GSI booting in QEMU. No One UI QEMU boot is documented. ePhone does not host the file and does not promise a vendor system. The image stays on your device.</p>
       <p>When a GSI is attached, ePhone gives the VM up to 4 GB of RAM and 8 cores. The guest memory comes from the memory headroom iOS reports for this app, minus 512 MB for QEMU, rounded down to 256 MB, with a floor of 2 GB. It reaches 4 GB only when iOS reports at least 4.5 GB of headroom. iOS can still stop the app if the guest uses too much memory. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. ePhone's core is an interpreter, not JIT, so this GSI can still be slow or stop.</p>
-      <p>Other vendor paths are not one-tap. A Fire OS <code>.bin</code> update is a block patch for one Fire tablet, not a bootable disk. A Lumia <code>.ffu</code> is signed for Lumia hardware. Converting either file does not add the kernel, vendor files and drivers the generic VM needs. OpenHarmony's own QEMU notes say TCG is too slow for a reliable boot and ask for KVM or HVF. One UI needs Samsung's signed framework, which kernel flags cannot bypass.</p>
+      <p>OpenHarmony now has an experimental one-tap preset on the Mate tile (see the Huawei section). It uses the upstream image and TCG boot recipe; upstream warns TCG can be too slow for a reliable standard-system boot, and ePhone's core is a slower interpreter. No phone boot is claimed yet. Other vendor paths are not one-tap. A Fire OS <code>.bin</code> update is a block patch for one Fire tablet, not a bootable disk. A Lumia <code>.ffu</code> is signed for Lumia hardware. Converting either file does not add the kernel, vendor files and drivers the generic VM needs. One UI needs Samsung's signed framework, which kernel flags cannot bypass.</p>
     </div>
 
     <h2 id="linux">Linux · Debian 12 + Phosh</h2>
@@ -185,7 +186,7 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 39 includes this engine and the loader.</strong>
+      <strong>Build 40 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">
@@ -211,8 +212,11 @@
 
     <h2 id="huawei">Huawei · Mate body · LineageOS 24</h2>
     <p><span class="pill warn">One tap · device boot not yet seen</span></p>
-    <p>The Mate tile runs the same free LineageOS 24 VM, with Huawei's accent and bezel. The guest is LineageOS, not HarmonyOS or OpenHarmony.</p>
-    <p>HarmonyOS is proprietary, so it does not ship and there is no free QEMU image of it. A full boot has not been seen on a device yet. The secondary entry, <strong>OpenHarmony 5.0 (bring an image)</strong>, opens Huawei's repository and accepts an <code>.img</code> or <code>.xz</code> that you supply. That path is untested and may need its own UEFI firmware or kernel.</p>
+    <p><span class="pill warn">One-tap LineageOS · OpenHarmony preset experimental</span></p>
+    <p>The Mate tile has two presets. The default runs the same free LineageOS 24 VM, with Huawei's accent and bezel. The guest is LineageOS, not HarmonyOS or OpenHarmony.</p>
+    <p>The second preset is <strong>Mate / OpenHarmony 7.0 (QEMU phone)</strong>. OpenHarmony is the free, open-source base of HarmonyOS, and the harmony-contrib project publishes a ready arm64 phone package for QEMU. Pick Mate, open the <strong>Preset</strong> menu and choose OpenHarmony 7.0, then tap <strong>Create ePhone</strong>. The app downloads the 1.06 GB <code>.tar.gz</code> from the harmony-contrib GitHub release, verifies its SHA-256, unpacks it with a streaming decoder, and sets up the six raw disks from the upstream boot profile: <code>updater</code>, <code>system</code>, <code>vendor</code>, <code>sys_prod</code>, <code>chip_prod</code> and <code>userdata</code>. It starts the image's own kernel and ramdisk with a virtio network card and PCI tablet and keyboard, using the upstream kernel command line. No UEFI firmware is used for this image.</p>
+    <p><span class="pill warn">Not yet seen booting on a phone</span> The upstream project warns that TCG can be too slow for a reliable standard-system boot, and ePhone's core is an interpreter, which is slower than TCG. The app uses 4 cores and sizes RAM from iPhone headroom: 4 GB when possible, with a 2 GB floor. The archive expands to several gigabytes, so keep free space. No OpenHarmony boot has been seen in ePhone yet, and ePhone does not mirror the package. The package needs several GB free during setup.</p>
+    <p>HarmonyOS itself is proprietary, so it does not ship and there is no free QEMU image of it. A local OpenHarmony <code>.tar.gz</code> package can also be imported with the down-arrow button.</p>
 
     <h2 id="amazon">Amazon · Fire body · LineageOS 24</h2>
     <p><span class="pill warn">One tap · device boot not yet seen</span></p>

@@ -3,7 +3,7 @@
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
 realistic hardware bezels. It supports eight platforms. The source tree includes
 a QEMU core, a ready Debian 12 + Phosh Linux phone image, one ready LineageOS
-24 VM for the five Android-family tiles and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
+24 VM for the five Android-family tiles, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
 iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot
 a prepared Windows 10 ARM32 VHD:
 
@@ -14,7 +14,7 @@ a prepared Windows 10 ARM32 VHD:
 | Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
 | Xiaomi | LineageOS 24 (Redmi body) | ARM64 | `.zip` QEMU VM |
 | Samsung | LineageOS 24 (Galaxy body) | ARM64 | `.zip` QEMU VM |
-| Huawei | LineageOS 24 (Mate body) | ARM64 | `.zip` QEMU VM |
+| Huawei | LineageOS 24 (Mate body), or OpenHarmony 7.0 preset | ARM64 | `.zip` QEMU VM, `.tar.gz` preset |
 | Amazon | LineageOS 24 (Fire body) | ARM64 | `.zip` QEMU VM |
 | Windows Phone | Lumia | ARM32 | `.vhd` |
 
@@ -46,7 +46,8 @@ toolchain used by xtool.
   4. brand boot files (IPSW restore plan, boot.img kernel + ramdisk, UEFI/VHD,
      or the two disks and UEFI variables of a ready Android VM)
   5. `instance.json` and `isProvisioned = true`
-- Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip` or `.xz` files.
+- Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip`, `.xz` or `.tar.gz` files. A streaming tar.gz extractor unpacks the OpenHarmony package without holding it in memory.
+- Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
   framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
   built-in S5L8900 platform test.
@@ -110,6 +111,17 @@ runtime, turn them off:
 ```sh
 SANITIZE=0 CC=gcc bash scripts/test-engine.sh
 ```
+
+### Test the tar.gz extractor
+
+The tar.gz reader is pure C and can be tested on Linux or macOS:
+
+```sh
+python3 scripts/test_tar_gz.py
+```
+
+The CI test compiles it with zlib and checks a valid archive with a long PAX
+path, an unsafe `..` path and a truncated gzip stream.
 
 ### GitHub Actions IPA
 
@@ -270,7 +282,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.5.5, build 39. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.5.6, build 40. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -284,8 +296,8 @@ it), **Owner download** (the app opens the owner's server or page and does not
 mirror it), or **Bring your own** (a Windows VHD you are licensed to use). The
 create sheet and the **Image rules** sheet show the rule. A second sheet,
 **Real systems**, covers One UI, HyperOS, Fire OS, HarmonyOS, OpenHarmony and
-Windows Phone. It opens the source page for each and gives the status: a PC
-QEMU image, a PC installer, a device-only package, or no image. See
+Windows Phone. It opens the source page for each and gives the status: a
+one-tap preset, a PC installer, a device-only package, a GSI or no image. See
 `docs/images.html`.
 
 One free LineageOS 24 image serves the Pixel, Galaxy, Redmi, Mate and Fire
@@ -300,8 +312,23 @@ Microsoft's Windows Phone emulator images are x86, so they cannot run on the
 ARM core; Lumia firmware is device-only. The Windows Phone tile still accepts a
 32-bit ARM VHD from you.
 
+OpenHarmony is the free, open-source base of HarmonyOS. The Huawei Mate tile
+has a second preset, **Mate / OpenHarmony 7.0 (QEMU phone)**, which downloads the
+1.06 GB upstream arm64 package from the harmony-contrib/ohos-qemu release,
+verifies its SHA-256 and unpacks it with a streaming tar.gz extractor. The
+installer adopts the package's five images plus userdata and writes a manifest
+for its own kernel, ramdisk and six serial-labelled disks. QEMU starts it with
+the upstream kernel command line, a virtio user-mode network card and PCI
+tablet and keyboard. The upstream project warns that TCG can be too slow for a
+reliable standard-system boot, and ePhone's core is an interpreter; no phone
+boot is claimed yet. The app uses 4 cores and sizes RAM from the iPhone's
+memory headroom: 4 GB when possible, with a 2 GB floor. The archive expands to
+several gigabytes.
+
 XZ archives are decompressed in memory and limited to 1.5 GB compressed. ZIP
-extraction streams to disk and supports ZIP64.
+extraction streams to disk and supports ZIP64. TAR.GZ extraction streams to
+disk too, checks tar header checksums, rejects unsafe paths and checks free
+space before each file.
 
 Android-family phones accept a raw ARM64 GSI in the phone menu (**Add System
 Image (GSI)**). QEMU attaches it as the third disk (`vdc`). In the LineageOS boot
@@ -328,7 +355,7 @@ ePhone/
   Assets.xcassets          app icon and accent colour
 Engine/                    original ARMv6 core, test ROM and host tests
 Core/                      QEMU build recipe, adapter and firmware extractor
-QuantumOS/                 plan for the ePhone QuantumOS phone image
+QuantumOS/                 full plan for QuantumOS: free phone OS, GUI, apps, store, assistant (no image yet)
 docs/                      static documentation site and IPA download
 scripts/docs-tool.py       docs search index and link/hash checks
 project.yml                XcodeGen spec
@@ -347,7 +374,10 @@ Windows Phone needs a prepared 32-bit ARM Windows VHD; no Windows image ships,
 and Microsoft's own Windows Phone images are x86.
 The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download one ready
 LineageOS 24 VM, so they run LineageOS, not the vendor system. A device boot is
-not recorded yet. A raw ARM64 GSI can be attached as the third disk of any
+not recorded yet. The Huawei Mate tile also offers the experimental OpenHarmony
+7.0 preset. It is one-tap download and setup, but no phone boot has been seen;
+upstream warns TCG is slow and the ePhone core is a slower interpreter. A raw
+ARM64 GSI can be attached as the third disk of any
 Android-family VM: a third-party HyperOS 3 GSI has a QEMU boot report, and no
 One UI QEMU boot is documented. An iPhone app cannot host the signed One UI,
 HyperOS, HarmonyOS or Fire OS system itself.

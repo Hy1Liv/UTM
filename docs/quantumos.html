@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuantumOS · ePhone Docs</title>
+  <meta name="description" content="QuantumOS is ePhone's own free phone system: a real GUI, built-in apps, an app store and a plan for a virtual assistant. Design plan only; no image or tile yet.">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta name="theme-color" content="#06080b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="QuantumOS · ePhone Docs">
+  <meta property="og:description" content="ePhone's own free smartphone system: real GUI, built-in apps, Quantum Store and a later assistant.">
+  <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
+  <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/quantumos.html">
+  <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/quantumos.html">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="index.html"><img src="assets/icon.png" alt=""><span>ePhone</span><span class="docs-badge">Docs</span></a>
+  <button class="search-button" type="button" data-search-open aria-label="Search the docs">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <span class="search-label">Search docs</span><kbd>⌘ K</kbd>
+  </button>
+  <nav class="top-actions" aria-label="Top links">
+    <a class="top-download" href="download.html">Download</a>
+    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
+    <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Docs navigation">
+    <p class="side-label">Start</p>
+    <a href="index.html">Overview</a>
+    <a href="getting-started.html">Getting started</a>
+    <a href="installation.html">Installation</a>
+    <a href="download.html">Download the IPA</a>
+    <p class="side-label">Use ePhone</p>
+    <a href="linux.html">Linux phone</a>
+    <a href="quantumos.html" aria-current="page">QuantumOS</a>
+    <a href="brands.html">Supported brands</a>
+    <a href="images.html">Image policy</a>
+    <a href="data.html">Data and backup</a>
+    <a href="troubleshooting.html">Troubleshooting</a>
+    <a href="faq.html">FAQ</a>
+    <p class="side-label">Engine</p>
+    <a href="engine.html">Original engine</a>
+    <a href="core.html">QEMU core</a>
+    <a href="build.html">Build from source</a>
+    <p class="side-label">Project</p>
+    <a href="credits.html">Credits and licenses</a>
+    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
+  </aside>
+  <div class="nav-overlay"></div>
+
+  <main class="content" id="content">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>QuantumOS</span></nav>
+    <h1>QuantumOS</h1>
+    <p class="lead">QuantumOS is ePhone's own smartphone system: a real operating system with a real GUI, built-in apps, an app store and room for a virtual assistant later. It will be free software, like Linux. It gets its own tile in ePhone and installs in one tap.</p>
+    <div class="callout warn">
+      <strong>Plan only. No image and no tile yet.</strong>
+      <p>QuantumOS is at milestone M0. This page and <a href="https://github.com/RunContainer-7/ePhone/blob/freebuff/building-ephone-qemu-emulator-app/QuantumOS/PLAN.md">QuantumOS/PLAN.md</a> are the design. No QuantumOS ZIP exists, and the app has no QuantumOS tile. The first tile arrives in M4, after the boot skeleton, shell, core apps and store are built and tested in QEMU.</p>
+    </div>
+
+    <h2 id="free">Free as Linux</h2>
+    <p>QuantumOS is free software in the same sense as Linux. Our init, shell, apps, store and SDK are open source and published. Our own system code is GPL-3.0-or-later; the SDK headers and sample apps are MIT. Third-party parts keep their free licences: Linux is GPL-2.0, BusyBox is GPL-2.0 and LVGL is MIT.</p>
+    <p>There is no locked bootloader, no activation, no account, no telemetry and no ads. The image runs in a virtual phone that the user controls, and anyone can unpack it, change it or build it again from source. The store client and package format are free too, so other repositories and local sideloading are allowed. The name, logo, shell and icons are original and do not copy another phone.</p>
+
+    <h2 id="linux">Does it have to be Linux?</h2>
+    <p>No. ePhone boots whatever image its manifest points at, so QuantumOS can be fully its own, down to the kernel. The cost is drivers for the virtual hardware: display, touch, disk, interrupts, timers and memory. That work is slow.</p>
+    <p>v1 takes the short road: our own init, shell, apps, store and look on a small Linux kernel that already has the virtio drivers. Users see and use QuantumOS, not Debian, Phosh, systemd, X11 or a login prompt. If an own kernel is built later (M8), the shell and apps stay because they use a small platform layer: draw, read input, read and write files and talk over a local socket.</p>
+
+    <h2 id="gui">GUI</h2>
+    <p><code>quantum-shell</code> is written in C with LVGL 9. It draws to the Linux framebuffer or a DRM buffer and reads touch and the bezel keys from evdev. The baseline screen is 720 × 1280 with a 4 × 5 grid and a four-app dock. The design is flat and light: no blur, no 3D and no heavy animation, so it stays usable on ePhone's interpreter core.</p>
+    <ul>
+      <li><strong>Lock screen:</strong> large clock, date, notification preview and swipe up to open.</li>
+      <li><strong>Home:</strong> app grid, dock, page dots, search pill and original line icons.</li>
+      <li><strong>Status bar:</strong> time, notifications, network (when added) and storage. No fake cellular signal or fake battery.</li>
+      <li><strong>Notification shade and quick settings:</strong> notifications, Clear all, Wi-Fi (v2), theme, rotation lock, Do Not Disturb and brightness.</li>
+      <li><strong>Recents and navigation:</strong> app cards, Close all, edge swipe to go back, swipe up for Home and swipe up and hold for Recents. The bezel keys do the same.</li>
+      <li><strong>Themes and type:</strong> Daylight (light) and Midnight (dark), one OFL font, text size up to 130%, and motion that can be turned off.</li>
+    </ul>
+
+    <h2 id="apps">Built-in apps</h2>
+    <p>The target is about a dozen built-in apps. They use the same SDK and look as store apps. Apps that need hardware the virtual phone does not have say so plainly; they do not fake it.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>App</th><th>What it does</th><th>Milestone</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Phone / Calls</strong></td><td>Shows a clear no-cellular message in v1. Calls over a user's SIP account come in M6. It never pretends to have a modem.</td><td>M1 stub, M6 over SIP</td></tr>
+          <tr><td><strong>Messages</strong></td><td>Messages over Matrix or an SMS gateway in M6, with threads and delivery state. Not SMS without a modem or gateway.</td><td>M6</td></tr>
+          <tr><td><strong>Contacts</strong></td><td>Create, edit, search and delete contacts stored as vCard files in <code>/home/Contacts</code>.</td><td>M4</td></tr>
+          <tr><td><strong>Clock</strong></td><td>World clock, alarms, timer and stopwatch. Alerts with notifications while audio is silent.</td><td>M2</td></tr>
+          <tr><td><strong>Calculator</strong></td><td>Arithmetic, percent, parentheses, history and a small unit converter.</td><td>M2</td></tr>
+          <tr><td><strong>Notes</strong></td><td>Create, edit, pin, search and delete text notes in <code>/home/Notes</code>, with an on-screen keyboard.</td><td>M2</td></tr>
+          <tr><td><strong>Calendar</strong></td><td>Month and day views with events in <code>/home/Calendar</code> and start notifications.</td><td>M4</td></tr>
+          <tr><td><strong>Files</strong></td><td>Browse <code>/home</code>, copy, move, rename, delete, create folders and preview text and images.</td><td>M4</td></tr>
+          <tr><td><strong>Gallery</strong></td><td>Grid and zoom for PNG, JPEG and PPM images in <code>/home/Pictures</code>. No camera in the VM.</td><td>M4</td></tr>
+          <tr><td><strong>Music</strong></td><td>Plays OGG and WAV from <code>/home/Music</code> once an audio backend exists. Disabled with a note until then.</td><td>M5+</td></tr>
+          <tr><td><strong>Settings</strong></td><td>Theme, text size, gestures, storage, apps and permissions, store repositories, updates, About and power.</td><td>M2 onward</td></tr>
+          <tr><td><strong>Quantum Store</strong></td><td>Browse, search, install, update and remove apps from signed repositories, and sideload a local package.</td><td>M3</td></tr>
+          <tr><td><strong>Browser</strong></td><td>A small sandboxed browser with tabs and history on a free HTML engine. Needs the network added in v2.</td><td>M5</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="store">Quantum Store and app packages</h2>
+    <p>Quantum Store is a built-in app with one system permission: install, update and remove packages. Apps are <code>.qapp</code> files, which are ZIP archives with a <code>manifest.json</code>, an ARM64 executable, resources and an Ed25519 signature. The store checks the signature, every file hash, the app id, the version and the minimum system version before it installs anything.</p>
+    <ul>
+      <li><strong>Signed repositories:</strong> a repository is a signed <code>index.json</code> with apps, versions, sizes, hashes and icons. The default repository is free software only and lives on the ePhone GitHub Pages site. A user can add other signed repositories or mirror the default one.</li>
+      <li><strong>Sideload:</strong> a local <code>.qapp</code> can be installed from Files after the same checks. Unknown keys need a developer-mode switch and show a warning.</li>
+      <li><strong>Permissions:</strong> notifications, shared files read or write, network (v2), assistant actions and background running. Prompts use plain words, and Settings has a per-app switch.</li>
+      <li><strong>Isolation:</strong> store apps run as separate processes under their own user id. Each gets its own folder in <code>/home/Apps/&lt;id&gt;</code>. No root, no silent install and no background self-update.</li>
+      <li><strong>Updates:</strong> update one app or all apps. User data stays. No payments, ads or ratings in v1.</li>
+    </ul>
+
+    <h2 id="assistant">Virtual assistant (later)</h2>
+    <p>The assistant is deliberately last. The core will include a small intent bus from M2: core apps register actions such as <code>notes.create</code>, <code>clock.set_timer</code>, <code>app.open</code> and <code>contacts.find</code>. An optional Assistant app (M7) can call those actions. It is off by default, needs text input first, and asks before sensitive actions such as sending a message or deleting a file. Voice needs a microphone that the ePhone core does not expose yet. Until an assistant exists, Settings says "Assistant: not installed" and nothing pretends to answer.</p>
+
+    <h2 id="limits">What the virtual phone does not have</h2>
+    <p>QuantumOS is a real phone system in a virtual machine, not a cellular phone. The VM has no cellular modem, camera, Bluetooth, NFC, GPS or motion sensors. Calls and messages are over a network account (SIP/Matrix) in M6, not cellular service. There is no fake signal bar or fake battery. ePhone's core has no audio backend yet, so v1 apps are silent and say so. Network arrives with a virtio network card in M5.</p>
+
+    <h2 id="milestones">Milestones</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Milestone</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><strong>M0 Plan</strong></td><td>This page and <code>QuantumOS/PLAN.md</code>. No image and no tile yet.</td></tr>
+          <tr><td><strong>M1 Boot skeleton</strong></td><td>Linux kernel, initramfs and <code>quantum-init</code> print <code>QUANTUMOS_READY</code> in CI; a test colour reaches the framebuffer with <code>QUANTUMOS_UI_OK</code> and a QMP screenshot artifact.</td></tr>
+          <tr><td><strong>M2 Shell and core apps</strong></td><td>Lock screen, home, quick settings, recents, touch gestures, Settings, Clock, Calculator and Notes. First release ZIP.</td></tr>
+          <tr><td><strong>M3 Store foundation</strong></td><td><code>.qapp</code> format and verifier, SDK, Quantum Store UI, signed test repository, sample apps and permissions.</td></tr>
+          <tr><td><strong>M4 Full app set and ePhone tile</strong></td><td>Contacts, Calendar, Files and Gallery; QuantumOS tile and one-tap install in ePhone; live store repository.</td></tr>
+          <tr><td><strong>M5 Network and updates</strong></td><td>virtio-net, Browser, signed system updates with rollback that keep <code>/home</code>; Music when audio exists.</td></tr>
+          <tr><td><strong>M6 Communications</strong></td><td>Calls over SIP and messages over Matrix or an SMS gateway with a user account. Not cellular.</td></tr>
+          <tr><td><strong>M7 Assistant</strong></td><td>Intent bus used by core apps and an optional Assistant app, off by default.</td></tr>
+          <tr><td><strong>M8 Own kernel (optional)</strong></td><td>Replace the Linux kernel with an own QuantumOS kernel and boot it with <code>-kernel</code>; shell, apps and store stay.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="proof">How it will be tested</h2>
+    <p>A GitHub Actions job builds the image from tagged source, boots it with TCG-only QEMU, and passes only when the serial log shows <code>QUANTUMOS_READY</code> and <code>QUANTUMOS_UI_OK</code> within 180 seconds. It saves a QMP screenshot for review. Host tests cover Calculator, Notes storage, store signatures, tampered-package rejection and updates that keep data. The CI test proves the PC QEMU boot only. A physical iPhone boot must be reported before the docs claim one.</p>
+    <p>The full design, image layout, SDK, store rules, milestones and licence notes are in <a href="https://github.com/RunContainer-7/ePhone/blob/freebuff/building-ephone-qemu-emulator-app/QuantumOS/PLAN.md">QuantumOS/PLAN.md</a>.</p>
+
+    <div class="pager">
+      <a href="linux.html"><span class="pager-label">Previous</span><span class="pager-title">← Linux phone</span></a>
+      <a class="next" href="brands.html"><span class="pager-label">Next</span><span class="pager-title">Supported brands →</span></a>
+    </div>
+  </main>
+
+  <aside class="toc" data-toc aria-label="On this page"><p>On this page</p></aside>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+  </div>
+</footer>
+</body>
+</html>

@@ -43,6 +43,7 @@
     <a href="download.html">Download the IPA</a>
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
+    <a href="quantumos.html">QuantumOS</a>
     <a href="brands.html">Supported brands</a>
     <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
@@ -55,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.5 · build 39<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -91,6 +92,7 @@
           <tr><td><strong>Debian 12 ARM64 cloud image</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from Debian's own server. It is a server image, not a phone shell.</td></tr>
           <tr><td><strong>LineageOS 24 QEMU VM</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the jqssun/android-lineage-qemu GitHub release. One image serves the Pixel, Galaxy, Redmi, Mate and Fire tiles, and the app saves one verified copy for all of them. ePhone does not mirror it.</td></tr>
           <tr><td><strong>Google AOSP ARM64 GSI</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from Google's Android developer server. It is a system image. The LineageOS VM can attach it as the third disk.</td></tr>
+          <tr><td><strong>OpenHarmony 7.0 QEMU phone (arm64)</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the harmony-contrib/ohos-qemu GitHub release for the Mate tile's OpenHarmony preset. The 1.06 GB tar.gz is verified with its SHA-256 and unpacked on the device. ePhone does not mirror it. ePhone uses 4 cores and sizes RAM from iPhone headroom (4 GB when possible, 2 GB floor). Upstream warns TCG can be slow; no phone boot has been seen yet.</td></tr>
           <tr><td><strong>HyperOS 3 GSI</strong></td><td><span class="pill info">Bring your own</span></td><td>A third-party ARM64 system image from Mystic GSI. Attach it to a LineageOS VM as the third disk. The SamuraiArtem project shows it booting in QEMU. ePhone does not mirror it.</td></tr>
           <tr><td><strong>One UI GSI</strong></td><td><span class="pill info">Bring your own</span></td><td>A third-party ARM64 system image. The same third-disk path may start it. No One UI boot in QEMU is documented. ePhone does not mirror it.</td></tr>
           <tr><td><strong>Windows 10 ARM32 VHD</strong></td><td><span class="pill info">Bring your own</span></td><td>You supply a licensed, prepared 32-bit ARM VHD. The app reads the local file and never uploads it. Microsoft's phone emulator images are x86 and cannot run on this core.</td></tr>
@@ -100,7 +102,7 @@
     </div>
 
     <h2 id="real-systems">Where each real system lives</h2>
-    <p>The app has a <strong>Real systems</strong> sheet in <strong>Create ePhone</strong>. It covers Samsung, Xiaomi, Huawei, Amazon and Windows Phone, opens the source page for each system and gives its status: a PC QEMU image, a PC installer, a device-only package, or no image.</p>
+    <p>The app has a <strong>Real systems</strong> sheet in <strong>Create ePhone</strong>. It covers Samsung, Xiaomi, Huawei, Amazon and Windows Phone, opens the source page for each system and gives its status: a one-tap preset, a GSI image, a PC installer, a device-only package, or no image.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>System</th><th>Status</th><th>What it means</th></tr></thead>
@@ -108,7 +110,7 @@
           <tr><td><strong>One UI (Samsung)</strong></td><td><span class="pill warn">Device only</span></td><td>Samsung signs One UI for each Galaxy model. It needs that model's bootloader and chip. The SamMobile archive has the firmware, but a virtual machine cannot start it.</td></tr>
           <tr><td><strong>HyperOS (Xiaomi)</strong></td><td><span class="pill warn">Device only</span></td><td>Xiaomi ships a fastboot package for one model. The Xiaomi ROM page has it. It does not boot on a generic machine.</td></tr>
           <tr><td><strong>Fire OS (Amazon)</strong></td><td><span class="pill warn">Device only</span></td><td>Amazon publishes block updates for Fire tablets, not a disk image. It cannot be a QEMU guest.</td></tr>
-          <tr><td><strong>OpenHarmony (Huawei)</strong></td><td><span class="pill info">PC QEMU image</span></td><td>OpenHarmony is the free base of HarmonyOS. The harmony-contrib project publishes ready QEMU images. They need a PC with KVM or HVF and 4 GB of RAM, so they cannot run on the phone interpreter.</td></tr>
+          <tr><td><strong>OpenHarmony (Huawei)</strong></td><td><span class="pill info">One-tap preset (experimental)</span></td><td>OpenHarmony is the free base of HarmonyOS. The harmony-contrib project publishes a ready arm64 QEMU phone package. The Mate tile's OpenHarmony 7.0 preset downloads it, checks the SHA-256, unpacks it and sets up its six disks and upstream kernel command line. Upstream warns TCG can be too slow for a reliable boot, and ePhone's interpreter is slower; no phone boot has been seen yet.</td></tr>
           <tr><td><strong>HyperOS 3 GSI</strong></td><td><span class="pill info">GSI image</span></td><td>A third-party ARM64 system image. Attach it as the third disk of a LineageOS VM. A QEMU boot is shown by the SamuraiArtem project. No vendor image is hosted.</td></tr>
           <tr><td><strong>One UI GSI</strong></td><td><span class="pill info">GSI image</span></td><td>A third-party ARM64 system image for the same path. No One UI QEMU boot is documented. No vendor image is hosted.</td></tr>
           <tr><td><strong>Windows Phone 8.1 and 10 Mobile</strong></td><td><span class="pill info">PC installer</span></td><td>Microsoft's emulator images are x86 with a BIOS and an IDE disk. They come inside an installer. This app's core is ARM, so it cannot start them.</td></tr>
@@ -126,6 +128,7 @@
     <ul>
       <li>The Linux image downloads from this project's release and its SHA-256 is checked.</li>
       <li>The LineageOS 24 VM downloads from the jqssun GitHub release and its SHA-256 is checked.</li>
+      <li>The OpenHarmony 7.0 QEMU phone package downloads from the harmony-contrib/ohos-qemu release for the Mate preset, and its SHA-256 is checked.</li>
       <li>One verified LineageOS archive is saved in <code>Documents/FirmwareCache</code>. The next Android-family tile links it instead of downloading another 1 GB.</li>
       <li>The Debian cloud image downloads from Debian's server.</li>
       <li>Vendor entries open a source page or use a direct link. A source page needs a local file or a direct link from you.</li>
@@ -135,7 +138,7 @@
 
     <h2 id="limits">Limits of this policy</h2>
     <p>Free software is not the same as a working phone image. A GSI still needs a compatible kernel and vendor; the LineageOS VM supplies both when you attach the GSI as the third disk. A vendor page may require an account or a region check. A Windows VHD needs the right ARM32 drivers. The app can prepare a disk, but it cannot make an incomplete image boot.</p>
-    <p>Free software is also not the same as the vendor's own system. LineageOS 24 is an Android build, so the Galaxy, Redmi, Mate and Fire tiles show LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. Those systems are proprietary. No free QEMU image of them exists, so ePhone cannot download or host one. OpenHarmony, the free base of HarmonyOS, does have a QEMU image, but it needs a PC class host. The Real systems sheet explains each case and links to the owner.</p>
+    <p>Free software is also not the same as the vendor's own system. LineageOS 24 is an Android build, so the Galaxy, Redmi, Mate and Fire tiles show LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. Those systems are proprietary. No free QEMU image of them exists, so ePhone cannot download or host one. OpenHarmony, the free base of HarmonyOS, does have a QEMU phone image and a one-tap experimental preset on the Mate tile, but upstream warns that TCG can be too slow for a reliable boot and the phone interpreter is slower, so it may not reach a home screen. The Real systems sheet explains each case and links to the owner.</p>
     <p>This page is a product rule, not legal advice. If you are unsure about a file, use the owner's official download or do not use it.</p>
 
     <div class="callout note">

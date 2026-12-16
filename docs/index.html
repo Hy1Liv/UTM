@@ -52,6 +52,7 @@
     <a href="download.html">Download the IPA</a>
     <p class="side-label">Use ePhone</p>
     <a href="linux.html">Linux phone</a>
+    <a href="quantumos.html">QuantumOS</a>
     <a href="brands.html">Supported brands</a>
     <a href="images.html">Image policy</a>
     <a href="data.html">Data and backup</a>
@@ -64,14 +65,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.5 · build 39<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v1.5.5</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v1.5.6</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
         <p class="lead">ePhone creates virtual smartphones and ships a real QEMU core. Five Android-family tiles download one ready LineageOS 24 image in one tap, and the Linux tile boots Debian 12 with Phosh on ARM64. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
@@ -155,6 +156,12 @@
             <td>The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download the same ready LineageOS 24 image in one tap: two disks and UEFI variables, 1.12 GB, 2 GB of RAM. The guest is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. One saved copy serves all five tiles. You can attach a HyperOS or One UI GSI as an extra disk: see the <a href="brands.html#gsi">GSI steps</a>. The boot path is new and a device boot is the test still to run.</td>
           </tr>
           <tr>
+            <td><strong>Huawei Mate</strong></td>
+            <td>OpenHarmony 7.0 preset</td>
+            <td><span class="pill warn">One tap · experimental</span></td>
+            <td>The Mate tile has a second preset that downloads the free OpenHarmony 7.0 arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks it and sets up its kernel, ramdisk and six raw disks with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and the phone core is an interpreter, so no phone boot is claimed. ePhone uses 4 cores and sizes RAM from iPhone headroom: 4 GB when possible, with a 2 GB floor.</td>
+          </tr>
+          <tr>
             <td><strong>Windows Phone</strong></td>
             <td>Lumia</td>
             <td><span class="pill warn">Unlocked · bring a VHD</span></td>
@@ -164,7 +171,7 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 39.</strong>
+      <strong>The download is build 40.</strong>
       <p>It contains the ARMv6 + Thumb engine, the S5L8900 platform test and the iPhone OS kernel loader. The iPhone tile does not finish an iPhone OS boot yet, and the new build has not been tested on a physical device.</p>
     </div>
     <p class="small">No fake boots. If the QEMU core or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. The Linux phone is tested in QEMU; Windows Phone is built but not device-tested. The iPhone tile is a platform test, not a guest OS. Windows Phone can start only with a bootable ARM32 VHD that you supply.</p>
@@ -200,7 +207,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 1.5.5, build 39. SHA-256 and install notes on one page.</p>
+        <p>Version 1.5.6, build 40. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">
@@ -208,6 +215,12 @@
         <h3>What each brand needs</h3>
         <p>Which guest is real, which needs a core, and which needs a bootable image.</p>
         <span class="card-go">Supported brands →</span>
+      </a>
+      <a class="card" href="quantumos.html">
+        <span class="card-kicker">Our own phone</span>
+        <h3>QuantumOS plan</h3>
+        <p>A free phone system with a real GUI, built-in apps, an app store and room for an assistant later. Plan only; no image yet.</p>
+        <span class="card-go">QuantumOS →</span>
       </a>
       <a class="card" href="build.html">
         <span class="card-kicker">Source</span>
