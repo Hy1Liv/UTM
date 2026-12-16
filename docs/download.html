@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 1.5.4 build 38. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 + Thumb platform test.">
+  <meta name="description" content="Download ePhone 1.5.5 build 39. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files and ePhone's original ARMv6 + Thumb platform test.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Download ePhone 1.5.4 · ePhone Docs">
+  <meta property="og:title" content="Download ePhone 1.5.5 · ePhone Docs">
   <meta property="og:description" content="The IPA has the QEMU core, both UEFI firmware files and the original ARMv6 + Thumb platform test inside. iOS 15.0 or later.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/download.html">
@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.4 · build 38<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.5.5 · build 39<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -68,13 +68,13 @@
     <div class="download-card">
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
-        <h3>ePhone 1.5.4</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 38.</p>
+        <h3>ePhone 1.5.5</h3>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 39.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>10.1 MB</span><span>·</span><span>arm64</span></div>
-        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">1d09ae0e38e2f15536fbf4a300caa1ef89744650ed84f12432fd91af9056048f</code><button type="button" data-copy="#sha-value">copy</button></div>
+        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">fbb25b7e8d5bcf746e36a7f8ab946fba4f462129d49c3c324e197f62e03c67af</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
       <div class="dl-actions">
-        <a class="btn primary" href="download/ePhone-1.5.4-adhoc.ipa" download="ePhone-1.5.4-adhoc.ipa">Download IPA</a>
+        <a class="btn primary" href="download/ePhone-1.5.5-adhoc.ipa" download="ePhone-1.5.5-adhoc.ipa">Download IPA</a>
         <a class="btn ghost small" href="download/SHA256.txt" download>SHA file</a>
       </div>
     </div>
@@ -88,10 +88,11 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>1.5.4</code> (build 38)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with the QEMU core and both UEFI firmware files inside.</td></tr>
+          <tr><td>App version</td><td><code>1.5.5</code> (build 39)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with the QEMU core and both UEFI firmware files inside.</td></tr>
+          <tr><td>Changes in build 39</td><td>GSI link safety and plan fixes</td><td>The GSI link import now reads the file type from its content, not the link name, so a redirect or a ZIP or XZ file with any name is handled. It checks free space as soon as the server reports the size and stops a download that will not fit. The busy banner has a Cancel button. A web page link now gives a clear direct-link message. Docs state why Fire OS <code>.bin</code>, Lumia <code>.ffu</code> and OpenHarmony are not one-tap. Fixed the QuantumOS plan kernel-module and QMP details.</td></tr>
           <tr><td>Changes in build 38</td><td>GSI link import and fewer duplicates</td><td>The phone menu can now download a GSI from a direct link with <strong>Add System Image from URL</strong>. It accepts a direct <code>.img</code>, <code>.img.xz</code> or <code>.zip</code> file, then runs the same import as a picked file. Removed the duplicate button panel from the Real systems sheet. The phone menu keeps the two source-page buttons and each sheet row keeps its own link. Added the QuantumOS plan in <code>QuantumOS/PLAN.md</code>; no QuantumOS image or tile is in the app yet.</td></tr>
           <tr><td>Changes in build 37</td><td>GSI memory from the real iOS headroom</td><td>When a GSI is attached, the Android VM gets up to 4 GB of RAM and 8 cores. The guest memory comes from the memory headroom iOS reports for the app, minus 512 MB for QEMU, rounded down to 256 MB, with a floor of 2 GB. It reaches 4 GB only when iOS reports at least 4.5 GB of headroom. iOS can still stop the app if the guest uses too much memory. One resolver now sets the memory and cores for the QEMU arguments, the emulator bar and the library card. The phone still uses an interpreter, not JIT.</td></tr>
-          <tr><td>Changes in build 36</td><td>GSI memory, cores and source buttons</td><td>First version of the GSI memory boost: the Android VM with a GSI got 4 GB of RAM and 8 cores (3 GB on a 4 GB iPhone, 2 GB on a smaller one). Replaced in build 38 because iOS limits an app by its own memory headroom, not by the total phone memory. Added buttons in the phone menu and the Real systems sheet that open the HyperOS 3 GSI page and the One UI GSI page.</td></tr>
+          <tr><td>Changes in build 36</td><td>GSI memory, cores and source buttons</td><td>First version of the GSI memory boost: the Android VM with a GSI got 4 GB of RAM and 8 cores (3 GB on a 4 GB iPhone, 2 GB on a smaller one). Replaced in build 39 because iOS limits an app by its own memory headroom, not by the total phone memory. Added buttons in the phone menu and the Real systems sheet that open the HyperOS 3 GSI page and the One UI GSI page.</td></tr>
           <tr><td>Changes in build 35</td><td>Safe GSI import</td><td>The import now checks free space, keeps the old disk until the new image is valid, prefers <code>system.img</code>, and shows the result after the picker closes. It refuses a second import or an import while the phone runs. The steps now state that ePhone runs the VM with 2 GB of RAM and 2 cores on an interpreter.</td></tr>
           <tr><td>Changes in build 34</td><td>Real HyperOS or One UI path</td><td>The phone menu has a new <strong>Add System Image (GSI)</strong> action. It copies a raw ARM64 system image and attaches it as the third disk of the LineageOS VM. The LineageOS boot menu then offers <strong>Boot GSI from /dev/block/vdc</strong>. A third-party HyperOS 3 GSI has a QEMU boot report. No One UI QEMU boot is documented. ePhone hosts no vendor image. The Real systems sheet lists both sources.</td></tr>
           <tr><td>Changes in build 33</td><td>Where each real system lives</td><td>Create ePhone has a new <strong>Real systems</strong> button. The sheet covers Samsung, Xiaomi, Huawei, Amazon and Windows Phone, opens the source page for each system and gives the status: a PC QEMU image, a PC installer, a device-only package, or no image. The four catalogue entries that opened dead or misleading pages are gone. The Windows Phone entry now says Microsoft's phone emulator images are x86 and cannot run on this ARM core.</td></tr>
@@ -114,13 +115,13 @@
           <tr><td>Original engine</td><td>Built in</td><td>ARMv6 + Thumb-1 CPU, 128 MB machine, 320 × 480 framebuffer, UART, VIC, timer, NAND bank/page read, CLCD, a platform test and an iPhone OS kernel loader. See <a href="engine.html">engine notes</a>.</td></tr>
           <tr><td>QEMU core</td><td><code>libqemu-system-aarch64.dylib</code></td><td>33,522,448 bytes. UTM QEMU 10.0.12, arm64 iOS, TCG interpreter.</td></tr>
           <tr><td>UEFI firmware</td><td><code>edk2-aarch64-code.fd</code><br><code>edk2-arm-code.fd</code></td><td>67,108,864 bytes each. AArch64 AAVMF firmware and 32-bit ARM AAVMF firmware.</td></tr>
-          <tr><td>IPA size</td><td>10,610,154 bytes</td><td>10.1 MB compressed; about 167 MB installed.</td></tr>
+          <tr><td>IPA size</td><td>10,613,226 bytes</td><td>10.1 MB compressed; about 167 MB installed.</td></tr>
           <tr><td>Signature</td><td>Ad-hoc</td><td>Contains <code>get-task-allow</code>. Re-sign before install.</td></tr>
         </tbody>
       </table>
     </div>
     <div class="callout note">
-      <strong>Build 38 is the current download.</strong>
+      <strong>Build 39 is the current download.</strong>
       <p>The IPA contains the ARMv6 + Thumb engine and its S5L8900 platform test. It still does not boot iPhone OS and has not been run on a physical device. No Android-family boot has been seen on a phone yet either. The <a href="engine.html">engine notes</a> list the limits.</p>
     </div>
 
@@ -164,23 +165,23 @@
     <h2 id="verify">Verify the file</h2>
     <p>Check the SHA-256 before you sign it. The value is also in <a href="download/SHA256.txt">SHA256.txt</a>.</p>
     <pre><code><span class="c"># macOS / Linux</span>
-shasum -a 256 ePhone-1.5.4-adhoc.ipa
+shasum -a 256 ePhone-1.5.5-adhoc.ipa
 
 <span class="c"># expected</span>
-1d09ae0e38e2f15536fbf4a300caa1ef89744650ed84f12432fd91af9056048f</code></pre>
+fbb25b7e8d5bcf746e36a7f8ab946fba4f462129d49c3c324e197f62e03c67af</code></pre>
 
     <h2 id="record">Build record</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Field</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>ePhone 1.5.4 (38)</td></tr>
+          <tr><td>App</td><td>ePhone 1.5.5 (39)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
-          <tr><td>IPA build</td><td>Build 38. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/49908024492">Actions run 49908024492</a></td></tr>
+          <tr><td>IPA build</td><td>Build 39. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/49910694431">Actions run 49910694431</a></td></tr>
           <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/48431002319">Actions run 48431002319</a></td></tr>
         </tbody>
       </table>
