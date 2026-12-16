@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.2 · build 36<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.5.3 · build 37<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -174,7 +174,7 @@ libqemu-system-aarch64.dylib</code></pre>
 
     <h2 id="verify">Verify the library</h2>
     <p>From a Mac, after downloading the IPA:</p>
-    <pre><code>unzip -q ePhone-1.5.2-adhoc.ipa -d ephone-ipa
+    <pre><code>unzip -q ePhone-1.5.3-adhoc.ipa -d ephone-ipa
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib
 nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib \
   | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|touch|key|is_interpreter)$'</code></pre>

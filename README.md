@@ -270,7 +270,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.5.2, build 36. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.5.3, build 37. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -306,8 +306,8 @@ extraction streams to disk and supports ZIP64.
 Android-family phones accept a raw ARM64 GSI in the phone menu (**Add System
 Image (GSI)**). QEMU attaches it as the third disk (`vdc`). In the LineageOS boot
 menu, set SELinux to **Permissive** and choose **Boot GSI from /dev/block/vdc**.
-With a GSI attached the VM gets 4 GB of RAM and 8 cores (3 GB on a 4 GB iPhone and
-2 GB on a smaller one). The phone menu and the Real systems sheet have buttons
+With a GSI attached the VM gets up to 4 GB of RAM and 8 cores, sized from the
+memory headroom iOS reports for the app (floor 2 GB). The phone menu and the Real systems sheet have buttons
 that open the HyperOS 3 GSI page and the One UI GSI page. The file stays on the
 device. No vendor image is hosted.
 
