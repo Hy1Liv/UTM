@@ -23,7 +23,6 @@ struct RealSystemsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         header
-                        gsiPageButtons
                         ForEach(orderedBrands) { brand in
                             brandSection(brand)
                         }
@@ -75,47 +74,6 @@ struct RealSystemsView: View {
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Buttons that open the HyperOS and One UI GSI pages.
-    private var gsiPageButtons: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("VENDOR GSI PAGES")
-                .font(.system(size: 9, weight: .bold, design: .rounded))
-                .tracking(1.5)
-                .foregroundColor(.white.opacity(0.35))
-
-            ForEach(RealSystemsCatalog.gsiPageLinks) { link in
-                if let url = link.url {
-                    Link(destination: url) {
-                        HStack(spacing: 8) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(link.title)
-                                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white.opacity(0.92))
-                                Text(link.source)
-                                    .font(.system(size: 8.5, weight: .medium, design: .rounded))
-                                    .foregroundColor(.white.opacity(0.45))
-                            }
-                            Spacer(minLength: 6)
-                            Image(systemName: "arrow.up.right")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundColor(.cyan.opacity(0.9))
-                        }
-                        .padding(11)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                .fill(Color.cyan.opacity(0.055))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                        .stroke(Color.cyan.opacity(0.18), lineWidth: 0.7)
-                                )
-                        )
-                    }
-                }
-            }
         }
     }
 

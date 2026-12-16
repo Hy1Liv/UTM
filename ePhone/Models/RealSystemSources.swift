@@ -65,18 +65,6 @@ struct RealSystemSource: Identifiable {
     }
 }
 
-/// A vendor GSI download page with its own button in the app.
-struct RealSystemPageLink: Identifiable {
-    let id: String
-    let title: String
-    let source: String
-    let urlString: String
-
-    var url: URL? {
-        URL(string: urlString)
-    }
-}
-
 /// Short honest summary for one brand.
 struct RealSystemBrandNote: Identifiable {
     let brand: PhoneBrand
@@ -90,16 +78,6 @@ enum RealSystemsCatalog {
     /// Vendor GSI source pages opened by the buttons in the app.
     static let hyperOSGSIPage = "https://t.me/mysticgsi/3778"
     static let oneUIGSIPage = "https://sourceforge.net/projects/mystic-gsi-updates/files/OneUI/"
-
-    /// The GSI entries above, turned into buttons. No URL is listed twice.
-    static var gsiPageLinks: [RealSystemPageLink] {
-        sources.filter { $0.status == .gsi }.map { source in
-            RealSystemPageLink(id: source.id,
-                               title: "\(source.system) page",
-                               source: source.sourceName,
-                               urlString: source.urlString)
-        }
-    }
 
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {

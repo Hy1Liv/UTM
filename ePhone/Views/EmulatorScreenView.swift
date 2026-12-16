@@ -59,6 +59,13 @@ struct EmulatorScreenView: View {
                     activeSheet = nil
                     importGSI(url)
                 }
+            case .gsiURL:
+                GSIURLSheet { link in
+                    activeSheet = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        downloadAndImportGSI(link)
+                    }
+                }
             }
         }
         .alert("System image", isPresented: $showGSIAlert) {
@@ -142,6 +149,10 @@ struct EmulatorScreenView: View {
                               systemImage: "internaldrive")
                     }
                     .disabled(isImportingGSI)
+                    Button(action: { activeSheet = .gsiURL }) {
+                        Label("Add System Image from URL", systemImage: "link")
+                    }
+                    .disabled(isImportingGSI)
                     Button(action: { openSourcePage(RealSystemsCatalog.hyperOSGSIPage) }) {
                         Label("Open HyperOS 3 GSI page", systemImage: "sparkles")
                     }
@@ -198,7 +209,7 @@ struct EmulatorScreenView: View {
             }
 
             if isImportingGSI {
-                Text("Copying the system image. Keep ePhone open.")
+                Text("Adding the system image. Keep ePhone open.")
                     .font(.system(size: 10, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
@@ -357,7 +368,7 @@ struct EmulatorScreenView: View {
                 DispatchQueue.main.async {
                     isImportingGSI = false
                     hasGSI = true
-                    gsiAlertText = "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. This boot uses \(GuestResources.gsiMemoryMB()) MB of RAM and \(GuestResources.gsiCPUCount) cores. ePhone uses an interpreter, not JIT, so it can be slow or stop."
+                    gsiAlertText = gsiReadyMessage
                     showGSIAlert = true
                 }
             } catch {
@@ -369,6 +380,142 @@ struct EmulatorScreenView: View {
             }
         }
     }
+
+    /// Downloads a GSI from a direct link, then attaches it like a local file.
+    private func downloadAndImportGSI(_ link: String) {
+        guard !isImportingGSI else { return }
+        guard !engine.state.isActive else {
+            gsiAlertText = "Power off the phone first. Then add the system image."
+            showGSIAlert = true
+            return
+        }
+        let trimmed = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed),
+              let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
+            gsiAlertText = "Paste a full http or https link to a GSI file."
+            showGSIAlert = true
+            return
+        }
+        let instance = engine.instance
+        let destination = instance.directoryURL
+            .appendingPathComponent("gsi-download.\(gsiExtension(for: url))")
+        isImportingGSI = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let downloader = FirmwareDownloader()
+            let semaphore = DispatchSemaphore(value: 0)
+            var result: Result<URL, Error>?
+            downloader.download(from: url, to: destination, progress: { _, _, _ in }, completion: { downloadResult in
+                result = downloadResult
+                semaphore.signal()
+            })
+            semaphore.wait()
+
+            var failure: String?
+            switch result {
+            case .success(let file):
+                do {
+                    try GSIImporter.attach(from: file, to: instance)
+                } catch {
+                    try? FileManager.default.removeItem(at: file)
+                    failure = error.localizedDescription
+                }
+            case .failure(let error):
+                try? FileManager.default.removeItem(at: destination)
+                failure = error.localizedDescription
+            case .none:
+                failure = "The download did not start."
+            }
+
+            DispatchQueue.main.async {
+                isImportingGSI = false
+                if failure == nil {
+                    hasGSI = true
+                }
+                gsiAlertText = failure ?? gsiReadyMessage
+                showGSIAlert = true
+            }
+        }
+    }
+
+    /// File extension used for the downloaded GSI. GSIImporter accepts .img,
+    /// .xz and .zip. Any other link is saved as .img and checked there.
+    private func gsiExtension(for url: URL) -> String {
+        let ext = url.pathExtension.lowercased()
+        if ext == "img" || ext == "xz" || ext == "zip" {
+            return ext
+        }
+        return "img"
+    }
+
+    private var gsiReadyMessage: String {
+        "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. This boot uses \(GuestResources.gsiMemoryMB()) MB of RAM and \(GuestResources.gsiCPUCount) cores. ePhone uses an interpreter, not JIT, so it can be slow or stop."
+    }
+}
+
+// MARK: - GSI URL sheet
+
+private struct GSIURLSheet: View {
+    @Environment(\.presentationMode) private var presentationMode
+    @State private var link = ""
+    let onDownload: (String) -> Void
+
+    private var trimmedLink: String {
+        link.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                Color(hex: "07090C").ignoresSafeArea()
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Paste a direct link to a raw ARM64 GSI. The link must point at a file, not a page. Power off the phone before you add it.")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.65))
+                        .fixedSize(horizontal: false, vertical: true)
+                    TextField("https://example.com/system.img.xz", text: $link)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .font(.system(size: 13, design: .rounded))
+                        .foregroundColor(.white)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color.white.opacity(0.06))
+                        )
+                    Text("ePhone downloads the file, unpacks .xz or .zip, and attaches the image as the third disk. .img, .img.xz and .zip are accepted.")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.4))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button(action: {
+                        let value = trimmedLink
+                        presentationMode.wrappedValue.dismiss()
+                        onDownload(value)
+                    }) {
+                        Text("Download and add")
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .foregroundColor(.black)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Capsule().fill(Color.cyan.opacity(trimmedLink.isEmpty ? 0.35 : 1)))
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    .disabled(trimmedLink.isEmpty)
+                }
+                .padding(18)
+            }
+            .navigationTitle("System image URL")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Cancel") { presentationMode.wrappedValue.dismiss() }
+                }
+            }
+        }
+        .navigationViewStyle(StackNavigationViewStyle())
+        .preferredColorScheme(.dark)
+    }
 }
 
 // MARK: - Boot log
@@ -378,6 +525,7 @@ private enum EmulatorSheet: String, Identifiable {
     case jit
     case core
     case gsiPicker
+    case gsiURL
 
     var id: String { rawValue }
 }
