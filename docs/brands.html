@@ -55,7 +55,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.3 · build 37<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.5.4 · build 38<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -155,11 +155,11 @@
       </li>
       <li>
         <h3>Get a GSI</h3>
-        <p>Get a raw ARM64 <code>.img</code>. A ZIP or XZ that contains it also works. The HyperOS 3 GSI from Mystic GSI has a third-party QEMU boot report. One UI GSIs exist, but no One UI boot in QEMU is documented. You must have the right to use the file. The phone menu has <strong>Open HyperOS 3 GSI page</strong> and <strong>Open One UI GSI page</strong> buttons for these sources. The Real systems sheet has the same two buttons.</p>
+        <p>Get a raw ARM64 <code>.img</code>. A ZIP or XZ that contains it also works. The HyperOS 3 GSI from Mystic GSI has a third-party QEMU boot report. One UI GSIs exist, but no One UI boot in QEMU is documented. You must have the right to use the file. The phone menu has <strong>Open HyperOS 3 GSI page</strong> and <strong>Open One UI GSI page</strong> buttons for these sources. The Real systems sheet has a source-page link on each row.</p>
       </li>
       <li>
         <h3>Add it to the phone</h3>
-        <p>Power off the phone. Open the menu and tap <strong>Add System Image (GSI)</strong>. Pick the file. ePhone copies it, unpacks it and converts a sparse image to raw.</p>
+        <p>Power off the phone. Open the menu and tap <strong>Add System Image (GSI)</strong> and pick the file. To fetch it in the app, choose <strong>Add System Image from URL</strong> and paste a direct link to a <code>.img</code>, <code>.img.xz</code> or <code>.zip</code> file. ePhone downloads or copies it, unpacks it and converts a sparse image to raw. A link to a web page does not work; it must point at the file.</p>
       </li>
       <li>
         <h3>Boot the GSI</h3>
@@ -184,7 +184,7 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 37 includes this engine and the loader.</strong>
+      <strong>Build 38 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">

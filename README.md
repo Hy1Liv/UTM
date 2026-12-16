@@ -270,7 +270,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.5.3, build 37. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.5.4, build 38. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -307,9 +307,10 @@ Android-family phones accept a raw ARM64 GSI in the phone menu (**Add System
 Image (GSI)**). QEMU attaches it as the third disk (`vdc`). In the LineageOS boot
 menu, set SELinux to **Permissive** and choose **Boot GSI from /dev/block/vdc**.
 With a GSI attached the VM gets up to 4 GB of RAM and 8 cores, sized from the
-memory headroom iOS reports for the app (floor 2 GB). The phone menu and the Real systems sheet have buttons
-that open the HyperOS 3 GSI page and the One UI GSI page. The file stays on the
-device. No vendor image is hosted.
+memory headroom iOS reports for the app (floor 2 GB). The phone menu has buttons that open the HyperOS 3 GSI page and the One UI GSI
+page, and **Add System Image from URL** downloads a GSI from a direct `.img`,
+`.img.xz` or `.zip` link. The file stays on the device. No vendor image is
+hosted.
 
 Apple IPSWs and vendor firmware are subject to their owners' licences. Use them
 only where you have the right to do so. A file being online does not give the
@@ -327,6 +328,7 @@ ePhone/
   Assets.xcassets          app icon and accent colour
 Engine/                    original ARMv6 core, test ROM and host tests
 Core/                      QEMU build recipe, adapter and firmware extractor
+QuantumOS/                 plan for the ePhone QuantumOS phone image
 docs/                      static documentation site and IPA download
 scripts/docs-tool.py       docs search index and link/hash checks
 project.yml                XcodeGen spec
