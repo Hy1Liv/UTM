@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Boot QuantumOS in QEMU (TCG) with the same machine, display and input
 # devices the ePhone app uses. The test passes only when the shell reports
-# ready, serially, and a QMP screenshot shows the real GUI.
+# ready serially, the Home screen is drawn, and taps open the built-in apps.
 #
 # Usage: bash scripts/test-quantumos.sh <package-dir> <test-out-dir>
 
@@ -90,12 +90,52 @@ if grep -Eq "Kernel panic|Attempted to kill init|not syncing|quantum-shell: no 3
     exit 1
 fi
 
-# Touch test: tap the Calculator tile on the home grid (center of col 3, row 1)
-# and expect the screen to change. Coordinates are in 480x1040 guest pixels.
-python3 "$REPO/scripts/test-quantumos.py" click "$QMP" 390 315
-sleep 2
-python3 "$REPO/scripts/test-quantumos.py" qmp "$QMP" \
-    --screenshot "$OUT/calc.ppm" --png "$OUT/calc.png" --label "Calc" \
-    --compare "$OUT/home.ppm"
+tap() {
+    python3 "$REPO/scripts/test-quantumos.py" click "$QMP" "$1" "$2"
+    sleep 2
+}
 
-echo "QuantumOS boot and touch test passed."
+shot() {
+    python3 "$REPO/scripts/test-quantumos.py" qmp "$QMP" \
+        --screenshot "$OUT/$1.ppm" --png "$OUT/$1.png" --label "$1" \
+        --compare "$OUT/$2.ppm"
+}
+
+back() {
+    tap 58 66
+}
+
+# Home grid columns: 90, 240, 390. Rows: 315, 451, 587.
+# Calculator (row 1, col 3), then Back to Home.
+tap 390 315
+shot calc home
+
+back
+tap 90 315
+shot store home
+
+back
+tap 240 315
+shot notes home
+
+back
+tap 240 451
+shot clock home
+
+back
+tap 90 451
+shot files home
+
+back
+tap 390 451
+shot gallery home
+
+# Open the first Gallery picture.
+tap 127 250
+shot gallery-view gallery
+
+back
+tap 90 587
+shot settings home
+
+echo "QuantumOS boot and app touch test passed."

@@ -54,10 +54,11 @@ jobs:
       - name: Prepare release assets
         run: |
           set -euo pipefail
-          cp build-quantumos/test/home.png build-quantumos/out/QuantumOS-1.0-home.png
-          if [ -f build-quantumos/test/calc.png ]; then
-            cp build-quantumos/test/calc.png build-quantumos/out/QuantumOS-1.0-calc.png
-          fi
+          for name in home calc store notes gallery gallery-view settings; do
+            if [ -f "build-quantumos/test/$name.png" ]; then
+              cp "build-quantumos/test/$name.png" "build-quantumos/out/QuantumOS-1.0-$name.png"
+            fi
+          done
           cp build-quantumos/test/serial.log build-quantumos/out/serial.log
           ls -lh build-quantumos/out
 
@@ -69,8 +70,7 @@ jobs:
             build-quantumos/out/QuantumOS-1.0-arm64.zip
             build-quantumos/out/SHA256.txt
             build-quantumos/out/size.txt
-            build-quantumos/out/QuantumOS-1.0-home.png
-            build-quantumos/out/QuantumOS-1.0-calc.png
+            build-quantumos/out/QuantumOS-1.0-*.png
             build-quantumos/out/serial.log
           if-no-files-found: error
           retention-days: 30
@@ -90,7 +90,7 @@ jobs:
             echo "- Size: $SIZE bytes"
             echo "- SHA-256: \`$SHA\`"
             echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/quantumos-v1"
-            echo "- The QEMU test reached \`quantum-shell: ready\` and captured the Home and Calculator screenshots."
+            echo "- The QEMU test reached \`quantum-shell: ready\`, opened Calculator, Store, Notes, Clock, Files, Gallery and Settings with touch taps, and captured screenshots."
             echo "- Host QEMU boot is proven in CI. An iPhone boot has not been observed."
           } >> "$GITHUB_STEP_SUMMARY"
           if ! gh release view quantumos-v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -100,5 +100,5 @@ jobs:
           fi
           gh release upload quantumos-v1 \
             QuantumOS-1.0-arm64.zip SHA256.txt size.txt \
-            QuantumOS-1.0-home.png QuantumOS-1.0-calc.png serial.log \
+            QuantumOS-1.0-*.png serial.log \
             --clobber --repo "$GITHUB_REPOSITORY"

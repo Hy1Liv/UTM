@@ -166,6 +166,28 @@ EOF
     chmod 0600 "$R/var/lib/AccountsService/users/ephone"
     chown root:root "$R/var/lib/AccountsService/users/ephone"
 
+    # The app gives the Linux phone a QEMU user-mode network card. Write a
+    # keyfile so NetworkManager brings the link up on every boot without a
+    # desktop click. DHCP gives 10.0.2.15 and the host is 10.0.2.2, so apt,
+    # curl and git work in the terminal. No port is forwarded to the phone.
+    install -d -m 0755 "$R/etc/NetworkManager/system-connections"
+    cat > "$R/etc/NetworkManager/system-connections/ephone-usb.nmconnection" <<'EOF'
+[connection]
+id=ephone-net
+type=ethernet
+autoconnect=true
+autoconnect-priority=100
+
+[ethernet]
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto
+EOF
+    chmod 0600 "$R/etc/NetworkManager/system-connections/ephone-usb.nmconnection"
+
     # A 720x1280 panel needs a 2x UI scale to look like a phone, not a tablet
     # with tiny controls. Phosh and its GTK apps read this at login. The
     # guards make configure safe to run again after a package change.
@@ -231,13 +253,18 @@ firmware and the EFI-stub kernel in this ZIP:
     -device virtio-blk-pci,drive=primary,serial=ephone-root \
     -drive file=userdata.qcow2,format=qcow2,if=none,id=userdata \
     -device virtio-blk-pci,drive=userdata,serial=ephone-data \
-    -nic none \
+    -netdev user,id=net0 \
+    -device virtio-net-pci,netdev=net0 \
     -device virtio-gpu-pci,xres=720,yres=1280 \
     -device virtio-tablet -device virtio-keyboard \
     -device virtio-rng-pci
 
 The default user is ephone, password ephone. GDM logs in automatically.
 A second disk is mounted at /home and is created on first boot.
+This is a full Debian 12 system: use Terminal for sudo (password ephone),
+apt, and kernel package installs. NetworkManager autoconnects eth0 by DHCP
+(10.0.2.15, host 10.0.2.2). /boot and the kernel files in this ZIP are yours
+to replace; nothing is signed or locked.
 EOF
     (cd "$ROOT/package" && zip -9 -q -r "$ZIP" .)
     sha256sum "$ZIP" > "$ZIP.sha256"

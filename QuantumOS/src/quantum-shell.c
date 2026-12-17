@@ -514,12 +514,12 @@ static void draw_status_bar(void) {
 }
 
 static void draw_orbital_emblem(int cx, int cy) {
-    draw_ring(cx, cy, 46, 2, pal.accent, pal.card);
-    draw_ring(cx, cy, 31, 2, pal.accent2, pal.card);
-    draw_ring(cx, cy, 17, 2, pal.accent, pal.card);
-    fill_circle(cx, cy, 9, rgb(pal.accent2));
-    fill_circle(cx + 32, cy - 26, 6, rgb(pal.accent));
-    fill_circle(cx - 24, cy + 22, 4, rgb(pal.text));
+    draw_ring(cx, cy, 38, 2, pal.accent, pal.card);
+    draw_ring(cx, cy, 26, 2, pal.accent2, pal.card);
+    draw_ring(cx, cy, 14, 2, pal.accent, pal.card);
+    fill_circle(cx, cy, 7, rgb(pal.accent2));
+    fill_circle(cx + 26, cy - 21, 5, rgb(pal.accent));
+    fill_circle(cx - 20, cy + 18, 3, rgb(pal.text));
 }
 
 static void draw_home(void) {
@@ -531,7 +531,7 @@ static void draw_home(void) {
     draw_text(38, 78, "QuantumOS", 4, rgb(pal.text));
     draw_text(40, 122, "Free. Open. Yours.", 2, rgb(pal.accent2));
     draw_text(40, 148, "v1.0  -  Linux inside", 2, rgb(pal.muted));
-    draw_orbital_emblem(screen_w - 92, 132);
+    draw_orbital_emblem(screen_w - 74, 128);
 
     draw_text(24, 222, "APPS", 2, rgb(pal.muted));
 
@@ -561,7 +561,7 @@ static void draw_home(void) {
 
     int grid_bottom = 252 + ((app_total + 2) / 3) * (cell_h + gap_y);
     if (grid_bottom < 760) grid_bottom = 760;
-    draw_text_center(screen_w / 2, grid_bottom + 10, "Tap an app. Swipe-free and offline.", 2, rgb(pal.muted));
+    draw_text_center(screen_w / 2, grid_bottom + 10, "Tap an app. Fully offline.", 2, rgb(pal.muted));
 
     /* Dock: four quick apps. */
     int dock_y = 888;
@@ -954,8 +954,11 @@ static void calc_button_geom(int row, int col, int *x, int *y, int *w, int *h) {
     int x0 = 29, y0 = 310;
     int bw = 98, bh = 86;
     if (row == 4) {
-        if (col == 0) { *x = x0; *y = y0 + row * (bh + gap); *w = bw * 2 + gap; *h = bh; return; }
-        if (col == 1) { *x = x0 + 2 * (bw + gap); *y = y0 + row * (bh + gap); *w = bw; *h = bh; return; }
+        *y = y0 + row * (bh + gap);
+        *h = bh;
+        if (col == 0) { *x = x0; *w = bw * 2 + gap; return; }
+        if (col == 1) { *x = x0 + 2 * (bw + gap); *w = bw; return; }
+        if (col == 2) { *x = x0 + 3 * (bw + gap); *w = bw; return; }
         *x = 0; *y = 0; *w = 0; *h = 0; return;
     }
     *x = x0 + col * (bw + gap);
