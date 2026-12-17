@@ -67,7 +67,7 @@
 
     <div class="callout ok">
       <strong>Built, booted and touch-tested in QEMU.</strong>
-      <p>CI builds <code>QuantumOS-1.0-arm64.zip</code> (about 15.4 MiB) from source, boots it with QEMU TCG, waits for the shell, takes screenshots and taps through Home, Calculator, Store, Notes, Clock, Files, Gallery and Settings. A boot on a physical iPhone is still the test to run; the docs do not claim one.</p>
+      <p>CI builds <code>QuantumOS-1.0-arm64.zip</code> (about 15.4 MiB) from source, boots it with QEMU TCG, waits for the shell, takes screenshots and taps through Home, Calculator, Store, Notes, Clock, Files, Gallery and Settings, then installs the Orbit and Focus add-ons from Store and opens them from Store and Home. A boot on a physical iPhone is still the test to run; the docs do not claim one.</p>
     </div>
 
     <div class="shots">
@@ -150,7 +150,7 @@
     <p>The v1 store is honest about its scope: it has no network, no online repository and no <code>.qapp</code> packages yet. The Store screen says so. Signed packages, an online repository, permissions and system updates are later steps, not claimed features.</p>
 
     <h2 id="build">Build and test</h2>
-    <p>The <a href="https://github.com/RunContainer-7/ePhone/blob/freebuff/building-ephone-qemu-emulator-app/.github/workflows/build-quantumos.yml">Build QuantumOS</a> workflow downloads the Debian arm64 kernel and BusyBox, cross-compiles the static shell, generates the Gallery PPM files, builds the initramfs and the 512 MB ext4 disk, then boots it with QEMU TCG (<code>virt</code>, cortex-a57, 480 × 1040). The Python test uses QMP to take a screenshot, checks that each screen differs from Home, and taps Back and the next app through all built-in screens. The packaged image and screenshots are published on the <a href="https://github.com/RunContainer-7/ePhone/releases/tag/quantumos-v1">quantumos-v1 release</a>.</p>
+    <p>The <a href="https://github.com/RunContainer-7/ePhone/blob/freebuff/building-ephone-qemu-emulator-app/.github/workflows/build-quantumos.yml">Build QuantumOS</a> workflow downloads the Debian arm64 kernel and BusyBox, cross-compiles the static shell, generates the Gallery PPM files, builds the initramfs and the 512 MB ext4 disk, then boots it with QEMU TCG (<code>virt</code>, cortex-a57, 480 × 1040). The Python test uses QMP to take a screenshot, checks that each screen differs from Home, and taps Back and the next app through all built-in screens. It also installs both Store add-ons, opens each one and checks that their Home tiles stay after Back. The published <code>quantumos-v1</code> release is frozen: a later CI build with a different hash stays as a workflow artifact and does not replace the image that the app's SHA-256 pins. The packaged image and screenshots are on the <a href="https://github.com/RunContainer-7/ePhone/releases/tag/quantumos-v1">quantumos-v1 release</a>.</p>
     <p>The host has no X server or GPU requirement: the shell draws to the Linux framebuffer QEMU provides. The serial log shows the kernel release, the framebuffer geometry and the number of input devices the shell found.</p>
 
     <h2 id="limits">Current limits and next steps</h2>

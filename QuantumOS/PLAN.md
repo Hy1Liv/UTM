@@ -15,8 +15,10 @@ The shell draws straight to `/dev/fb0` (32 bpp, no LVGL or other toolkit) and
 reads evdev touch and keys. Built-in apps: Home, Store, Notes, Calculator,
 Files, Clock, Gallery and Settings; the local Store installs the bundled Orbit
 and Focus add-ons. The tile is in ePhone and installs in one tap (480 × 1040,
-2 cores, 512–2048 MB RAM, offline with no NIC). CI boots it in QEMU TCG and
-taps through every built-in app with screenshots. An iPhone boot is not yet
+2 cores, 512–2048 MB RAM, offline with no NIC). CI boots it in QEMU TCG,
+taps through every built-in app with screenshots, and installs and opens the
+Orbit and Focus add-ons from Store. The published v1 asset is frozen against
+rebuilds so its pinned SHA-256 always matches. An iPhone boot is not yet
 observed. The sections below keep the original design and roadmap; where they
 differ from v1.0 (toolkit, screen size, store signing, network and assistant),
 v1.0 is the built state and the rest is planned.
