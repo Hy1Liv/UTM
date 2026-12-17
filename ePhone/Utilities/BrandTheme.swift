@@ -64,6 +64,12 @@ enum BrandTheme {
                 Color(hex: "0B0B0C"),
                 Color(hex: "202022")
             ], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .quantumOS:
+            return LinearGradient(colors: [
+                Color(hex: "2A1F5C"),
+                Color(hex: "0B0820"),
+                Color(hex: "1A1238")
+            ], startPoint: .topLeading, endPoint: .bottomTrailing)
         default:
             return LinearGradient(colors: [
                 Color(white: 0.13),
@@ -84,6 +90,7 @@ enum BrandTheme {
     /// Wall clock style wallpaper line drawn as a SwiftUI decoration.
     static func wallpaperSymbol(_ brand: PhoneBrand) -> String {
         switch brand {
+        case .quantumOS: return "atom"
         case .iphone: return "applelogo"
         case .android: return "android"
         case .linux: return "terminal.fill"

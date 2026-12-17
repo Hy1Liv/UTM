@@ -38,8 +38,8 @@ struct DeviceManifest: Codable {
     var gsiDisk: String? = nil
     /// Extra raw disks with fixed virtio serials, in attach order.
     var extraDisks: [ManifestDisk]? = nil
-    /// Optional guest machine profile. "openharmony" selects its network,
-    /// PCI input, RTC and memory rules in one place.
+    /// Optional guest machine profile. "quantumos" and "openharmony" select
+    /// their network, input, RTC and memory rules in one place.
     var guestProfile: String? = nil
     var bootArguments: String?
     var machine: String
@@ -146,6 +146,10 @@ struct GuestResources: Equatable {
         if manifest?.guestProfile == "openharmony" {
             return GuestResources(ramMB: headroomMemoryMB(), cpuCount: 4, gsiAttached: false)
         }
+        // QuantumOS uses a fixed 2-core profile and 512 MB to 2 GB of RAM.
+        if instance.brand == .quantumOS || manifest?.guestProfile == "quantumos" {
+            return GuestResources(ramMB: min(max(instance.ramMB, 512), 2048), cpuCount: 2, gsiAttached: false)
+        }
         let usesAndroidVM = instance.brand.isAndroidFamily && manifest?.firmwareVars != nil
         let gsiURL = manifest.flatMap { $0.url(for: $0.gsiDisk, directory: instance.directoryURL) }
         let gsiAttached = usesAndroidVM && (gsiURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false)
@@ -160,7 +164,7 @@ struct GuestResources: Equatable {
         }
         let ram = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
         let cores: Int
-        if instance.brand == .windowsPhone || instance.brand == .linux {
+        if instance.brand == .windowsPhone || instance.brand == .linux || instance.brand == .quantumOS {
             cores = 2
         } else {
             cores = instance.brand.architecture == .aarch64 ? 4 : 1

@@ -1,0 +1,21 @@
+#!/bin/busybox sh
+# QuantumOS PID 1 init on the root disk.
+# Sets up the file systems, starts the Quantum shell and restarts it if it exits.
+
+/bin/busybox --install -s
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t proc proc /proc 2>/dev/null
+mount -t sysfs sysfs /sys 2>/dev/null
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mkdir -p /dev/pts /dev/shm /tmp /run /var/log /home/.quantum /home/Notes /home/Pictures
+mount -t devpts devpts /dev/pts 2>/dev/null
+mount -t tmpfs tmpfs /tmp 2>/dev/null
+mount -t tmpfs tmpfs /run 2>/dev/null
+echo quantumos > /proc/sys/kernel/hostname 2>/dev/null || hostname quantumos
+echo "quantumos: Linux $(uname -r) on $(uname -m), starting the shell"
+while true; do
+    /usr/bin/quantum-shell
+    status=$?
+    echo "quantumos: shell exited with status $status; restarting in 1 second"
+    sleep 1
+done

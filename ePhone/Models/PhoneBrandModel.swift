@@ -92,8 +92,9 @@ enum FirmwareFormat: String, Codable, CaseIterable {
 
 // MARK: - Brand
 
-/// The eight supported smartphone platforms.
+/// The nine supported smartphone platforms.
 enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
+    case quantumOS
     case iphone
     case android
     case linux
@@ -108,6 +109,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Short name used on badges and cards.
     var displayName: String {
         switch self {
+        case .quantumOS: return "QuantumOS"
         case .iphone: return "iPhone"
         case .android: return "Android"
         case .linux: return "Linux"
@@ -122,6 +124,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Platform line shown under the brand name.
     var platformLine: String {
         switch self {
+        case .quantumOS: return "QuantumOS 1.0"
         case .iphone: return "iPhone OS 3.1.3"
         case .android: return "Pixel / LineageOS"
         case .linux: return "Debian · Phosh"
@@ -143,7 +146,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var architecture: PhoneArchitecture {
         switch self {
         case .iphone: return .armQemuIOS
-        case .android, .linux, .xiaomi, .samsung, .huawei, .amazon: return .aarch64
+        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon: return .aarch64
         case .windowsPhone: return .arm32
         }
     }
@@ -165,7 +168,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var isAndroidFamily: Bool {
         switch self {
         case .android, .xiaomi, .samsung, .huawei, .amazon: return true
-        case .iphone, .linux, .windowsPhone: return false
+        case .iphone, .linux, .quantumOS, .windowsPhone: return false
         }
     }
 
@@ -184,13 +187,14 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var firmwareFormat: FirmwareFormat {
         switch self {
         case .iphone: return .ipsw
-        case .android, .linux, .xiaomi, .samsung, .huawei, .amazon: return .img
+        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon: return .img
         case .windowsPhone: return .vhd
         }
     }
 
     var defaultPresetName: String {
         switch self {
+        case .quantumOS: return "QuantumOS 1.0 (Built-in)"
         case .iphone: return "ePhone Engine (original)"
         case .android: return "Pixel / LineageOS 24 (QEMU VM)"
         case .linux: return "ePhone Linux Phone (Phosh)"
@@ -205,6 +209,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// SF Symbol used for the brand tile.
     var symbolName: String {
         switch self {
+        case .quantumOS: return "atom"
         case .iphone: return "iphone.homebutton"
         case .android: return "circle.grid.2x2.fill"
         case .linux: return "terminal.fill"
@@ -219,6 +224,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Accent colour as a hex string (kept as text so the model stays UI free).
     var accentHex: String {
         switch self {
+        case .quantumOS: return "8B5CF6"
         case .iphone: return "A8B4C4"
         case .android: return "3DDC84"
         case .linux: return "0D597F"
@@ -233,6 +239,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Wallpaper gradient used behind the device screen.
     var wallpaperTopHex: String {
         switch self {
+        case .quantumOS: return "140B3A"
         case .iphone: return "1B2733"
         case .android: return "0B3D2E"
         case .linux: return "062A3A"
@@ -246,6 +253,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
 
     var wallpaperBottomHex: String {
         switch self {
+        case .quantumOS: return "03020A"
         case .iphone: return "05080C"
         case .android: return "02110C"
         case .linux: return "01070C"
@@ -260,6 +268,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Screen width / height ratio for the bezel.
     var screenAspect: CGFloat {
         switch self {
+        case .quantumOS: return 480.0 / 1040.0
         case .iphone: return 2.0 / 3.0
         case .android, .linux, .xiaomi, .samsung, .huawei: return 9.0 / 19.5
         case .amazon: return 9.0 / 19.0
@@ -270,6 +279,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Default guest RAM in megabytes.
     var defaultRAMMB: Int {
         switch self {
+        case .quantumOS: return 1024
         case .iphone: return 64
         case .linux: return 2048
         case .windowsPhone: return 4096
@@ -280,6 +290,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Default data disk size in gigabytes.
     var defaultStorageGB: Int {
         switch self {
+        case .quantumOS: return 1
         case .iphone: return 8
         case .linux: return 8
         case .windowsPhone: return 16
@@ -290,6 +301,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Guest display size used before the first frame arrives.
     var defaultDisplaySize: CGSize {
         switch self {
+        case .quantumOS: return CGSize(width: 480, height: 1040)
         case .iphone: return CGSize(width: 320, height: 480)
         case .linux: return CGSize(width: 720, height: 1280)
         case .android, .xiaomi, .samsung, .huawei: return CGSize(width: 1080, height: 2340)
@@ -302,7 +314,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var usesAndroidNavigationBar: Bool {
         switch self {
         case .android, .xiaomi, .samsung, .huawei, .amazon: return true
-        case .iphone, .linux, .windowsPhone: return false
+        case .iphone, .linux, .quantumOS, .windowsPhone: return false
         }
     }
 
@@ -414,7 +426,14 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
         } else {
             ram = "\(effective) MB"
         }
-        let storage = manifest?.guestProfile == "openharmony" ? "6 disks" : "\(storageGB) GB"
+        let storage: String
+        if manifest?.guestProfile == "quantumos" {
+            storage = "512 MB disk"
+        } else if manifest?.guestProfile == "openharmony" {
+            storage = "6 disks"
+        } else {
+            storage = "\(storageGB) GB"
+        }
         return "\(ram) RAM · \(storage)"
     }
 }
@@ -533,6 +552,25 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
 /// an Apple image in this sheet. Entries flag source pages so the UI can ask
 /// for a direct file when the vendor does not expose one.
 enum FirmwareCatalog {
+    /// QuantumOS is the project's own free phone: Linux 6.1 with the Quantum
+    /// shell, built-in apps and a local store. The image carries its own
+    /// 512 MB ext4 disk, kernel and initramfs. The SHA-256 and size come from
+    /// the Build QuantumOS CI run that booted it in QEMU.
+    static let quantumOS = FirmwareCatalogItem(
+        id: "quantumos-arm64",
+        brand: .quantumOS,
+        title: "QuantumOS 1.0 (Free phone)",
+        version: "QuantumOS 1.0 · Linux 6.1 · ARM64",
+        downloadURL: "https://github.com/RunContainer-7/ePhone/releases/download/quantumos-v1/QuantumOS-1.0-arm64.zip",
+        archiveType: .zip,
+        sizeMB: 64,
+        qemuArgs: [],
+        sha256: nil,
+        availability: .freeHosted,
+        availabilityNote: "Built in the ePhone repository from a Debian arm64 Linux 6.1 kernel, BusyBox and the Quantum shell. GPL-3.0-or-later. CI boots it in QEMU and checks the screen; a phone boot is not claimed yet.",
+        shipsOwnDisks: true
+    )
+
     static let linuxPhone = FirmwareCatalogItem(
         id: "linux-phone-phosh-arm64",
         brand: .linux,
@@ -694,12 +732,13 @@ enum FirmwareCatalog {
         sizeMB: 3200,
         qemuArgs: [],
         availability: .userImport,
-        availabilityNote: "A licensed 32-bit ARM Windows VHD must come from you. Microsoft's phone emulator images are x86 and cannot run on this ARM core."
+        availabilityNote: "A licensed 32-bit ARM Windows VHD must come from you. Microsoft's phone emulator images are x86 and cannot run on this ARM core. On a PC, build 15035 needs a prepared VHD, Linaro 32-bit ARM UEFI 15.10/15.12, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build. The stock ePhone core is not patched, so importing a VHD alone is not claimed to boot."
     )
 
     /// Entries offered as normal create paths. The iPhone row does not offer an
     /// Apple image in this sheet.
     static let defaultItems: [FirmwareCatalogItem] = [
+        quantumOS,
         androidLineageVM,
         samsungLineageVM,
         xiaomiLineageVM,

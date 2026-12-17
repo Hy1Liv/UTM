@@ -63,6 +63,12 @@ struct FirmwareInstaller {
                                     directory: directory,
                                     files: allFiles,
                                     log: log)
+        case .quantumOS:
+            return try installQuantumOS(instance: instance,
+                                        catalogItem: catalogItem,
+                                        directory: directory,
+                                        files: allFiles,
+                                        log: log)
         case .huawei:
             if isOpenHarmony(catalogItem: catalogItem, files: allFiles) {
                 return try installOpenHarmony(instance: instance,
@@ -375,6 +381,88 @@ struct FirmwareInstaller {
                               extraQEMUArgs: catalogItem?.qemuArgs ?? [],
                               displayWidth: Int(instance.brand.defaultDisplaySize.width),
                               displayHeight: Int(instance.brand.defaultDisplaySize.height),
+                              notes: notes,
+                              installedAt: Date())
+    }
+
+    // MARK: - QuantumOS
+
+    /// Installs the project's own QuantumOS image: a Debian arm64 Linux 6.1
+    /// EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root disk. The
+    /// bundled UEFI firmware loads the kernel and initramfs, and the shell,
+    /// apps and local store come from the root disk. There is no data disk:
+    /// /home lives on the root disk.
+    private static func installQuantumOS(instance: VirtualPhoneInstance,
+                                         catalogItem: FirmwareCatalogItem?,
+                                         directory: URL,
+                                         files: [URL],
+                                         log: (String) -> Void) throws -> DeviceManifest {
+        guard let kernelSource = files.first(where: {
+            let name = $0.lastPathComponent.lowercased()
+            return name == "image" || name.hasPrefix("vmlinuz")
+        }) else {
+            throw InstallerError.noPayloadFound("The QuantumOS package is missing Image (the kernel). Use the QuantumOS 1.0 ZIP.")
+        }
+        guard let initrdSource = files.first(where: {
+            let name = $0.lastPathComponent.lowercased()
+            return name.hasPrefix("initrd") || name.hasPrefix("initramfs")
+        }) else {
+            throw InstallerError.noPayloadFound("The QuantumOS package is missing initrd.img.")
+        }
+        guard let payload = files.first(where: { $0.lastPathComponent.lowercased() == "system.img" })
+            ?? largest(files, extensions: ["img", "raw", "qcow2"], excludingNames: ["initrd.img", "initramfs.img"]) else {
+            throw InstallerError.noPayloadFound("The QuantumOS package is missing system.img.")
+        }
+
+        func adopt(_ source: URL, to name: String, move: Bool) throws {
+            let destination = directory.appendingPathComponent(name)
+            if source.standardizedFileURL == destination.standardizedFileURL {
+                return
+            }
+            if FileManager.default.fileExists(atPath: destination.path) {
+                try FileManager.default.removeItem(at: destination)
+            }
+            if move {
+                try FileManager.default.moveItem(at: source, to: destination)
+            } else {
+                try FileManager.default.copyItem(at: source, to: destination)
+            }
+        }
+
+        try adopt(kernelSource, to: "kernel", move: false)
+        try adopt(initrdSource, to: "initrd.img", move: false)
+        try adopt(payload, to: "system.img", move: true)
+        log("QuantumOS: kernel, initrd.img and system.img are ready.")
+
+        guard let firmware = Bundle.main.url(forResource: "edk2-aarch64-code", withExtension: "fd") else {
+            throw InstallerError.noPayloadFound("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
+        }
+        let firmwareDestination = directory.appendingPathComponent("edk2-aarch64-code.fd")
+        if !FileManager.default.fileExists(atPath: firmwareDestination.path) {
+            try FileManager.default.copyItem(at: firmware, to: firmwareDestination)
+        }
+
+        let notes = [
+            "QuantumOS 1.0 is the ePhone project's own free phone image (GPL-3.0-or-later). It runs its own shell, built-in apps and local store on a Debian arm64 Linux 6.1 kernel with BusyBox. systemd, X11 and Wayland are not used.",
+            "The 512 MB ext4 disk is fixed and holds /home, so notes, the theme and installed add-ons persist. The image uses 2 cores. RAM is set by the guest RAM slider between 512 MB and 2 GB.",
+            "The kernel file (kernel) and initramfs (initrd.img) are normal files in the device folder. Replace them or rebuild the image from QuantumOS/ in the ePhone repository to change the kernel or anything else. There is no locked bootloader.",
+            "CI booted this image in QEMU and checked the Home screen and touch input. An iPhone boot has not been observed yet. The ePhone core is an interpreter, so the first boot is slow."
+        ]
+        log("QuantumOS: attached the EFI-stub kernel, initramfs, root disk and UEFI firmware.")
+
+        return DeviceManifest(primaryDisk: "system.img",
+                              userDataDisk: nil,
+                              snapshotDisk: nil,
+                              kernel: "kernel",
+                              ramdisk: "initrd.img",
+                              bios: "edk2-aarch64-code.fd",
+                              guestProfile: "quantumos",
+                              bootArguments: "root=/dev/vda rw console=ttyAMA0 loglevel=3",
+                              machine: "virt",
+                              cpu: "cortex-a57",
+                              extraQEMUArgs: catalogItem?.qemuArgs ?? [],
+                              displayWidth: 480,
+                              displayHeight: 1040,
                               notes: notes,
                               installedAt: Date())
     }

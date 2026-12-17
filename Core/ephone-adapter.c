@@ -76,7 +76,9 @@ static int ephone_format_from_pixman(pixman_format_code_t format)
 /* Caller holds ephoneDisplay.lock. */
 static void ephone_copy_surface_locked(DisplaySurface *surface)
 {
-    if (surface == NULL) {
+    /* QEMU shows a placeholder surface ("Display output is not active.")
+     * until the guest turns on a scanout. It is not guest pixels. */
+    if (surface == NULL || surface_is_placeholder(surface)) {
         return;
     }
 
@@ -122,7 +124,9 @@ static void ephone_dpy_gfx_update(DisplayChangeListener *dcl,
     (void)h;
 
     qemu_mutex_lock(&ephoneDisplay.lock);
-    ephone_copy_surface_locked(ephoneDisplay.surface);
+    if (ephoneDisplay.surface != NULL && !surface_is_placeholder(ephoneDisplay.surface)) {
+        ephone_copy_surface_locked(ephoneDisplay.surface);
+    }
     qemu_mutex_unlock(&ephoneDisplay.lock);
 }
 
@@ -132,6 +136,14 @@ static void ephone_dpy_gfx_switch(DisplayChangeListener *dcl,
     (void)dcl;
 
     qemu_mutex_lock(&ephoneDisplay.lock);
+    if (newSurface == NULL || surface_is_placeholder(newSurface)) {
+        /* Keep the last real guest frame (if any) and never publish the
+         * placeholder. The app shows its own waiting overlay until a real
+         * scanout arrives. */
+        ephoneDisplay.surface = NULL;
+        qemu_mutex_unlock(&ephoneDisplay.lock);
+        return;
+    }
     ephoneDisplay.surface = newSurface;
     ephone_copy_surface_locked(newSurface);
     qemu_mutex_unlock(&ephoneDisplay.lock);
@@ -253,6 +265,7 @@ void ephone_qemu_key(int keyCode, int down)
     const char *name = NULL;
     switch (keyCode) {
     case 102: name = "home"; break;       /* KEY_HOME */
+    case 158: name = "ac_back"; break;    /* KEY_BACK */
     case 116: name = "power"; break;      /* KEY_POWER */
     case 115: name = "volumeup"; break;   /* KEY_VOLUMEUP */
     case 114: name = "volumedown"; break; /* KEY_VOLUMEDOWN */

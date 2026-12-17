@@ -174,12 +174,12 @@ struct RealSystemsView: View {
                 .tracking(1.5)
                 .foregroundColor(.white.opacity(0.35))
 
-            Text("A phone system needs the chip, bootloader and drivers it was built for. A virtual machine has none of them. Of these five brands, only OpenHarmony has a free QEMU image. The Mate tile now has a one-tap OpenHarmony 7.0 preset that uses the upstream TCG recipe, but upstream warns TCG can be too slow for a reliable boot and ePhone uses a slower interpreter. ePhone boots the free LineageOS build on the default Android-family tiles. To try a vendor system, power off the phone, open the menu and choose Add System Image (GSI).")
+            Text("A phone system needs the chip, bootloader and drivers it was built for. A virtual machine has none of them. Of these five brands, only OpenHarmony has a free QEMU image; the Mate tile has a one-tap OpenHarmony 7.0 preset, but upstream warns TCG can be too slow and ePhone uses a slower interpreter. Xiaomi's HyperOS 3 GSI is shown booting in QEMU by the SamuraiArtem project; no One UI boot is documented. Windows 10 ARM32 build 15035 needs a PC QEMU recipe with Linaro 32-bit UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build. ePhone boots the free LineageOS build on the default Android-family tiles. To try a vendor system, power off the phone, open the menu and choose Add System Image (GSI). For a free phone that is fully open, pick QuantumOS or the Linux phone.")
                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Links checked 16 December 2026. ePhone opens these pages and never mirrors the files.")
+            Text("Links checked 17 December 2026. ePhone opens these pages and never mirrors the files.")
                 .font(.system(size: 8.5, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.3))
                 .fixedSize(horizontal: false, vertical: true)

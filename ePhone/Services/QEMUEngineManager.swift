@@ -118,6 +118,10 @@ final class QEMUEngineManager: ObservableObject {
     /// kernel command line.
     var isOpenHarmony: Bool { manifest.guestProfile == "openharmony" }
 
+    /// True for the project's own QuantumOS image. Its manifest requests the
+    /// QuantumOS boot profile.
+    var isQuantumOS: Bool { manifest.guestProfile == "quantumos" || instance.brand == .quantumOS }
+
     private var frameCounter = 0
     private var statsDate = Date()
     private var statsTimer: Timer?
@@ -265,6 +269,7 @@ final class QEMUEngineManager: ObservableObject {
         let manifest = DeviceManifest.load(from: directory) ?? self.manifest
         // OpenHarmony's boot profile carries its own kernel command line.
         let isOpenHarmony = manifest.guestProfile == "openharmony"
+        let isQuantumOS = manifest.guestProfile == "quantumos" || instance.brand == .quantumOS
         var arguments: [String] = []
 
         arguments += ["-name", "ePhone-\(instance.name)"]
@@ -395,9 +400,17 @@ final class QEMUEngineManager: ObservableObject {
         }
 
         if instance.brand == .linux {
-            // Phosh and systemd want entropy early. The app has no network,
-            // so give the guest a virtual random-number device and turn off
-            // QEMU's implicit user-mode NIC.
+            // Phosh and systemd want entropy early. The Linux phone also gets
+            // a user-mode network card so its terminal can use apt and fetch a
+            // kernel or packages. The guest address is 10.0.2.15 and the host
+            // is 10.0.2.2; no port is forwarded to the phone.
+            arguments += ["-device", "virtio-rng-pci"]
+            arguments += ["-netdev", "user,id=net0"]
+            arguments += ["-device", "virtio-net-pci,netdev=net0"]
+        }
+
+        if isQuantumOS {
+            // QuantumOS v1 is offline: one entropy device and no NIC.
             arguments += ["-device", "virtio-rng-pci"]
             arguments += ["-nic", "none"]
         }

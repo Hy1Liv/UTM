@@ -1,0 +1,43 @@
+#!/bin/busybox sh
+# QuantumOS initramfs init.
+# Mounts the kernel file systems, loads the virtio drivers from this initramfs,
+# mounts the ext4 root disk and switches to the real init on it.
+
+/bin/busybox --install -s
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mkdir -p /proc /sys /dev /newroot
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+echo "quantumos-initramfs: loading drivers"
+if [ -f /modules.list ]; then
+    # /modules.list is written by scripts/build-quantumos.sh in dependency
+    # order, so loading does not depend on modprobe or modules.dep.
+    while IFS= read -r module; do
+        [ -n "$module" ] && insmod "$module" 2>/dev/null
+    done < /modules.list
+else
+    for module in virtio_pci virtio_blk virtio_gpu virtio_input evdev ext4; do
+        modprobe "$module" 2>/dev/null
+    done
+fi
+# Give the block and input devices a moment to appear.
+for i in 1 2 3 4 5 6 7 8 9 10; do
+    [ -b /dev/vda ] && break
+    sleep 1
+done
+if [ ! -b /dev/vda ]; then
+    echo "quantumos-initramfs: /dev/vda not found; available block devices:"
+    ls -l /dev/vd* /dev/sd* 2>/dev/null
+    exec /bin/busybox sh
+fi
+if ! mount -t ext4 -o rw /dev/vda /newroot; then
+    echo "quantumos-initramfs: cannot mount /dev/vda"
+    exec /bin/busybox sh
+fi
+if [ ! -x /newroot/usr/bin/quantum-shell ] || [ ! -x /newroot/sbin/quantum-init ]; then
+    echo "quantumos-initramfs: root disk is missing quantum-shell or /sbin/quantum-init"
+    exec /bin/busybox sh
+fi
+echo "quantumos-initramfs: switching to root disk"
+exec switch_root /newroot /sbin/quantum-init

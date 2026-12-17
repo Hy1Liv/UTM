@@ -66,12 +66,18 @@ struct EmulatorDisplayView: View {
                 VStack(spacing: 10) {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle(tint: BrandTheme.accent(engine.instance.brand)))
-                    Text("Waiting for the first frame")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.7))
+                    Text("Waiting for the guest display")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white.opacity(0.8))
+                    Text("The phone has not turned on its screen yet. QEMU's own placeholder is ignored. First boot is slow on the interpreter.")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.5))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 230)
                 }
                 .padding(18)
-                .background(Color.black.opacity(0.55))
+                .background(Color.black.opacity(0.62))
                 .cornerRadius(14)
             }
         case .failed(let message):

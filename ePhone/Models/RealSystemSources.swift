@@ -4,7 +4,7 @@
 //
 //  Where the real system of each brand lives, and what a phone virtual
 //  machine can do with it. Links point at the page that publishes it.
-//  Checked on 16 December 2026.
+//  Checked on 17 December 2026.
 //
 
 import Foundation
@@ -25,6 +25,8 @@ enum RealSystemStatus: String {
     case qemuPreset
     /// The source publishes no system image at all.
     case noImage
+    /// A guide for running the system on a PC, not a ready preset.
+    case pcGuide
 
     var label: String {
         switch self {
@@ -33,6 +35,7 @@ enum RealSystemStatus: String {
         case .gsi: return "GSI image"
         case .qemuPreset: return "One-tap preset"
         case .noImage: return "No image"
+        case .pcGuide: return "PC guide"
         }
     }
 
@@ -43,6 +46,7 @@ enum RealSystemStatus: String {
         case .gsi: return "4C8DFF"
         case .qemuPreset: return "3DDC84"
         case .noImage: return "8A94A6"
+        case .pcGuide: return "FFA53D"
         }
     }
 }
@@ -78,6 +82,9 @@ enum RealSystemsCatalog {
     /// Vendor GSI source pages opened by the buttons in the app.
     static let hyperOSGSIPage = "https://t.me/mysticgsi/3778"
     static let oneUIGSIPage = "https://sourceforge.net/projects/mystic-gsi-updates/files/OneUI/"
+    static let hyperOSQEMUProof = "https://github.com/SamuraiArtem/android-lineage-emulator"
+    static let windowsPhoneGuide = "https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU"
+    static let windowsPhoneThread = "https://www.betaarchive.com/forum/viewtopic.php?t=40522"
 
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {
@@ -98,17 +105,17 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .samsung,
             headline: "One UI exists only on a Galaxy phone.",
-            note: "Samsung signs One UI for each model. It needs Samsung's bootloader and chip. A third-party One UI GSI can be attached to the LineageOS VM, but no QEMU boot of One UI is documented."
+            note: "Samsung signs One UI for each model. It needs Samsung's bootloader and chip. A third-party One UI GSI can be attached to the LineageOS VM, but no QEMU boot of One UI is documented; the HyperOS QEMU project reports that a One UI 9 GSI stops on the boot animation. Samsung's own system stays on Galaxy hardware."
         ),
         RealSystemBrandNote(
             brand: .xiaomi,
             headline: "HyperOS exists only on Xiaomi hardware.",
-            note: "Xiaomi ships HyperOS as a fastboot package for one model. A third-party HyperOS GSI has been shown booting in QEMU on the LineageOS VM."
+            note: "Xiaomi ships HyperOS as a fastboot package for one model. A third-party HyperOS 3 GSI has been shown booting in QEMU on the LineageOS VM by the SamuraiArtem project (2026). ePhone does not host the GSI; download it from the source page and attach it as the third disk."
         ),
         RealSystemBrandNote(
             brand: .huawei,
             headline: "HarmonyOS has no public image. OpenHarmony does.",
-            note: "OpenHarmony is the free base of HarmonyOS. The Mate tile has a one-tap OpenHarmony 7.0 QEMU preset that downloads the upstream arm64 package and sets up its own kernel, ramdisk and six disks. Upstream warns TCG can be too slow for a reliable boot, and ePhone uses an interpreter. No phone boot has been seen yet. The default Mate tile still runs LineageOS."
+            note: "OpenHarmony is the free base of HarmonyOS. The Mate tile has a one-tap OpenHarmony 7.0 QEMU preset that downloads the upstream arm64 package and sets up its own kernel, ramdisk and six disks. Upstream warns TCG can be too slow for a reliable boot, and ePhone uses an interpreter. No phone boot has been seen yet. Real HarmonyOS is proprietary and device-only. The default Mate tile still runs LineageOS."
         ),
         RealSystemBrandNote(
             brand: .amazon,
@@ -118,7 +125,7 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .windowsPhone,
             headline: "Microsoft's phone emulator images are x86.",
-            note: "The Microsoft emulator VHD uses a BIOS and an IDE disk on x86. This app's QEMU core is ARM only, so it cannot start one. Lumia firmware is also device-only. A 32-bit ARM Windows disk is the only Windows path in this build."
+            note: "The Microsoft emulator VHD uses a BIOS and an IDE disk on x86. This app's QEMU core is ARM only, so it cannot start one. Lumia firmware is device-only. A 32-bit ARM Windows 10 build 15035 VHD is the only Windows path; PC guides need Linaro 32-bit ARM UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build, so ePhone does not claim a boot from a VHD alone."
         )
     ]
 
@@ -152,7 +159,7 @@ enum RealSystemsCatalog {
             urlString: oneUIGSIPage,
             license: "Samsung firmware port, no open licence",
             status: .gsi,
-            detail: "An ARM64 system image. Download it from the button or the phone menu, then attach it to the LineageOS VM as the third disk. No One UI boot in QEMU is documented, so expect it to stop. ePhone does not host it."
+            detail: "An ARM64 system image ported from Samsung firmware. Download it from the button or the phone menu, then attach it to the LineageOS VM as the third disk. No One UI boot in QEMU is documented; a One UI 9 GSI is reported to stop on the boot animation, so expect it to stop. ePhone does not host it."
         ),
 
         // MARK: Xiaomi
@@ -176,7 +183,17 @@ enum RealSystemsCatalog {
             urlString: hyperOSGSIPage,
             license: "Xiaomi firmware port, no open licence",
             status: .gsi,
-            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows this GSI booting in QEMU. Open it from the button or the phone menu, save the image, then choose Add System Image (GSI) and Boot GSI from /dev/block/vdc. ePhone does not host it."
+            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows a HyperOS 3 GSI booting in QEMU. Open the page, save the image, then choose Add System Image (GSI) and Boot GSI from /dev/block/vdc. The image is a proprietary port with no open licence; ePhone does not host it."
+        ),
+        RealSystemSource(
+            id: "xiaomi-hyperos-qemu-recipe",
+            brand: .xiaomi,
+            system: "HyperOS 3 GSI in QEMU",
+            sourceName: "SamuraiArtem/android-lineage-emulator",
+            urlString: hyperOSQEMUProof,
+            license: "Third-party project (LineageOS tooling, GPL)",
+            status: .gsi,
+            detail: "QEMU VM recipe and boot evidence for a HyperOS 3 GSI on the LineageOS VM, last updated March 2026. Use it with the Mystic GSI above. The recipe is PC QEMU; ePhone attaches the same GSI on its third virtio disk."
         ),
 
         RealSystemSource(
@@ -232,6 +249,26 @@ enum RealSystemsCatalog {
             license: "Microsoft SDK licence",
             status: .pcInstaller,
             detail: "The last Microsoft phone emulator, build 14393. It is x86 too, with a BIOS and an IDE disk. It runs on a PC. It cannot run on this app's ARM core."
+        ),
+        RealSystemSource(
+            id: "windowsphone-10-arm32-guide",
+            brand: .windowsPhone,
+            system: "Windows 10 ARM32 build 15035 on QEMU",
+            sourceName: "BetaWiki installation guide",
+            urlString: windowsPhoneGuide,
+            license: "Microsoft proprietary (bring your VHD) · guide CC BY-SA",
+            status: .pcGuide,
+            detail: "The PC QEMU recipe for a licensed build 15035 VHD. It needs a prepared VHD, Linaro 32-bit ARM UEFI 15.10/15.12, an ARM32 virtio-blk (viostor) driver and a TrustZone-forced QEMU build. The stock ePhone core is not patched for TrustZone, so importing a VHD alone is not claimed to boot yet. ePhone hosts no Windows files."
+        ),
+        RealSystemSource(
+            id: "windowsphone-10-arm32-thread",
+            brand: .windowsPhone,
+            system: "Windows 10 ARM32 build 15035 (BetaArchive)",
+            sourceName: "BetaArchive install thread",
+            urlString: windowsPhoneThread,
+            license: "Microsoft proprietary (bring your VHD)",
+            status: .pcGuide,
+            detail: "Long-running community thread with the original QEMU/ARM32 steps and driver notes for build 15035. It is a manual PC recipe, not a one-tap image. Use a VHD you are licensed to run."
         )
     ]
 }

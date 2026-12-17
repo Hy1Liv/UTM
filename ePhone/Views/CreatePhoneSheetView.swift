@@ -15,11 +15,11 @@ struct CreatePhoneSheetView: View {
     @StateObject private var provisioner = OneClickProvisioner()
     @Environment(\.presentationMode) private var presentationMode
 
-    @State private var selectedBrand: PhoneBrand = .linux
-    @State private var selectedPresetID: String = FirmwareCatalog.linuxPhone.id
+    @State private var selectedBrand: PhoneBrand = .quantumOS
+    @State private var selectedPresetID: String = FirmwareCatalog.quantumOS.id
     @State private var deviceName = ""
-    @State private var ramMB = PhoneBrand.linux.defaultRAMMB
-    @State private var storageGB = PhoneBrand.linux.defaultStorageGB
+    @State private var ramMB = PhoneBrand.quantumOS.defaultRAMMB
+    @State private var storageGB = PhoneBrand.quantumOS.defaultStorageGB
     @State private var customURL = ""
     @State private var activeSheet: CreateSheet?
     @State private var pendingImportURL: URL?
@@ -37,7 +37,7 @@ struct CreatePhoneSheetView: View {
     private var preset: FirmwareCatalogItem {
         FirmwareCatalog.item(withID: selectedPresetID)
             ?? FirmwareCatalog.defaultItem(for: selectedBrand)
-            ?? FirmwareCatalog.linuxPhone
+            ?? FirmwareCatalog.quantumOS
     }
 
     private var brandPresets: [FirmwareCatalogItem] {
@@ -432,7 +432,25 @@ struct CreatePhoneSheetView: View {
     private var resourcesSection: some View {
         section("Resources") {
             VStack(spacing: 14) {
-                if preset.id == FirmwareCatalog.openHarmonyID {
+                if preset.id == FirmwareCatalog.quantumOS.id {
+                    VStack(spacing: 14) {
+                        sliderRow(title: "Guest RAM",
+                                  value: "\(ramMB) MB",
+                                  binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
+                                  range: 512...2048,
+                                  step: 256)
+                        VStack(alignment: .leading, spacing: 6) {
+                            resourceFact(title: "CPU", value: "2 cores")
+                            resourceFact(title: "Root disk", value: "512 MB ext4 (fixed)")
+                            resourceFact(title: "Display", value: "480 × 1040")
+                        }
+                    }
+                    Label("QuantumOS is the project's own free phone system: its own shell, apps and local store on a Linux 6.1 kernel, with no systemd, X11 or Wayland. The image carries its own 512 MB disk and uses 2 cores. RAM is adjustable from 512 MB to 2 GB. The first boot is slow on the interpreter; a phone boot has not been observed yet.",
+                          systemImage: "atom")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.55))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if preset.id == FirmwareCatalog.openHarmonyID {
                     VStack(alignment: .leading, spacing: 6) {
                         resourceFact(title: "Guest RAM", value: "2 to 4 GB from iPhone headroom")
                         resourceFact(title: "CPU", value: "4 cores")
@@ -445,7 +463,7 @@ struct CreatePhoneSheetView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     sliderRow(title: "Guest RAM",
-                              value: ramMB >= 1024 ? String(format: "%.0f GB", Double(ramMB) / 1024.0) : "\(ramMB) MB",
+                              value: ramMB % 1024 == 0 ? "\(ramMB / 1024) GB" : "\(ramMB) MB",
                               binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
                               range: ramSliderRange,
                               step: 256)
@@ -607,6 +625,9 @@ struct CreatePhoneSheetView: View {
 
     /// LineageOS stops below 2 GB, so the slider starts there for Android.
     private var ramSliderRange: ClosedRange<Double> {
+        if selectedBrand == .quantumOS {
+            return 512.0...2048.0
+        }
         if selectedBrand == .windowsPhone {
             return 1024.0...4096.0
         }
@@ -808,11 +829,11 @@ struct CreatePhoneSheetView: View {
     private func prepareInitialState() {
         guard !didPrepare else { return }
         didPrepare = true
-        selectedBrand = .linux
-        selectedPresetID = FirmwareCatalog.linuxPhone.id
-        ramMB = PhoneBrand.linux.defaultRAMMB
-        storageGB = PhoneBrand.linux.defaultStorageGB
-        deviceName = store.uniqueName(for: "Linux 1")
+        selectedBrand = .quantumOS
+        selectedPresetID = FirmwareCatalog.quantumOS.id
+        ramMB = PhoneBrand.quantumOS.defaultRAMMB
+        storageGB = PhoneBrand.quantumOS.defaultStorageGB
+        deviceName = store.uniqueName(for: "QuantumOS 1")
         coreInstalled = QEMUCoreSupport.report(for: selectedBrand).isFileFound
     }
 
@@ -820,7 +841,7 @@ struct CreatePhoneSheetView: View {
         ramMB = brand.defaultRAMMB
         storageGB = brand.defaultStorageGB
         let presetID = FirmwareCatalog.defaultItem(for: brand)?.id
-        selectedPresetID = presetID ?? FirmwareCatalog.linuxPhone.id
+        selectedPresetID = presetID ?? FirmwareCatalog.quantumOS.id
         deviceName = store.uniqueName(for: "\(brand.displayName) 1")
         customURL = ""
         pendingImportURL = nil

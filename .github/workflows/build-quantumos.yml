@@ -1,0 +1,104 @@
+name: Build QuantumOS
+
+# Builds the real QuantumOS image and boots it in QEMU.
+# The image is the project's own free phone system: Linux kernel + initramfs
+# + ext4 root disk with the quantum-shell GUI, apps and local store.
+# A successful boot and QMP screenshot publish the ZIP to the quantumos-v1
+# GitHub release, which the app's QuantumOS tile downloads.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "freebuff/**"
+    paths:
+      - "QuantumOS/**"
+      - "scripts/build-quantumos.sh"
+      - "scripts/test-quantumos.sh"
+      - "scripts/test-quantumos.py"
+      - ".github/workflows/build-quantumos.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quantumos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Build and boot QuantumOS
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build and test tools
+        run: |
+          set -eux
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-dev-arm64-cross \
+            zip unzip cpio gzip xz-utils zstd e2fsprogs kmod \
+            qemu-system-arm qemu-efi-aarch64 qemu-utils python3-pil
+
+      - name: Build QuantumOS image
+        run: bash scripts/build-quantumos.sh "$PWD/build-quantumos"
+
+      - name: Boot test in QEMU (TCG) with screenshot and touch check
+        run: bash scripts/test-quantumos.sh "$PWD/build-quantumos/package" "$PWD/build-quantumos/test"
+
+      - name: Prepare release assets
+        run: |
+          set -euo pipefail
+          cp build-quantumos/test/home.png build-quantumos/out/QuantumOS-1.0-home.png
+          if [ -f build-quantumos/test/calc.png ]; then
+            cp build-quantumos/test/calc.png build-quantumos/out/QuantumOS-1.0-calc.png
+          fi
+          cp build-quantumos/test/serial.log build-quantumos/out/serial.log
+          ls -lh build-quantumos/out
+
+      - name: Upload image, screenshots and logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: quantumos-image
+          path: |
+            build-quantumos/out/QuantumOS-1.0-arm64.zip
+            build-quantumos/out/SHA256.txt
+            build-quantumos/out/size.txt
+            build-quantumos/out/QuantumOS-1.0-home.png
+            build-quantumos/out/QuantumOS-1.0-calc.png
+            build-quantumos/out/serial.log
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish quantumos-v1 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd build-quantumos/out
+          SHA=$(sha256sum QuantumOS-1.0-arm64.zip | awk '{print $1}')
+          SIZE=$(stat -c%s QuantumOS-1.0-arm64.zip)
+          {
+            echo "### QuantumOS 1.0 built and booted"
+            echo ""
+            echo "- ZIP: \`QuantumOS-1.0-arm64.zip\`"
+            echo "- Size: $SIZE bytes"
+            echo "- SHA-256: \`$SHA\`"
+            echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/quantumos-v1"
+            echo "- The QEMU test reached \`quantum-shell: ready\` and captured the Home and Calculator screenshots."
+            echo "- Host QEMU boot is proven in CI. An iPhone boot has not been observed."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if ! gh release view quantumos-v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create quantumos-v1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "QuantumOS 1.0" \
+              --notes "QuantumOS 1.0 for ePhone. A real, free Linux phone image with its own shell, apps and local store. GPL-3.0-or-later. Built from source in this repository; CI booted it in QEMU and took the attached screenshots."
+          fi
+          gh release upload quantumos-v1 \
+            QuantumOS-1.0-arm64.zip SHA256.txt size.txt \
+            QuantumOS-1.0-home.png QuantumOS-1.0-calc.png serial.log \
+            --clobber --repo "$GITHUB_REPOSITORY"
