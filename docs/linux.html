@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -84,6 +84,7 @@
           <tr><td>Boot</td><td>Bundled UEFI firmware loads the EFI-stub kernel and initramfs; no GRUB and no disk boot menu</td></tr>
           <tr><td>Storage layout</td><td><code>system.img</code> (Debian base, raw ext4) + <code>userdata.qcow2</code> (mounted at <code>/home</code>, named by QEMU serial)</td></tr>
           <tr><td>Console</td><td>Serial log written to <code>serial.log</code> in the phone folder</td></tr>
+          <tr><td>Network</td><td>QEMU user-mode card (10.0.2.15, host 10.0.2.2) added by the app in build 41. Network setup inside the hosted v1 image is not verified yet; the next image build writes a NetworkManager keyfile.</td></tr>
         </tbody>
       </table>
     </div>
@@ -120,7 +121,7 @@
 
     <h2 id="limits">Current limits</h2>
     <ul>
-      <li><strong>No network device.</strong> Phosh shows no connection. The browser and package updates stay offline.</li>
+      <li><strong>Network is new and unverified.</strong> Build 41 adds a QEMU user-mode network card to this path, so outbound traffic can use the host internet. The hosted v1 image was built before the NetworkManager keyfile was added, so network setup inside the image is not verified yet. Rebuild it with <code>scripts/build-linux-phone.sh</code> to include the keyfile.</li>
       <li><strong>No audio device.</strong> Sound is silent.</li>
       <li><strong>Interpreter speed.</strong> The core uses TCG, not JIT. Expect slow boot and low guest performance.</li>
       <li><strong>No snapshots.</strong> The shipped core does not export the HMP hook that snapshots need.</li>
@@ -141,7 +142,7 @@
     <p>The <a href="data.html">data and backup page</a> covers deleting, cloning and copying a phone.</p>
 
     <h2 id="next-steps">What is still missing</h2>
-    <p>The phone shell is now real. The next pieces are a network device, audio, and a JIT core for speed. The <a href="core.html#jit">core notes</a> explain why JIT is hard on iOS and why this build does not wait for it.</p>
+    <p>The phone shell is real and the app now gives it a user-mode network card. Network setup inside the hosted image, audio and a JIT core for speed are the next pieces. The <a href="core.html#jit">core notes</a> explain why JIT is hard on iOS and why this build does not wait for it.</p>
 
     <div class="pager">
       <a href="getting-started.html"><span class="pager-label">Previous</span><span class="pager-title">← Getting started</span></a>

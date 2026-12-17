@@ -563,11 +563,11 @@ enum FirmwareCatalog {
         version: "QuantumOS 1.0 · Linux 6.1 · ARM64",
         downloadURL: "https://github.com/RunContainer-7/ePhone/releases/download/quantumos-v1/QuantumOS-1.0-arm64.zip",
         archiveType: .zip,
-        sizeMB: 64,
+        sizeMB: 16,
         qemuArgs: [],
-        sha256: nil,
+        sha256: "ad6693d5f7a14ee2df16b1234d9cca734c15513055f7ff938fbd2bf6a386bc0b",
         availability: .freeHosted,
-        availabilityNote: "Built in the ePhone repository from a Debian arm64 Linux 6.1 kernel, BusyBox and the Quantum shell. GPL-3.0-or-later. CI boots it in QEMU and checks the screen; a phone boot is not claimed yet.",
+        availabilityNote: "Built in the ePhone repository from a Debian arm64 Linux 6.1 kernel, BusyBox and the Quantum shell. GPL-3.0-or-later. CI boots it in QEMU and taps through the built-in apps; an iPhone boot is not observed yet. Offline v1: no network or audio.",
         shipsOwnDisks: true
     )
 

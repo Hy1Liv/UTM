@@ -65,19 +65,19 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v1.5.6</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v1.6.0</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
-        <p class="lead">ePhone creates virtual smartphones and ships a real QEMU core. Five Android-family tiles download one ready LineageOS 24 image in one tap, and the Linux tile boots Debian 12 with Phosh on ARM64. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
+        <p class="lead">ePhone creates virtual smartphones and ships a real QEMU core. QuantumOS, the project's own free phone, boots in one tap with its own shell, apps and store. Five Android-family tiles download one ready LineageOS 24 image in one tap, and the Linux tile boots Debian 12 with Phosh on ARM64. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
           <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">10.0 MB</span></a>
-          <a class="btn ghost" href="linux.html">Boot Linux</a>
+          <a class="btn ghost" href="quantumos.html">Meet QuantumOS</a>
         </div>
         <p class="hero-meta">iOS 15.0 or later · Ad-hoc IPA · Core and UEFI firmware inside</p>
       </div>
@@ -138,10 +138,16 @@
         <thead><tr><th>Brand</th><th>Image</th><th>Status</th><th>What it means</th></tr></thead>
         <tbody>
           <tr>
+            <td><strong>QuantumOS</strong></td>
+            <td>QuantumOS 1.0 (Linux 6.1)</td>
+            <td><span class="pill info">Booted in QEMU · touch-tested</span></td>
+            <td>The project's own free phone system: its own framebuffer shell, built-in apps and a local store on a Debian arm64 Linux 6.1 kernel. CI boots it in QEMU and taps through every built-in app. Offline in v1, 512 MB disk, 2 cores. An iPhone boot is still the test to run. <a href="quantumos.html">QuantumOS guide</a>.</td>
+          </tr>
+          <tr>
             <td><strong>Linux</strong></td>
             <td>Debian 12 + Phosh</td>
             <td><span class="pill info">Tested in QEMU</span></td>
-            <td>A real touch phone shell. The ready-to-run image is tested in QEMU; a physical-device boot is still the test to run. No network or audio yet.</td>
+            <td>A real touch phone shell. The ready-to-run image is tested in QEMU; a physical-device boot is still the test to run. Build 41 adds a QEMU user-mode network card, but network setup inside the hosted image is not verified yet. No audio.</td>
           </tr>
           <tr>
             <td><strong>iPhone 3G</strong></td>
@@ -171,10 +177,10 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 40.</strong>
-      <p>It contains the ARMv6 + Thumb engine, the S5L8900 platform test and the iPhone OS kernel loader. The iPhone tile does not finish an iPhone OS boot yet, and the new build has not been tested on a physical device.</p>
+      <strong>The download is build 41.</strong>
+      <p>It adds the QuantumOS tile and its free phone image, and fixes QEMU's “Display output is not active.” placeholder so the waiting overlay stays until the guest draws. It also contains the ARMv6 + Thumb engine, the S5L8900 platform test and the iPhone OS kernel loader. The iPhone tile does not finish an iPhone OS boot yet, and the build has not been tested on a physical device.</p>
     </div>
-    <p class="small">No fake boots. If the QEMU core or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. The Linux phone is tested in QEMU; Windows Phone is built but not device-tested. The iPhone tile is a platform test, not a guest OS. Windows Phone can start only with a bootable ARM32 VHD that you supply.</p>
+    <p class="small">No fake boots. If the QEMU core or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. QuantumOS and the Linux phone are tested in QEMU; Windows Phone is built but not device-tested. The iPhone tile is a platform test, not a guest OS. Windows Phone can start only with a bootable ARM32 VHD that you supply.</p>
 
     <h2 id="inside">What is inside the IPA</h2>
     <p>The build is not a shell. The QEMU library, both UEFI firmware files, the original ARMv6 engine and the app are all in the signed bundle.</p>
@@ -198,8 +204,8 @@
     </div>
 
     <div class="callout warn">
-      <strong>Known limit: speed and no network.</strong>
-      <p>The Linux phone now reaches Phosh, a real phone shell with an on-screen keyboard. The TCG interpreter makes it slow, and the shipped core has no network or audio device. A physical-device boot is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
+      <strong>Known limits: speed and audio.</strong>
+      <p>The Linux phone reaches Phosh and build 41 adds a QEMU user-mode network card, but network setup inside the hosted image is not verified until it is rebuilt. QuantumOS boots in QEMU and stays offline in v1. The TCG interpreter makes both slow, audio is off, and a physical-device boot is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
     </div>
 
     <h2 id="next">Where to go next</h2>
@@ -207,7 +213,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 1.5.6, build 40. SHA-256 and install notes on one page.</p>
+        <p>Version 1.6.0, build 41. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">
@@ -218,8 +224,8 @@
       </a>
       <a class="card" href="quantumos.html">
         <span class="card-kicker">Our own phone</span>
-        <h3>QuantumOS plan</h3>
-        <p>A free phone system with a real GUI, built-in apps, an app store and room for an assistant later. Plan only; no image yet.</p>
+        <h3>QuantumOS</h3>
+        <p>A free, fully open phone system built in this repo: real QEMU boot, its own shell, built-in apps and a local store. Offline in v1; images from the QEMU test are on its page.</p>
         <span class="card-go">QuantumOS →</span>
       </a>
       <a class="card" href="build.html">

@@ -56,21 +56,22 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Supported brands</span></nav>
     <h1>Supported brands</h1>
-    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. Five Android-family tiles download one ready LineageOS 24 image in one tap. The iPhone tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only. Windows Phone uses the same QEMU core in 32-bit ARM mode and needs a prepared 32-bit ARM VHD from you; Microsoft's own phone emulator images are x86 and cannot run here. The Huawei Mate tile also has an experimental one-tap OpenHarmony 7.0 preset. This page gives the real state of each one.</p>
+    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. ePhone has nine tiles. <strong>QuantumOS</strong> is the project's own free phone: one tap downloads a 16 MB image that CI boots in QEMU and taps through, though an iPhone boot is not yet observed. Linux boots Debian 12 with Phosh. Five Android-family tiles download one ready LineageOS 24 image in one tap. The iPhone tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only. Windows Phone uses the same QEMU core in 32-bit ARM mode and needs a prepared 32-bit ARM VHD from you; Microsoft's own phone emulator images are x86 and cannot run here. The Huawei Mate tile also has an experimental one-tap OpenHarmony 7.0 preset. This page gives the real state of each one.</p>
 
     <h2 id="matrix">The honest matrix</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Brand</th><th>Guest</th><th>Arch</th><th>Firmware</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td><strong>Linux</strong></td><td>Debian 12</td><td>ARM64</td><td><code>.qcow2</code></td><td><span class="pill warn">Ready to test</span></td></tr>
+          <tr><td><strong>QuantumOS</strong></td><td>QuantumOS 1.0 (Linux 6.1)</td><td>ARM64</td><td><code>.zip</code> image (16 MB)</td><td><span class="pill info">Booted in QEMU · touch-tested</span></td></tr>
+          <tr><td><strong>Linux</strong></td><td>Debian 12 + Phosh</td><td>ARM64</td><td><code>.zip</code> image</td><td><span class="pill info">Tested in QEMU</span></td></tr>
           <tr><td><strong>iPhone</strong></td><td>ePhone test ROM (3G bezel)</td><td>ARMv6 (original engine)</td><td>none</td><td><span class="pill warn">Test engine only</span></td></tr>
           <tr><td><strong>Android</strong></td><td>LineageOS 24 (Pixel body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
           <tr><td><strong>Xiaomi</strong></td><td>LineageOS 24 (Redmi body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
@@ -81,10 +82,10 @@
         </tbody>
       </table>
     </div>
-    <p class="small">“One tap” means the tile downloads a ready LineageOS 24 QEMU VM. The Pixel, Galaxy, Redmi, Mate and Fire bodies all run that same free image. It is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS, and no Google apps are included. The boot is new and no device boot has been seen yet. “Needs boot files” on a secondary entry means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships, and Microsoft's phone emulator images are x86, so they cannot start on this ARM core, and Lumia firmware is device-only. The <strong>Real systems</strong> sheet in Create ePhone opens the owner's page for One UI, HyperOS, Fire OS, HarmonyOS and Windows Phone and gives the status of each.</p>
+    <p class="small">QuantumOS is the project's own free phone system: its own framebuffer shell, built-in apps and local store on a Linux 6.1 kernel. CI boots its 16 MB image in QEMU and checks every built-in app with touch input; an iPhone boot is not yet observed. “One tap” for the Android-family tiles means the tile downloads a ready LineageOS 24 QEMU VM. The Pixel, Galaxy, Redmi, Mate and Fire bodies all run that same free image. It is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS, and no Google apps are included. The boot is new and no device boot has been seen yet. “Needs boot files” on a secondary entry means a GSI is not enough; the installer also needs a matching kernel and ramdisk. “Unlocked” for Windows Phone means the tile can create a phone and boot a prepared ARM32 VHD. No Windows Phone image ships, and Microsoft's phone emulator images are x86, so they cannot start on this ARM core, and Lumia firmware is device-only. The <strong>Real systems</strong> sheet in Create ePhone opens the owner's page for One UI, HyperOS, Fire OS, HarmonyOS and Windows Phone and gives the status of each.</p>
 
     <h2 id="images">How to emulate another system from a link or a file</h2>
-    <p>ePhone is the emulator. The guest system is a disk image. Linux and the five Android-family tiles can get their images from inside the app. Windows Phone and the secondary GSI entries need an image that you supply. The iPhone tile does not take an image; it opens the platform test.</p>
+    <p>ePhone is the emulator. The guest system is a disk image. QuantumOS, Linux and the five Android-family tiles can get their images from inside the app. Windows Phone and the secondary GSI entries need an image that you supply. The iPhone tile does not take an image; it opens the platform test.</p>
     <ol class="steps">
       <li>
         <h3>Install ePhone</h3>
@@ -92,11 +93,11 @@
       </li>
       <li>
         <h3>Open Create ePhone</h3>
-        <p>Tap <strong>+</strong> in the library. The create sheet shows the eight brand tiles, the preset list and the import button.</p>
+        <p>Tap <strong>+</strong> in the library. The create sheet shows the nine brand tiles, the preset list and the import button.</p>
       </li>
       <li>
         <h3>Pick the brand</h3>
-        <p>Tap <strong>Android</strong>, <strong>Linux</strong>, <strong>Xiaomi</strong>, <strong>Samsung</strong>, <strong>Huawei</strong>, <strong>Amazon</strong> or <strong>Windows Phone</strong>. The iPhone tile opens the original platform test instead. The first preset for each Android-family brand is the one-tap LineageOS image.</p>
+        <p>Tap <strong>QuantumOS</strong>, <strong>Android</strong>, <strong>Linux</strong>, <strong>Xiaomi</strong>, <strong>Samsung</strong>, <strong>Huawei</strong>, <strong>Amazon</strong> or <strong>Windows Phone</strong>. The iPhone tile opens the original platform test instead. The first preset for each Android-family brand is the one-tap LineageOS image.</p>
       </li>
       <li>
         <h3>Get the image</h3>
@@ -174,10 +175,15 @@
       <p>OpenHarmony now has an experimental one-tap preset on the Mate tile (see the Huawei section). It uses the upstream image and TCG boot recipe; upstream warns TCG can be too slow for a reliable standard-system boot, and ePhone's core is a slower interpreter. No phone boot is claimed yet. Other vendor paths are not one-tap. A Fire OS <code>.bin</code> update is a block patch for one Fire tablet, not a bootable disk. A Lumia <code>.ffu</code> is signed for Lumia hardware. Converting either file does not add the kernel, vendor files and drivers the generic VM needs. One UI needs Samsung's signed framework, which kernel flags cannot bypass.</p>
     </div>
 
+    <h2 id="quantumos">QuantumOS · ePhone's own free phone</h2>
+    <p><span class="pill info">Booted &amp; touch-tested in QEMU · iPhone test pending</span></p>
+    <p>QuantumOS is the first tile in Create ePhone. One tap downloads a 16 MB image: a Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 disk with the project's own framebuffer shell, built-in apps and local store. It uses 2 cores and 512–2048 MB of RAM. CI boots it in QEMU TCG and taps through Home, Store, Notes, Calculator, Files, Clock, Gallery and Settings. It is fully offline in v1. An iPhone boot is not yet observed.</p>
+    <p><a href="quantumos.html">QuantumOS guide →</a></p>
+
     <h2 id="linux">Linux · Debian 12 + Phosh</h2>
     <p><span class="pill info">Tested in QEMU · device test pending</span></p>
     <p>ePhone ships a ready Debian 12 ARM64 phone image with Phosh, a touch phone shell. One tap downloads it, unpacks the kernel, initramfs and disk, and starts the core. The bundled UEFI firmware loads Debian's EFI-stub kernel on the <code>virt</code> machine; there is no GRUB and no disk boot menu. The image defaults to 2048 MB of RAM and an 8 GB data disk at <code>/home</code>. It writes its boot output to <code>serial.log</code>.</p>
-    <p>The image is tested in QEMU. A physical-device boot is not in the test record yet. Phosh is slow under the interpreter, and the shipped core has no network or audio device.</p>
+    <p>The image is tested in QEMU. A physical-device boot is not in the test record yet. Phosh is slow under the interpreter. Build 41 adds a QEMU user-mode network card to this path, but network setup inside the hosted image is not verified until it is rebuilt. There is still no audio device.</p>
     <p><a href="linux.html">Linux phone guide →</a></p>
 
     <h2 id="iphone">iPhone · original ARMv6 + Thumb engine and kernel loader</h2>
@@ -186,7 +192,7 @@
     <p>The screen shows four dark bands and an orange tile with three bars. The UART reports <code>NAND OK</code>, <code>Thumb OK</code>, <code>Timer OK</code>, <code>IRQ OK</code> and <code>Test ROM OK</code>. That proves the CPU, memory bus, interrupt controller, timer, NAND command path, UART and display path. It does not prove an iPhone boot, and the app does not claim one.</p>
     <p>The engine is compiled into the app. It needs no QEMU core, no JIT, no Apple IPSW and no jailbreak. Apple firmware is not used by this path. Read the <a href="engine.html">original engine page</a> for the design, the test command and the limits.</p>
     <div class="callout note">
-      <strong>Build 40 includes this engine and the loader.</strong>
+      <strong>Build 41 includes this engine and the loader.</strong>
       <p>The platform test has not been run on a physical iPhone yet. It proves the engine, not a finished iPhone OS boot.</p>
     </div>
     <div class="callout warn">
@@ -226,11 +232,11 @@
     <h2 id="windows">Windows Phone · Lumia</h2>
     <p><span class="pill warn">Unlocked · experimental</span></p>
     <p>The Windows Phone tile is unlocked in build 18. The shipped core is named <code>libqemu-system-aarch64.dylib</code>, but QEMU's aarch64 system binary also emulates 32-bit ARM with <code>-M virt -cpu cortex-a15</code>. ePhone bundles the 32-bit ARM UEFI firmware, sets <code>highmem=false</code>, defaults to 4 GB of RAM, and adds VGA, a USB controller, a keyboard and a tablet. Lower the RAM only if iOS kills the app.</p>
-    <p>You must import a bootable ARM32 Windows VHD. No Windows Phone image ships with the app. A Lumia phone firmware is not a QEMU disk and is unlikely to boot. The public path is Windows 10 ARM32 build 15035, prepared with the <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive QEMU recipe</a>. That recipe adds the ARM32 storage driver and turns on test signing. ePhone does not build the VHD for you. No such image has been verified on a device with this engine yet.</p>
+    <p>You must import a bootable ARM32 Windows VHD. No Windows Phone image ships with the app. A Lumia phone firmware is not a QEMU disk and is unlikely to boot. The public path is Windows 10 ARM32 build 15035. The <a href="https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU">BetaWiki QEMU guide</a> and the <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive thread</a> describe the recipe: a prepared VHD, Linaro 32-bit ARM UEFI 15.10/15.12, an ARM32 virtio-blk (viostor) driver and a TrustZone-forced QEMU build (the <code>rtemu</code> <code>has_el3</code> patch in <code>hw/arm/virt.c</code>). ePhone bundles the 32-bit ARM UEFI firmware, but the stock core is not patched for TrustZone, so importing a VHD alone is not claimed to boot. ePhone does not build the VHD for you. No such image has been verified on a device with this engine yet.</p>
 
     <h2 id="why-not-bundled">Why are the images not all inside the app?</h2>
     <p>An IPA can carry code, but it cannot carry every phone image. iPhone, Windows, One UI, HyperOS, Fire OS and most Android vendor images are proprietary. They are several gigabytes each. Their licences do not allow a repack and a public download, and a bundle that large would not fit an app install.</p>
-    <p>ePhone does what it can legally do. Linux is open, so the app offers a ready Debian 12 + Phosh phone image (606 MB) with one tap. LineageOS is open too, so one ready LineageOS 24 VM (1.12 GB) serves all five Android-family tiles. The current iPhone engine uses no Apple firmware. Windows still needs a file from you. The app prepares the disk; it does not hide the missing image. Read the <a href="images.html">image policy</a>.</p>
+    <p>ePhone does what it can legally do. QuantumOS is the project's own free phone (16 MB) and is hosted on the project release. Linux is open, so the app offers a ready Debian 12 + Phosh phone image (606 MB) with one tap. LineageOS is open too, so one ready LineageOS 24 VM (1.12 GB) serves all five Android-family tiles. The current iPhone engine uses no Apple firmware. Windows still needs a file from you. The app prepares the disk; it does not hide the missing image. Read the <a href="images.html">image policy</a>.</p>
     <p>The five Android-family tiles share one saved archive. After the first download the app keeps the verified ZIP in <code>Documents/FirmwareCache</code> and links it into the next device folder, so the second brand does not download 1 GB again. The cache keeps one archive only; a new image replaces it. The full rules are on the <a href="data.html#cache">data page</a>.</p>
     <p class="small">A one-tap phone is one download, not an offline copy inside the IPA. Keep space for the download and the unpacked disk.</p>
 

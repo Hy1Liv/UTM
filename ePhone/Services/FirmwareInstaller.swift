@@ -446,7 +446,7 @@ struct FirmwareInstaller {
             "QuantumOS 1.0 is the ePhone project's own free phone image (GPL-3.0-or-later). It runs its own shell, built-in apps and local store on a Debian arm64 Linux 6.1 kernel with BusyBox. systemd, X11 and Wayland are not used.",
             "The 512 MB ext4 disk is fixed and holds /home, so notes, the theme and installed add-ons persist. The image uses 2 cores. RAM is set by the guest RAM slider between 512 MB and 2 GB.",
             "The kernel file (kernel) and initramfs (initrd.img) are normal files in the device folder. Replace them or rebuild the image from QuantumOS/ in the ePhone repository to change the kernel or anything else. There is no locked bootloader.",
-            "CI booted this image in QEMU and checked the Home screen and touch input. An iPhone boot has not been observed yet. The ePhone core is an interpreter, so the first boot is slow."
+            "CI booted this image in QEMU and checked the Home screen, built-in apps and touch input. An iPhone boot has not been observed yet. The ePhone core is an interpreter, so the first boot is slow."
         ]
         log("QuantumOS: attached the EFI-stub kernel, initramfs, root disk and UEFI firmware.")
 

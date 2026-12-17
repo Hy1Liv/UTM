@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -147,7 +147,7 @@ libqemu-system-aarch64.dylib</code></pre>
 -device virtio-gpu-pci,xres=720,yres=1280
 -device virtio-tablet
 -device virtio-keyboard</code></pre>
-    <p>The Linux guest gets no network device, and the argument builder removes <code>-netdev</code> from catalogue extras. The LineageOS Android VM gets one user-mode network card, so it has outbound internet through the host. Audio is disabled. The serial log is a file, not a window, because the app has no serial console UI. The older Debian server preset still uses <code>-bios</code> and a PCI disk; the Phosh image skips UEFI and GRUB.</p>
+    <p>The Linux phone and the OpenHarmony preset get a QEMU user-mode network card, and the LineageOS Android VM gets one too, so outbound internet goes through the host with no inbound port. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. The older Debian server preset still uses <code>-bios</code> and a PCI disk; the Phosh image skips UEFI and GRUB.</p>
     <p>A Windows Phone guest uses the same core with a 32-bit CPU, its own firmware and the Windows devices:</p>
     <pre><code>-M virt,highmem=false -cpu cortex-a15 -m 4096 -smp 2
 -accel tcg,thread=single
@@ -166,7 +166,7 @@ libqemu-system-aarch64.dylib</code></pre>
     <h2 id="limits">What the core does not do</h2>
     <ul>
       <li><strong>No snapshots.</strong> No HMP hook is exported, so <code>savevm</code> and <code>loadvm</code> are unavailable.</li>
-      <li><strong>Linux has no guest network.</strong> Its command line has no network device. The LineageOS Android VM is the exception: it gets one user-mode network card.</li>
+      <li><strong>Guest networking.</strong> The Linux phone, the OpenHarmony preset and the LineageOS Android VM get QEMU user-mode networking through the host. No port is forwarded to a guest. QuantumOS v1 stays offline.</li>
       <li><strong>No audio.</strong> <code>-audiodev none</code> is always present.</li>
       <li><strong>No GPU acceleration.</strong> The guest uses <code>virtio-gpu-pci</code>; the app copies the surface on the CPU.</li>
       <li><strong>32-bit ARM uses the same library.</strong> QEMU's aarch64 system binary also runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code>. Windows Phone uses that mode and the bundled <code>edk2-arm-code.fd</code>. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 + Thumb engine, which runs a platform test and can load an iPhone OS kernelcache. See <a href="engine.html">original engine</a>.</li>
@@ -175,7 +175,7 @@ libqemu-system-aarch64.dylib</code></pre>
 
     <h2 id="verify">Verify the library</h2>
     <p>From a Mac, after downloading the IPA:</p>
-    <pre><code>unzip -q ePhone-1.5.6-adhoc.ipa -d ephone-ipa
+    <pre><code>unzip -q ePhone-1.6.0-adhoc.ipa -d ephone-ipa
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib
 nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib \
   | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|touch|key|is_interpreter)$'</code></pre>

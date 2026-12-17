@@ -1,12 +1,25 @@
 # QuantumOS plan
 
 QuantumOS is the ePhone project's own smartphone system. It is a real operating
-system image with a real GUI, built-in apps and an app store. It will get its
-own tile in ePhone and install in one tap. It is not a theme and not a
+system image with a real GUI, built-in apps and an app store. It has its own
+tile in ePhone and installs in one tap. It is not a theme and not a
 mock-up. This file describes the full phone and the build plan.
 
-**Current state:** design and plan only. No QuantumOS image exists yet, and no
-QuantumOS tile is in the ePhone app. Milestone M0 is this document.
+**Current state (v1.0, built):** `QuantumOS-1.0-arm64.zip` (16,168,979 bytes,
+SHA-256 `ad6693d5f7a14ee2df16b1234d9cca734c15513055f7ff938fbd2bf6a386bc0b`) is
+on the `quantumos-v1` release, built by `scripts/build-quantumos.sh` and
+`.github/workflows/build-quantumos.yml`. It is a Debian arm64 Linux 6.1
+(`6.1.0-50-arm64`) EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root
+disk with BusyBox, `/sbin/quantum-init` and the static shell `quantum-shell`.
+The shell draws straight to `/dev/fb0` (32 bpp, no LVGL or other toolkit) and
+reads evdev touch and keys. Built-in apps: Home, Store, Notes, Calculator,
+Files, Clock, Gallery and Settings; the local Store installs the bundled Orbit
+and Focus add-ons. The tile is in ePhone and installs in one tap (480 × 1040,
+2 cores, 512–2048 MB RAM, offline with no NIC). CI boots it in QEMU TCG and
+taps through every built-in app with screenshots. An iPhone boot is not yet
+observed. The sections below keep the original design and roadmap; where they
+differ from v1.0 (toolkit, screen size, store signing, network and assistant),
+v1.0 is the built state and the rest is planned.
 
 ## Freedom, like Linux
 
@@ -105,8 +118,10 @@ settings, installing apps from a store, and updates that keep data.
 
 ## GUI
 
-The shell is `quantum-shell`, written in C with LVGL 9. It draws to the Linux
-framebuffer or a DRM buffer and reads touch and hardware keys from evdev.
+The built v1.0 shell is `quantum-shell`, written in C in one file. It draws
+directly to the Linux framebuffer (`/dev/fb0`) and reads touch and hardware keys
+from evdev; no LVGL or other toolkit is used. The original LVGL/DRM design is
+kept below for later versions.
 Every screen uses the same 8-point grid, rounded cards, one accent colour and
 a true 1-bit-friendly palette so it stays readable on RGB565 if needed.
 
@@ -451,7 +466,7 @@ No test claims a physical iPhone boot; that needs a device report.
 
 ## Milestones
 
-- **M0 Plan and name (done).** This document. No image and no tile yet.
+- **M0 Plan and name (done).** This document. v1.0 now exists; see Current state above.
 - **M1 Boot skeleton.** Kernel, initramfs and `quantum-init` print
   `QUANTUMOS_READY` in CI, mount `/home`, and a solid test colour reaches the
   framebuffer with `QUANTUMOS_UI_OK`. QMP screenshot artifact.

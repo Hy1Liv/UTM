@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.5.6 · build 40<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -66,8 +66,8 @@
     <p class="lead">This guide takes you from the IPA to the first Linux boot. It takes about ten minutes, plus the time Debian needs to start.</p>
 
     <div class="callout note">
-      <strong>Two one-tap QEMU paths.</strong>
-      <p>Linux is the guest with the longest test record. The five Android-family tiles (Pixel, Samsung, Xiaomi, Huawei and Amazon) download one ready LineageOS 24 image in one tap, but no device boot has been seen yet. The iPhone tile opens an original ARMv6 + Thumb platform test and a kernel loader; it does not finish an iPhone OS boot. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
+      <strong>Three one-tap QEMU paths.</strong>
+      <p><strong>QuantumOS</strong>, the project's own free phone, is the first tile and downloads a 16 MB image that CI boots in QEMU and taps through app by app. <strong>Linux</strong> is Debian 12 with Phosh and has the longest test record. The five Android-family tiles (Pixel, Samsung, Xiaomi, Huawei and Amazon) download one ready LineageOS 24 image in one tap, but no device boot has been seen yet. The iPhone tile opens an original ARMv6 + Thumb platform test and a kernel loader; it does not finish an iPhone OS boot. Windows Phone is unlocked and needs a prepared 32-bit ARM VHD. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
     </div>
 
     <h2 id="before">Before you start</h2>
@@ -75,15 +75,15 @@
       <li>An iPhone or iPad with <strong>iOS or iPadOS 15.0 or later</strong>.</li>
       <li>A sideload tool and its setup: <strong>AltStore</strong> or <strong>Sideloadly</strong> on a computer, or <strong>SideStore</strong> on the iPhone.</li>
       <li>An Apple ID certificate. A free certificate is enough, but it expires after 7 days.</li>
-      <li><strong>15 GB of free space</strong> on the iPhone. The Linux phone ZIP is 606 MB, the system disk is 6 GB, and the data disk is 8 GB.</li>
-      <li>A Wi-Fi connection for the Debian download.</li>
+      <li><strong>Free space:</strong> QuantumOS needs under 1 GB (about 16 MB download and a 512 MB disk). The Linux phone needs about 15 GB free (606 MB ZIP, 6 GB system disk, 8 GB data disk).</li>
+      <li>A Wi-Fi connection for the first image download.</li>
     </ul>
 
     <h2 id="steps">The first phone</h2>
     <ol class="steps">
       <li>
         <h3>Download the IPA</h3>
-        <p>Get <a href="download/ePhone-1.5.6-adhoc.ipa" download>ePhone-1.5.6-adhoc.ipa</a>. The page also lists the SHA-256. The file is about 10.1 MB.</p>
+        <p>Get <a href="download/ePhone-1.6.0-adhoc.ipa" download>ePhone-1.6.0-adhoc.ipa</a>. The page also lists the SHA-256. The file is about 10.1 MB.</p>
       </li>
       <li>
         <h3>Sign and install</h3>
@@ -94,44 +94,47 @@
         <p>The library starts empty. The top badge shows <strong>JIT READY</strong> or <strong>JIT OFF</strong>. JIT READY means the app can use executable memory; it is not a switch you turned on. The shipped core is an interpreter, so either state is fine.</p>
       </li>
       <li>
-        <h3>Create a Linux phone</h3>
-        <p>Tap <strong>+</strong> in the library. Choose <strong>Linux</strong>, then <strong>ePhone Linux Phone (Phosh)</strong>. Give it a name. The defaults are 2048 MB RAM and 8 GB of data. Keep at least 15 GB free. Tap <strong>Create</strong>.</p>
+        <h3>Create a phone</h3>
+        <p>Tap <strong>+</strong> in the library. <strong>QuantumOS</strong> is the first tile and selected by default: keep the preset, pick RAM (512–2048 MB, default 1024 MB) and tap <strong>Create</strong>. For the Debian phone, choose <strong>Linux</strong>, then <strong>ePhone Linux Phone (Phosh)</strong>; the defaults are 2048 MB RAM and 8 GB of data.</p>
       </li>
       <li>
         <h3>Wait for the download</h3>
-        <p>The app downloads the phone image (606 MB), checks its SHA-256, unpacks the kernel, initramfs and disk, creates the 8 GB data disk and writes the manifest. Five steps are shown. Do not close the app.</p>
+        <p>QuantumOS downloads about 16 MB from the <code>quantumos-v1</code> release and unpacks its kernel, initramfs and 512 MB disk. The Linux phone downloads 606 MB, creates the 8 GB data disk and writes the manifest. Five steps are shown. Do not close the app.</p>
       </li>
       <li>
         <h3>Boot</h3>
-        <p>Open the new phone and tap <strong>Boot</strong>. The bundled UEFI firmware loads Debian's EFI-stub kernel, GDM logs in the <code>ephone</code> user, and Phosh draws the phone shell. The first boot can be slow under the interpreter. Read the <a href="linux.html">Linux page</a> before you judge a black screen.</p>
+        <p>Open the new phone and tap <strong>Boot</strong>. For QuantumOS, the bundled UEFI firmware loads the Linux 6.1 EFI-stub kernel, the BusyBox initramfs mounts the 512 MB disk and <code>quantum-shell</code> draws the Home screen. For Linux, GDM logs in the <code>ephone</code> user and Phosh draws the phone shell. The first boot can be slow under the interpreter. Read the <a href="quantumos.html">QuantumOS page</a> or <a href="linux.html">Linux page</a> before you judge a black screen.</p>
       </li>
     </ol>
+
+    <h2 id="quantumos">QuantumOS in one tap</h2>
+    <p><strong>QuantumOS</strong> is the first tile in Create ePhone and the default choice. Keep <strong>QuantumOS 1.0 (Free phone)</strong>, choose RAM from 512 MB to 2 GB and tap <strong>Create</strong>. The app downloads <code>QuantumOS-1.0-arm64.zip</code> (about 15.4 MiB) from the <code>quantumos-v1</code> release, checks its SHA-256, unpacks <code>Image</code>, <code>initrd.img</code> and <code>system.img</code>, and copies the bundled UEFI firmware. Boot it and the shell draws Home at 480 × 1040; the grid, dock and Back button open Store, Notes, Calculator, Files, Clock, Gallery and Settings. CI has booted this image in QEMU and tapped through every built-in app. An iPhone boot is not yet observed, network and audio are off in v1, and the first boot is slow. <a href="quantumos.html">QuantumOS details</a>.</p>
 
     <h2 id="android-family">One-tap Android-family phone</h2>
     <p>The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles each have a ready preset. Tap <strong>+</strong>, pick the brand, keep the first preset (<strong>LineageOS 24 QEMU VM</strong>) and tap <strong>Create</strong>. The app downloads 1.12 GB once, checks the SHA-256, keeps both disks and the UEFI variable store, and copies the bundled UEFI firmware.</p>
     <p>The second Android-family phone does not download again. The app saves one verified archive in <code>Documents/FirmwareCache</code> and links it into the new phone folder. The guest is LineageOS 24 (Android 17) on all five bodies, not One UI, HyperOS, HarmonyOS or Fire OS. No Google apps are included. No device boot has been seen yet, and the first boot can take many minutes under the interpreter.</p>
 
     <h2 id="iphone-os">iPhone platform test</h2>
-    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 + Thumb engine. The test reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, draws four bands and an orange tile, prints its UART markers and stops. It does not download Apple firmware. Build 40 contains this engine and platform test, and its <strong>Kernelcache</strong> button loads an iPhone OS kernel that you supply. It still does not finish an iPhone OS boot. Read the <a href="engine.html#kernel">kernel loader notes</a> before you try it.</p>
+    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 + Thumb engine. The test reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, draws four bands and an orange tile, prints its UART markers and stops. It does not download Apple firmware. Build 41 contains this engine and platform test, and its <strong>Kernelcache</strong> button loads an iPhone OS kernel that you supply. It still does not finish an iPhone OS boot. Read the <a href="engine.html#kernel">kernel loader notes</a> before you try it.</p>
 
     <h2 id="windows">Windows Phone</h2>
-    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 18. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Import a prepared Windows 10 ARM32 VHD; the <a href="brands.html#images">image guide</a> explains the source. This path is experimental and not device-tested.</p>
+    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The tile is unlocked in build 18. The app can boot a 32-bit ARM Windows disk with the same QEMU core and the bundled ARM32 UEFI firmware. No Windows image ships, and a Lumia firmware file is not a QEMU disk. Import a prepared Windows 10 ARM32 VHD; the <a href="brands.html#images">image guide</a> explains the source. On a PC, the BetaWiki build 15035 guide and the BetaArchive QEMU thread need Linaro 32-bit ARM UEFI, an ARM32 virtio-blk (viostor) driver and a TrustZone-forced QEMU build. ePhone's stock core is not patched for TrustZone, so a VHD alone is not claimed to boot. This path is experimental and not device-tested.</p>
 
     <h2 id="first-boot">What the first boot looks like</h2>
-    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.5.6 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the <code>ephone</code> user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
+    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.6.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the <code>ephone</code> user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
     <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>Linux kernel</span><span>·</span><span>GDM</span><span>·</span><span>Phosh</span></div>
     <div class="callout warn">
-      <strong>A phone shell, but slow and offline.</strong>
-      <p>Phosh is a touch phone interface, not a desktop. The shipped core has no network or audio device, and the interpreter makes the first boot slow. This is a known limit, not a fake boot. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
+      <strong>A phone shell, but slow.</strong>
+      <p>Phosh is a touch phone interface, not a desktop. Build 41 adds a QEMU user-mode network card to the Linux path, but network setup inside the hosted image is not verified until it is rebuilt, and audio is still off. The interpreter makes the first boot slow. This is a known limit, not a fake boot. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
     </div>
 
     <h2 id="check">Check that the core is real</h2>
     <p>Open the phone's <strong>Core Setup</strong> or the app log. A working build shows the library loaded and the engine started. If Boot stops with a core-load error, open Emulator Core and read the detail. The IPA from the <a href="download.html">download page</a> has the core inside, so this is usually a signing problem, not a missing file.</p>
     <pre><code><span class="c"># from a Mac, check the IPA itself</span>
-unzip -l ePhone-1.5.6-adhoc.ipa | grep -E 'libqemu|edk2'</code></pre>
+unzip -l ePhone-1.6.0-adhoc.ipa | grep -E 'libqemu|edk2'</code></pre>
 
     <h2 id="next">Next</h2>
-    <p>Learn what the Linux guest can and cannot do, then read how the engine is built.</p>
+    <p>Learn what QuantumOS and the Linux guest can and cannot do, then read how the engine is built.</p>
     <div class="pager">
       <a href="index.html"><span class="pager-label">Previous</span><span class="pager-title">← Overview</span></a>
       <a class="next" href="linux.html"><span class="pager-label">Next</span><span class="pager-title">Linux phone →</span></a>

@@ -445,7 +445,7 @@ struct CreatePhoneSheetView: View {
                             resourceFact(title: "Display", value: "480 × 1040")
                         }
                     }
-                    Label("QuantumOS is the project's own free phone system: its own shell, apps and local store on a Linux 6.1 kernel, with no systemd, X11 or Wayland. The image carries its own 512 MB disk and uses 2 cores. RAM is adjustable from 512 MB to 2 GB. The first boot is slow on the interpreter; a phone boot has not been observed yet.",
+                    Label("QuantumOS is the project's own free phone system: its own shell, apps and local store on a Linux 6.1 kernel, with no systemd, X11 or Wayland. The image carries its own 512 MB disk and uses 2 cores. RAM is adjustable from 512 MB to 2 GB. CI boots it in QEMU and checks the built-in apps with touch input; an iPhone boot has not been observed yet. The first boot is slow on the interpreter.",
                           systemImage: "atom")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.55))

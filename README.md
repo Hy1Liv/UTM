@@ -1,14 +1,15 @@
 # ePhone
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
-realistic hardware bezels. It supports eight platforms. The source tree includes
-a QEMU core, a ready Debian 12 + Phosh Linux phone image, one ready LineageOS
-24 VM for the five Android-family tiles, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
+realistic hardware bezels. It supports nine platforms. The source tree includes
+a QEMU core, its own free phone system QuantumOS, a ready Debian 12 + Phosh
+Linux phone image, one ready LineageOS 24 VM for the five Android-family tiles, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
 iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot
 a prepared Windows 10 ARM32 VHD:
 
 | Brand | Guest system | Guest architecture | Firmware |
 | --- | --- | --- | --- |
+| QuantumOS | QuantumOS 1.0 (Linux 6.1, own shell, apps and local store) | ARM64 | `.zip` image (16 MB) |
 | iPhone | ePhone platform test + kernel loader | ARMv6 + Thumb (built-in engine) | built-in test ROM, or a kernelcache you supply |
 | Android | LineageOS 24 (Pixel body) | ARM64 | `.zip` QEMU VM |
 | Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
@@ -24,8 +25,8 @@ a prepared Windows 10 ARM32 VHD:
 > use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
 > LineageOS image, so they run LineageOS 24, not One UI, HyperOS, HarmonyOS or
 > Fire OS. The app saves one verified archive and links it into the next phone,
-> so only the first Android-family setup downloads 1 GB. The bundled UEFI
-> firmware loads Debian's EFI-stub kernel, with no GRUB or disk boot menu. The
+> so only the first Android-family setup downloads 1 GB. The QuantumOS tile downloads the project's own 16 MB image, which CI boots in QEMU and taps through app by app. The bundled UEFI
+> firmware loads Debian's and QuantumOS's EFI-stub kernels, with no GRUB or disk boot menu. The
 > iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
 > does not need the QEMU core. Its platform test does not boot iPhone OS; its
 > Kernelcache button loads an Apple kernel image into RAM and starts it. See
@@ -47,6 +48,7 @@ toolchain used by xtool.
      or the two disks and UEFI variables of a ready Android VM)
   5. `instance.json` and `isProvisioned = true`
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip`, `.xz` or `.tar.gz` files. A streaming tar.gz extractor unpacks the OpenHarmony package without holding it in memory.
+- QuantumOS 1.0 on the first tile: a real 16 MB image with a Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. Fully offline. CI boots it in QEMU and taps through every built-in app with screenshots; an iPhone boot is not yet observed.
 - Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
   framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
@@ -190,8 +192,10 @@ See `ePhone/Services/QEMUBridge.h` for the frame layout and the loader order.
 Without a core the UI, library, provisioner, file manager and JIT detector still
 run; the screen shows a clear "The QEMU core did not load" message instead of a fake
 guest. The shipped core has no HMP hook, so snapshots are not available. The
-Linux guest gets no network card; the ready LineageOS Android VM gets one
-user-mode card. Audio is disabled.
+Linux guest gets a QEMU user-mode network card, and the ready LineageOS Android
+VM and OpenHarmony preset get one too. QuantumOS stays offline in v1. Audio
+is disabled. The core ignores QEMU's placeholder surface ("Display output is
+not active."), so the waiting overlay stays until the guest draws.
 
 ## Original engine
 
@@ -227,17 +231,33 @@ The old iPhone IPSW path still writes `restore-plan.json` and `nand.img` in the
 provisioner, but the tile does not call it. No Apple firmware is downloaded or
 bundled.
 
+## QuantumOS
+
+QuantumOS is ePhone's own free phone system. `scripts/build-quantumos.sh` and
+`.github/workflows/build-quantumos.yml` build `QuantumOS-1.0-arm64.zip`: a
+Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4
+root disk with the static `quantum-shell`, built-in apps and a local store.
+CI boots it in QEMU TCG, takes screenshots and taps through every built-in
+app; the `quantumos-v1` release holds the image and screenshots. The first
+tile in ePhone installs it in one tap. No network, audio or iPhone boot yet.
+
 ## Linux and Windows
 
 The Linux phone is Debian 12 ARM64 with Phosh. `scripts/build-linux-phone.sh`
 builds the image reproducibly. The app downloads the ZIP, keeps the kernel and
 initramfs, and boots `system.img` as `/dev/vda` with 2 GB of RAM and 8 GB of
-data. GDM logs in the `ephone` user and starts Phosh.
+data. GDM logs in the `ephone` user and starts Phosh. The app adds a QEMU
+user-mode network card (`-netdev user,id=net0`, guest 10.0.2.15); the image
+build also writes a NetworkManager keyfile, but network setup inside the
+hosted v1 image is not verified yet.
 
 Windows Phone uses the same QEMU core in 32-bit ARM mode. ePhone bundles the
 ARM32 UEFI firmware and sets `virt,highmem=false` with VGA and USB input. The app
-does not ship a Windows image: import a prepared Windows 10 ARM32 VHD. No Lumia
-image is verified, and this path is not device-tested.
+does not ship a Windows image: import a prepared Windows 10 ARM32 VHD. On a
+PC, the BetaWiki build 15035 guide and the BetaArchive QEMU thread need Linaro
+32-bit ARM UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build.
+The stock ePhone core is not patched for TrustZone. No Lumia image is verified,
+and this path is not device-tested.
 
 ## JIT and StikDebug
 
@@ -282,7 +302,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.5.6, build 40. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.6.0, build 41. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -355,7 +375,7 @@ ePhone/
   Assets.xcassets          app icon and accent colour
 Engine/                    original ARMv6 core, test ROM and host tests
 Core/                      QEMU build recipe, adapter and firmware extractor
-QuantumOS/                 full plan for QuantumOS: free phone OS, GUI, apps, store, assistant (no image yet)
+QuantumOS/                 QuantumOS shell, init, build plan and roadmap (16 MB image built by CI)
 docs/                      static documentation site and IPA download
 scripts/docs-tool.py       docs search index and link/hash checks
 project.yml                XcodeGen spec
@@ -367,8 +387,9 @@ project.yml                XcodeGen spec
 - The app target does not link an emulator binary or firmware at build time.
   The release IPA in `docs/download/` embeds both. A local build without them
   can create a phone but cannot boot it.
-- The Linux phone is tested in QEMU; Windows Phone is built but not
-device-tested. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
+- QuantumOS and the Linux phone are tested in QEMU; Windows Phone is built
+but not device-tested. An iPhone boot of any guest is not observed yet, and
+network setup inside the hosted Linux image is not verified until it is rebuilt. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
 boot iPhone OS, and the normal IPSW provisioner cannot make a bootable iPhone.
 Windows Phone needs a prepared 32-bit ARM Windows VHD; no Windows image ships,
 and Microsoft's own Windows Phone images are x86.
@@ -381,8 +402,10 @@ ARM64 GSI can be attached as the third disk of any
 Android-family VM: a third-party HyperOS 3 GSI has a QEMU boot report, and no
 One UI QEMU boot is documented. An iPhone app cannot host the signed One UI,
 HyperOS, HarmonyOS or Fire OS system itself.
-- The current engine has no network device, no audio and no HMP snapshots. The
-  app has no host on-screen keyboard; Phosh has its own on-screen keyboard.
+- The current engine has no audio and no HMP snapshots. Linux, the
+  Android-family VM and the OpenHarmony preset get a QEMU user-mode network
+  card; QuantumOS v1 stays offline. The app has no host on-screen keyboard;
+  Phosh and QuantumOS Notes have their own on-screen keyboards.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts
   W^X). Without it the app must use the TCG interpreter core. JIT also needs a
   development signature with `get-task-allow`.
