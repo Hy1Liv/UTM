@@ -647,58 +647,56 @@ static void store_toggle(int *flag) {
 }
 
 static void draw_store_product(int y, AppID id, const char *desc, int installed) {
-    card_box(20, y, screen_w - 40, 156, 22, rgb(pal.card), pal.line);
-    draw_app_icon(id, 76, y + 60);
-    draw_text(126, y + 20, app_name(id), 3, rgb(pal.text));
+    card_box(20, y, screen_w - 40, 166, 22, rgb(pal.card), pal.line);
+    draw_app_icon(id, 76, y + 62);
+    draw_text(126, y + 14, app_name(id), 3, rgb(pal.text));
     const char *p = desc;
     for (int line = 0; line < 3 && *p; line++) {
-        p = draw_wrapped_next(126, y + 54 + line * 20, p, 2, rgb(pal.muted), 230, 1);
+        p = draw_wrapped_next(126, y + 46 + line * 20, p, 2, rgb(pal.muted), screen_w - 150, 1);
     }
     uint32_t button_fill = installed ? pal.accent2 : pal.accent;
-    card_box(screen_w - 176, y + 96, 140, 44, 14, rgb(button_fill), rgb(button_fill));
-    draw_text_center(screen_w - 106, y + 110, installed ? "REMOVE" : "INSTALL", 2, rgb(0x0B0820));
+    card_box(screen_w - 176, y + 108, 140, 44, 14, rgb(button_fill), rgb(button_fill));
+    draw_text_center(screen_w - 106, y + 122, installed ? "REMOVE" : "INSTALL", 2, rgb(0x0B0820));
     if (installed) {
-        card_box(126, y + 102, 100, 38, 12, rgb(pal.card), pal.line);
-        draw_text_center(176, y + 112, "OPEN", 2, rgb(pal.accent2));
+        card_box(126, y + 110, 100, 40, 12, rgb(pal.card), pal.line);
+        draw_text_center(176, y + 122, "OPEN", 2, rgb(pal.accent2));
     }
 }
 
 static void draw_store(void) {
     draw_app_header("STORE");
     draw_text(24, 122, "QUANTUM STORE", 2, rgb(pal.accent2));
-    draw_text(24, 146, "Free apps, no account, no tracking.", 2, rgb(pal.text));
-    draw_text(24, 170, "Offline v1: installs the bundled add-ons.", 2, rgb(pal.muted));
+    draw_text(24, 146, "Free apps. No tracking.", 2, rgb(pal.text));
+    draw_text(24, 170, "Offline v1: local add-ons.", 2, rgb(pal.muted));
 
     const char *orbit_desc = "A live orrery with rings, moons and a pulsing star.";
     const char *focus_desc = "A 25-minute focus timer with start, pause and reset.";
     draw_store_product(212, APP_ORBIT, orbit_desc, installed_orbit);
-    draw_store_product(384, APP_FOCUS, focus_desc, installed_focus);
+    draw_store_product(388, APP_FOCUS, focus_desc, installed_focus);
 
-    card_box(20, 562, screen_w - 40, 310, 22, rgb(pal.card), pal.line);
-    draw_text(40, 586, "WHAT IS REAL IN v1", 2, rgb(pal.accent2));
+    card_box(20, 570, screen_w - 40, 336, 22, rgb(pal.card), pal.line);
+    draw_text(40, 594, "WHAT IS REAL IN v1", 2, rgb(pal.accent2));
     const char *text =
         "The store runs on this phone and installs the bundled Orbit and Focus apps. "
         "It keeps your choice in /home.\n\n"
         "Online repositories, .qapp packages and Ed25519 signatures arrive in a later "
         "update. The store source is part of QuantumOS in the ePhone repository.";
     const char *p = text;
-    for (int line = 0; line < 11 && *p; line++) {
-        p = draw_wrapped_next(40, 618 + line * 20, p, 2, rgb(pal.muted), screen_w - 80, 1);
+    for (int line = 0; line < 14 && *p; line++) {
+        p = draw_wrapped_next(40, 628 + line * 20, p, 2, rgb(pal.muted), screen_w - 80, 1);
     }
 }
 
 static void tap_store(int x, int y) {
-    if (y >= 212 && y < 368) {
-        if (x >= screen_w - 176 && x < screen_w - 36 && y >= 212 + 96 && y < 212 + 140) {
-            store_toggle(&installed_orbit);
-        } else if (installed_orbit && x >= 126 && x < 226 && y >= 212 + 102 && y < 212 + 140) {
-            open_app(APP_ORBIT);
-        }
-    } else if (y >= 384 && y < 540) {
-        if (x >= screen_w - 176 && x < screen_w - 36 && y >= 384 + 96 && y < 384 + 140) {
-            store_toggle(&installed_focus);
-        } else if (installed_focus && x >= 126 && x < 226 && y >= 384 + 102 && y < 384 + 140) {
-            open_app(APP_FOCUS);
+    for (int row = 0; row < 2; row++) {
+        int top = row == 0 ? 212 : 388;
+        int *flag = row == 0 ? &installed_orbit : &installed_focus;
+        AppID id = row == 0 ? APP_ORBIT : APP_FOCUS;
+        if (y < top || y >= top + 166) continue;
+        if (x >= screen_w - 176 && x < screen_w - 36 && y >= top + 108 && y < top + 152) {
+            store_toggle(flag);
+        } else if (*flag && x >= 126 && x < 226 && y >= top + 110 && y < top + 150) {
+            open_app(id);
         }
     }
 }
@@ -741,7 +739,7 @@ static void draw_notes(void) {
     if (note_buf[0] == '\0') {
         const char *hint = "Tap the keys below to write a note. It saves to /home/notes.txt.";
         const char *p = hint;
-        p = draw_wrapped_next(32, 144, p, 2, rgb(pal.muted), screen_w - 64, 2);
+        p = draw_wrapped_next(32, 144, p, 2, rgb(pal.muted), screen_w - 64, 3);
         (void)p;
     } else {
         /* Count wrapped lines. */
@@ -1282,7 +1280,7 @@ static void draw_gallery(void) {
         draw_ppm(image, 36, 132, screen_w - 72, 448);
         draw_text_center(screen_w / 2, 622, image->name, 3, rgb(pal.text));
         char info[64];
-        snprintf(info, sizeof(info), "%dx%d PPM - a real file in the image", image->width, image->height);
+        snprintf(info, sizeof(info), "%dx%d PPM file", image->width, image->height);
         draw_text_center(screen_w / 2, 660, info, 2, rgb(pal.muted));
         draw_text_center(screen_w / 2, 700, "Tap the picture to return.", 2, rgb(pal.accent2));
         return;
@@ -1323,15 +1321,18 @@ static void tap_gallery(int x, int y) {
 
 static void draw_settings(void) {
     draw_app_header("SETTINGS");
-    card_box(20, 122, screen_w - 40, 168, 22, rgb(pal.card), pal.line);
-    draw_text(40, 144, "APPEARANCE", 2, rgb(pal.accent2));
-    draw_text(40, 180, "Theme", 2, rgb(pal.text));
-    draw_text(40, 208, theme_dark ? "Midnight: deep space and violet." : "Daylight: soft paper and violet.", 2, rgb(pal.muted));
+    card_box(20, 122, screen_w - 40, 180, 22, rgb(pal.card), pal.line);
+    draw_text(40, 142, "APPEARANCE", 2, rgb(pal.accent2));
+    draw_text(40, 170, "Theme", 2, rgb(pal.text));
+    const char *theme_desc = theme_dark ? "Midnight: deep space and violet." : "Daylight: soft paper and violet.";
+    const char *tp = theme_desc;
+    tp = draw_wrapped_next(40, 196, tp, 2, rgb(pal.muted), screen_w - 80, 2);
+    (void)tp;
     const char *theme_label = theme_dark ? "DAYLIGHT" : "MIDNIGHT";
     uint32_t theme_w = (uint32_t)text_width(theme_label, 2) + 36;
     int theme_x = screen_w - 32 - (int)theme_w;
-    card_box(theme_x, 232, (int)theme_w, 44, 14, pal.accent, pal.accent);
-    draw_text_center(theme_x + (int)theme_w / 2, 246, theme_label, 2, rgb(0x0B0820));
+    card_box(theme_x, 242, (int)theme_w, 42, 14, pal.accent, pal.accent);
+    draw_text_center(theme_x + (int)theme_w / 2, 255, theme_label, 2, rgb(0x0B0820));
 
     struct utsname names;
     char kernel[64] = "Linux ARM64";
@@ -1375,7 +1376,7 @@ static void draw_settings(void) {
 }
 
 static void tap_settings(int x, int y) {
-    if (y >= 232 && y < 276 && x >= screen_w - 220) {
+    if (y >= 242 && y < 286 && x >= screen_w - 220) {
         theme_dark = !theme_dark;
         apply_palette();
         save_state();
