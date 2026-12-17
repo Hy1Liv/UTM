@@ -1351,7 +1351,7 @@ static void draw_settings(void) {
     }
     draw_text(40, 438, storage, 2, rgb(pal.muted));
     draw_text(40, 470, "Licence: GPL-3.0-or-later", 2, rgb(pal.muted));
-    const char *open_note = "Kernel, init and this shell are open. Replace the kernel file or rebuild from source.";
+    const char *open_note = "Open source. Replace the kernel or rebuild.";
     const char *p = open_note;
     p = draw_wrapped_next(40, 496, p, 2, rgb(pal.muted), screen_w - 80, 2);
     (void)p;
@@ -1364,8 +1364,8 @@ static void draw_settings(void) {
         "the scripts in the ePhone repository.\n\n"
         "No account, no telemetry and no locked bootloader.";
     p = text;
-    for (int line = 0; line < 11 && *p; line++) {
-        p = draw_wrapped_next(40, 626 + line * 20, p, 2, rgb(pal.muted), screen_w - 80, 1);
+    for (int line = 0; line < 12 && *p; line++) {
+        p = draw_wrapped_next(40, 622 + line * 20, p, 2, rgb(pal.muted), screen_w - 80, 1);
     }
 
     card_box(20, 892, screen_w - 40, 64, 18, rgb(pal.card), pal.danger);
@@ -1448,8 +1448,8 @@ static void draw_focus(void) {
     int seconds = focus_seconds_left % 60;
     snprintf(line, sizeof(line), "%02d:%02d", minutes, seconds);
     draw_text_center(screen_w / 2, 220, line, 7, rgb(focus_seconds_left == 0 ? pal.ok : pal.text));
-    const char *state = focus_seconds_left == 0 ? "Session complete. Take a breath." :
-                        (focus_running ? "Running. Keep this screen open." : "Paused.");
+    const char *state = focus_seconds_left == 0 ? "Complete. Take a breath." :
+                        (focus_running ? "Running. Keep app open." : "Paused.");
     draw_text_center(screen_w / 2, 330, state, 2, rgb(pal.muted));
     draw_ring(screen_w / 2, 416, 44, 5, pal.accent2, pal.card);
     fill_circle(screen_w / 2, 416, 10, rgb(pal.accent));
