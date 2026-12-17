@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install build tools
-        timeout-minutes: 35
+        timeout-minutes: 15
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
@@ -40,17 +40,16 @@ jobs:
           HOMEBREW_NO_ENV_HINTS: 1
           NONINTERACTIVE: 1
         run: |
-          missing=""
-          for package in meson ninja pkg-config autoconf automake libtool \
-                         bison flex glib gettext; do
-            brew list --formula "$package" >/dev/null 2>&1 || missing="$missing $package"
+          # The runner image already has ninja, pkg-config, autoconf, libtool,
+          # glib and gettext. Only these four tools were missing in the last
+          # successful core build (run 48431002319). Installing just them
+          # avoids pulling large unrelated dependencies.
+          for package in meson automake bison flex; do
+            if ! brew list --formula "$package" >/dev/null 2>&1; then
+              brew install "$package"
+            fi
           done
-          if [ -n "$missing" ]; then
-            echo "Installing:$missing"
-            brew install $missing
-          else
-            echo "All build tools are already installed."
-          fi
+          meson --version || true
 
       - name: Build the core
         run: |
