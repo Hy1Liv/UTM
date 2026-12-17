@@ -32,16 +32,25 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install build tools
-        timeout-minutes: 20
+        timeout-minutes: 35
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
           HOMEBREW_NO_ANALYTICS: 1
+          HOMEBREW_NO_ENV_HINTS: 1
+          NONINTERACTIVE: 1
         run: |
+          missing=""
           for package in meson ninja pkg-config autoconf automake libtool \
                          bison flex glib gettext; do
-            brew list "$package" >/dev/null 2>&1 || brew install "$package"
+            brew list --formula "$package" >/dev/null 2>&1 || missing="$missing $package"
           done
+          if [ -n "$missing" ]; then
+            echo "Installing:$missing"
+            brew install $missing
+          else
+            echo "All build tools are already installed."
+          fi
 
       - name: Build the core
         run: |
