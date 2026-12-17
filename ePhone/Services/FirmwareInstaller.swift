@@ -547,6 +547,7 @@ struct FirmwareInstaller {
                 }
                 biosName = "edk2-aarch64-code.fd"
                 notes.append("The EFI-stub kernel is loaded by the bundled UEFI firmware. No GRUB or boot menu is used.")
+                notes.append("The app adds a QEMU user-mode network card (guest 10.0.2.15, host 10.0.2.2). Network setup inside the hosted image is not verified until it is rebuilt with the NetworkManager keyfile.")
                 log("Attached the Linux kernel, initramfs and UEFI firmware.")
             } else {
                 throw InstallerError.noPayloadFound("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
