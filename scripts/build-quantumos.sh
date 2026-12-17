@@ -28,7 +28,7 @@ mkdir -p "$WORK" "$OUT" "$PKG"
 log "Fetching Debian $SUITE $ARCH package lists"
 curl -fsSL --retry 3 "$MIRROR/dists/$SUITE/main/binary-$ARCH/Packages.gz" | gzip -dc > "$WORK/Packages"
 
-python3 - "$WORK/Packages" "$WORK/selected.txt" <<'PY'
+python3 - "$WORK/Packages" > "$WORK/selected.txt" <<'PY'
 import re
 import sys
 
