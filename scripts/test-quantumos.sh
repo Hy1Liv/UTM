@@ -114,7 +114,29 @@ back
 tap 90 315
 shot store home
 
+# Store: install Focus, open it from the Store, and return Home.
+tap 374 518
+tap 176 518
+shot focus store
 back
+
+# Store: install Orbit, open it from the Store, and return Home.
+tap 90 315
+shot store-installed home
+tap 374 342
+tap 176 342
+shot orbit home
+back
+
+# Both add-ons stay installed: Home shows Orbit and Focus tiles.
+shot home-addons home
+tap 240 587
+shot orbit-home home
+back
+tap 390 587
+shot focus-home home
+back
+
 tap 240 315
 shot notes home
 

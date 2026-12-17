@@ -116,7 +116,7 @@ libqemu-system-aarch64.dylib</code></pre>
           <tr><td><code>qemu_main</code></td><td>Calls <code>qemu_init</code>, attaches the display listener, runs <code>qemu_main_loop</code>, then <code>qemu_cleanup</code>.</td></tr>
           <tr><td><code>ephone_qemu_framebuffer</code></td><td>Copies the newest guest surface into a struct the app can read.</td></tr>
           <tr><td><code>ephone_qemu_touch</code></td><td>Queues an absolute pointer position and left-button state under the BQL.</td></tr>
-          <tr><td><code>ephone_qemu_key</code></td><td>Sends a small set of hardware keys: home, power and volume.</td></tr>
+          <tr><td><code>ephone_qemu_key</code></td><td>Sends a small set of hardware keys: home, back, power and volume.</td></tr>
           <tr><td><code>ephone_qemu_quit</code></td><td>Requests a QEMU shutdown.</td></tr>
           <tr><td><code>ephone_qemu_is_interpreter</code></td><td>Returns 1 for this build, so the app asks for single-threaded TCG.</td></tr>
         </tbody>
@@ -136,18 +136,21 @@ libqemu-system-aarch64.dylib</code></pre>
 -display none -rtc base=utc
 -audiodev none,id=audio0
 -serial file:.../serial.log
+-bios .../edk2-aarch64-code.fd
 -kernel .../kernel
 -initrd .../initrd.img
--append root=/dev/vda rw console=ttyAMA0 console=tty0
--drive file=.../system.img,format=raw,if=none,id=primary,media=disk
--device virtio-blk-device,drive=primary,bootindex=0
--drive file=.../userdata.qcow2,format=qcow2,if=none,id=userdata,media=disk
--device virtio-blk-device,drive=userdata,bootindex=1
+-append "root=/dev/vda rw console=ttyAMA0 console=tty0"
+-drive file:.../system.img,format=raw,if=none,id=primary,media=disk
+-device virtio-blk-pci,drive=primary,bootindex=0,serial=ephone-root
+-drive file:.../userdata.qcow2,format=qcow2,if=none,id=userdata,media=disk
+-device virtio-blk-pci,drive=userdata,bootindex=1,serial=ephone-data
 -device virtio-rng-pci
+-netdev user,id=net0
+-device virtio-net-pci,netdev=net0
 -device virtio-gpu-pci,xres=720,yres=1280
 -device virtio-tablet
 -device virtio-keyboard</code></pre>
-    <p>The Linux phone and the OpenHarmony preset get a QEMU user-mode network card, and the LineageOS Android VM gets one too, so outbound internet goes through the host with no inbound port. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. The older Debian server preset still uses <code>-bios</code> and a PCI disk; the Phosh image skips UEFI and GRUB.</p>
+    <p>The Linux phone and the OpenHarmony preset get a QEMU user-mode network card, and the LineageOS Android VM gets one too, so outbound internet goes through the host with no inbound port. Network setup inside the hosted Linux image is not verified until the image is rebuilt with the NetworkManager keyfile. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. The Phosh image and QuantumOS both load their EFI-stub kernel through the bundled UEFI firmware; there is no GRUB or disk boot menu. The kernel, initramfs and disk serials come from the device manifest.</p>
     <p>A Windows Phone guest uses the same core with a 32-bit CPU, its own firmware and the Windows devices:</p>
     <pre><code>-M virt,highmem=false -cpu cortex-a15 -m 4096 -smp 2
 -accel tcg,thread=single

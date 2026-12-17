@@ -13,7 +13,9 @@ on:
       - main
       - "freebuff/**"
     paths:
-      - "QuantumOS/**"
+      - "QuantumOS/src/**"
+      - "QuantumOS/initramfs-init"
+      - "QuantumOS/rootfs-init"
       - "scripts/build-quantumos.sh"
       - "scripts/test-quantumos.sh"
       - "scripts/test-quantumos.py"
@@ -93,6 +95,23 @@ jobs:
             echo "- The QEMU test reached \`quantum-shell: ready\`, opened Calculator, Store, Notes, Clock, Files, Gallery and Settings with touch taps, and captured screenshots."
             echo "- Host QEMU boot is proven in CI. An iPhone boot has not been observed."
           } >> "$GITHUB_STEP_SUMMARY"
+          # A published version is immutable: the app pins its SHA-256. A new
+          # build with different bytes stays as a workflow artifact and never
+          # replaces the release. To publish a new image, bump the version and
+          # release tag on purpose.
+          if gh release view quantumos-v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            mkdir -p existing
+            if gh release download quantumos-v1 --repo "$GITHUB_REPOSITORY" \
+                 --pattern SHA256.txt --dir existing --clobber 2>/dev/null && [ -f existing/SHA256.txt ]; then
+              OLD_SHA=$(awk '{print $1}' existing/SHA256.txt | head -1)
+              if [ "$OLD_SHA" = "$SHA" ]; then
+                echo "quantumos-v1 already holds this exact image ($SHA); the release stays unchanged." >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "quantumos-v1 is already published with SHA-256 \`$OLD_SHA\`. This build is \`$SHA\` and was NOT uploaded; the published image and its pinned app checksum stay unchanged." >> "$GITHUB_STEP_SUMMARY"
+              fi
+              exit 0
+            fi
+          fi
           if ! gh release view quantumos-v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create quantumos-v1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "QuantumOS 1.0" \

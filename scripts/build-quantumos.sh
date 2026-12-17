@@ -309,7 +309,7 @@ with the bundled edk2-aarch64-code.fd UEFI firmware:
     -kernel Image -initrd initrd.img \\
     -append "root=/dev/vda rw console=ttyAMA0 loglevel=3" \\
     -drive file=system.img,format=raw,if=none,id=primary \\
-    -device virtio-blk-pci,drive=primary,if=none? no: just drive=primary \\
+    -device virtio-blk-pci,drive=primary \\
     -device virtio-gpu-pci,xres=480,yres=1040 \\
     -device virtio-tablet -device virtio-keyboard \\
     -device virtio-rng-pci -nic none
@@ -320,16 +320,6 @@ The first boot takes a while because the ePhone core runs the interpreter.
 QuantumOS is free software (GPL-3.0-or-later). Linux is GPL-2.0 and BusyBox
 is GPL-2.0. Source: https://github.com/RunContainer-7/ePhone
 EOF
-
-# Remove the accidental note line in README from the command example above.
-python3 - "$PKG/README.txt" <<'PY'
-import sys
-path = sys.argv[1]
-text = open(path, encoding="utf-8").read()
-text = text.replace("    -device virtio-blk-pci,drive=primary,if=none? no: just drive=primary \\\n",
-                    "    -device virtio-blk-pci,drive=primary \\\n")
-open(path, "w", encoding="utf-8").write(text)
-PY
 
 log "Writing ZIP and checksums"
 (cd "$PKG" && zip -9 -q "$OUT/QuantumOS-$VERSION-arm64.zip" Image initrd.img system.img README.txt)

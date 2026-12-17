@@ -5,8 +5,8 @@ system image with a real GUI, built-in apps and an app store. It has its own
 tile in ePhone and installs in one tap. It is not a theme and not a
 mock-up. This file describes the full phone and the build plan.
 
-**Current state (v1.0, built):** `QuantumOS-1.0-arm64.zip` (16,168,979 bytes,
-SHA-256 `ad6693d5f7a14ee2df16b1234d9cca734c15513055f7ff938fbd2bf6a386bc0b`) is
+**Current state (v1.0, built):** `QuantumOS-1.0-arm64.zip` (16,168,932 bytes,
+SHA-256 `5dda82be805852107d4fdf52cb6f1957f7917290c949f538f6a1b133e3c34b21`) is
 on the `quantumos-v1` release, built by `scripts/build-quantumos.sh` and
 `.github/workflows/build-quantumos.yml`. It is a Debian arm64 Linux 6.1
 (`6.1.0-50-arm64`) EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root

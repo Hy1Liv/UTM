@@ -565,7 +565,7 @@ enum FirmwareCatalog {
         archiveType: .zip,
         sizeMB: 16,
         qemuArgs: [],
-        sha256: "ad6693d5f7a14ee2df16b1234d9cca734c15513055f7ff938fbd2bf6a386bc0b",
+        sha256: "5dda82be805852107d4fdf52cb6f1957f7917290c949f538f6a1b133e3c34b21",
         availability: .freeHosted,
         availabilityNote: "Built in the ePhone repository from a Debian arm64 Linux 6.1 kernel, BusyBox and the Quantum shell. GPL-3.0-or-later. CI boots it in QEMU and taps through the built-in apps; an iPhone boot is not observed yet. Offline v1: no network or audio.",
         shipsOwnDisks: true
