@@ -739,11 +739,11 @@ enum FirmwareCatalog {
         archiveType: .raw,
         sizeMB: hyperOSGSISizeMB,
         qemuArgs: [],
-        md5: hyperOSGSIMD5,
         availability: .outsideDownload,
         availabilityNote: "An unofficial HyperOS 2 GSI port from Xiaomi 12S Ultra firmware by beyondgsi, from a community Internet Archive item. ePhone links to it and does not host it; Xiaomi's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the 6.1 GB raw image as the third disk. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. A QEMU boot report exists for a different HyperOS 3 GSI; no HyperOS boot in ePhone has been seen.",
         shipsOwnDisks: true,
         expandedSizeMB: hyperOSGSIBaseMB,
+        md5: hyperOSGSIMD5,
         basePresetID: "android-lineage-qemu-arm64"
     )
 
