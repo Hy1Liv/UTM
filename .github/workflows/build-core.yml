@@ -4,8 +4,9 @@ name: Build QEMU core
 # Husk's iOS cross-compile recipe. Core/ephone-adapter.c supplies qemu_main()
 # and the ephone_qemu_* hooks that ePhone loads.
 #
-# The result is libqemu-system-aarch64.dylib, plus the UEFI firmware used by
-# the Linux phone. The IPA workflow downloads this artifact and embeds both.
+# The result is libqemu-system-aarch64.dylib, libqemu-system-x86_64.dylib,
+# the x86 pcbios folder, plus the UEFI firmware used by the Linux phone. The
+# IPA workflow downloads this artifact and embeds all of it.
 
 on:
   workflow_dispatch:
@@ -25,7 +26,7 @@ jobs:
   core:
     name: Build iOS QEMU core
     runs-on: macos-15-intel
-    timeout-minutes: 240
+    timeout-minutes: 330
 
     steps:
       - name: Checkout ePhone
@@ -87,16 +88,20 @@ jobs:
       - name: Check the library
         run: |
           set -euo pipefail
-          LIB="build-core/out/libqemu-system-aarch64.dylib"
-          test -f "$LIB"
-          file "$LIB"
-          nm -gU "$LIB" | grep -q "_qemu_main$"
-          nm -gU "$LIB" | grep -q "_ephone_qemu_framebuffer$"
-          nm -gU "$LIB" | grep -q "_ephone_qemu_touch$"
-          nm -gU "$LIB" | grep -q "_ephone_qemu_key$"
-          nm -gU "$LIB" | grep -q "_ephone_qemu_quit$"
-          nm -gU "$LIB" | grep -q "_ephone_qemu_is_interpreter$"
-          ls -lh build-core/out
+          for arch in aarch64 x86_64; do
+            LIB="build-core/out/libqemu-system-${arch}.dylib"
+            test -f "$LIB"
+            file "$LIB"
+            nm -gU "$LIB" | grep -q "_qemu_main$"
+            nm -gU "$LIB" | grep -q "_ephone_qemu_framebuffer$"
+            nm -gU "$LIB" | grep -q "_ephone_qemu_touch$"
+            nm -gU "$LIB" | grep -q "_ephone_qemu_key$"
+            nm -gU "$LIB" | grep -q "_ephone_qemu_quit$"
+            nm -gU "$LIB" | grep -q "_ephone_qemu_is_interpreter$"
+          done
+          test -f build-core/out/pcbios/bios-256k.bin
+          test -f build-core/out/pcbios/vgabios-stdvga.bin
+          ls -lh build-core/out build-core/out/pcbios
 
       - name: Upload build logs
         if: failure()

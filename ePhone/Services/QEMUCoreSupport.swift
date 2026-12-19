@@ -110,14 +110,16 @@ enum QEMUCoreError: LocalizedError {
 enum QEMUCoreSupport {
     /// The name the bridge tries first for the current JIT state.
     static func expectedFileName(for brand: PhoneBrand,
+                                 architecture: PhoneArchitecture? = nil,
                                  jitEnabled: Bool = JITDetector.current().isActive) -> String {
-        let base = brand.architecture.qemuBinaryName
+        let base = (architecture ?? brand.architecture).qemuBinaryName
         return "lib\(base)\(jitEnabled ? "-jit" : "-interp").dylib"
     }
 
     /// The shared name the bridge tries after the JIT-specific name.
-    static func fallbackFileName(for brand: PhoneBrand) -> String {
-        "lib\(brand.architecture.qemuBinaryName).dylib"
+    static func fallbackFileName(for brand: PhoneBrand,
+                                 architecture: PhoneArchitecture? = nil) -> String {
+        "lib\((architecture ?? brand.architecture).qemuBinaryName).dylib"
     }
 
     /// Every folder QEMUBridge.m searches, in the same order.
@@ -142,10 +144,13 @@ enum QEMUCoreSupport {
         return directories.filter { seen.insert($0.standardizedFileURL.path).inserted }
     }
 
-    static func report(for brand: PhoneBrand, jitEnabled: Bool? = nil) -> QEMUCoreReport {
+    static func report(for brand: PhoneBrand,
+                       architecture: PhoneArchitecture? = nil,
+                       jitEnabled: Bool? = nil) -> QEMUCoreReport {
         let jit = jitEnabled ?? JITDetector.current().isActive
-        let expected = expectedFileName(for: brand, jitEnabled: jit)
-        let fallback = fallbackFileName(for: brand)
+        let arch = architecture ?? brand.architecture
+        let expected = expectedFileName(for: brand, architecture: arch, jitEnabled: jit)
+        let fallback = fallbackFileName(for: brand, architecture: arch)
         let directories = searchDirectories()
         let loaded = String(cString: ephone_qemu_core_path())
         let bridgeCore = ephone_qemu_core_available() == 1
@@ -177,7 +182,7 @@ enum QEMUCoreSupport {
         let foundInBundle = foundNameMatches && (foundPath?.hasPrefix(bundlePath) ?? false)
 
         return QEMUCoreReport(brand: brand,
-                              binaryName: brand.architecture.qemuBinaryName,
+                              binaryName: arch.qemuBinaryName,
                               jitEnabled: jit,
                               expectedFileName: expected,
                               fallbackFileName: fallback,
@@ -194,8 +199,11 @@ enum QEMUCoreSupport {
     static func hasAnyCore(jitEnabled: Bool? = nil) -> Bool {
         let jit = jitEnabled ?? JITDetector.current().isActive
         for brand in [PhoneBrand.android, .linux, .windowsPhone] {
-            if report(for: brand, jitEnabled: jit).isAvailable {
-                return true
+            let architectures: [PhoneArchitecture] = brand == .windowsPhone ? [.arm32, .x86] : [brand.architecture]
+            for architecture in architectures {
+                if report(for: brand, architecture: architecture, jitEnabled: jit).isAvailable {
+                    return true
+                }
             }
         }
         return false
@@ -231,9 +239,10 @@ enum QEMUCoreSupport {
     }
 
     /// Asks the bridge to dlopen the matching core from its search paths.
-    static func loadCore(for brand: PhoneBrand) -> (success: Bool, message: String) {
+    static func loadCore(for brand: PhoneBrand,
+                         architecture: PhoneArchitecture? = nil) -> (success: Bool, message: String) {
         let jit = JITDetector.current().isActive
-        let binaryName = brand.architecture.qemuBinaryName
+        let binaryName = (architecture ?? brand.architecture).qemuBinaryName
         let loaded = binaryName.withCString { ephone_qemu_load_core($0, jit ? 1 : 0) }
         let message = String(cString: ephone_qemu_last_error())
         guard loaded == 1 else {

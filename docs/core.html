@@ -56,28 +56,28 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.7.0 · build 42<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>QEMU core</span></nav>
     <h1>QEMU core</h1>
-    <p class="lead">The IPA contains a real QEMU 10.0.12 shared library, cross-compiled for arm64 iOS 15.0. It is not a mock and not a remote stream. This page explains how it is built, how the app loads it, and what it cannot do.</p>
+    <p class="lead">The IPA contains two real QEMU 10.0.12 shared libraries, one for ARM and one for x86, cross-compiled for arm64 iOS 15.0. They are not a mock and not a remote stream. This page explains how they are built, how the app loads them, and what they cannot do.</p>
 
     <h2 id="what">What “the core” is</h2>
-    <p>The app is a SwiftUI shell. The guest CPU, memory, devices, disk emulation and UEFI boot all happen inside <code>libqemu-system-aarch64.dylib</code>. The app loads that library at runtime with <code>dlopen</code> and starts it on a dedicated thread.</p>
+    <p>The app is a SwiftUI shell. The guest CPU, memory, devices, disk emulation and firmware boot all happen inside <code>libqemu-system-aarch64.dylib</code> (ARM64 and 32-bit ARM) or <code>libqemu-system-x86_64.dylib</code> (32-bit x86 Windows 10 Mobile). The app loads the needed library at runtime with <code>dlopen</code> and starts it on a dedicated thread.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Property</th><th>Value</th></tr></thead>
         <tbody>
           <tr><td>QEMU version</td><td>10.0.12, UTM build</td></tr>
           <tr><td>Build recipe</td><td>Husk (commit <code>29abb512</code>), pinned in <code>Core/build-core-ios.sh</code></td></tr>
-          <tr><td>Target</td><td>arm64-apple-ios, minimum iOS 15.0</td></tr>
+          <tr><td>Target</td><td>arm64-apple-ios, minimum iOS 15.0; QEMU targets <code>aarch64-softmmu</code> and <code>x86_64-softmmu</code></td></tr>
           <tr><td>Accelerator</td><td>TCG interpreter (<code>--enable-tcg-interpreter</code>)</td></tr>
           <tr><td>Display</td><td>No QEMU window, no GPU. A display listener copies the guest surface.</td></tr>
-          <tr><td>Output</td><td><code>libqemu-system-aarch64.dylib</code> (33,522,448 bytes)</td></tr>
-          <tr><td>Firmware</td><td><code>edk2-aarch64-code.fd</code> and <code>edk2-arm-code.fd</code> (67,108,864 bytes each)</td></tr>
+          <tr><td>Output</td><td><code>libqemu-system-aarch64.dylib</code> (33,522,448 bytes) and <code>libqemu-system-x86_64.dylib</code></td></tr>
+          <tr><td>Firmware</td><td><code>edk2-aarch64-code.fd</code> and <code>edk2-arm-code.fd</code> (67,108,864 bytes each), plus <code>pcbios/</code> with SeaBIOS (<code>bios-256k.bin</code>), the std VGA ROM (<code>vgabios-stdvga.bin</code>) and the e1000 option ROMs</td></tr>
           <tr><td>License</td><td>GPL-2.0-or-later, like QEMU</td></tr>
         </tbody>
       </table>
@@ -91,20 +91,28 @@
       <li>Add <code>Core/ephone-adapter.c</code> to the QEMU tree. It supplies the entry point and the hooks the app resolves.</li>
       <li>Build the iOS dependencies with <code>SDKMINVER=15.0</code>: libffi, glib, pixman, libucontext and libslirp.</li>
       <li>Turn off OpenGL and virglrenderer. The app draws the guest surface itself, so QEMU must not try to create a GL context.</li>
-      <li>Enable the shared library and the TCG interpreter, then build <code>qemu</code>.</li>
-      <li>Copy the result to <code>libqemu-system-aarch64.dylib</code> and ship the UEFI firmware beside it.</li>
+      <li>Enable the shared library and the TCG interpreter, set the target list to <code>aarch64-softmmu,x86_64-softmmu</code>, then build <code>qemu</code>.</li>
+      <li>Copy the results to <code>libqemu-system-aarch64.dylib</code> and <code>libqemu-system-x86_64.dylib</code>. Ship the UEFI firmware and the <code>pcbios</code> ROMs beside them. The build fails if the x86 library or the SeaBIOS and std VGA ROMs are missing.</li>
     </ol>
     <p>The first core build takes a long time. The GitHub workflow allows up to 240 minutes; most of it is the cross-compiled dependency tree and QEMU itself.</p>
 
     <h2 id="loader">How the app finds it</h2>
-    <p>The bridge looks for these names, in this order. It prefers a name that matches the current JIT state, then the shared name.</p>
-    <pre><code><span class="c"># JIT active</span>
+    <p>The bridge looks for these names, in this order. It prefers a name that matches the current JIT state, then the shared name. ARM guests use the aarch64 library. The Windows 10 Mobile x86 preset uses the x86_64 library.</p>
+    <pre><code><span class="c"># JIT active (ARM)</span>
 libqemu-system-aarch64-jit.dylib
 libqemu-system-aarch64.dylib
 
-<span class="c"># No JIT (the shipped build uses this fallback)</span>
+<span class="c"># No JIT (the shipped ARM build uses this fallback)</span>
 libqemu-system-aarch64-interp.dylib
-libqemu-system-aarch64.dylib</code></pre>
+libqemu-system-aarch64.dylib
+
+<span class="c"># JIT active (x86 Windows 10 Mobile)</span>
+libqemu-system-x86_64-jit.dylib
+libqemu-system-x86_64.dylib
+
+<span class="c"># No JIT (the shipped x86 build uses this fallback)</span>
+libqemu-system-x86_64-interp.dylib
+libqemu-system-x86_64.dylib</code></pre>
     <p>Search folders: the app's private Frameworks folder, the app bundle's <code>Frameworks</code>, the bundle's resources and <code>Resources/qemu</code>, <code>/usr/lib</code>, <code>/usr/local/lib</code>, and <code>Documents/cores</code>. The IPA puts the core in <code>Frameworks</code>.</p>
     <p>The core must export <code>qemu_main</code> and <code>ephone_qemu_framebuffer</code>. If the framebuffer hook is missing, the app unloads the core and refuses to boot. It does not draw a placeholder phone.</p>
 
@@ -151,7 +159,19 @@ libqemu-system-aarch64.dylib</code></pre>
 -device virtio-tablet
 -device virtio-keyboard</code></pre>
     <p>The Linux phone and the OpenHarmony preset get a QEMU user-mode network card, and the LineageOS Android VM gets one too, so outbound internet goes through the host with no inbound port. Network setup inside the hosted Linux image is not verified until the image is rebuilt with the NetworkManager keyfile. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. The Phosh image and QuantumOS both load their EFI-stub kernel through the bundled UEFI firmware; there is no GRUB or disk boot menu. The kernel, initramfs and disk serials come from the device manifest.</p>
-    <p>A Windows Phone guest uses the same core with a 32-bit CPU, its own firmware and the Windows devices:</p>
+    <p>The Windows 10 Mobile 14393 preset uses the x86 library with q35, Core 2 Duo, an IDE VHD, std VGA, USB input and an e1000 NIC:</p>
+    <pre><code>-name ePhone-windows-x86
+-M q35 -cpu core2duo -m 1536 -smp 2
+-accel tcg,thread=single
+-display none -rtc base=2016-08-16
+-audiodev none,id=audio0
+-serial file:.../serial.log
+-drive file=.../os.vhd,format=vpc,if=ide,index=0,media=disk
+-vga std -usb -device usb-tablet -device usb-kbd
+-nic user,model=e1000 -boot c
+-L .../pcbios</code></pre>
+    <p>The clock date comes from the PC boot test. SeaBIOS (<code>bios-256k.bin</code>), the std VGA ROM and the e1000 option ROMs come from the bundled <code>pcbios/</code> folder through <code>-L</code>. The VHD is 2.9 GB unpacked from a 2.2 GB community Internet Archive ZIP (outside source; ePhone does not host it). A PC QEMU test reached the Windows 10 Mobile Start screen; no iPhone boot has been seen yet.</p>
+    <p>The ARM32 Windows Phone preset uses the aarch64 library in 32-bit ARM mode with its own firmware and the Windows devices:</p>
     <pre><code>-M virt,highmem=false -cpu cortex-a15 -m 4096 -smp 2
 -accel tcg,thread=single
 -bios .../edk2-arm-code.fd
@@ -159,7 +179,7 @@ libqemu-system-aarch64.dylib</code></pre>
 -device virtio-blk-pci,drive=primary,bootindex=0
 -device VGA -device ich9-usb-ehci1 -device usb-kbd -device usb-tablet
 -rtc base=2017-02-11,clock=vm</code></pre>
-    <p>The Windows date and <code>highmem=false</code> come from the public recipe for Windows 10 ARM32 build 15035. The app still needs a prepared VHD; no Windows image is bundled.</p>
+    <p>The Windows date and <code>highmem=false</code> come from the public recipe for Windows 10 ARM32 build 15035. The app still needs a prepared ARM32 VHD for that preset; no Windows image is bundled.</p>
 
     <h2 id="jit">Why TCG, not JIT</h2>
     <p>iOS does not allow an app to allocate writable memory and then execute it, unless a debugger or a special entitlement lifts the W^X restriction. A JIT build of QEMU needs exactly that. The usual route is StikDebug and a development-signed app; it is fragile, and a distribution certificate cannot do it.</p>
@@ -172,17 +192,21 @@ libqemu-system-aarch64.dylib</code></pre>
       <li><strong>Guest networking.</strong> The Linux phone, the OpenHarmony preset and the LineageOS Android VM get QEMU user-mode networking through the host. No port is forwarded to a guest. QuantumOS v1 stays offline.</li>
       <li><strong>No audio.</strong> <code>-audiodev none</code> is always present.</li>
       <li><strong>No GPU acceleration.</strong> The guest uses <code>virtio-gpu-pci</code>; the app copies the surface on the CPU.</li>
-      <li><strong>32-bit ARM uses the same library.</strong> QEMU's aarch64 system binary also runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code>. Windows Phone uses that mode and the bundled <code>edk2-arm-code.fd</code>. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 + Thumb engine, which runs a platform test and can load an iPhone OS kernelcache. See <a href="engine.html">original engine</a>.</li>
+      <li><strong>32-bit ARM and x86 use two libraries.</strong> The aarch64 library runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code> for the ARM32 Windows Phone preset and the bundled <code>edk2-arm-code.fd</code>. The x86_64 library runs the Windows 10 Mobile 14393 preset with <code>-M q35 -cpu core2duo</code>, an IDE disk and the bundled <code>pcbios</code> ROMs. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 + Thumb engine, which runs a platform test and can load an iPhone OS kernelcache. See <a href="engine.html">original engine</a>.</li>
       <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. Phosh has its own on-screen keyboard inside the guest; other guests do not.</li>
     </ul>
 
     <h2 id="verify">Verify the library</h2>
     <p>From a Mac, after downloading the IPA:</p>
-    <pre><code>unzip -q ePhone-1.6.0-adhoc.ipa -d ephone-ipa
+    <pre><code>unzip -q ePhone-1.7.0-adhoc.ipa -d ephone-ipa
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib
+file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib
+ls ephone-ipa/Payload/ePhone.app/pcbios
 nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib \
+  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|touch|key|is_interpreter)$'
+nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib \
   | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|touch|key|is_interpreter)$'</code></pre>
-    <p>You should see a Mach-O arm64 dynamically linked shared library and all five symbols. The IPA's build workflow checks the same payload before it uploads the artifact.</p>
+    <p>You should see two Mach-O arm64 dynamically linked shared libraries, each with all five symbols, and <code>pcbios/</code> with <code>bios-256k.bin</code> and <code>vgabios-stdvga.bin</code>. The IPA's build workflow checks the same payload before it uploads the artifact.</p>
 
     <div class="callout note">
       <strong>Source and license</strong>

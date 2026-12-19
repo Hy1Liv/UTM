@@ -122,6 +122,15 @@ final class QEMUEngineManager: ObservableObject {
     /// QuantumOS boot profile.
     var isQuantumOS: Bool { manifest.guestProfile == "quantumos" || instance.brand == .quantumOS }
 
+    /// True for the x86 Windows 10 Mobile guest. This selects the x86 core,
+    /// the q35 machine and the IDE/VGA device set.
+    var isWindowsX86: Bool { manifest.usesWindowsX86 }
+
+    /// Guest architecture this phone needs. x86 Windows uses the x86 core.
+    var guestArchitecture: PhoneArchitecture {
+        manifest.resolvedArchitecture(for: instance.brand)
+    }
+
     private var frameCounter = 0
     private var statsDate = Date()
     private var statsTimer: Timer?
@@ -132,10 +141,12 @@ final class QEMUEngineManager: ObservableObject {
 
     init(instance: VirtualPhoneInstance) {
         self.instance = instance
-        self.manifest = DeviceManifest.load(from: instance.directoryURL) ?? DeviceManifest.placeholder(for: instance.brand)
+        let initialManifest = DeviceManifest.load(from: instance.directoryURL) ?? DeviceManifest.placeholder(for: instance.brand)
+        self.manifest = initialManifest
         self.displaySize = instance.brand.defaultDisplaySize
         self.jitStatus = JITDetector.current()
-        self.coreReport = QEMUCoreSupport.report(for: instance.brand)
+        self.coreReport = QEMUCoreSupport.report(for: instance.brand,
+                                                architecture: initialManifest.resolvedArchitecture(for: instance.brand))
 
         self.statsTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
@@ -164,7 +175,7 @@ final class QEMUEngineManager: ObservableObject {
 
         state = .preparing
         jitStatus = JITDetector.current()
-        coreReport = QEMUCoreSupport.report(for: instance.brand)
+        coreReport = QEMUCoreSupport.report(for: instance.brand, architecture: guestArchitecture)
         appendLog("Preparing \(instance.brand.displayName) · \(manifest.machine)")
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -182,8 +193,8 @@ final class QEMUEngineManager: ObservableObject {
                 throw EngineError.missingDisk(diskURL.lastPathComponent)
             }
 
-            let binaryName = instance.brand.architecture.qemuBinaryName
-            let coreResult = QEMUCoreSupport.loadCore(for: instance.brand)
+            let binaryName = guestArchitecture.qemuBinaryName
+            let coreResult = QEMUCoreSupport.loadCore(for: instance.brand, architecture: guestArchitecture)
             guard coreResult.success else {
                 throw EngineError.coreMissing(coreResult.message)
             }
@@ -196,6 +207,9 @@ final class QEMUEngineManager: ObservableObject {
                 self?.hasFramebuffer = framebufferAvailable
             }
             let arguments = buildArguments()
+            if isWindowsX86, x86BIOSDirectory() == nil {
+                throw EngineError.biosMissing
+            }
             appendLog("QEMU \(arguments.joined(separator: " "))")
 
             let result = startCore(with: arguments)
@@ -270,13 +284,14 @@ final class QEMUEngineManager: ObservableObject {
         // OpenHarmony's boot profile carries its own kernel command line.
         let isOpenHarmony = manifest.guestProfile == "openharmony"
         let isQuantumOS = manifest.guestProfile == "quantumos" || instance.brand == .quantumOS
+        let isWindowsX86 = manifest.usesWindowsX86
         var arguments: [String] = []
 
         arguments += ["-name", "ePhone-\(instance.name)"]
         // Old manifests may predate the Windows Phone machine fix. Force the
         // working machine and CPU for this path instead of trusting them.
-        let machine = instance.brand == .windowsPhone ? "virt,highmem=false" : manifest.machine
-        let cpu = instance.brand == .windowsPhone ? "cortex-a15" : manifest.cpu
+        let machine = instance.brand == .windowsPhone && !isWindowsX86 ? "virt,highmem=false" : manifest.machine
+        let cpu = instance.brand == .windowsPhone && !isWindowsX86 ? "cortex-a15" : manifest.cpu
         arguments += ["-M", machine]
         arguments += ["-cpu", cpu]
         let usesAndroidVM = instance.brand.isAndroidFamily && manifest.firmwareVars != nil
@@ -296,7 +311,11 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-accel", "tcg,thread=multi,tb-size=128"]
         }
         arguments += ["-display", "none"]
-        if instance.brand == .windowsPhone {
+        if isWindowsX86 {
+            // The 14393 emulator image was built in August 2016. Keep its
+            // clock near that date, as in the PC boot test.
+            arguments += ["-rtc", "base=2016-08-16"]
+        } else if instance.brand == .windowsPhone {
             // Windows 10 ARM32 build 15035 has expired certificates. The date
             // the BetaArchive recipe uses keeps its boot loader happy.
             arguments += ["-rtc", "base=2017-02-11,clock=vm"]
@@ -359,11 +378,17 @@ final class QEMUEngineManager: ObservableObject {
         let primary = manifest.url(for: manifest.primaryDisk, directory: directory)
         if let primary = primary {
             let format = diskFormat(for: primary)
-            arguments += ["-drive", "file=\(primary.path),format=\(format),if=none,id=primary,media=disk"]
-            arguments += ["-device", "\(diskDevice),drive=primary,bootindex=0\(primarySerial)"]
+            if isWindowsX86 {
+                // The x86 Windows disk is a VHD on an IDE disk. It needs no
+                // virtio driver, which Windows 10 Mobile does not include.
+                arguments += ["-drive", "file=\(primary.path),format=\(format),if=ide,index=0,media=disk"]
+            } else {
+                arguments += ["-drive", "file=\(primary.path),format=\(format),if=none,id=primary,media=disk"]
+                arguments += ["-device", "\(diskDevice),drive=primary,bootindex=0\(primarySerial)"]
+            }
         }
 
-        if let userData = manifest.url(for: manifest.userDataDisk, directory: directory) {
+        if !isWindowsX86, let userData = manifest.url(for: manifest.userDataDisk, directory: directory) {
             arguments += ["-drive", "file=\(userData.path),format=qcow2,if=none,id=userdata,media=disk"]
             arguments += ["-device", "\(diskDevice),drive=userdata,bootindex=1\(userDataSerial)"]
         }
@@ -380,16 +405,18 @@ final class QEMUEngineManager: ObservableObject {
         // Extra raw disks with fixed serials, in manifest order. OpenHarmony
         // uses five here after the primary updater disk; the attach order
         // decides the /dev/block/vd* names in its kernel command line.
-        for (index, disk) in (manifest.extraDisks ?? []).enumerated() {
-            guard let url = manifest.url(for: disk.file, directory: directory),
-                  FileManager.default.fileExists(atPath: url.path) else { continue }
-            let driveID = "extra\(index)"
-            var drive = "file=\(url.path),format=\(diskFormat(for: url)),if=none,id=\(driveID),media=disk"
-            if disk.readOnly {
-                drive += ",readonly=on"
+        if !isWindowsX86 {
+            for (index, disk) in (manifest.extraDisks ?? []).enumerated() {
+                guard let url = manifest.url(for: disk.file, directory: directory),
+                      FileManager.default.fileExists(atPath: url.path) else { continue }
+                let driveID = "extra\(index)"
+                var drive = "file=\(url.path),format=\(diskFormat(for: url)),if=none,id=\(driveID),media=disk"
+                if disk.readOnly {
+                    drive += ",readonly=on"
+                }
+                arguments += ["-drive", drive]
+                arguments += ["-device", "\(diskDevice),drive=\(driveID),serial=\(disk.serial)"]
             }
-            arguments += ["-drive", drive]
-            arguments += ["-device", "\(diskDevice),drive=\(driveID),serial=\(disk.serial)"]
         }
 
         if isOpenHarmony {
@@ -426,7 +453,20 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-device", "usb-kbd,bus=usb-bus.0"]
         }
 
-        if instance.brand == .windowsPhone {
+        if isWindowsX86 {
+            // The x86 Windows 10 Mobile recipe from the PC boot test: q35,
+            // std VGA, USB tablet/keyboard and an e1000 NIC. SeaBIOS, the VGA
+            // ROM and the NIC option ROM come from the pcbios folder via -L.
+            arguments += ["-vga", "std"]
+            arguments += ["-usb"]
+            arguments += ["-device", "usb-tablet"]
+            arguments += ["-device", "usb-kbd"]
+            arguments += ["-nic", "user,model=e1000"]
+            arguments += ["-boot", "c"]
+            if let biosDirectory = x86BIOSDirectory() {
+                arguments += ["-L", biosDirectory.path]
+            }
+        } else if instance.brand == .windowsPhone {
             // The proven Windows 10 ARM32 recipe uses VGA and USB input, not
             // virtio devices that Windows has no drivers for.
             arguments += ["-device", "VGA"]
@@ -460,6 +500,23 @@ final class QEMUEngineManager: ObservableObject {
         return arguments
     }
 
+    /// Folder with the SeaBIOS, std VGA and e1000 option ROMs for the x86 core.
+    private func x86BIOSDirectory() -> URL? {
+        var candidates: [URL] = [Bundle.main.bundleURL.appendingPathComponent("pcbios", isDirectory: true)]
+        if let resources = Bundle.main.resourceURL {
+            candidates.append(resources.appendingPathComponent("pcbios", isDirectory: true))
+        }
+        for directory in candidates {
+            let bios = directory.appendingPathComponent("bios-256k.bin")
+            let vga = directory.appendingPathComponent("vgabios-stdvga.bin")
+            if FileManager.default.fileExists(atPath: bios.path),
+               FileManager.default.fileExists(atPath: vga.path) {
+                return directory
+            }
+        }
+        return nil
+    }
+
     /// Real format of a flash file, read from its first four bytes.
     ///
     /// The ready Android image ships its UEFI variable store as a qcow2 file
@@ -484,7 +541,8 @@ final class QEMUEngineManager: ObservableObject {
         let blockedFlags: Set<String> = [
             "-M", "-machine", "-cpu", "-m", "-smp", "-accel", "-display",
             "-append", "-kernel", "-initrd", "-bios", "-drive", "-serial",
-            "-audiodev", "-netdev", "-rtc", "-name", "-device"
+            "-audiodev", "-netdev", "-rtc", "-name", "-device",
+            "-L", "-usb", "-nic", "-boot", "-vga"
         ]
         let blockedDevices: Set<String> = ["virtio-gpu-pci", "virtio-tablet", "virtio-keyboard"]
 
@@ -590,13 +648,13 @@ final class QEMUEngineManager: ObservableObject {
     /// Updates the JIT badge without changing the running machine.
     func refreshJITStatus() {
         jitStatus = JITDetector.current()
-        coreReport = QEMUCoreSupport.report(for: instance.brand)
+        coreReport = QEMUCoreSupport.report(for: instance.brand, architecture: guestArchitecture)
         appendLog("JIT probe: \(jitStatus.summary)")
     }
 
     /// Re-reads the core search result after a core is imported or installed.
     func refreshCoreStatus() {
-        coreReport = QEMUCoreSupport.report(for: instance.brand)
+        coreReport = QEMUCoreSupport.report(for: instance.brand, architecture: guestArchitecture)
     }
 
     // MARK: - Snapshots
@@ -661,6 +719,7 @@ final class QEMUEngineManager: ObservableObject {
 private enum EngineError: LocalizedError {
     case missingDisk(String)
     case coreMissing(String)
+    case biosMissing
     case startFailed(Int32, String)
 
     var errorDescription: String? {
@@ -670,6 +729,8 @@ private enum EngineError: LocalizedError {
         case .coreMissing(let detail):
             let headline = detail.isEmpty ? "The QEMU core did not load." : detail
             return "\(headline)\n\nOpen Emulator Core to see the loader detail. If you re-signed this IPA, sign the whole app, including Frameworks."
+        case .biosMissing:
+            return "The x86 BIOS files are missing from this app bundle. Reinstall the full IPA with the QEMU cores and the pcbios folder."
         case .startFailed(let code, let detail):
             return "QEMU did not start (code \(code)). \(detail)"
         }

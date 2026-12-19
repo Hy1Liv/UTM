@@ -16,6 +16,9 @@
 //      libqemu-system-arm.dylib
 //      libqemu-system-arm-jit.dylib
 //      libqemu-system-arm-interp.dylib
+//      libqemu-system-x86_64.dylib      (x86 core, TCG interpreter)
+//      libqemu-system-x86_64-jit.dylib
+//      libqemu-system-x86_64-interp.dylib
 //
 //  Required export (either name):
 //      int qemu_main(int argc, const char *argv[]);
@@ -73,7 +76,8 @@ EPhoneJITStatus ephone_check_jit(void);
 const char *ephone_jit_summary(void);
 
 /// Loads a QEMU core. Returns 1 on success, 0 when no core was found.
-/// `binaryName` is "qemu-system-aarch64" or "qemu-system-arm".
+/// `binaryName` is "qemu-system-aarch64", "qemu-system-arm" or
+/// "qemu-system-x86_64".
 int ephone_qemu_load_core(const char *binaryName, int jitEnabled);
 
 /// 1 when a core is loaded and qemu_main was resolved.

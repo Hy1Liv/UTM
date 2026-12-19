@@ -95,6 +95,9 @@ jobs:
           fi
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name qemu-ios-core --dir CoreArtifact
           test -f CoreArtifact/libqemu-system-aarch64.dylib
+          test -f CoreArtifact/libqemu-system-x86_64.dylib
+          test -f CoreArtifact/pcbios/bios-256k.bin
+          test -f CoreArtifact/pcbios/vgabios-stdvga.bin
           if [ ! -f CoreArtifact/edk2-aarch64-code.fd ]; then
             FW_DIR="$RUNNER_TEMP/ephone-firmware"
             mkdir -p "$FW_DIR"
@@ -139,19 +142,25 @@ jobs:
           grep -E "error:" build/xcodebuild.log | sort -u | head -80 | tee -a "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Embed the QEMU core
+      - name: Embed the QEMU cores
         run: |
           set -euo pipefail
           APP_PATH="build/ePhone.xcarchive/Products/Applications/ePhone.app"
           test -d "$APP_PATH"
-          if [ -f CoreArtifact/libqemu-system-aarch64.dylib ]; then
-            mkdir -p "$APP_PATH/Frameworks"
-            cp CoreArtifact/libqemu-system-aarch64.dylib "$APP_PATH/Frameworks/"
-            /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64.dylib"
-            echo "QEMU core embedded."
-          else
-            echo "No QEMU core artifact; building the app only."
-          fi
+          test -f CoreArtifact/libqemu-system-aarch64.dylib
+          test -f CoreArtifact/libqemu-system-x86_64.dylib
+          test -f CoreArtifact/pcbios/bios-256k.bin
+          test -f CoreArtifact/pcbios/vgabios-stdvga.bin
+          mkdir -p "$APP_PATH/Frameworks" "$APP_PATH/pcbios"
+          cp CoreArtifact/libqemu-system-aarch64.dylib "$APP_PATH/Frameworks/"
+          cp CoreArtifact/libqemu-system-x86_64.dylib "$APP_PATH/Frameworks/"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64.dylib"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-x86_64.dylib"
+          echo "ARM64 and x86 QEMU cores embedded."
+          cp CoreArtifact/pcbios/* "$APP_PATH/pcbios/"
+          test -f "$APP_PATH/pcbios/bios-256k.bin"
+          test -f "$APP_PATH/pcbios/vgabios-stdvga.bin"
+          echo "x86 pcbios files embedded."
           if [ -f CoreArtifact/edk2-aarch64-code.fd ]; then
             cp CoreArtifact/edk2-aarch64-code.fd "$APP_PATH/"
             echo "AArch64 UEFI firmware embedded."
@@ -205,9 +214,12 @@ jobs:
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Info.plist"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/_CodeSignature/CodeResources"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/pcbios/bios-256k.bin"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/pcbios/vgabios-stdvga.bin"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/edk2-aarch64-code.fd"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/edk2-arm-code.fd"
-          echo "The IPA contains the QEMU core and both UEFI firmware files."
+          echo "The IPA contains both QEMU cores, pcbios and both UEFI firmware files."
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4

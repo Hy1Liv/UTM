@@ -18,6 +18,7 @@ struct CoreSetupSheet: View {
     }
 
     let brand: PhoneBrand
+    let architecture: PhoneArchitecture
     var onCoreLoaded: (() -> Void)?
 
     @Environment(\.presentationMode) private var presentationMode
@@ -27,10 +28,12 @@ struct CoreSetupSheet: View {
     @State private var message: String?
     @State private var messageIsError = false
 
-    init(brand: PhoneBrand, onCoreLoaded: (() -> Void)? = nil) {
+    init(brand: PhoneBrand, architecture: PhoneArchitecture? = nil, onCoreLoaded: (() -> Void)? = nil) {
         self.brand = brand
+        let resolved = architecture ?? brand.architecture
+        self.architecture = resolved
         self.onCoreLoaded = onCoreLoaded
-        _report = State(initialValue: QEMUCoreSupport.report(for: brand))
+        _report = State(initialValue: QEMUCoreSupport.report(for: brand, architecture: resolved))
     }
 
     var body: some View {
@@ -97,7 +100,7 @@ struct CoreSetupSheet: View {
                 Text(report.isFileFound
                      ? (report.foundFileName ?? "Core file found")
                      : (!brand.hasShippedCore
-                        ? "No \(brand.architecture.displayName) core in this build"
+                        ? "No \(architecture.displayName) core in this build"
                         : (report.bridgeReportsCore
                            ? "A core for another mode is loaded"
                            : "This IPA has no QEMU engine")))
@@ -318,7 +321,7 @@ struct CoreSetupSheet: View {
     // MARK: - Actions
 
     private func refresh() {
-        report = QEMUCoreSupport.report(for: brand)
+        report = QEMUCoreSupport.report(for: brand, architecture: architecture)
     }
 
     private func importCore(_ url: URL) {
@@ -334,7 +337,7 @@ struct CoreSetupSheet: View {
     }
 
     private func testCore() {
-        let result = QEMUCoreSupport.loadCore(for: brand)
+        let result = QEMUCoreSupport.loadCore(for: brand, architecture: architecture)
         message = result.message
         messageIsError = !result.success
         refresh()

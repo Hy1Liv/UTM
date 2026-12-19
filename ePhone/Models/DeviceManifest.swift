@@ -50,6 +50,15 @@ struct DeviceManifest: Codable {
     var notes: [String]
     var installedAt: Date
 
+    /// True for the x86 Windows 10 Mobile guest. This selects the x86 core,
+    /// the q35 machine and the IDE/VGA device set.
+    var usesWindowsX86: Bool { guestProfile == "windows-x86" }
+
+    /// Guest architecture this manifest needs.
+    func resolvedArchitecture(for brand: PhoneBrand) -> PhoneArchitecture {
+        usesWindowsX86 ? .x86 : brand.architecture
+    }
+
     /// Resolves a manifest path against the device folder.
     func url(for path: String?, directory: URL) -> URL? {
         guard let path = path, !path.isEmpty else { return nil }
@@ -149,6 +158,11 @@ struct GuestResources: Equatable {
         // QuantumOS uses a fixed 2-core profile and 512 MB to 2 GB of RAM.
         if instance.brand == .quantumOS || manifest?.guestProfile == "quantumos" {
             return GuestResources(ramMB: min(max(instance.ramMB, 512), 2048), cpuCount: 2, gsiAttached: false)
+        }
+        // The x86 Windows 10 Mobile disk was tested with 1536 MB and 2 cores.
+        // Keep it at 1 to 2 GB so iOS has room for QEMU and the framebuffer.
+        if manifest?.guestProfile == "windows-x86" {
+            return GuestResources(ramMB: min(max(instance.ramMB, 1024), 2048), cpuCount: 2, gsiAttached: false)
         }
         let usesAndroidVM = instance.brand.isAndroidFamily && manifest?.firmwareVars != nil
         let gsiURL = manifest.flatMap { $0.url(for: $0.gsiDisk, directory: instance.directoryURL) }

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Build a real arm64 iOS QEMU shared library for ePhone.
+# Build real arm64 iOS QEMU shared libraries for ePhone: the ARM64/ARM32
+# core and the x86 core (for the experimental Windows 10 Mobile path).
 #
 # The heavy lifting is Husk's proven recipe (GPL-2.0-or-later):
 #   https://github.com/Leviidev/Husk
@@ -79,21 +80,49 @@ new = "--enable-shared-lib \\\n            --enable-tcg-interpreter \\\n"
 if new in text:
     print("build_ios.sh: TCG interpreter already enabled")
 elif old in text:
-    path.write_text(text.replace(old, new, 1))
+    text = text.replace(old, new, 1)
     print("build_ios.sh: TCG interpreter enabled")
 else:
     raise SystemExit("build_ios.sh: shared-lib flag not found")
+
+old_targets = "--target-list=aarch64-softmmu"
+new_targets = "--target-list=aarch64-softmmu,x86_64-softmmu"
+if new_targets in text:
+    print("build_ios.sh: ARM64 and x86_64 targets already enabled")
+elif old_targets in text:
+    text = text.replace(old_targets, new_targets, 1)
+    print("build_ios.sh: x86_64 target enabled")
+else:
+    raise SystemExit("build_ios.sh: QEMU target list not found")
+
+path.write_text(text)
 PY
 
-echo "==> building QEMU for arm64 iOS (this takes a while)"
+echo "==> building QEMU for arm64 iOS, ARM64/ARM32 and x86 (this takes a while)"
 SDKMINVER=15.0 ./scripts/build_ios.sh qemu
 
 LIB="$QEMU/_husk_build/libqemu-aarch64-softmmu.dylib"
-[ -f "$LIB" ] || { echo "QEMU dylib was not produced"; exit 1; }
+LIB_X86="$QEMU/_husk_build/libqemu-x86_64-softmmu.dylib"
+[ -f "$LIB" ] || { echo "QEMU ARM64 dylib was not produced"; exit 1; }
+[ -f "$LIB_X86" ] || { echo "QEMU x86 dylib was not produced"; exit 1; }
 
 OUT="$WORK/out"
 mkdir -p "$OUT"
 cp "$LIB" "$OUT/libqemu-system-aarch64.dylib"
+cp "$LIB_X86" "$OUT/libqemu-system-x86_64.dylib"
+
+# x86 guests need SeaBIOS, the std VGA ROM and the e1000 option ROM. Copy
+# them beside the cores so the app can pass their folder with -L.
+mkdir -p "$OUT/pcbios"
+for name in bios-256k.bin vgabios-stdvga.bin pxe-e1000.rom efi-e1000.rom; do
+    if [ -f "$QEMU/pc-bios/$name" ]; then
+        cp "$QEMU/pc-bios/$name" "$OUT/pcbios/$name"
+    else
+        echo "missing pc-bios file: $name"
+    fi
+done
+[ -f "$OUT/pcbios/bios-256k.bin" ] || { echo "SeaBIOS (bios-256k.bin) was not found"; exit 1; }
+[ -f "$OUT/pcbios/vgabios-stdvga.bin" ] || { echo "std VGA ROM (vgabios-stdvga.bin) was not found"; exit 1; }
 
 # The Linux phone boots a Debian qcow2 through UEFI. Ship the firmware with
 # the core so the app can copy it into the guest folder. The UTM source tree
@@ -108,7 +137,8 @@ else
 fi
 
 echo "==> result"
-file "$OUT/libqemu-system-aarch64.dylib"
+file "$OUT/libqemu-system-aarch64.dylib" "$OUT/libqemu-system-x86_64.dylib"
 nm -gU "$OUT/libqemu-system-aarch64.dylib" | grep -E "_qemu_main$|_ephone_qemu_" || true
 nm -gU "$OUT/libqemu-system-aarch64.dylib" | grep -q "_ephone_qemu_is_interpreter"
-ls -lh "$OUT"
+nm -gU "$OUT/libqemu-system-x86_64.dylib" | grep -q "_ephone_qemu_is_interpreter"
+ls -lh "$OUT" "$OUT/pcbios"

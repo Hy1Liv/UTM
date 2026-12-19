@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 1.6.0 build 41. An ad-hoc IPA with a real ARM64 iOS QEMU core, both UEFI firmware files, the QuantumOS tile and ePhone's original ARMv6 + Thumb platform test.">
+  <meta name="description" content="Download ePhone 1.7.0 build 42. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the QuantumOS tile and ePhone's original ARMv6 + Thumb platform test.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Download ePhone 1.6.0 · ePhone Docs">
-  <meta property="og:description" content="The IPA has the QEMU core, both UEFI firmware files and the original ARMv6 + Thumb platform test inside. iOS 15.0 or later.">
+  <meta property="og:title" content="Download ePhone 1.7.0 · ePhone Docs">
+  <meta property="og:description" content="The IPA has both QEMU cores, pcbios ROMs, both UEFI firmware files and the original ARMv6 + Thumb platform test inside. iOS 15.0 or later.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/download.html">
   <meta name="twitter:card" content="summary">
@@ -57,14 +57,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.7.0 · build 42<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Download</span></nav>
     <h1>Download ePhone</h1>
-    <p class="lead">One IPA. The app, the ARM64 QEMU core and the UEFI firmware are already inside. Sign it with your development certificate before you install it.</p>
+    <p class="lead">One IPA. The app, the ARM and x86 QEMU cores, the x86 <code>pcbios</code> ROMs and the UEFI firmware are already inside. Sign it with your development certificate before you install it.</p>
 
     <div class="download-card">
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
@@ -90,6 +90,7 @@
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
           <tr><td>App version</td><td><code>1.6.0</code> (build 41)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with the QEMU core and both UEFI firmware files inside.</td></tr>
+          <tr><td>Changes in build 42</td><td>Windows 10 Mobile 14393 x86 preset and x86 QEMU core</td><td><strong>Windows Phone gets an experimental one-tap x86 preset.</strong> It downloads Microsoft's Windows 10 Mobile 14393 emulator disk as a 2.2 GB community Internet Archive ZIP (outside source; ePhone does not host it), checks the ZIP's SHA-256 (<code>e0e10ffd…</code>), unpacks a 2.9 GB VHD and boots it on a new x86 QEMU core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default and an IDE disk. A PC QEMU test reached the Windows 10 Mobile Start screen; no iPhone boot has been seen yet. The IPA now embeds <code>libqemu-system-x86_64.dylib</code> and the <code>pcbios</code> ROMs (SeaBIOS, std VGA, e1000). Older alternatives were checked: Windows Phone 8.1 x86 stopped at the loading spinner in a PC test, Windows Phone 7 uses an XDE ROM (<code>.bin</code>), and leaked older Windows 10 Mobile builds are 7z, RAR or MSI packages, not direct VHDs. So no faster or older usable Windows Phone image was found. The ARM32 bring-your-own VHD preset stays.</td></tr>
           <tr><td>Changes in build 41</td><td>QuantumOS 1.0, placeholder fix, Store test and real-system notes</td><td><strong>QuantumOS is now a real free phone tile.</strong> The first tile downloads a 16 MB image (Debian arm64 Linux 6.1 EFI-stub kernel, BusyBox initramfs, 512 MB ext4 disk and the project's own framebuffer shell). Built-in apps: Store, Notes, Calculator, Files, Clock, Gallery and Settings; the local Store installs the Orbit and Focus add-ons. CI boots it in QEMU TCG, taps through every app, and installs and opens the Orbit and Focus add-ons from Store. The published QuantumOS v1 asset is frozen, so this pinned checksum stays valid. The QEMU core now ignores QEMU's placeholder surface (“Display output is not active.”), so the app keeps its own waiting overlay until the guest draws. <strong>Linux</strong> gets a QEMU user-mode network card (network setup inside the hosted image is not verified until it is rebuilt). <strong>Honest real-system notes:</strong> Xiaomi's HyperOS 3 GSI has a QEMU boot report from the SamuraiArtem project, no One UI QEMU boot is documented, and the Windows Phone build 15035 recipe needs Linaro 32-bit ARM UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build; the stock core is not patched. The OpenHarmony preset remains unproven. An iPhone boot is not yet observed.</td></tr>
           <tr><td>Changes in build 40</td><td>OpenHarmony preset and full QuantumOS plan</td><td>The Huawei Mate tile has a second preset, <strong>Mate / OpenHarmony 7.0 (QEMU phone)</strong>. One tap downloads the 1.06 GB upstream arm64 package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks the <code>.tar.gz</code> with a new streaming decoder, and sets up the package's own kernel, ramdisk and six raw disks with serials. It uses 4 cores and sizes RAM from iPhone headroom (4 GB when possible, 2 GB floor). QEMU runs it with the upstream TCG command line, a virtio user-mode network card and PCI tablet and keyboard. Upstream warns TCG can be too slow for a reliable boot and ePhone's core is an interpreter, so no phone boot is claimed yet. Expanded <code>QuantumOS/PLAN.md</code> and added the <a href="quantumos.html">QuantumOS page</a> with the GUI, built-in apps, Quantum Store, <code>.qapp</code> format, SDK and later assistant plan.</td></tr>
           <tr><td>Changes in build 39</td><td>GSI link safety and plan fixes</td><td>The GSI link import now reads the file type from its content, not the link name, so a redirect or a ZIP or XZ file with any name is handled. It checks free space as soon as the server reports the size and stops a download that will not fit. The busy banner has a Cancel button. A web page link now gives a clear direct-link message. Docs state why Fire OS <code>.bin</code>, Lumia <code>.ffu</code> and OpenHarmony are not one-tap. Fixed the QuantumOS plan kernel-module and QMP details.</td></tr>
@@ -116,7 +117,9 @@
           <tr><td>Changes in build 17</td><td>Linux phone (Phosh) and earlier iPhone path</td><td>The Linux preset loads a ready Debian 12 ARM64 phone image with <strong>Phosh</strong>. The bundled UEFI firmware loads Debian's EFI-stub kernel; there is no GRUB and no disk boot menu. Defaults are 2 GB of RAM and 8 GB of data. The Linux guest has no network or audio device. The iPhone path in build 17 was replaced in build 18 and is not part of this download.</td></tr>
           <tr><td>Changes in build 16</td><td>Windows Phone tile unlocked</td><td>The <strong>Windows Phone</strong> tile creates a 32-bit ARM phone and boots a prepared VHD with the bundled <code>edk2-arm-code.fd</code>. Build 16 accepts only VHD/VHDX, defaults to 4 GB of RAM and replaces the old firmware README. No Windows Phone image ships. The path is experimental and not device-tested.</td></tr>
           <tr><td>Original engine</td><td>Built in</td><td>ARMv6 + Thumb-1 CPU, 128 MB machine, 320 × 480 framebuffer, UART, VIC, timer, NAND bank/page read, CLCD, a platform test and an iPhone OS kernel loader. See <a href="engine.html">engine notes</a>.</td></tr>
-          <tr><td>QEMU core</td><td><code>libqemu-system-aarch64.dylib</code></td><td>33,522,448 bytes. UTM QEMU 10.0.12, arm64 iOS, TCG interpreter.</td></tr>
+          <tr><td>QEMU core (ARM)</td><td><code>libqemu-system-aarch64.dylib</code></td><td>33,522,448 bytes. UTM QEMU 10.0.12, arm64 iOS, TCG interpreter. Runs ARM64 Linux and Android guests and the 32-bit ARM Windows Phone preset.</td></tr>
+          <tr><td>QEMU core (x86)</td><td><code>libqemu-system-x86_64.dylib</code></td><td>UTM QEMU 10.0.12, arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile 14393 preset.</td></tr>
+          <tr><td>x86 ROMs</td><td><code>pcbios/</code></td><td><code>bios-256k.bin</code>, <code>vgabios-stdvga.bin</code>, <code>pxe-e1000.rom</code> and <code>efi-e1000.rom</code> from the QEMU source tree.</td></tr>
           <tr><td>UEFI firmware</td><td><code>edk2-aarch64-code.fd</code><br><code>edk2-arm-code.fd</code></td><td>67,108,864 bytes each. AArch64 AAVMF firmware and 32-bit ARM AAVMF firmware.</td></tr>
           <tr><td>IPA size</td><td>10,638,231 bytes</td><td>10.1 MB compressed; about 167 MB installed.</td></tr>
           <tr><td>Signature</td><td>Ad-hoc</td><td>Contains <code>get-task-allow</code>. Re-sign before install.</td></tr>
@@ -124,8 +127,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>Build 41 is the current download.</strong>
-      <p>The IPA contains the QuantumOS tile with its free phone image, the placeholder fix, the ARMv6 + Thumb engine and its S5L8900 platform test. QuantumOS has been booted in QEMU and tapped through every built-in app; an iPhone boot has not been observed yet. The iPhone tile still does not boot iPhone OS, and the build has not been run on a physical device. No Android-family or OpenHarmony boot has been seen on a phone yet either. The <a href="engine.html">engine notes</a> list the limits.</p>
+      <strong>Build 42 is the current download.</strong>
+      <p>The IPA contains both QEMU cores and the x86 <code>pcbios</code> ROMs, plus an experimental one-tap preset for Windows 10 Mobile 14393 (x86). That image reached the Windows 10 Mobile Start screen in a PC QEMU test with software emulation; no iPhone boot has been seen yet, and the interpreter will be much slower. The ZIP comes from a community Internet Archive copy, not from ePhone; the app checks its SHA-256 and does not mirror it. The build also keeps the QuantumOS tile with its free phone image, the ARMv6 + Thumb engine and its S5L8900 platform test. QuantumOS has been booted in QEMU and tapped through every built-in app; an iPhone boot has not been observed yet. The iPhone tile still does not boot iPhone OS, and the build has not been run on a physical device. No Android-family or OpenHarmony boot has been seen on a phone yet either. The <a href="engine.html">engine notes</a> list the limits.</p>
     </div>
 
     <h2 id="install">Install in three steps</h2>
@@ -145,7 +148,7 @@
     </ol>
 
     <h2 id="other-os">How to emulate another system</h2>
-    <p>The IPA is the emulator. The guest system is a separate disk image. QuantumOS, Linux and the five Android-family tiles can download their images inside the app, and the Huawei Mate tile also has an experimental OpenHarmony 7.0 one-tap preset. Windows Phone, an AOSP GSI, or a vendor GSI such as HyperOS or One UI need an image that you supply. The iPhone tile is a test engine, not a guest image. Read the <a href="images.html">image policy</a>.</p>
+    <p>The IPA is the emulator. The guest system is a separate disk image. QuantumOS, Linux, the five Android-family tiles, the Huawei Mate OpenHarmony 7.0 preset and the Windows Phone 14393 x86 preset can download their images inside the app. The Windows Phone ARM32 preset, an AOSP GSI, or a vendor GSI such as HyperOS or One UI need an image that you supply. The iPhone tile is a test engine, not a guest image. Read the <a href="images.html">image policy</a>.</p>
     <ol class="steps">
       <li>
         <h3>Get one image file</h3>
@@ -168,7 +171,7 @@
     <h2 id="verify">Verify the file</h2>
     <p>Check the SHA-256 before you sign it. The value is also in <a href="download/SHA256.txt">SHA256.txt</a>.</p>
     <pre><code><span class="c"># macOS / Linux</span>
-shasum -a 256 ePhone-1.6.0-adhoc.ipa
+shasum -a 256 ePhone-1.7.0-adhoc.ipa
 
 <span class="c"># expected</span>
 5c4865013885caa78271de949cb466ca7f173665ab074580f2b899915e047055</code></pre>
@@ -181,7 +184,7 @@ shasum -a 256 ePhone-1.6.0-adhoc.ipa
           <tr><td>App</td><td>ePhone 1.6.0 (41)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
-          <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0</td></tr>
+          <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0 (ARM and x86 libraries)</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
           <tr><td>IPA build</td><td>Build 41. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/50173251696">Actions run 50173251696</a></td></tr>

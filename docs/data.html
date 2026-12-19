@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.7.0 · build 42<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -82,9 +82,9 @@
 ├── edk2-aarch64-code.fd <span class="c"># bundled UEFI firmware</span>
 ├── kernel              <span class="c"># Android boot image, if found</span>
 ├── ramdisk.img         <span class="c"># Android boot image, if found</span>
-├── os.vhd              <span class="c"># Windows Phone disk</span>
-├── uefi.fd             <span class="c"># Windows Phone firmware, if found</span>
-├── edk2-arm-code.fd    <span class="c"># bundled Windows Phone firmware</span>
+├── os.vhd              <span class="c"># Windows Phone disk (14393 x86, or your ARM32 VHD)</span>
+├── uefi.fd             <span class="c"># ARM32 Windows Phone firmware, if found</span>
+├── edk2-arm-code.fd    <span class="c"># bundled ARM32 Windows Phone firmware</span>
 └── snapshot.png        <span class="c"># library thumbnail, when saved</span></code></pre>
     <p>Only the files for that brand exist. The Phosh Linux phone has <code>system.img</code>, <code>kernel</code> and <code>initrd.img</code>. The older Debian server image has <code>system.qcow2</code> and a UEFI firmware file. An Android phone has <code>boot.img</code> when the archive supplies one. A one-tap LineageOS phone has <code>vda.qcow2</code>, <code>vdb.qcow2</code>, <code>efi_vars.fd</code> and the copied <code>edk2-aarch64-code.fd</code>; it has no kernel or ramdisk file, because the kernel is inside the disk.</p>
     <p>The original ARMv6 + Thumb engine does not need an Apple firmware folder. Its 128 MB machine, 64 KB test ROM and NAND test image exist in memory and reset when the engine screen opens. Files from an older iPhone build, such as <code>nand.img</code> or <code>restore-plan.json</code>, may remain in a device folder but the current platform test does not use them.</p>
@@ -159,6 +159,7 @@
 
     <h2 id="space">Disk space</h2>
     <p>The Linux phone ZIP is 606 MB, its system disk is 6 GB and its data disk starts at 8 GB. The data disk is mounted at <code>/home</code> and is named by its QEMU serial, not by a fixed vda/vdb order. A one-tap Android-family phone uses the disks inside the 1.12 GB LineageOS image, about 2.2 GB unpacked, plus the saved archive. Keep at least 15 GB free before creating a Linux phone, and about 6 GB free for an Android-family phone.</p>
+    <p>The Windows 10 Mobile 14393 x86 preset downloads a 2.2 GB ZIP and unpacks a 2.9 GB VHD beside it, so keep about 5.5 GB free during setup. The ZIP is removed at the end, leaving the VHD. The disk is not cached; a second Windows x86 phone downloads the ZIP again.</p>
     <p>Check free space in <strong>iOS Settings → General → iPhone Storage</strong> before you create a phone. If the download or disk creation fails, free space is the first thing to check.</p>
 
     <h2 id="privacy">What leaves the device</h2>

@@ -20,6 +20,7 @@ struct HomeLibraryView: View {
     @State private var coreInstalled = false
     @State private var coreFileFound = false
     @State private var coreSetupBrand: PhoneBrand = .android
+    @State private var coreSetupArchitecture: PhoneArchitecture = .aarch64
 
     private let columns = [GridItem(.adaptive(minimum: 162), spacing: 14)]
 
@@ -71,7 +72,7 @@ struct HomeLibraryView: View {
                             }
                         }
 
-                        Text("The IPA includes the QEMU core and the UEFI firmware. QuantumOS downloads the project's own free phone image in one tap: its own shell, apps and store on Linux 6.1, booted and touch-tested in QEMU. Linux runs Debian 12 with Phosh and a user-mode network card, and the Android-family bodies run the free LineageOS build, not One UI, HyperOS, HarmonyOS or Fire OS. Windows Phone runs a 32-bit ARM Windows disk in the same core; bring a bootable VHD. Microsoft's Windows Phone emulator images are x86 and cannot run on this ARM core. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
+                        Text("The IPA includes the ARM64 QEMU core, the x86 QEMU core and the UEFI firmware. QuantumOS downloads the project's own free phone image in one tap: its own shell, apps and store on Linux 6.1, booted and touch-tested in QEMU. Linux runs Debian 12 with Phosh and a user-mode network card, and the Android-family bodies run the free LineageOS build, not One UI, HyperOS, HarmonyOS or Fire OS. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, linked from the Internet Archive, and an ARM32 preset that takes your own VHD. The x86 path is very slow on iPhone and no iPhone boot has been seen. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.28))
                             .padding(.top, 8)
@@ -91,7 +92,7 @@ struct HomeLibraryView: View {
             case .jit:
                 JITStatusSheet(status: jitStatus, onChange: { jitStatus = $0 })
             case .core:
-                CoreSetupSheet(brand: coreSetupBrand) {
+                CoreSetupSheet(brand: coreSetupBrand, architecture: coreSetupArchitecture) {
                     refreshRuntimeState()
                 }
             }
@@ -140,7 +141,7 @@ struct HomeLibraryView: View {
                     .foregroundStyle(LinearGradient(colors: [.white, Color(hex: "9CC4F0")],
                                                     startPoint: .topLeading,
                                                     endPoint: .bottomTrailing))
-                Text("Nine platforms. Seven download in one tap.")
+                Text("Nine platforms. Eight download in one tap.")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
             }
@@ -275,7 +276,7 @@ struct HomeLibraryView: View {
                 Text("No ePhones yet")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
-                Text("Create a phone in one tap.\nQuantumOS, Linux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image. Windows Phone needs a disk from you.")
+                Text("Create a phone in one tap.\nQuantumOS, Linux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image. Windows Phone can download a very slow x86 disk, or take your own VHD.")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
                     .multilineTextAlignment(.center)
@@ -305,8 +306,15 @@ struct HomeLibraryView: View {
 
     private func refreshRuntimeState() {
         jitStatus = JITDetector.current()
-        coreSetupBrand = store.instances.first(where: { $0.brand.hasShippedCore })?.brand ?? .linux
-        let report = QEMUCoreSupport.report(for: coreSetupBrand)
+        if let instance = store.instances.first(where: { $0.brand.hasShippedCore }) {
+            coreSetupBrand = instance.brand
+            let manifest = DeviceManifest.load(from: instance.directoryURL)
+            coreSetupArchitecture = manifest?.resolvedArchitecture(for: instance.brand) ?? instance.brand.architecture
+        } else {
+            coreSetupBrand = .linux
+            coreSetupArchitecture = .aarch64
+        }
+        let report = QEMUCoreSupport.report(for: coreSetupBrand, architecture: coreSetupArchitecture)
         coreInstalled = report.isAvailable
         coreFileFound = report.isFileFound
     }

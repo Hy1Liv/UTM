@@ -2,9 +2,9 @@
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
 realistic hardware bezels. It supports nine platforms. The source tree includes
-a QEMU core, its own free phone system QuantumOS, a ready Debian 12 + Phosh
+the QEMU cores (ARM64/ARM32 and x86), its own free phone system QuantumOS, a ready Debian 12 + Phosh
 Linux phone image, one ready LineageOS 24 VM for the five Android-family tiles, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
-iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone uses the same QEMU core in 32-bit ARM mode and can boot
+iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, and still accepts
 a prepared Windows 10 ARM32 VHD:
 
 | Brand | Guest system | Guest architecture | Firmware |
@@ -17,12 +17,13 @@ a prepared Windows 10 ARM32 VHD:
 | Samsung | LineageOS 24 (Galaxy body) | ARM64 | `.zip` QEMU VM |
 | Huawei | LineageOS 24 (Mate body), or OpenHarmony 7.0 preset | ARM64 | `.zip` QEMU VM, `.tar.gz` preset |
 | Amazon | LineageOS 24 (Fire body) | ARM64 | `.zip` QEMU VM |
-| Windows Phone | Lumia | ARM32 | `.vhd` |
+| Windows Phone | Lumia (Windows 10 Mobile 14393, or a Windows 10 ARM32 VHD you supply) | x86 or ARM32 | `.zip` with a VHD, or `.vhd` |
 
-> **One tap creates a phone.** The IPA embeds `libqemu-system-aarch64.dylib` and
-> both UEFI firmware files, so it can boot 32-bit ARM Windows Phone. The ready
-> Debian 12 + Phosh phone image and one ready LineageOS 24 VM download on first
-> use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
+> **One tap creates a phone.** The IPA embeds `libqemu-system-aarch64.dylib`,
+> `libqemu-system-x86_64.dylib`, the `pcbios` ROMs and both UEFI firmware files,
+> so it can boot x86 Windows 10 Mobile and 32-bit ARM Windows Phone. The ready
+> Debian 12 + Phosh phone image, one ready LineageOS 24 VM and the Windows 10
+> Mobile 14393 x86 disk download on first use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
 > LineageOS image, so they run LineageOS 24, not One UI, HyperOS, HarmonyOS or
 > Fire OS. The app saves one verified archive and links it into the next phone,
 > so only the first Android-family setup downloads 1 GB. The QuantumOS tile downloads the project's own 16 MB image, which CI boots in QEMU and taps through app by app. The bundled UEFI
@@ -50,6 +51,7 @@ toolchain used by xtool.
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip`, `.xz` or `.tar.gz` files. A streaming tar.gz extractor unpacks the OpenHarmony package without holding it in memory.
 - QuantumOS 1.0 on the first tile: a real 16 MB image with a Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v1` asset is frozen so its pinned SHA-256 does not change.
 - Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
+- Experimental Windows 10 Mobile 14393 x86 preset on the Windows Phone tile: downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD (about 5.5 GB free during setup) and boots it on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default, an IDE disk, std VGA, USB tablet and an e1000 network card. A PC QEMU test reached the Windows 10 Mobile Start screen; an iPhone boot has not been seen yet, and the interpreter will be much slower.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
   framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
   built-in S5L8900 platform test.
@@ -141,9 +143,10 @@ distribution or enterprise certificates do not include it.
 The app loads a core with `dlopen`. No QEMU binary is committed. The IPA
 workflow downloads the latest successful `qemu-ios-core` artifact and embeds
 `libqemu-system-aarch64.dylib` (33.5 MB, TCG interpreter),
-`edk2-aarch64-code.fd` (64 MB) and `edk2-arm-code.fd` (64 MB) into
-`ePhone.app`. The IPA linked from the docs contains all three. **An app-only
-build cannot boot Linux or Windows Phone.** The iPhone path uses the original
+`libqemu-system-x86_64.dylib` (TCG interpreter for the x86 preset), the
+`pcbios/` BIOS, VGA and e1000 ROMs, `edk2-aarch64-code.fd` (64 MB) and
+`edk2-arm-code.fd` (64 MB) into `ePhone.app`. The IPA linked from the docs
+contains all of these. **An app-only build cannot boot Linux or Windows Phone.** The iPhone path uses the original
 engine compiled into the app and does not load this core. The in-app **Core
 Setup** sheet
 lists the exact names and folders, imports a `.dylib` from Files and tests it.
@@ -160,14 +163,17 @@ phase, or copy it into the app bundle's `Frameworks` directory:
 ```
 libqemu-system-aarch64-jit.dylib     (used when JIT is active)
 libqemu-system-aarch64-interp.dylib  (used without JIT)
-libqemu-system-arm-jit.dylib
-libqemu-system-arm-interp.dylib
+libqemu-system-x86_64-jit.dylib      (x86 Windows preset, JIT active)
+libqemu-system-x86_64-interp.dylib   (x86 Windows preset, no JIT)
+libqemu-system-aarch64.dylib         (shared fallback)
+libqemu-system-x86_64.dylib          (shared x86 fallback)
 ```
 
 The `arm` QEMU names are legacy. This build has no separate `libqemu-system-arm`
 core: the aarch64 core also emulates 32-bit ARM with `-M virt -cpu cortex-a15`,
-which is the Windows Phone path. The iPhone tile does not use these files: it
-runs the original ARMv6 + Thumb engine compiled into the app.
+which is the ARM32 Windows Phone path. The x86 core runs the Windows 10 Mobile
+14393 x86 preset with `-M q35 -cpu core2duo`. The iPhone tile does not use these
+files: it runs the original ARMv6 + Thumb engine compiled into the app.
 
 The core must export one main entry and the framebuffer hook:
 
@@ -251,13 +257,27 @@ user-mode network card (`-netdev user,id=net0`, guest 10.0.2.15); the image
 build also writes a NetworkManager keyfile, but network setup inside the
 hosted v1 image is not verified yet.
 
-Windows Phone uses the same QEMU core in 32-bit ARM mode. ePhone bundles the
-ARM32 UEFI firmware and sets `virt,highmem=false` with VGA and USB input. The app
-does not ship a Windows image: import a prepared Windows 10 ARM32 VHD. On a
-PC, the BetaWiki build 15035 guide and the BetaArchive QEMU thread need Linaro
-32-bit ARM UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build.
-The stock ePhone core is not patched for TrustZone. No Lumia image is verified,
-and this path is not device-tested.
+Windows Phone has two experimental paths. The first is a one-tap x86 preset for
+Windows 10 Mobile build 14393. The app downloads a 2.2 GB community Internet
+Archive ZIP (an outside source; ePhone does not host it), checks its SHA-256,
+unpacks the 2.9 GB VHD and runs it on `libqemu-system-x86_64.dylib` with q35,
+Core 2 Duo, 2 cores, 1536 MB RAM by default, an IDE disk, std VGA, USB tablet,
+an e1000 network card and the bundled `pcbios` ROMs. A PC QEMU test reached the
+Windows 10 Mobile Start screen. An iPhone boot has not been seen yet, and the
+interpreter will be much slower than a PC. The file is Microsoft's emulator
+disk from a community archive, so Microsoft's licence applies.
+
+The second path uses the aarch64 core in 32-bit ARM mode. ePhone bundles the
+ARM32 UEFI firmware and sets `virt,highmem=false` with VGA and USB input. Import
+a prepared Windows 10 ARM32 VHD. On a PC, the BetaWiki build 15035 guide and the
+BetaArchive QEMU thread need Linaro 32-bit ARM UEFI, an ARM32 virtio-blk driver
+and a TrustZone-forced QEMU build. The stock ePhone core is not patched for
+TrustZone. No Lumia image is verified, and this path is not device-tested.
+Microsoft's Windows Phone 8.1 image is older, but a PC test stopped at the
+loading spinner. Windows Phone 7 uses an XDE ROM, not a QEMU disk.
+
+A 2.2 GB archive needs about 5.5 GB free so the ZIP and the unpacked VHD can
+coexist. The x86 disk is not cached and is not resized; QEMU writes to the VHD.
 
 ## JIT and StikDebug
 
@@ -302,7 +322,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.6.0, build 41. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.7.0, build 42. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -311,10 +331,11 @@ scripts/docs-tool.py check`.
 ## Firmware
 
 Firmware is not bundled. The catalogue in `PhoneBrandModel.swift` marks every
-image with one of three rules: **Free image** (the project or the owner hosts
+image with one of four rules: **Free image** (the project or the owner hosts
 it), **Owner download** (the app opens the owner's server or page and does not
-mirror it), or **Bring your own** (a Windows VHD you are licensed to use). The
-create sheet and the **Image rules** sheet show the rule. A second sheet,
+mirror it), **Outside source** (the app downloads from a community archive and
+does not mirror it), or **Bring your own** (a Windows VHD you are licensed to
+use). The create sheet and the **Image rules** sheet show the rule. A second sheet,
 **Real systems**, covers One UI, HyperOS, Fire OS, HarmonyOS, OpenHarmony and
 Windows Phone. It opens the source page for each and gives the status: a
 one-tap preset, a PC installer, a device-only package, a GSI or no image. See
@@ -328,9 +349,12 @@ next phone folder, so only one 1 GB download is needed. The cache keeps one
 archive; a new image replaces it. The guest is LineageOS 24 on all five bodies:
 One UI, HyperOS, HarmonyOS and Fire OS are proprietary and do not ship. The
 vendor entries that used to point at dead or misleading pages are removed.
-Microsoft's Windows Phone emulator images are x86, so they cannot run on the
-ARM core; Lumia firmware is device-only. The Windows Phone tile still accepts a
-32-bit ARM VHD from you.
+Microsoft's Windows 10 Mobile 14393 emulator disk is x86, so it uses the x86
+core and a one-tap preset that downloads a community Internet Archive ZIP.
+ePhone does not host the file and Microsoft's licence applies. The preset is
+experimental: the PC QEMU test reached the Start screen, but no iPhone boot has
+been seen yet. Lumia firmware is device-only. The Windows Phone tile still
+accepts a 32-bit ARM VHD from you.
 
 OpenHarmony is the free, open-source base of HarmonyOS. The Huawei Mate tile
 has a second preset, **Mate / OpenHarmony 7.0 (QEMU phone)**, which downloads the
@@ -385,14 +409,18 @@ project.yml                XcodeGen spec
 ## Limits
 
 - The app target does not link an emulator binary or firmware at build time.
-  The release IPA in `docs/download/` embeds both. A local build without them
-  can create a phone but cannot boot it.
-- QuantumOS and the Linux phone are tested in QEMU; Windows Phone is built
-but not device-tested. An iPhone boot of any guest is not observed yet, and
+  The release IPA in `docs/download/` embeds both QEMU cores, the `pcbios` ROMs
+  and the UEFI firmware. A local build without them can create a phone but
+  cannot boot it.
+- QuantumOS and the Linux phone are tested in QEMU. The Windows 10 Mobile 14393
+  x86 path reached the Start screen in a PC QEMU test, but no iPhone boot has
+  been seen. The ARM32 Windows Phone path is built but not device-tested. An
+  iPhone boot of any guest is not observed yet, and
 network setup inside the hosted Linux image is not verified until it is rebuilt. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
 boot iPhone OS, and the normal IPSW provisioner cannot make a bootable iPhone.
-Windows Phone needs a prepared 32-bit ARM Windows VHD; no Windows image ships,
-and Microsoft's own Windows Phone images are x86.
+No Windows image ships: the x86 preset links to a community archive copy of
+Microsoft's Windows 10 Mobile 14393 disk, and the ARM32 path needs a prepared
+32-bit ARM Windows VHD from you.
 The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download one ready
 LineageOS 24 VM, so they run LineageOS, not the vendor system. A device boot is
 not recorded yet. The Huawei Mate tile also offers the experimental OpenHarmony

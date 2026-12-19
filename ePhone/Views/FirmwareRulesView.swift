@@ -67,7 +67,7 @@ struct FirmwareRulesView: View {
                 .foregroundColor(.white)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("ePhone uses three simple rules. They keep the app legal and keep your files private.")
+            Text("ePhone uses four simple rules. They keep the app legal and keep your files private.")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
@@ -86,10 +86,15 @@ struct FirmwareRulesView: View {
                      title: "Owner images are downloaded or linked",
                      text: "Apple and vendor images stay on the owner's server. The app downloads from that server or opens its page. ePhone does not mirror the file.")
 
+            ruleCard(icon: "globe",
+                     color: .orange,
+                     title: "Outside copies are linked, not hosted",
+                     text: "Some files live on a community archive, not on the owner's server. The Windows 10 Mobile x86 disk is one: the app downloads it from the Internet Archive and ePhone does not mirror it. Microsoft's licence still applies.")
+
             ruleCard(icon: "lock.shield.fill",
                      color: .cyan,
                      title: "Your images stay yours",
-                     text: "For a Windows VHD, you bring a file you are licensed to use. It stays in the app's storage and is never uploaded.")
+                     text: "For a Windows VHD, you can bring a file you are licensed to use. It stays in the app's storage and is never uploaded.")
         }
     }
 
@@ -235,6 +240,7 @@ struct FirmwareRulesView: View {
         switch availability {
         case .freeHosted: return .green
         case .ownerDownload: return .orange
+        case .outsideDownload: return .orange
         case .userImport: return .cyan
         }
     }

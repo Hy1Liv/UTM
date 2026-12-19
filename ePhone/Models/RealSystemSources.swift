@@ -4,7 +4,7 @@
 //
 //  Where the real system of each brand lives, and what a phone virtual
 //  machine can do with it. Links point at the page that publishes it.
-//  Checked on 17 December 2026.
+//  Checked on 19 December 2026.
 //
 
 import Foundation
@@ -124,8 +124,8 @@ enum RealSystemsCatalog {
         ),
         RealSystemBrandNote(
             brand: .windowsPhone,
-            headline: "Microsoft's phone emulator images are x86.",
-            note: "The Microsoft emulator VHD uses a BIOS and an IDE disk on x86. This app's QEMU core is ARM only, so it cannot start one. Lumia firmware is device-only. A 32-bit ARM Windows 10 build 15035 VHD is the only Windows path; PC guides need Linaro 32-bit ARM UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build, so ePhone does not claim a boot from a VHD alone."
+            headline: "Windows 10 Mobile 14393 is x86 and has a one-tap preset.",
+            note: "The Windows Phone tile has a one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk. It downloads a 2.2 GB community Internet Archive ZIP, checks its SHA-256, unpacks a 2.9 GB VHD and runs it on the x86 core with q35, Core 2 Duo, 2 cores and an IDE disk. A PC QEMU test reached the Windows 10 Mobile Start screen. An iPhone boot has not been seen yet, and the interpreter will be much slower than a PC. Microsoft's 8.1 image is older and stalled at the loading spinner in a PC test; Windows Phone 7 uses an XDE ROM, not a QEMU disk. A 32-bit ARM Windows 10 build 15035 VHD is still a bring-your-own path: PC guides need Linaro 32-bit ARM UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build, so ePhone does not claim a boot from a VHD alone. Lumia firmware is device-only."
         )
     ]
 
@@ -238,17 +238,27 @@ enum RealSystemsCatalog {
             urlString: "https://download.microsoft.com/download/b/b/5/bb55e3e7-6f82-400a-969f-9b5bb116ef3b/MobileTools_EmulatorWP81.exe",
             license: "Microsoft SDK licence",
             status: .pcInstaller,
-            detail: "The real Windows Phone image for developers. It is x86 with a legacy BIOS and an IDE disk, and Microsoft ships it inside an installer. This app's core is ARM, so it cannot start it."
+            detail: "The real Windows Phone 8.1 image for developers. It is x86 with a legacy BIOS and an IDE disk, and Microsoft ships it inside an installer. ePhone's x86 core exists, but this image has no preset: a PC test of the unpacked 8.1 disk stopped at the loading spinner. ePhone hosts no Microsoft files."
         ),
         RealSystemSource(
             id: "windowsphone-10-mobile-emulator",
             brand: .windowsPhone,
-            system: "Windows 10 Mobile emulator",
+            system: "Windows 10 Mobile emulator installer",
             sourceName: "Microsoft Windows SDK archive",
             urlString: "https://download.microsoft.com/download/E/3/4/E347E8C5-BD79-49AF-941C-D08893A45268/emulator/EmulatorSetup.exe",
             license: "Microsoft SDK licence",
             status: .pcInstaller,
-            detail: "The last Microsoft phone emulator, build 14393. It is x86 too, with a BIOS and an IDE disk. It runs on a PC. It cannot run on this app's ARM core."
+            detail: "Microsoft's Windows 10 Mobile emulator setup, build 14393. It is x86, with a BIOS and an IDE disk. On a PC it needs Windows Hyper-V or VirtualBox. ePhone does not use this installer: its x86 preset downloads a community Internet Archive copy of the 14393 disk."
+        ),
+        RealSystemSource(
+            id: "windowsphone-10-14393-archive",
+            brand: .windowsPhone,
+            system: "Windows 10 Mobile 14393 (x86 emulator disk)",
+            sourceName: "Internet Archive community ZIP",
+            urlString: "https://archive.org/details/Windows10MobileBuild14393",
+            license: "Microsoft SDK licence (community upload; ePhone does not host it)",
+            status: .qemuPreset,
+            detail: "A community Internet Archive ZIP (2.2 GB) with one 2.9 GB VHD for the Windows 10 Mobile 14393 emulator. Pick Windows Phone and the 14393 x86 preset, then tap Create ePhone. ePhone verifies the SHA-256, unpacks the ZIP and boots the VHD on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM and an IDE disk. A PC QEMU test reached the Start screen. An iPhone boot has not been seen yet, and the interpreter is much slower than a PC. This is an outside copy, not Microsoft's server. Microsoft's licence applies."
         ),
         RealSystemSource(
             id: "windowsphone-10-arm32-guide",

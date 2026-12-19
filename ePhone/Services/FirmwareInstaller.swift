@@ -708,13 +708,47 @@ struct FirmwareInstaller {
             if FileManager.default.fileExists(atPath: osDisk.path) {
                 try FileManager.default.removeItem(at: osDisk)
             }
-            try FileManager.default.copyItem(at: payload, to: osDisk)
-            try? FileManager.default.removeItem(at: payload)
+            // Move, not copy: the Windows disk is several gigabytes and the
+            // phone needs the free space for QEMU. Copy only when a move fails.
+            do {
+                try FileManager.default.moveItem(at: payload, to: osDisk)
+            } catch {
+                try FileManager.default.copyItem(at: payload, to: osDisk)
+                try? FileManager.default.removeItem(at: payload)
+            }
         }
         // QEMU must open the Windows disk read-write. A file imported from
         // Files can keep a read-only mode, so make the copied disk writable.
         try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: osDisk.path)
         log("Attached the Windows Phone disk as \(osDiskName).")
+
+        // x86 Windows 10 Mobile. The x86 core supplies SeaBIOS, std VGA and
+        // the e1000 option ROM from its bundled pcbios folder. No UEFI image
+        // is needed, and the VHD is the only boot file.
+        if catalogItem?.guestArchitecture == .x86 {
+            let notes = [
+                "Windows 10 Mobile build 14393 (x86) from a community Internet Archive ZIP of Microsoft's emulator disk. ePhone does not host the file. Microsoft's licence applies.",
+                "The x86 core boots it with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default (1 to 2 GB in the slider), an IDE disk, std VGA, USB tablet and an e1000 network card.",
+                "A PC QEMU test reached the Windows 10 Mobile Start screen. An iPhone boot has not been seen yet. The iPhone core is an interpreter, so expect a much longer first boot.",
+                "The VHD carries its own 10 GB disk. The storage slider does not resize it."
+            ]
+            log("Windows x86: \(osDiskName) is ready for the x86 core (q35).")
+            return DeviceManifest(primaryDisk: osDiskName,
+                                  userDataDisk: nil,
+                                  snapshotDisk: nil,
+                                  kernel: nil,
+                                  ramdisk: nil,
+                                  bios: nil,
+                                  guestProfile: "windows-x86",
+                                  bootArguments: nil,
+                                  machine: "q35",
+                                  cpu: "core2duo",
+                                  extraQEMUArgs: catalogItem?.qemuArgs ?? [],
+                                  displayWidth: 720,
+                                  displayHeight: 1280,
+                                  notes: notes,
+                                  installedAt: Date())
+        }
 
         // Windows 10 ARM32 build 15035 needs a 32-bit ARM UEFI firmware. A
         // prepared VHD archive may include the Linaro 15.10/15.12 firmware that
@@ -759,7 +793,7 @@ struct FirmwareInstaller {
         if suppliedFirmware == nil {
             notes.append("The bundled AAVMF32 firmware is a fallback. If Windows stops with 0xC0000017, rebuild the ZIP with the Linaro 15.10/15.12 QEMU_EFI.fd from the BetaArchive recipe.")
         }
-        notes.append("No Lumia Windows Phone image has been verified with this engine.")
+        notes.append("Microsoft's x86 Windows Phone emulator images use the separate x86 preset. This ARM32 path stays bring-your-own, and no Lumia image has been verified with it.")
 
         return DeviceManifest(primaryDisk: osDiskName,
                               userDataDisk: nil,

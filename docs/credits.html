@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.6.0 · build 41<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.7.0 · build 42<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -92,7 +92,9 @@
       <table>
         <thead><tr><th>Project</th><th>Used for</th><th>License</th></tr></thead>
         <tbody>
-          <tr><td><strong>EDK2 / AAVMF</strong></td><td>The AArch64 UEFI firmware (<code>edk2-aarch64-code.fd</code>).</td><td>BSD-2-Clause-Patent</td></tr>
+          <tr><td><strong>EDK2 / AAVMF</strong></td><td>The AArch64 and ARM32 UEFI firmware (<code>edk2-aarch64-code.fd</code>, <code>edk2-arm-code.fd</code>).</td><td>BSD-2-Clause-Patent</td></tr>
+          <tr><td><strong>SeaBIOS and QEMU option ROMs</strong></td><td>The x86 BIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 PXE/EFI ROMs in <code>pcbios/</code>, taken from the QEMU source tree.</td><td>LGPL-3.0-or-later (SeaBIOS); see the QEMU source for the option ROMs</td></tr>
+          <tr><td><strong>Windows 10 Mobile 14393 x86 disk</strong></td><td>Downloaded by the Windows Phone x86 preset from a community Internet Archive ZIP. ePhone does not host or mirror it; Microsoft's licence applies.</td><td>Microsoft SDK licence</td></tr>
           <tr><td><strong>Debian + Phosh</strong></td><td>The Debian 12 ARM64 phone image, Phosh, GNOME and Squeekboard packages.</td><td>Debian free software licenses; Phosh is GPL-3.0-or-later</td></tr>
         </tbody>
       </table>

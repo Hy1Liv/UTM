@@ -202,6 +202,17 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                                                 createdAt: Date())
 
             // Step 2: obtain the firmware.
+            // The x86 Windows ZIP (2.2 GB) is unpacked beside the download
+            // into a 2.9 GB VHD. Check the peak usage plus a 256 MB margin
+            // before the download starts.
+            if preset.guestArchitecture == .x86 {
+                let peakMB = Int64(preset.sizeMB) + Int64(preset.expandedSizeMB ?? 0)
+                let needed = peakMB * 1_048_576 + 268_435_456
+                let free = AppPaths.freeSpaceBytes()
+                if free > 0, free < needed {
+                    throw ArchiveError.noSpaceNeeded(requiredBytes: needed, freeBytes: free)
+                }
+            }
             let firmwareURL: URL
             var shouldVerifyChecksum = false
             if let localFile = localFile {
@@ -225,8 +236,11 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                          detail: preset.displayLabel)
                 // The big Android images are the same file for five brands.
                 // A saved copy turns the next brand into a local link instead
-                // of a second 1 GB download.
-                if let cached = FirmwareCache.archive(for: preset, extension: extensionName) {
+                // of a second 1 GB download. A raw x86 Windows VHD is not
+                // cached: QEMU writes to it, so a hard link would mutate the
+                // saved copy.
+                let canCache = preset.guestArchitecture != .x86
+                if canCache, let cached = FirmwareCache.archive(for: preset, extension: extensionName) {
                     try FirmwareCache.link(cached, to: destination)
                     appendLog("Using the saved \(preset.title) image. No new download.")
                 } else {
@@ -246,10 +260,12 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
                 }
                 appendLog("Verified the SHA-256 checksum.")
-                FirmwareCache.adopt(firmwareURL,
-                                    preset: preset,
-                                    extension: firmwareURL.pathExtension,
-                                    log: { [weak self] message in self?.appendLog(message) })
+                if preset.guestArchitecture != .x86 {
+                    FirmwareCache.adopt(firmwareURL,
+                                        preset: preset,
+                                        extension: firmwareURL.pathExtension,
+                                        log: { [weak self] message in self?.appendLog(message) })
+                }
             }
             try checkCancelled()
 

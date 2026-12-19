@@ -44,6 +44,12 @@ struct CreatePhoneSheetView: View {
         FirmwareCatalog.items(for: selectedBrand)
     }
 
+    /// Architecture the selected preset needs. The x86 Windows preset uses the
+    /// x86 core; every other preset uses the brand default.
+    private var presetArchitecture: PhoneArchitecture {
+        preset.guestArchitecture ?? selectedBrand.architecture
+    }
+
     var body: some View {
         NavigationView {
             ZStack {
@@ -89,8 +95,8 @@ struct CreatePhoneSheetView: View {
                     pendingImportURL = url
                 }
             case .core:
-                CoreSetupSheet(brand: selectedBrand) {
-                    coreInstalled = QEMUCoreSupport.report(for: selectedBrand).isAvailable
+                CoreSetupSheet(brand: selectedBrand, architecture: presetArchitecture) {
+                    coreInstalled = QEMUCoreSupport.report(for: selectedBrand, architecture: presetArchitecture).isAvailable
                 }
             case .rules:
                 FirmwareRulesView()
@@ -102,6 +108,11 @@ struct CreatePhoneSheetView: View {
         .onChange(of: selectedBrand) { newBrand in
             guard !provisioner.isBusy else { return }
             applyBrandDefaults(newBrand)
+        }
+        .onChange(of: selectedPresetID) { newID in
+            guard !provisioner.isBusy else { return }
+            let next = FirmwareCatalog.item(withID: newID) ?? preset
+            applyPresetDefaults(next)
         }
         .onChange(of: provisioner.phase) { phase in
             guard phase == .completed,
@@ -382,7 +393,14 @@ struct CreatePhoneSheetView: View {
                         )
                         .disabled(provisioner.isBusy)
 
-                    if selectedBrand == .windowsPhone && pendingImportURL == nil && customURL.isEmpty {
+                    if selectedBrand == .windowsPhone && preset.guestArchitecture == .x86 && pendingImportURL == nil && customURL.isEmpty {
+                        Label("Downloads a 2.2 GB x86 Windows 10 Mobile ZIP from the Internet Archive, then unpacks a 2.9 GB VHD. It needs the x86 core, about 5.5 GB free and is very slow on iPhone. ePhone does not host it.",
+                              systemImage: "exclamationmark.triangle")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.orange.opacity(0.85))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if selectedBrand == .windowsPhone && preset.guestArchitecture != .x86 && pendingImportURL == nil && customURL.isEmpty {
                         Label("Windows Phone needs a bootable ARM32 VHD. Import a file or paste a direct link. No image ships.",
                               systemImage: "info.circle")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
@@ -461,6 +479,24 @@ struct CreatePhoneSheetView: View {
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
+                } else if preset.guestArchitecture == .x86 {
+                    VStack(spacing: 14) {
+                        sliderRow(title: "Guest RAM",
+                                  value: "\(ramMB) MB",
+                                  binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
+                                  range: 1024...2048,
+                                  step: 256)
+                        VStack(alignment: .leading, spacing: 6) {
+                            resourceFact(title: "CPU", value: "2 cores (software emulation)")
+                            resourceFact(title: "Disk", value: "Fixed VHD from the image")
+                            resourceFact(title: "Display", value: "Set by the guest")
+                        }
+                    }
+                    Label("This downloads Microsoft's x86 Windows 10 Mobile 14393 emulator disk from a community Internet Archive ZIP. ePhone does not host it. The ZIP is about 2.2 GB and unpacks to a 2.9 GB VHD, so setup needs about 5.5 GB free. The x86 core is an interpreter: the first boot can take a very long time or may not finish. The storage slider does not apply.",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.orange.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     sliderRow(title: "Guest RAM",
                               value: ramMB % 1024 == 0 ? "\(ramMB / 1024) GB" : "\(ramMB) MB",
@@ -483,9 +519,9 @@ struct CreatePhoneSheetView: View {
                 }
 
                 HStack(spacing: 8) {
-                    architectureChip(selectedBrand.architecture.displayName)
+                    architectureChip(presetArchitecture.displayName)
                     architectureChip(selectedBrand.firmwareFormat.displayName)
-                    architectureChip(selectedBrand.architecture.qemuBinaryName)
+                    architectureChip(presetArchitecture.qemuBinaryName)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -629,7 +665,7 @@ struct CreatePhoneSheetView: View {
             return 512.0...2048.0
         }
         if selectedBrand == .windowsPhone {
-            return 1024.0...4096.0
+            return presetArchitecture == .x86 ? 1024.0...2048.0 : 1024.0...4096.0
         }
         if selectedBrand.isAndroidFamily {
             return 2048.0...8192.0
@@ -733,7 +769,7 @@ struct CreatePhoneSheetView: View {
             if provisioner.phase == .idle {
                 Text(needsLocalImage
                      ? "Import a \(selectedBrand.firmwareFormat.displayName) file, or paste a direct link."
-                     : "Downloads \(preset.sizeText) · \(selectedBrand.architecture.displayName)")
+                     : "Downloads \(preset.sizeText) · \(presetArchitecture.displayName)")
                     .font(.system(size: 8, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.3))
             }
@@ -762,6 +798,7 @@ struct CreatePhoneSheetView: View {
         switch availability {
         case .freeHosted: return .green
         case .ownerDownload: return .orange
+        case .outsideDownload: return .orange
         case .userImport: return .cyan
         }
     }
@@ -770,6 +807,7 @@ struct CreatePhoneSheetView: View {
         switch availability {
         case .freeHosted: return "shippingbox.fill"
         case .ownerDownload: return "arrow.down.circle.fill"
+        case .outsideDownload: return "globe"
         case .userImport: return "lock.shield.fill"
         }
     }
@@ -834,18 +872,38 @@ struct CreatePhoneSheetView: View {
         ramMB = PhoneBrand.quantumOS.defaultRAMMB
         storageGB = PhoneBrand.quantumOS.defaultStorageGB
         deviceName = store.uniqueName(for: "QuantumOS 1")
-        coreInstalled = QEMUCoreSupport.report(for: selectedBrand).isFileFound
+        coreInstalled = QEMUCoreSupport.report(for: selectedBrand, architecture: presetArchitecture).isFileFound
     }
 
     private func applyBrandDefaults(_ brand: PhoneBrand) {
-        ramMB = brand.defaultRAMMB
+        let defaultPreset = FirmwareCatalog.defaultItem(for: brand)
+        ramMB = defaultRAM(for: brand, preset: defaultPreset)
         storageGB = brand.defaultStorageGB
-        let presetID = FirmwareCatalog.defaultItem(for: brand)?.id
+        let presetID = defaultPreset?.id
         selectedPresetID = presetID ?? FirmwareCatalog.quantumOS.id
         deviceName = store.uniqueName(for: "\(brand.displayName) 1")
         customURL = ""
         pendingImportURL = nil
-        coreInstalled = QEMUCoreSupport.report(for: brand).isFileFound
+        let architecture = defaultPreset?.guestArchitecture ?? brand.architecture
+        coreInstalled = QEMUCoreSupport.report(for: brand, architecture: architecture).isFileFound
+    }
+
+    /// RAM and core check follow the preset, so switching between the x86
+    /// Windows preset and the ARM32 VHD preset picks the right default and core.
+    private func applyPresetDefaults(_ item: FirmwareCatalogItem) {
+        ramMB = defaultRAM(for: selectedBrand, preset: item)
+        if item.shipsOwnDisks {
+            storageGB = selectedBrand.defaultStorageGB
+        }
+        let architecture = item.guestArchitecture ?? selectedBrand.architecture
+        coreInstalled = QEMUCoreSupport.report(for: selectedBrand, architecture: architecture).isFileFound
+    }
+
+    private func defaultRAM(for brand: PhoneBrand, preset: FirmwareCatalogItem?) -> Int {
+        if preset?.guestArchitecture == .x86 {
+            return 1536
+        }
+        return brand.defaultRAMMB
     }
 
     private func startCreation() {

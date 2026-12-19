@@ -15,6 +15,9 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
     case armQemuIOS = "arm-qemu-ios"
     case aarch64
     case arm32
+    /// 32-bit x86 Windows guests. The host library is the x86_64 QEMU target,
+    /// which runs both 32-bit and 64-bit x86 guests.
+    case x86
 
     /// QEMU library base name for the QEMU-backed guests. The iPhone row uses
     /// the built-in ePhone engine and never loads a QEMU dylib.
@@ -22,6 +25,8 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
         switch self {
         case .aarch64, .arm32:
             return "qemu-system-aarch64"
+        case .x86:
+            return "qemu-system-x86_64"
         case .armQemuIOS:
             return "ePhone ARMv6"
         }
@@ -34,6 +39,8 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
             return "ePhone"
         case .aarch64, .arm32:
             return "virt"
+        case .x86:
+            return "q35"
         }
     }
 
@@ -46,6 +53,8 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
             return "cortex-a57"
         case .arm32:
             return "cortex-a15"
+        case .x86:
+            return "core2duo"
         }
     }
 
@@ -58,6 +67,8 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
             return "ARM64"
         case .arm32:
             return "ARM32"
+        case .x86:
+            return "x86"
         }
     }
 }
@@ -181,6 +192,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
             return "ePhone's own ARMv6 core runs a platform test and can load a kernelcache, but it cannot finish an iPhone OS boot in this build."
         case .arm32:
             return nil
+        case .x86:
+            return nil
         }
     }
 
@@ -202,7 +215,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .samsung: return "Galaxy / LineageOS 24 (QEMU VM)"
         case .huawei: return "Mate / LineageOS 24 (QEMU VM)"
         case .amazon: return "Fire / LineageOS 24 (QEMU VM)"
-        case .windowsPhone: return "Windows 10 ARM32 (experimental)"
+        case .windowsPhone: return "Windows 10 Mobile 14393 (x86, experimental)"
         }
     }
 
@@ -431,6 +444,8 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
             storage = "512 MB disk"
         } else if manifest?.guestProfile == "openharmony" {
             storage = "6 disks"
+        } else if manifest?.guestProfile == "windows-x86" {
+            storage = "fixed VHD"
         } else {
             storage = "\(storageGB) GB"
         }
@@ -467,12 +482,14 @@ enum FirmwareArchiveType: String, Codable, CaseIterable {
 enum FirmwareAvailability: String, Codable, CaseIterable, Hashable {
     case freeHosted
     case ownerDownload
+    case outsideDownload
     case userImport
 
     var displayName: String {
         switch self {
         case .freeHosted: return "Free image"
         case .ownerDownload: return "Owner download"
+        case .outsideDownload: return "Outside source"
         case .userImport: return "Bring your own"
         }
     }
@@ -482,6 +499,7 @@ enum FirmwareAvailability: String, Codable, CaseIterable, Hashable {
         switch self {
         case .freeHosted: return "FREE"
         case .ownerDownload: return "OWNER"
+        case .outsideDownload: return "OUTSIDE"
         case .userImport: return "YOUR FILE"
         }
     }
@@ -492,6 +510,8 @@ enum FirmwareAvailability: String, Codable, CaseIterable, Hashable {
             return "Hosted by ePhone under a free licence."
         case .ownerDownload:
             return "Downloaded from the owner's server or linked page. Not mirrored by ePhone."
+        case .outsideDownload:
+            return "Downloaded from an outside archive, not from the owner. ePhone does not mirror the file."
         case .userImport:
             return "Supplied by you. The file stays on this device; ePhone does not redistribute it."
         }
@@ -518,6 +538,12 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     /// True when the archive is a complete QEMU VM: its own disks, UEFI
     /// variables and kernel. The storage slider cannot resize such an image.
     var shipsOwnDisks: Bool = false
+    /// Size of the unpacked disk in MB when the archive must be unpacked beside
+    /// the download. Nil means the archive is the disk or fits a small margin.
+    var expandedSizeMB: Int? = nil
+    /// Guest architecture this preset needs. Nil means the brand default.
+    /// The Windows x86 preset sets this to .x86 so the app loads the x86 core.
+    var guestArchitecture: PhoneArchitecture? = nil
 
     /// Note to show, falling back to the policy for this class.
     var resolvedAvailabilityNote: String {
@@ -722,17 +748,44 @@ enum FirmwareCatalog {
         availabilityNote: "A GSI is not a full phone. You must add a matching kernel and boot image."
     )
 
+    // Windows 10 Mobile build 14393 is the oldest Microsoft phone emulator
+    // image with a direct x86 disk. It is x86, so ePhone uses its x86 core.
+    // The Internet Archive item is a community ZIP that holds one stored VHD;
+    // ePhone links to it and does not host the file.
+    static let windowsPhoneX86ID = "windowsphone-10-x86"
+    static let windowsPhoneX86URL = "https://archive.org/download/Windows10MobileBuild14393/Windows10MobileBuild14393.zip"
+    static let windowsPhoneX86SHA256 = "e0e10ffdec1f0faefa68cd53d23efdaeee407b2c06e828091134477e13c243c0"
+    static let windowsPhoneX86SizeMB = 2265
+    static let windowsPhoneX86ExpandedMB = 2981
+
+    static let windowsPhoneX86 = FirmwareCatalogItem(
+        id: windowsPhoneX86ID,
+        brand: .windowsPhone,
+        title: "Windows 10 Mobile 14393 (x86, very slow)",
+        version: "Windows 10 Mobile 14393 · x86 · experimental",
+        downloadURL: windowsPhoneX86URL,
+        archiveType: .zip,
+        sizeMB: windowsPhoneX86SizeMB,
+        qemuArgs: [],
+        sha256: windowsPhoneX86SHA256,
+        availability: .outsideDownload,
+        availabilityNote: "Microsoft's Windows 10 Mobile 14393 x86 emulator disk, from a community Internet Archive ZIP. ePhone links to it and does not host it. The ZIP is about 2.2 GB and holds a 2.9 GB VHD; setup needs about 5.5 GB free. It runs on the x86 core with software emulation. No iPhone boot has been seen yet, and it is much slower than a PC.",
+        shipsOwnDisks: true,
+        expandedSizeMB: windowsPhoneX86ExpandedMB,
+        guestArchitecture: .x86
+    )
+
     static let windowsPhoneVHD = FirmwareCatalogItem(
         id: "windowsphone-10-arm32",
         brand: .windowsPhone,
-        title: "Windows disk (bring a VHD)",
+        title: "Windows disk (bring an ARM32 VHD)",
         version: "32-bit ARM Windows · experimental",
         downloadURL: "https://betawiki.net/wiki/Windows_10_build_15035",
         archiveType: .raw,
         sizeMB: 3200,
         qemuArgs: [],
         availability: .userImport,
-        availabilityNote: "A licensed 32-bit ARM Windows VHD must come from you. Microsoft's phone emulator images are x86 and cannot run on this ARM core. On a PC, build 15035 needs a prepared VHD, Linaro 32-bit ARM UEFI 15.10/15.12, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build. The stock ePhone core is not patched, so importing a VHD alone is not claimed to boot."
+        availabilityNote: "A licensed 32-bit ARM Windows VHD must come from you. Microsoft's phone emulator images are x86; use the x86 preset for those. On a PC, build 15035 needs a prepared VHD, Linaro 32-bit ARM UEFI 15.10/15.12, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build. The stock ePhone core is not patched, so importing a VHD alone is not claimed to boot."
     )
 
     /// Entries offered as normal create paths. The iPhone row does not offer an
@@ -748,6 +801,7 @@ enum FirmwareCatalog {
         androidGSI,
         linuxPhone,
         linuxDebian,
+        windowsPhoneX86,
         windowsPhoneVHD
     ]
 

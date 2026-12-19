@@ -49,7 +49,7 @@ struct EmulatorScreenView: View {
             case .jit:
                 JITStatusSheet(status: engine.jitStatus, onChange: { _ in engine.refreshJITStatus() })
             case .core:
-                CoreSetupSheet(brand: brand) {
+                CoreSetupSheet(brand: brand, architecture: engine.guestArchitecture) {
                     activeSheet = nil
                     engine.refreshCoreStatus()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -236,8 +236,8 @@ struct EmulatorScreenView: View {
         let resources = GuestResources.resolve(for: engine.instance)
         return HStack(spacing: 8) {
             infoChip(icon: "memorychip", text: ramLabel(resources.ramMB))
-            infoChip(icon: "internaldrive", text: engine.isQuantumOS ? "512 MB disk" : (engine.isOpenHarmony ? "6 disks" : "\(engine.instance.storageGB) GB"))
-            infoChip(icon: "cpu", text: (hasGSI || engine.isOpenHarmony) ? "\(resources.cpuCount) cores" : brand.architecture.displayName)
+            infoChip(icon: "internaldrive", text: engine.isQuantumOS ? "512 MB disk" : (engine.isOpenHarmony ? "6 disks" : (engine.isWindowsX86 ? "fixed VHD" : "\(engine.instance.storageGB) GB")))
+            infoChip(icon: "cpu", text: (hasGSI || engine.isOpenHarmony) ? "\(resources.cpuCount) cores" : engine.guestArchitecture.displayName)
             Spacer(minLength: 4)
 
             if engine.state.isActive {
