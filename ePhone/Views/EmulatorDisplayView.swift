@@ -16,21 +16,39 @@ struct EmulatorDisplayView: View {
     @ObservedObject var engine: QEMUEngineManager
 
     var body: some View {
-        ZStack {
-            Color.black
+        GeometryReader { geometry in
+            let fitted = Self.fittedSize(guest: engine.displaySize, in: geometry.size)
+            ZStack {
+                Color.black
 
-            MetalFramebufferView(engine: engine)
-                .allowsHitTesting(false)
+                MetalFramebufferView(engine: engine)
+                    .frame(width: fitted.width, height: fitted.height)
+                    .allowsHitTesting(false)
 
-            MultiTouchView { slot, phase, point in
-                engine.sendTouch(slot: slot, phase: phase, normalizedPoint: point)
+                MultiTouchView { slot, phase, point in
+                    engine.sendTouch(slot: slot, phase: phase, normalizedPoint: point)
+                }
+                .frame(width: fitted.width, height: fitted.height)
+                .allowsHitTesting(true)
+
+                overlay
+                    .allowsHitTesting(false)
             }
-            .allowsHitTesting(true)
-
-            overlay
-                .allowsHitTesting(false)
+            .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .clipped()
+    }
+
+    /// Scales the guest frame to fit the screen area without stretching it.
+    /// A guest with another aspect ratio (the 1024×768 x86 Windows image in a
+    /// 9:16 bezel) gets black bars instead of a distorted picture. The touch
+    /// view uses the same rect, so taps still line up with the guest.
+    private static func fittedSize(guest: CGSize, in bounds: CGSize) -> CGSize {
+        let guestWidth = max(guest.width, 1)
+        let guestHeight = max(guest.height, 1)
+        guard bounds.width > 0, bounds.height > 0 else { return bounds }
+        let scale = min(bounds.width / guestWidth, bounds.height / guestHeight)
+        return CGSize(width: guestWidth * scale, height: guestHeight * scale)
     }
 
     @ViewBuilder

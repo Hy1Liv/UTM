@@ -143,23 +143,23 @@
       <strong>Delete is permanent.</strong>
       <p>The app removes the entire UUID folder, including <code>instance.json</code> and every disk. There is no trash and no undo. Copy the folder first if you may want the phone again.</p>
     </div>
-    <p>Deleting a phone does not delete the IPA, the core, or the files in another phone's folder. It also does not delete the saved image in <code>Documents/FirmwareCache</code>, so the next Android-family phone still skips the download. See <a href="#cache">the image cache</a>.</p>
+    <p>Deleting a phone does not delete the IPA, the core, or the files in another phone's folder. It also does not delete the saved image in <code>Documents/FirmwareCache</code>, so the next Android-family phone or Windows x86 phone still skips the download. See <a href="#cache">the image cache</a>.</p>
 
     <h2 id="cache">The saved image cache</h2>
-    <p>One LineageOS 24 image is 1.12 GB, and the Pixel, Galaxy, Redmi, Mate and Fire tiles all use it. The app keeps one verified archive in <code>Documents/FirmwareCache</code>.</p>
+    <p>One LineageOS 24 image is 1.12 GB, and the Pixel, Galaxy, Redmi, Mate and Fire tiles all use it. The Windows 10 Mobile 14393 ZIP is 2.2 GB. The app keeps one verified archive in <code>Documents/FirmwareCache</code>.</p>
     <pre><code>Documents/FirmwareCache/
 └── &lt;sha256&gt;.zip    <span class="c"># newest verified image only</span></code></pre>
     <ul>
       <li><strong>First tile:</strong> the ZIP downloads, the SHA-256 is checked, and the app keeps the file.</li>
-      <li><strong>Next tile:</strong> the app hard-links the saved file into the new device folder. The data is shared, so the second phone does not download 1 GB again and does not take another 1 GB of space.</li>
-      <li><strong>Limit:</strong> the cache keeps one archive only. A new image replaces the old one, so the cache stays near 1 GB.</li>
-      <li><strong>Delete a device:</strong> the saved archive stays. Delete the <code>FirmwareCache</code> folder in Files to free the space; the next Android-family setup downloads it again.</li>
+      <li><strong>Next tile or Windows x86 phone:</strong> the app hard-links the saved file into the new device folder. The data is shared, so the second phone does not download the archive again and does not take another copy of its space. Only the ZIP is cached; the unpacked Windows VHD is a separate file that QEMU can write.</li>
+      <li><strong>Limit:</strong> the cache keeps one archive only. A new image replaces the old one, so the cache holds at most about 2.2 GB (the Windows ZIP) or about 1.1 GB (LineageOS).</li>
+      <li><strong>Delete a device:</strong> the saved archive stays. Delete the <code>FirmwareCache</code> folder in Files to free the space; the next setup downloads it again.</li>
     </ul>
     <p>The cache is not a phone. It cannot be booted, cloned or opened. It only saves the next download.</p>
 
     <h2 id="space">Disk space</h2>
     <p>The Linux phone ZIP is 606 MB, its system disk is 6 GB and its data disk starts at 8 GB. The data disk is mounted at <code>/home</code> and is named by its QEMU serial, not by a fixed vda/vdb order. A one-tap Android-family phone uses the disks inside the 1.12 GB LineageOS image, about 2.2 GB unpacked, plus the saved archive. Keep at least 15 GB free before creating a Linux phone, and about 6 GB free for an Android-family phone.</p>
-    <p>The Windows 10 Mobile 14393 x86 preset downloads a 2.2 GB ZIP and unpacks a 2.9 GB VHD beside it, so keep about 5.5 GB free during setup. The ZIP is removed at the end, leaving the VHD. The disk is not cached; a second Windows x86 phone downloads the ZIP again.</p>
+    <p>The Windows 10 Mobile 14393 x86 preset downloads a 2.2 GB ZIP and unpacks a 2.9 GB VHD beside it, so keep about 5.5 GB free during setup. The ZIP is kept in <code>FirmwareCache</code> (up to 2.2 GB) and the device's link to it is removed at the end, leaving the VHD; a second Windows x86 phone reuses the saved ZIP without a new download. The VHD is dynamic: its virtual size is 10 GB, and Windows writes grow it toward that size on the first boot and later use, so keep free space for it. The storage slider does not resize it.</p>
     <p>Check free space in <strong>iOS Settings → General → iPhone Storage</strong> before you create a phone. If the download or disk creation fails, free space is the first thing to check.</p>
 
     <h2 id="privacy">What leaves the device</h2>

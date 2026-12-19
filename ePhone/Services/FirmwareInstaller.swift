@@ -729,8 +729,8 @@ struct FirmwareInstaller {
             let notes = [
                 "Windows 10 Mobile build 14393 (x86) from a community Internet Archive ZIP of Microsoft's emulator disk. ePhone does not host the file. Microsoft's licence applies.",
                 "The x86 core boots it with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default (1 to 2 GB in the slider), an IDE disk, std VGA, USB tablet and an e1000 network card.",
-                "A PC QEMU test reached the Windows 10 Mobile Start screen. An iPhone boot has not been seen yet. The iPhone core is an interpreter, so expect a much longer first boot.",
-                "The VHD carries its own 10 GB disk. The storage slider does not resize it."
+                "A PC QEMU test reached the Windows 10 Mobile Start screen (1024 × 768). An iPhone boot has not been seen yet. The iPhone core is an interpreter, so expect a much longer first boot.",
+                "The VHD is dynamic: it starts at 2.9 GB with a 10 GB virtual size. Windows writes grow it, so keep free space for it. The storage slider does not resize it."
             ]
             log("Windows x86: \(osDiskName) is ready for the x86 core (q35).")
             return DeviceManifest(primaryDisk: osDiskName,
@@ -744,8 +744,8 @@ struct FirmwareInstaller {
                                   machine: "q35",
                                   cpu: "core2duo",
                                   extraQEMUArgs: catalogItem?.qemuArgs ?? [],
-                                  displayWidth: 720,
-                                  displayHeight: 1280,
+                                  displayWidth: 1024,
+                                  displayHeight: 768,
                                   notes: notes,
                                   installedAt: Date())
         }

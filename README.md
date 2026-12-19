@@ -26,7 +26,7 @@ a prepared Windows 10 ARM32 VHD:
 > Mobile 14393 x86 disk download on first use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
 > LineageOS image, so they run LineageOS 24, not One UI, HyperOS, HarmonyOS or
 > Fire OS. The app saves one verified archive and links it into the next phone,
-> so only the first Android-family setup downloads 1 GB. The QuantumOS tile downloads the project's own 16 MB image, which CI boots in QEMU and taps through app by app. The bundled UEFI
+> so only the first Android-family setup downloads 1 GB, and a second Windows x86 phone reuses the saved 2.2 GB ZIP. The QuantumOS tile downloads the project's own 16 MB image, which CI boots in QEMU and taps through app by app. The bundled UEFI
 > firmware loads Debian's and QuantumOS's EFI-stub kernels, with no GRUB or disk boot menu. The
 > iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
 > does not need the QEMU core. Its platform test does not boot iPhone OS; its
@@ -51,7 +51,7 @@ toolchain used by xtool.
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip`, `.xz` or `.tar.gz` files. A streaming tar.gz extractor unpacks the OpenHarmony package without holding it in memory.
 - QuantumOS 1.0 on the first tile: a real 16 MB image with a Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v1` asset is frozen so its pinned SHA-256 does not change.
 - Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
-- Experimental Windows 10 Mobile 14393 x86 preset on the Windows Phone tile: downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD (about 5.5 GB free during setup) and boots it on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default, an IDE disk, std VGA, USB tablet and an e1000 network card. A PC QEMU test reached the Windows 10 Mobile Start screen; an iPhone boot has not been seen yet, and the interpreter will be much slower.
+- Experimental Windows 10 Mobile 14393 x86 preset on the Windows Phone tile: downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB dynamic VHD (10 GB virtual size, grows as Windows writes) and boots it on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default, an IDE disk, std VGA, USB tablet and an e1000 network card. Setup needs about 5.5 GB free; the saved ZIP is reused for the next Windows x86 phone. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the portrait bezel with black bars. An iPhone boot has not been seen yet, and the interpreter will be much slower.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
   framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
   built-in S5L8900 platform test.
@@ -60,8 +60,9 @@ toolchain used by xtool.
   device tree in low RAM, then a start at the kernel entry with `r0` set. A
   full boot still needs more S5L8900 devices, so the kernel can stop early.
 - One saved image cache: after a verified download, the app keeps the archive
-  in `Documents/FirmwareCache` and hard-links it into the next Android-family
-  phone. One archive only, so the cache stays near 1 GB.
+  (LineageOS 24, 1.12 GB, or the Windows 10 Mobile ZIP, 2.2 GB) in
+  `Documents/FirmwareCache` and hard-links it into the next setup. One archive
+  only, so the cache stays at or below about 2.2 GB.
 - Image rules sheet: free images, owner downloads and user-supplied files are
   labelled separately. No proprietary image is bundled.
 - JIT probe (`csops` CS_DEBUGGED plus a W^X executable-memory test) with an
@@ -263,9 +264,12 @@ Archive ZIP (an outside source; ePhone does not host it), checks its SHA-256,
 unpacks the 2.9 GB VHD and runs it on `libqemu-system-x86_64.dylib` with q35,
 Core 2 Duo, 2 cores, 1536 MB RAM by default, an IDE disk, std VGA, USB tablet,
 an e1000 network card and the bundled `pcbios` ROMs. A PC QEMU test reached the
-Windows 10 Mobile Start screen. An iPhone boot has not been seen yet, and the
-interpreter will be much slower than a PC. The file is Microsoft's emulator
-disk from a community archive, so Microsoft's licence applies.
+Windows 10 Mobile Start screen at 1024 × 768; the app fits the frame into the
+portrait bezel with black bars, without stretching it. An iPhone boot has not
+been seen yet, and the interpreter will be much slower than a PC. The file is
+Microsoft's emulator disk from a community archive, so Microsoft's licence
+applies. The VHD is dynamic: the 2.9 GB file has a 10 GB virtual size and grows
+as Windows writes.
 
 The second path uses the aarch64 core in 32-bit ARM mode. ePhone bundles the
 ARM32 UEFI firmware and sets `virt,highmem=false` with VGA and USB input. Import
@@ -277,7 +281,9 @@ Microsoft's Windows Phone 8.1 image is older, but a PC test stopped at the
 loading spinner. Windows Phone 7 uses an XDE ROM, not a QEMU disk.
 
 A 2.2 GB archive needs about 5.5 GB free so the ZIP and the unpacked VHD can
-coexist. The x86 disk is not cached and is not resized; QEMU writes to the VHD.
+coexist. The ZIP stays in the one-file cache and is reused for the next Windows
+x86 phone. The VHD is not resized by the storage slider; keep free space for
+its growth as Windows writes.
 
 ## JIT and StikDebug
 
@@ -346,7 +352,8 @@ tiles. It is a third-party build from the jqssun/android-lineage-qemu project,
 and the app links to its GitHub release. After the first verified download the
 app keeps the archive in `Documents/FirmwareCache` and hard-links it into the
 next phone folder, so only one 1 GB download is needed. The cache keeps one
-archive; a new image replaces it. The guest is LineageOS 24 on all five bodies:
+archive (LineageOS 1.12 GB or the Windows 10 Mobile ZIP 2.2 GB); a new image
+replaces it. The guest is LineageOS 24 on all five bodies:
 One UI, HyperOS, HarmonyOS and Fire OS are proprietary and do not ship. The
 vendor entries that used to point at dead or misleading pages are removed.
 Microsoft's Windows 10 Mobile 14393 emulator disk is x86, so it uses the x86

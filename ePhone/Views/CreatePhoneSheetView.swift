@@ -394,7 +394,7 @@ struct CreatePhoneSheetView: View {
                         .disabled(provisioner.isBusy)
 
                     if selectedBrand == .windowsPhone && preset.guestArchitecture == .x86 && pendingImportURL == nil && customURL.isEmpty {
-                        Label("Downloads a 2.2 GB x86 Windows 10 Mobile ZIP from the Internet Archive, then unpacks a 2.9 GB VHD. It needs the x86 core, about 5.5 GB free and is very slow on iPhone. ePhone does not host it.",
+                        Label("Downloads a 2.2 GB x86 Windows 10 Mobile ZIP from the Internet Archive, then unpacks a 2.9 GB dynamic VHD that can grow to 10 GB. It needs the x86 core, about 5.5 GB free at setup and is very slow on iPhone. ePhone does not host it.",
                               systemImage: "exclamationmark.triangle")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.orange.opacity(0.85))
@@ -492,7 +492,7 @@ struct CreatePhoneSheetView: View {
                             resourceFact(title: "Display", value: "Set by the guest")
                         }
                     }
-                    Label("This downloads Microsoft's x86 Windows 10 Mobile 14393 emulator disk from a community Internet Archive ZIP. ePhone does not host it. The ZIP is about 2.2 GB and unpacks to a 2.9 GB VHD, so setup needs about 5.5 GB free. The x86 core is an interpreter: the first boot can take a very long time or may not finish. The storage slider does not apply.",
+                    Label("This downloads Microsoft's x86 Windows 10 Mobile 14393 emulator disk from a community Internet Archive ZIP. ePhone does not host it. The ZIP is about 2.2 GB and unpacks to a 2.9 GB dynamic VHD, so setup needs about 5.5 GB free. The VHD grows as Windows writes (10 GB virtual size), so keep free space for it. The x86 core is an interpreter: the first boot can take a very long time or may not finish. The storage slider does not apply.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))

@@ -165,7 +165,7 @@
 
     <div class="callout note">
       <strong>Separate from the QEMU core.</strong>
-      <p>Linux and Windows Phone still use the QEMU dylib and the UEFI firmware. The original engine is compiled into the app and needs none of them. Read the <a href="core.html">QEMU core</a> page for that path.</p>
+      <p>Linux uses the ARM QEMU dylib and UEFI firmware. Windows Phone uses either the x86 QEMU dylib with the <code>pcbios</code> ROMs (14393 preset) or the ARM QEMU dylib with the ARM32 UEFI firmware (bring-your-own VHD). The original engine is compiled into the app and needs none of them. Read the <a href="core.html">QEMU core</a> page for that path.</p>
     </div>
 
     <div class="pager">
