@@ -400,6 +400,13 @@ struct CreatePhoneSheetView: View {
                             .foregroundColor(.orange.opacity(0.85))
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if preset.basePresetID != nil && pendingImportURL == nil && customURL.isEmpty {
+                        Label("One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and the 6.1 GB raw HyperOS GSI from the Internet Archive. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI, no licence is granted, and no HyperOS boot in ePhone has been seen.",
+                              systemImage: "exclamationmark.triangle")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.orange.opacity(0.85))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if selectedBrand == .windowsPhone && preset.guestArchitecture != .x86 && pendingImportURL == nil && customURL.isEmpty {
                         Label("Windows Phone needs a bootable ARM32 VHD. Import a file or paste a direct link. No image ships.",
                               systemImage: "info.circle")
@@ -493,6 +500,17 @@ struct CreatePhoneSheetView: View {
                         }
                     }
                     Label("This downloads Microsoft's x86 Windows 10 Mobile 14393 emulator disk from a community Internet Archive ZIP. ePhone does not host it. The ZIP is about 2.2 GB and unpacks to a 2.9 GB dynamic VHD, so setup needs about 5.5 GB free. The VHD grows as Windows writes (10 GB virtual size), so keep free space for it. The x86 core is an interpreter: the first boot can take a very long time or may not finish. The storage slider does not apply.",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.orange.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if preset.basePresetID != nil {
+                    VStack(alignment: .leading, spacing: 6) {
+                        resourceFact(title: "Guest RAM", value: "2 to 4 GB from iPhone headroom")
+                        resourceFact(title: "CPU", value: "8 cores (interpreter)")
+                        resourceFact(title: "Disks", value: "LineageOS base + HyperOS GSI (vdc)")
+                    }
+                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the raw HyperOS GSI as the third disk. It needs about 9.5 GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The GSI is a community Internet Archive copy, not from ePhone. No open licence is granted and no HyperOS boot in ePhone has been seen.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))

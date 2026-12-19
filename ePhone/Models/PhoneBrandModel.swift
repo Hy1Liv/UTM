@@ -446,6 +446,8 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
             storage = "6 disks"
         } else if manifest?.guestProfile == "windows-x86" {
             storage = "fixed VHD"
+        } else if manifest?.gsiDisk != nil {
+            storage = "LineageOS + GSI"
         } else {
             storage = "\(storageGB) GB"
         }
@@ -544,6 +546,13 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     /// Guest architecture this preset needs. Nil means the brand default.
     /// The Windows x86 preset sets this to .x86 so the app loads the x86 core.
     var guestArchitecture: PhoneArchitecture? = nil
+    /// Optional MD5 of the downloaded file, for an outside copy that publishes
+    /// only an MD5 (Internet Archive). Checked when `sha256` is nil.
+    var md5: String? = nil
+    /// Identifier of a base preset whose archive is installed first. The
+    /// one-tap HyperOS preset uses the LineageOS VM as its base and attaches
+    /// the HyperOS GSI as the third disk (vdc).
+    var basePresetID: String? = nil
 
     /// Note to show, falling back to the policy for this class.
     var resolvedAvailabilityNote: String {
@@ -709,6 +718,35 @@ enum FirmwareCatalog {
         shipsOwnDisks: true
     )
 
+    // HyperOS 2.0.3.0 (Android 15, ARM64) is an unofficial GSI port from Xiaomi
+    // 12S Ultra (unicorn) firmware by beyondgsi, kept in a community Internet
+    // Archive item. It is a raw 6.1 GB image, so one tap also downloads the
+    // free LineageOS VM (the base with the kernel and boot menu) and attaches
+    // HyperOS as the third disk. ePhone links to it and does not host it.
+    static let hyperOSGSIID = "xiaomi-hyperos-gsi"
+    static let hyperOSGSIURL = "https://archive.org/download/hyperos-unicorn-15-os-2.0.3.0.-vlecnxm-ab-20261113-beyond-gsi/Hyperos-unicorn-15-OS2.0.3.0.VLECNXM-AB-20261113-BeyondGSI.img"
+    static let hyperOSGSIMD5 = "38dcae470365d30b6a1ae1aa161d5a6a"
+    static let hyperOSGSISizeMB = 6272
+    /// LineageOS ZIP (when not cached) plus its unpacked disks, in MB.
+    static let hyperOSGSIBaseMB = 2800
+
+    static let xiaomiHyperOSGSI = FirmwareCatalogItem(
+        id: hyperOSGSIID,
+        brand: .xiaomi,
+        title: "Redmi / HyperOS 2 GSI (one tap setup)",
+        version: "HyperOS 2.0.3.0 · Android 15 · ARM64 · experimental",
+        downloadURL: hyperOSGSIURL,
+        archiveType: .raw,
+        sizeMB: hyperOSGSISizeMB,
+        qemuArgs: [],
+        md5: hyperOSGSIMD5,
+        availability: .outsideDownload,
+        availabilityNote: "An unofficial HyperOS 2 GSI port from Xiaomi 12S Ultra firmware by beyondgsi, from a community Internet Archive item. ePhone links to it and does not host it; Xiaomi's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the 6.1 GB raw image as the third disk. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. A QEMU boot report exists for a different HyperOS 3 GSI; no HyperOS boot in ePhone has been seen.",
+        shipsOwnDisks: true,
+        expandedSizeMB: hyperOSGSIBaseMB,
+        basePresetID: "android-lineage-qemu-arm64"
+    )
+
     // OpenHarmony is the free base of HarmonyOS. The harmony-contrib project
     // publishes a ready arm64 QEMU phone package built from OpenHarmony 7.0.
     // ePhone links to that GitHub release, checks its SHA-256, unpacks the
@@ -795,6 +833,7 @@ enum FirmwareCatalog {
         androidLineageVM,
         samsungLineageVM,
         xiaomiLineageVM,
+        xiaomiHyperOSGSI,
         amazonLineageVM,
         huaweiLineageVM,
         huaweiOpenHarmony,

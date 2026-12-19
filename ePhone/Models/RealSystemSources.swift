@@ -83,6 +83,7 @@ enum RealSystemsCatalog {
     static let hyperOSGSIPage = "https://t.me/mysticgsi/3778"
     static let oneUIGSIPage = "https://sourceforge.net/projects/mystic-gsi-updates/files/OneUI/"
     static let hyperOSQEMUProof = "https://github.com/SamuraiArtem/android-lineage-emulator"
+    static let hyperOSArchivePage = "https://archive.org/details/hyperos-unicorn-15-os-2.0.3.0.-vlecnxm-ab-20261113-beyond-gsi"
     static let windowsPhoneGuide = "https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU"
     static let windowsPhoneThread = "https://www.betaarchive.com/forum/viewtopic.php?t=40522"
 
@@ -109,8 +110,8 @@ enum RealSystemsCatalog {
         ),
         RealSystemBrandNote(
             brand: .xiaomi,
-            headline: "HyperOS exists only on Xiaomi hardware.",
-            note: "Xiaomi ships HyperOS as a fastboot package for one model. A third-party HyperOS 3 GSI has been shown booting in QEMU on the LineageOS VM by the SamuraiArtem project (2026). ePhone does not host the GSI; download it from the source page and attach it as the third disk."
+            headline: "HyperOS exists only on Xiaomi hardware. A one-tap GSI preset is experimental.",
+            note: "Xiaomi ships HyperOS as a fastboot package for one model. The Redmi tile has a one-tap HyperOS preset: it downloads the free LineageOS 24 VM as the base and a 6.1 GB raw HyperOS 2 GSI (an unofficial port by beyondgsi, from a community Internet Archive item), checks the copies and attaches the GSI as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI, no licence is granted, and no HyperOS boot in ePhone has been seen. A third-party HyperOS 3 GSI has a QEMU boot report from the SamuraiArtem project (2026); the preset uses a different copy."
         ),
         RealSystemBrandNote(
             brand: .huawei,
@@ -183,7 +184,17 @@ enum RealSystemsCatalog {
             urlString: hyperOSGSIPage,
             license: "Xiaomi firmware port, no open licence",
             status: .gsi,
-            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows a HyperOS 3 GSI booting in QEMU. Open the page, save the image, then choose Add System Image (GSI) and Boot GSI from /dev/block/vdc. The image is a proprietary port with no open licence; ePhone does not host it."
+            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows a HyperOS 3 GSI booting in QEMU. The Redmi tile also has a one-tap HyperOS preset that uses a different copy (HyperOS 2.0.3.0, from the Internet Archive). You can still save this image yourself and choose Add System Image (GSI) and Boot GSI from /dev/block/vdc. The image is a proprietary port with no open licence; ePhone does not host it."
+        ),
+        RealSystemSource(
+            id: "xiaomi-hyperos-archive-gsi",
+            brand: .xiaomi,
+            system: "HyperOS 2 GSI (one tap preset)",
+            sourceName: "Internet Archive item by beyondgsi",
+            urlString: hyperOSArchivePage,
+            license: "Xiaomi firmware port, no open licence",
+            status: .gsi,
+            detail: "HyperOS 2.0.3.0 (Android 15, ARM64) ported from Xiaomi 12S Ultra firmware by beyondgsi. The Redmi / HyperOS 2 GSI preset downloads this raw 6.1 GB image and the free LineageOS 24 VM as the base, checks the archive MD5 and attaches the GSI as the third disk. No QEMU boot report is known for this copy and no HyperOS boot in ePhone has been seen. ePhone links to the item and does not host it."
         ),
         RealSystemSource(
             id: "xiaomi-hyperos-qemu-recipe",

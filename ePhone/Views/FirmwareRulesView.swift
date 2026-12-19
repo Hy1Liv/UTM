@@ -89,7 +89,7 @@ struct FirmwareRulesView: View {
             ruleCard(icon: "globe",
                      color: .orange,
                      title: "Outside copies are linked, not hosted",
-                     text: "Some files live on a community archive, not on the owner's server. The Windows 10 Mobile x86 disk is one: the app downloads it from the Internet Archive and ePhone does not mirror it. Microsoft's licence still applies.")
+                     text: "Some files live on a community archive, not on the owner's server. The Windows 10 Mobile x86 disk and the HyperOS GSI copy are two: the app downloads them from the Internet Archive and ePhone does not mirror them. Microsoft's or Xiaomi's terms still apply.")
 
             ruleCard(icon: "lock.shield.fill",
                      color: .cyan,

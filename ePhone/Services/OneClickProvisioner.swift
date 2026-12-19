@@ -106,6 +106,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             // A custom file is not the catalogue file. Its checksum cannot
             // match, and a mismatch must not drop a good saved image.
             item.sha256 = nil
+            item.md5 = nil
         }
 
         workQueue.async { [weak self] in
@@ -206,22 +207,70 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             // into a 2.9 GB VHD. Check the peak usage plus a 256 MB margin
             // before the download starts. When the ZIP is already cached, the
             // hard link costs no extra space, so the check stays conservative.
-            if preset.guestArchitecture == .x86 {
-                let peakMB = Int64(preset.sizeMB) + Int64(preset.expandedSizeMB ?? 0)
+            if let expandedMB = preset.expandedSizeMB {
+                // The Windows x86 ZIP and its VHD, or the LineageOS base and
+                // the raw HyperOS GSI, exist together during setup.
+                let peakMB = Int64(preset.sizeMB) + Int64(expandedMB)
                 let needed = peakMB * 1_048_576 + 268_435_456
                 let free = AppPaths.freeSpaceBytes()
                 if free > 0, free < needed {
                     throw ArchiveError.noSpaceNeeded(requiredBytes: needed, freeBytes: free)
                 }
             }
-            let firmwareURL: URL
+            // A preset with a base VM downloads two files: the base archive
+            // (the free LineageOS VM, cached and SHA-256 checked) and its own
+            // payload. The one-tap HyperOS preset uses this to attach the GSI
+            // to the VM. Other presets have no base and keep one download.
+            let basePreset = preset.basePresetID.flatMap { FirmwareCatalog.item(withID: $0) }
+            var baseFirmwareURL: URL?
+            var firmwareURL: URL
             var shouldVerifyChecksum = false
+            if let basePreset = basePreset {
+                guard let baseURL = URL(string: basePreset.downloadURL),
+                      let baseScheme = baseURL.scheme?.lowercased(),
+                      baseScheme == "https" || baseScheme == "http" else {
+                    throw DownloadError.invalidURL(basePreset.downloadURL)
+                }
+                let baseExtension = Self.fileExtension(for: basePreset, url: baseURL)
+                let baseDestination = directory.appendingPathComponent("base.\(baseExtension)")
+                setPhase(.downloading, progress: 0.04,
+                         status: "Downloading the base \(basePreset.title)",
+                         detail: basePreset.displayLabel)
+                if let cached = FirmwareCache.archive(for: basePreset, extension: baseExtension) {
+                    try FirmwareCache.link(cached, to: baseDestination)
+                    appendLog("Using the saved \(basePreset.title) image. No new download.")
+                } else {
+                    appendLog("Downloading the base \(basePreset.displayLabel) (\(basePreset.sizeText)).")
+                    _ = try downloadFirmware(url: baseURL,
+                                             destination: baseDestination,
+                                             expectedBytes: Int64(basePreset.sizeMB) * 1_048_576,
+                                             progressBase: 0.04,
+                                             progressSpan: 0.16)
+                }
+                if let expected = basePreset.sha256?.lowercased(), !expected.isEmpty {
+                    let actual = try Self.sha256(of: baseDestination)
+                    guard actual == expected else {
+                        FirmwareCache.clear()
+                        throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
+                    }
+                    appendLog("Verified the base image SHA-256.")
+                    FirmwareCache.adopt(baseDestination,
+                                        preset: basePreset,
+                                        extension: baseExtension,
+                                        log: { [weak self] message in self?.appendLog(message) })
+                }
+                baseFirmwareURL = baseDestination
+                try checkCancelled()
+            }
+
+            let payloadProgressBase = basePreset == nil ? 0.04 : 0.20
+            let payloadProgressSpan = basePreset == nil ? 0.52 : 0.40
             if let localFile = localFile {
-                setPhase(.downloading, progress: 0.10,
+                setPhase(.downloading, progress: payloadProgressBase,
                          status: "Copying the selected firmware file",
                          detail: localFile.lastPathComponent)
                 firmwareURL = try copyLocalFirmware(localFile, into: directory)
-                setPhase(.downloading, progress: 0.55,
+                setPhase(.downloading, progress: payloadProgressBase + 0.08,
                          status: "Firmware file ready",
                          detail: firmwareURL.lastPathComponent)
                 appendLog("Imported \(firmwareURL.lastPathComponent).")
@@ -232,14 +281,15 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 }
                 let extensionName = Self.fileExtension(for: preset, url: url)
                 let destination = directory.appendingPathComponent("firmware.\(extensionName)")
-                setPhase(.downloading, progress: 0.04,
-                         status: "Contacting \(url.host ?? "the server")",
+                setPhase(.downloading, progress: payloadProgressBase,
+                         status: basePreset == nil ? "Contacting \(url.host ?? "the server")" : "Downloading the \(preset.title) image",
                          detail: preset.displayLabel)
                 // The big Android images are the same file for five brands.
                 // A saved copy turns the next brand into a local link instead
                 // of a second 1 GB download. The Windows x86 ZIP is cached the
                 // same way: only the archive is reused, while the extracted
-                // VHD is a separate file that QEMU can write.
+                // VHD is a separate file that QEMU can write. A GSI without a
+                // SHA-256 (the Internet Archive copy) has no cache entry.
                 if let cached = FirmwareCache.archive(for: preset, extension: extensionName) {
                     try FirmwareCache.link(cached, to: destination)
                     appendLog("Using the saved \(preset.title) image. No new download.")
@@ -247,49 +297,142 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     appendLog("Downloading \(preset.displayLabel) (\(preset.sizeText)).")
                     _ = try downloadFirmware(url: url,
                                              destination: destination,
-                                             expectedBytes: Int64(preset.sizeMB) * 1_048_576)
+                                             expectedBytes: Int64(preset.sizeMB) * 1_048_576,
+                                             progressBase: payloadProgressBase,
+                                             progressSpan: payloadProgressSpan)
                 }
                 firmwareURL = destination
                 shouldVerifyChecksum = true
             }
-            if shouldVerifyChecksum, let expected = preset.sha256?.lowercased(), !expected.isEmpty {
-                let actual = try Self.sha256(of: firmwareURL)
-                guard actual == expected else {
-                    // A saved copy with a bad checksum can only fail again.
-                    FirmwareCache.clear()
-                    throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
+            if shouldVerifyChecksum {
+                if let expected = preset.sha256?.lowercased(), !expected.isEmpty {
+                    let actual = try Self.sha256(of: firmwareURL)
+                    guard actual == expected else {
+                        // A saved copy with a bad checksum can only fail again.
+                        FirmwareCache.clear()
+                        throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
+                    }
+                    appendLog("Verified the SHA-256 checksum.")
+                    FirmwareCache.adopt(firmwareURL,
+                                        preset: preset,
+                                        extension: firmwareURL.pathExtension,
+                                        log: { [weak self] message in self?.appendLog(message) })
+                } else if let expected = preset.md5?.lowercased(), !expected.isEmpty {
+                    // The Internet Archive item publishes an MD5, not a
+                    // SHA-256. The downloaded file must match it.
+                    let actual = try Self.md5(of: firmwareURL)
+                    guard actual == expected else {
+                        throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
+                    }
+                    appendLog("Verified the MD5 checksum.")
                 }
-                appendLog("Verified the SHA-256 checksum.")
-                FirmwareCache.adopt(firmwareURL,
-                                    preset: preset,
-                                    extension: firmwareURL.pathExtension,
-                                    log: { [weak self] message in self?.appendLog(message) })
             }
             try checkCancelled()
 
-            // Step 3: extract.
-            setPhase(.extracting, progress: 0.58,
+            // Step 3: extract. A base archive unpacks into vda.qcow2,
+            // vdb.qcow2 and efi_vars.fd. A raw payload (an .img GSI) is kept
+            // as the downloaded file and moved later, so a 6 GB image is not
+            // copied a second time on the phone.
+            var extracted: [URL] = []
+            let hasBase = baseFirmwareURL != nil
+            if let baseFirmwareURL = baseFirmwareURL {
+                setPhase(.extracting, progress: 0.60,
+                         status: "Extracting the base \(baseFirmwareURL.lastPathComponent)",
+                         detail: "Reading the archive with a streaming decoder")
+                appendLog("Extracting the base VM archive...")
+                let baseFiles = try ArchiveExtractor.extract(archive: baseFirmwareURL, to: directory) { [weak self] fraction in
+                    let mapped = 0.60 + (fraction * 0.08)
+                    self?.updateProgress(mapped, detail: "Extracted base \(Int(fraction * 100))%")
+                }
+                extracted += baseFiles
+                appendLog("Extracted \(baseFiles.count) base file(s).")
+                // The saved cache copy stays; the device copy is no longer
+                // needed once the disks are unpacked.
+                try? FileManager.default.removeItem(at: baseFirmwareURL)
+                try checkCancelled()
+            }
+            let payloadExtractStart = hasBase ? 0.68 : 0.58
+            let payloadExtractSpan = hasBase ? 0.10 : 0.16
+            setPhase(.extracting, progress: payloadExtractStart,
                      status: "Extracting \(firmwareURL.lastPathComponent)",
                      detail: "Reading the archive with a streaming decoder")
             appendLog("Extracting firmware archive...")
-            let extracted = try ArchiveExtractor.extract(archive: firmwareURL, to: directory) { [weak self] fraction in
-                let mapped = 0.58 + (fraction * 0.16)
-                self?.updateProgress(mapped, detail: "Extracted \(Int(fraction * 100))%")
+            if ArchiveExtractor.kind(for: firmwareURL) == .raw {
+                extracted += [firmwareURL]
+                appendLog("Kept the raw image \(firmwareURL.lastPathComponent).")
+            } else {
+                let payloadFiles = try ArchiveExtractor.extract(archive: firmwareURL, to: directory) { [weak self] fraction in
+                    let mapped = payloadExtractStart + (fraction * payloadExtractSpan)
+                    self?.updateProgress(mapped, detail: "Extracted \(Int(fraction * 100))%")
+                }
+                extracted += payloadFiles
+                appendLog("Extracted \(payloadFiles.count) file(s).")
             }
-            appendLog("Extracted \(extracted.count) file(s).")
             try checkCancelled()
 
             // Step 4: brand specific installation.
             setPhase(.installing, progress: 0.78,
                      status: "Preparing the \(brand.displayName) boot chain",
                      detail: "Creating virtual disks and boot arguments")
-            let manifest = try FirmwareInstaller.install(instance: instance,
+            var manifest = try FirmwareInstaller.install(instance: instance,
                                                          catalogItem: preset,
                                                          directory: directory,
                                                          extracted: extracted,
                                                          log: { [weak self] message in
                                                              self?.appendLog(message)
                                                          })
+            if hasBase {
+                // Attach the payload as the third disk (vdc). The LineageOS
+                // boot menu offers it there. Use the biggest .img from the
+                // payload, never the base disks.
+                let baseNames: Set<String> = ["vda.qcow2", "vdb.qcow2", "efi_vars.fd"]
+                let payloadFiles = extracted.filter {
+                    !baseNames.contains($0.lastPathComponent.lowercased())
+                }
+                var gsi = payloadFiles
+                    .filter { $0.pathExtension.lowercased() == "img" && !$0.hasDirectoryPath }
+                    .sorted { ArchiveExtractor.fileSize($0) > ArchiveExtractor.fileSize($1) }
+                    .first
+                if gsi == nil,
+                   firmwareURL.pathExtension.lowercased() == "img",
+                   FileManager.default.fileExists(atPath: firmwareURL.path) {
+                    gsi = firmwareURL
+                }
+                guard var gsiURL = gsi else {
+                    throw GSIImportError.noImageFound
+                }
+                let finalGSI = directory.appendingPathComponent(GSIImporter.fileName)
+                if gsiURL.standardizedFileURL != finalGSI.standardizedFileURL {
+                    if FileManager.default.fileExists(atPath: finalGSI.path) {
+                        try FileManager.default.removeItem(at: finalGSI)
+                    }
+                    // Move, not copy: the image is several gigabytes.
+                    try FileManager.default.moveItem(at: gsiURL, to: finalGSI)
+                }
+                gsiURL = finalGSI
+                if AndroidSparseImage.isSparse(gsiURL) {
+                    appendLog("The GSI is sparse. Converting it to raw...")
+                    let raw = directory.appendingPathComponent("gsi-raw.img")
+                    try? FileManager.default.removeItem(at: raw)
+                    try AndroidSparseImage.convert(gsiURL, to: raw)
+                    try? FileManager.default.removeItem(at: gsiURL)
+                    try FileManager.default.moveItem(at: raw, to: gsiURL)
+                }
+                let gsiBytes = ArchiveExtractor.fileSize(gsiURL)
+                guard gsiBytes > 200 * 1_048_576 else {
+                    throw GSIImportError.imageTooSmall(gsiBytes)
+                }
+                appendLog("System image: \(ByteCountFormatter.string(fromByteCount: gsiBytes, countStyle: .file)).")
+                manifest.gsiDisk = GSIImporter.fileName
+                let hyperNotes = [
+                    "The guest system is HyperOS 2.0.3.0 (Android 15, ARM64), an unofficial GSI port from Xiaomi 12S Ultra firmware by beyondgsi, from a community Internet Archive item. ePhone links to it and does not host it. Xiaomi's firmware terms apply and no open licence is granted.",
+                    "The base is the free LineageOS 24 VM, which supplies the kernel, the two disks and the boot menu. The HyperOS image is attached as the third disk (vdc).",
+                    "Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. With a GSI attached, the VM gets up to 4 GB of RAM and 8 cores from the memory headroom iOS reports for the app.",
+                    "A third-party QEMU boot report exists for a different HyperOS 3 GSI (Mystic GSI, Xiaomi 13). No HyperOS boot in ePhone or with this copy has been seen. The ePhone core is an interpreter, not JIT, so it can be very slow or stop."
+                ]
+                manifest.notes.insert(contentsOf: hyperNotes, at: 0)
+                appendLog("Attached the HyperOS GSI as the third disk (vdc).")
+            }
             try manifest.save(to: directory)
 
             instance.diskImagePath = AppPaths.relativePath(for: directory.appendingPathComponent(manifest.primaryDisk))
@@ -345,7 +488,9 @@ final class OneClickProvisioner: NSObject, ObservableObject {
 
     private func downloadFirmware(url: URL,
                                   destination: URL,
-                                  expectedBytes: Int64) throws -> URL {
+                                  expectedBytes: Int64,
+                                  progressBase: Double = 0.04,
+                                  progressSpan: Double = 0.52) throws -> URL {
         try AppPaths.ensureDirectory(destination.deletingLastPathComponent())
 
         let downloader = FirmwareDownloader()
@@ -356,7 +501,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         downloader.download(from: url, to: destination, progress: { [weak self] received, expected, bytesPerSecond in
             let total = expected > 0 ? expected : expectedBytes
             let fraction = total > 0 ? min(1.0, Double(received) / Double(total)) : 0
-            let mapped = 0.04 + (fraction * 0.52)
+            let mapped = progressBase + (fraction * progressSpan)
             let speed = bytesPerSecond > 0
                 ? String(format: "%.2f MB/s", bytesPerSecond / 1_048_576)
                 : "Receiving..."
@@ -415,6 +560,16 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         var hasher = SHA256()
+        while let data = try handle.read(upToCount: 4 * 1024 * 1024), !data.isEmpty {
+            hasher.update(data: data)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func md5(of url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hasher = Insecure.MD5()
         while let data = try handle.read(upToCount: 4 * 1024 * 1024), !data.isEmpty {
             hasher.update(data: data)
         }
