@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.7.0 · build 42<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.8.0 · build 43<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -74,7 +74,7 @@
           <tr><td><strong>Linux</strong></td><td>Debian 12 + Phosh</td><td>ARM64</td><td><code>.zip</code> image</td><td><span class="pill info">Tested in QEMU</span></td></tr>
           <tr><td><strong>iPhone</strong></td><td>ePhone test ROM (3G bezel)</td><td>ARMv6 (original engine)</td><td>none</td><td><span class="pill warn">Test engine only</span></td></tr>
           <tr><td><strong>Android</strong></td><td>LineageOS 24 (Pixel body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
-          <tr><td><strong>Xiaomi</strong></td><td>LineageOS 24 (Redmi body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
+          <tr><td><strong>Xiaomi</strong></td><td>LineageOS 24 (Redmi body), or HyperOS 2 GSI preset</td><td>ARM64</td><td><code>.zip</code> VM · <code>.img</code> GSI</td><td><span class="pill warn">One tap · HyperOS GSI preset experimental · no boot seen yet</span></td></tr>
           <tr><td><strong>Samsung</strong></td><td>LineageOS 24 (Galaxy body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
           <tr><td><strong>Huawei</strong></td><td>LineageOS 24 / OpenHarmony 7.0 preset</td><td>ARM64</td><td><code>.zip</code> VM · <code>.tar.gz</code> preset</td><td><span class="pill warn">One tap · OpenHarmony preset experimental</span></td></tr>
           <tr><td><strong>Amazon</strong></td><td>LineageOS 24 (Fire body)</td><td>ARM64</td><td><code>.zip</code> VM</td><td><span class="pill warn">One tap · device boot not yet seen</span></td></tr>
@@ -150,6 +150,7 @@
     <h2 id="gsi">Real HyperOS or One UI on the LineageOS VM</h2>
     <p><span class="pill warn">Experimental · no boot seen in ePhone</span></p>
     <p>A GSI is a system image. It is not a whole phone. The LineageOS VM already has the kernel, the vendor files and the boot menu. ePhone can attach a raw ARM64 GSI as the third disk, and LineageOS can start it.</p>
+    <p>The Redmi tile's <strong>Redmi / HyperOS 2 GSI (one tap setup)</strong> preset does steps 1 to 3 below for you with a HyperOS 2.0.3.0 image from the Internet Archive. Step 4 (the boot menu) is still manual. No HyperOS boot in ePhone has been seen yet.</p>
     <ol class="steps">
       <li>
         <h3>Create a phone</h3>
@@ -172,7 +173,7 @@
       <strong>A vendor GSI can stop.</strong>
       <p>A vendor GSI expects a phone vendor. The LineageOS vendor is generic. The SamuraiArtem project shows the HyperOS 3 GSI booting in QEMU. No One UI QEMU boot is documented. ePhone does not host the file and does not promise a vendor system. The image stays on your device.</p>
       <p>When a GSI is attached, ePhone gives the VM up to 4 GB of RAM and 8 cores. The guest memory comes from the memory headroom iOS reports for this app, minus 512 MB for QEMU, rounded down to 256 MB, with a floor of 2 GB. It reaches 4 GB only when iOS reports at least 4.5 GB of headroom. iOS can still stop the app if the guest uses too much memory. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. ePhone's core is an interpreter, not JIT, so this GSI can still be slow or stop.</p>
-      <p>OpenHarmony now has an experimental one-tap preset on the Mate tile (see the Huawei section). It uses the upstream image and TCG boot recipe; upstream warns TCG can be too slow for a reliable standard-system boot, and ePhone's core is a slower interpreter. No phone boot is claimed yet. Other vendor paths are not one-tap. A Fire OS <code>.bin</code> update is a block patch for one Fire tablet, not a bootable disk. A Lumia <code>.ffu</code> is signed for Lumia hardware. Converting either file does not add the kernel, vendor files and drivers the generic VM needs. One UI needs Samsung's signed framework, which kernel flags cannot bypass.</p>
+      <p>OpenHarmony now has an experimental one-tap preset on the Mate tile (see the Huawei section). It uses the upstream image and TCG boot recipe; upstream warns TCG can be too slow for a reliable standard-system boot, and ePhone's core is a slower interpreter. No phone boot is claimed yet. Other vendor paths are not one-tap; the Redmi HyperOS preset is one tap for setup only, and its boot menu steps are still manual. A Fire OS <code>.bin</code> update is a block patch for one Fire tablet, not a bootable disk. A Lumia <code>.ffu</code> is signed for Lumia hardware. Converting either file does not add the kernel, vendor files and drivers the generic VM needs. One UI needs Samsung's signed framework, which kernel flags cannot bypass.</p>
     </div>
 
     <h2 id="quantumos">QuantumOS · ePhone's own free phone</h2>
@@ -209,7 +210,9 @@
     <h2 id="xiaomi">Xiaomi · Redmi body · LineageOS 24</h2>
     <p><span class="pill warn">One tap · device boot not yet seen</span></p>
     <p>The Redmi tile downloads the same ready LineageOS 24 VM as the Pixel tile. The installer keeps both disks, copies the UEFI firmware and starts the core with 2 GB of RAM, 2 vCPUs, USB input and a VirtIO network card. The bezel, the buttons, the wallpaper and the device name follow Xiaomi. The system on the screen is LineageOS 24, an Android 17 build.</p>
-    <p>It is not HyperOS. HyperOS is Xiaomi's own system: it is not free, ePhone cannot host it, and no free QEMU image of it exists. A full boot has not been seen on a device yet. The secondary entry, <strong>HyperOS 2/3 GSI (bring a boot image)</strong>, still opens Xiaomi Firmware Updater and needs a matching kernel and ramdisk from you.</p>
+    <p>The second preset is <strong>Redmi / HyperOS 2 GSI (one tap setup)</strong>. One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image, checks the archive MD5 against the Internet Archive record, converts a sparse image if needed, and attaches the image as the third disk. Setup needs about 9.5 GB free. The image is an unofficial GSI port from Xiaomi 12S Ultra firmware by <code>beyondgsi</code>, in a <a href="https://archive.org/details/hyperos-unicorn-15-os-2.0.3.0.-vlecnxm-ab-20261113-beyond-gsi">community Internet Archive item</a>. ePhone links to it and does not host it. Xiaomi's firmware terms apply and no open licence is granted.</p>
+    <p><span class="pill warn">Boot menu steps needed · no HyperOS boot seen in ePhone</span> Tap <strong>Boot</strong>. In the LineageOS boot menu, open <strong>Settings</strong> and set <strong>SELinux</strong> to <strong>Permissive</strong>. Then open <strong>Advanced options</strong> and choose <strong>Boot GSI from /dev/block/vdc</strong>. With a GSI attached, the VM gets up to 4 GB of RAM and 8 cores from the memory headroom iOS reports for the app. A third-party QEMU boot report exists for a different HyperOS 3 GSI (Mystic GSI, Xiaomi 13); no HyperOS boot in ePhone or with this copy has been seen. The ePhone core is an interpreter, not JIT, so it can be very slow or stop. You can still attach another GSI yourself with <strong>Add System Image (GSI)</strong> or <strong>Add System Image from URL</strong>.</p>
+    <p>Xiaomi's own HyperOS fastboot ROM is device-only: it is signed for one phone and cannot boot here. HyperOS is proprietary, so ePhone does not host it.</p>
 
     <h2 id="samsung">Samsung · Galaxy body · LineageOS 24</h2>
     <p><span class="pill warn">One tap · device boot not yet seen</span></p>
@@ -239,7 +242,7 @@
 
     <h2 id="why-not-bundled">Why are the images not all inside the app?</h2>
     <p>An IPA can carry code, but it cannot carry every phone image. iPhone, Windows, One UI, HyperOS, Fire OS and most Android vendor images are proprietary. They are several gigabytes each. Their licences do not allow a repack and a public download, and a bundle that large would not fit an app install.</p>
-    <p>ePhone does what it can legally do. QuantumOS is the project's own free phone (16 MB) and is hosted on the project release. Linux is open, so the app offers a ready Debian 12 + Phosh phone image (606 MB) with one tap. LineageOS is open too, so one ready LineageOS 24 VM (1.12 GB) serves all five Android-family tiles. The current iPhone engine uses no Apple firmware. Windows Phone's 14393 x86 preset downloads from a community Internet Archive copy; ePhone does not mirror it, and its ARM32 path needs a VHD from you. The app prepares the disk; it does not hide the missing image. Read the <a href="images.html">image policy</a>.</p>
+    <p>ePhone does what it can legally do. QuantumOS is the project's own free phone (16 MB) and is hosted on the project release. Linux is open, so the app offers a ready Debian 12 + Phosh phone image (606 MB) with one tap. LineageOS is open too, so one ready LineageOS 24 VM (1.12 GB) serves all five Android-family tiles. The current iPhone engine uses no Apple firmware. Windows Phone's 14393 x86 preset and the Xiaomi tile's HyperOS 2 GSI preset download from community Internet Archive copies; ePhone does not mirror them, and the Windows Phone ARM32 path needs a VHD from you. The app prepares the disk; it does not hide the missing image. Read the <a href="images.html">image policy</a>.</p>
     <p>The five Android-family tiles share one saved archive. After the first download the app keeps the verified ZIP in <code>Documents/FirmwareCache</code> and links it into the next device folder, so the second brand does not download 1 GB again. The cache keeps one archive only; a new image replaces it. The full rules are on the <a href="data.html#cache">data page</a>.</p>
     <p class="small">A one-tap phone is one download, not an offline copy inside the IPA. Keep space for the download and the unpacked disk.</p>
 

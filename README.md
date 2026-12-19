@@ -13,7 +13,7 @@ a prepared Windows 10 ARM32 VHD:
 | iPhone | ePhone platform test + kernel loader | ARMv6 + Thumb (built-in engine) | built-in test ROM, or a kernelcache you supply |
 | Android | LineageOS 24 (Pixel body) | ARM64 | `.zip` QEMU VM |
 | Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
-| Xiaomi | LineageOS 24 (Redmi body) | ARM64 | `.zip` QEMU VM |
+| Xiaomi | LineageOS 24 (Redmi body), or HyperOS 2 GSI preset | ARM64 | `.zip` QEMU VM, `.img` GSI preset |
 | Samsung | LineageOS 24 (Galaxy body) | ARM64 | `.zip` QEMU VM |
 | Huawei | LineageOS 24 (Mate body), or OpenHarmony 7.0 preset | ARM64 | `.zip` QEMU VM, `.tar.gz` preset |
 | Amazon | LineageOS 24 (Fire body) | ARM64 | `.zip` QEMU VM |
@@ -26,7 +26,7 @@ a prepared Windows 10 ARM32 VHD:
 > Mobile 14393 x86 disk download on first use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
 > LineageOS image, so they run LineageOS 24, not One UI, HyperOS, HarmonyOS or
 > Fire OS. The app saves one verified archive and links it into the next phone,
-> so only the first Android-family setup downloads 1 GB, and a second Windows x86 phone reuses the saved 2.2 GB ZIP. The QuantumOS tile downloads the project's own 16 MB image, which CI boots in QEMU and taps through app by app. The bundled UEFI
+> so only the first Android-family setup downloads 1 GB, and a second Windows x86 phone reuses the saved 2.2 GB ZIP. The Xiaomi tile also has an experimental one-tap HyperOS 2 GSI preset: it downloads the free LineageOS VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the archive MD5 and attaches it as the third disk. The boot menu steps are still manual and no HyperOS boot in ePhone has been seen. The QuantumOS tile downloads the project's own 16 MB image, which CI boots in QEMU and taps through app by app. The bundled UEFI
 > firmware loads Debian's and QuantumOS's EFI-stub kernels, with no GRUB or disk boot menu. The
 > iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
 > does not need the QEMU core. Its platform test does not boot iPhone OS; its
@@ -51,6 +51,7 @@ toolchain used by xtool.
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip`, `.xz` or `.tar.gz` files. A streaming tar.gz extractor unpacks the OpenHarmony package without holding it in memory.
 - QuantumOS 1.0 on the first tile: a real 16 MB image with a Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v1` asset is frozen so its pinned SHA-256 does not change.
 - Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
+- Experimental HyperOS 2 GSI preset on the Xiaomi tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image from a community Internet Archive item (unofficial port by beyondgsi; ePhone links to it and does not host it; no open licence). The app checks the archive MD5, converts a sparse image if needed and attaches the GSI as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. With a GSI attached the VM gets up to 4 GB of RAM and 8 cores from iOS headroom. No HyperOS boot in ePhone has been seen.
 - Experimental Windows 10 Mobile 14393 x86 preset on the Windows Phone tile: downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB dynamic VHD (10 GB virtual size, grows as Windows writes) and boots it on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default, an IDE disk, std VGA, USB tablet and an e1000 network card. Setup needs about 5.5 GB free; the saved ZIP is reused for the next Windows x86 phone. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the portrait bezel with black bars. An iPhone boot has not been seen yet, and the interpreter will be much slower.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
   framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
@@ -328,7 +329,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.7.0, build 42. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.8.0, build 43. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -358,6 +359,10 @@ One UI, HyperOS, HarmonyOS and Fire OS are proprietary and do not ship. The
 vendor entries that used to point at dead or misleading pages are removed.
 Microsoft's Windows 10 Mobile 14393 emulator disk is x86, so it uses the x86
 core and a one-tap preset that downloads a community Internet Archive ZIP.
+The Xiaomi tile's HyperOS preset downloads a community Internet Archive raw
+HyperOS 2 GSI copy and attaches it to the free LineageOS VM as the third disk;
+ePhone does not host it, no open licence is granted, and the boot menu steps
+are still manual.
 ePhone does not host the file and Microsoft's licence applies. The preset is
 experimental: the PC QEMU test reached the Start screen, but no iPhone boot has
 been seen yet. Lumia firmware is device-only. The Windows Phone tile still

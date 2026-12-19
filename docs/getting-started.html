@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.7.0 · build 42<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.8.0 · build 43<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -83,7 +83,7 @@
     <ol class="steps">
       <li>
         <h3>Download the IPA</h3>
-        <p>Get <a href="download/ePhone-1.7.0-adhoc.ipa" download>ePhone-1.7.0-adhoc.ipa</a>. The page also lists the SHA-256 and the current size.</p>
+        <p>Get <a href="download/ePhone-1.8.0-adhoc.ipa" download>ePhone-1.8.0-adhoc.ipa</a>. The page also lists the SHA-256 and the current size.</p>
       </li>
       <li>
         <h3>Sign and install</h3>
@@ -113,6 +113,7 @@
     <h2 id="android-family">One-tap Android-family phone</h2>
     <p>The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles each have a ready preset. Tap <strong>+</strong>, pick the brand, keep the first preset (<strong>LineageOS 24 QEMU VM</strong>) and tap <strong>Create</strong>. The app downloads 1.12 GB once, checks the SHA-256, keeps both disks and the UEFI variable store, and copies the bundled UEFI firmware.</p>
     <p>The second Android-family phone does not download again. The app saves one verified archive in <code>Documents/FirmwareCache</code> and links it into the new phone folder. The guest is LineageOS 24 (Android 17) on all five bodies, not One UI, HyperOS, HarmonyOS or Fire OS. No Google apps are included. No device boot has been seen yet, and the first boot can take many minutes under the interpreter.</p>
+    <p>The Xiaomi tile has a second preset, <strong>Redmi / HyperOS 2 GSI (one tap setup)</strong>. It downloads the same LineageOS VM as the base and a raw 6.1 GB HyperOS 2.0.3.0 image from a community Internet Archive item, checks the archive MD5 and attaches the image as the third disk. Setup needs about 9.5 GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI, no open licence is granted, and no HyperOS boot in ePhone has been seen.</p>
 
     <h2 id="iphone-os">iPhone platform test</h2>
     <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 + Thumb engine. The test reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, draws four bands and an orange tile, prints its UART markers and stops. It does not download Apple firmware. This build contains this engine and platform test, and its <strong>Kernelcache</strong> button loads an iPhone OS kernel that you supply. It still does not finish an iPhone OS boot. Read the <a href="engine.html#kernel">kernel loader notes</a> before you try it.</p>
@@ -121,7 +122,7 @@
     <p>Pick <strong>Windows Phone</strong> in Create ePhone. The first preset, <strong>Windows 10 Mobile 14393 (x86, very slow)</strong>, downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD and boots it on the x86 core with 1536 MB RAM by default and 2 cores. Keep about 5.5 GB free at setup. The VHD is dynamic and grows as Windows writes (10 GB virtual size), so keep free space for it. The saved ZIP is reused for the next Windows x86 phone. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the bezel with black bars. No iPhone boot has been seen yet, and the interpreter core is much slower. The second preset, <strong>Windows disk (bring an ARM32 VHD)</strong>, boots a prepared 32-bit ARM Windows VHD with the aarch64 core and the bundled ARM32 UEFI firmware. No Windows image is bundled, and a Lumia firmware file is not a QEMU disk. The <a href="brands.html#windows">Windows Phone section</a> explains both paths.</p>
 
     <h2 id="first-boot">What the first boot looks like</h2>
-    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.7.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the <code>ephone</code> user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
+    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.8.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the <code>ephone</code> user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
     <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>Linux kernel</span><span>·</span><span>GDM</span><span>·</span><span>Phosh</span></div>
     <div class="callout warn">
       <strong>A phone shell, but slow.</strong>
@@ -131,7 +132,7 @@
     <h2 id="check">Check that the core is real</h2>
     <p>Open the phone's <strong>Core Setup</strong> or the app log. A working build shows the library loaded and the engine started. If Boot stops with a core-load error, open Emulator Core and read the detail. The IPA from the <a href="download.html">download page</a> has the core inside, so this is usually a signing problem, not a missing file.</p>
     <pre><code><span class="c"># from a Mac, check the IPA itself</span>
-unzip -l ePhone-1.7.0-adhoc.ipa | grep -E 'libqemu|pcbios|edk2'</code></pre>
+unzip -l ePhone-1.8.0-adhoc.ipa | grep -E 'libqemu|pcbios|edk2'</code></pre>
 
     <h2 id="next">Next</h2>
     <p>Learn what QuantumOS and the Linux guest can and cannot do, then read how the engine is built.</p>
