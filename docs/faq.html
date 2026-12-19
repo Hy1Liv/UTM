@@ -119,8 +119,8 @@
     <h2 id="data">Does ePhone upload my data?</h2>
     <p>No. The app downloads firmware from its catalogue and keeps phones in its Documents folder. The docs site is static. The Linux guest, the OpenHarmony preset, the LineageOS Android VM and the Windows 10 Mobile 14393 x86 preset use QEMU user-mode networking, so their traffic leaves through your internet connection; QuantumOS v1 has no network. See <a href="data.html#privacy">data and privacy</a>.</p>
 
-    <h2 id="size">Why is the IPA 10.1 MB when the core is 33 MB?</h2>
-    <p>The IPA is a zip. The 33.5 MB dylib and the two 64 MB firmware files compress well. After install, expect about 167 MB for the app bundle, plus the Linux phone image (606 MB), the 6 GB system disk and the 8 GB data disk for each phone.</p>
+    <h2 id="size">Why is the IPA 15 MB when the two cores total about 60 MB?</h2>
+    <p>The IPA is a zip. The ARM dylib (33.5 MB), the x86 dylib (26.7 MB), the two 64 MB firmware files and the small <code>pcbios</code> ROMs compress well. After install, expect about 190 MB for the app bundle, plus the Windows 10 Mobile VHD (2.9 GB at first, grows with use), the Linux phone image (606 MB), its 6 GB system disk and its 8 GB data disk for each phone.</p>
 
     <h2 id="snapshots">Can I save a snapshot?</h2>
     <p>Not with this core. The app has snapshot buttons, but the core does not export the HMP hook they need. Copy the phone folder for a backup instead. See <a href="data.html#backup">backup</a>.</p>

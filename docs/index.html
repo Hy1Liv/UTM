@@ -76,7 +76,7 @@
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
         <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. QuantumOS, the project's own free phone, boots in one tap with its own shell, apps and store. Five Android-family tiles download one ready LineageOS 24 image in one tap, and the Linux tile boots Debian 12 with Phosh on ARM64. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
-          <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">10.1 MB</span></a>
+          <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">15.3 MB</span></a>
           <a class="btn ghost" href="quantumos.html">Meet QuantumOS</a>
         </div>
         <p class="hero-meta">iOS 15.0 or later · Ad-hoc IPA · Core and UEFI firmware inside</p>
@@ -189,13 +189,13 @@
         <thead><tr><th>Part</th><th>Size</th><th>Purpose</th></tr></thead>
         <tbody>
           <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The ARM QEMU engine. arm64 iOS, minimum iOS 15.0. Runs ARM64 and 32-bit ARM guests.</td></tr>
-          <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>about 33 MB</td><td>The x86 QEMU engine. arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
+          <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>26.7 MB</td><td>The x86 QEMU engine. arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
           <tr><td><code>pcbios/</code></td><td>small</td><td>SeaBIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 option ROMs for the x86 preset.</td></tr>
           <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware that loads Debian's EFI-stub kernel for the Linux phone. No GRUB or disk boot menu.</td></tr>
           <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the ARM32 Windows Phone <code>virt</code> machine.</td></tr>
           <tr><td>Original ARMv6 + Thumb engine</td><td>in app</td><td>ePhone's own CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer, platform test and iPhone OS kernel loader. <a href="engine.html">Engine notes</a>.</td></tr>
           <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the original engine.</td></tr>
-          <tr><td>The IPA itself</td><td>10.1 MB</td><td>Compressed download. About 167 MB after install.</td></tr>
+          <tr><td>The IPA itself</td><td>15.3 MB</td><td>Compressed download. About 190 MB after install.</td></tr>
         </tbody>
       </table>
     </div>
