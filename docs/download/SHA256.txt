@@ -1,1 +1,1 @@
-1f7c0bd04543ecbfa3bb1f5a4ae47e589fb363639fb9c94b985c3267e5f5d9c1  ePhone-1.9.0-adhoc.ipa
+ef123d0b096f64a5074aa57f8893f39749bb6a3f1d367eaabc32ac0a7ce5a362  ePhone-2.0.0-adhoc.ipa
