@@ -58,6 +58,13 @@ struct FirmwareInstaller {
                                            files: allFiles,
                                            log: log)
         case .linux:
+            if catalogItem?.id == FirmwareCatalog.ubuntuTouchID {
+                return try installUbuntuTouch(instance: instance,
+                                              catalogItem: catalogItem,
+                                              directory: directory,
+                                              files: allFiles,
+                                              log: log)
+            }
             return try installLinux(instance: instance,
                                     catalogItem: catalogItem,
                                     directory: directory,
@@ -82,7 +89,7 @@ struct FirmwareInstaller {
                                       directory: directory,
                                       files: allFiles,
                                       log: log)
-        case .android, .xiaomi, .samsung, .amazon:
+        case .android, .xiaomi, .samsung, .amazon, .oneplus:
             return try installAndroid(instance: instance,
                                       catalogItem: catalogItem,
                                       directory: directory,
@@ -360,8 +367,8 @@ struct FirmwareInstaller {
             "The image's own data disk is used; the storage setting does not resize it."
         ]
         switch instance.brand {
-        case .samsung, .xiaomi, .huawei, .amazon:
-            notes.insert("This \(instance.brand.displayName) phone runs the same free LineageOS image as the Pixel tile. The brand's own system is proprietary and is not included.", at: 0)
+        case .samsung, .xiaomi, .huawei, .amazon, .oneplus:
+            notes.insert("This free LineageOS image is the Pixel preset's image. The \(instance.brand.displayName) tile does not offer it as a preset.", at: 0)
         default:
             break
         }
@@ -463,6 +470,49 @@ struct FirmwareInstaller {
                               extraQEMUArgs: catalogItem?.qemuArgs ?? [],
                               displayWidth: 480,
                               displayHeight: 1040,
+                              notes: notes,
+                              installedAt: Date())
+    }
+
+    // MARK: - Ubuntu Touch (plain files)
+
+    /// Installs the UBports Ubuntu Touch PinePhone update as plain files.
+    /// The rootfs and device tar.xz are unpacked into ubuntutouch/system and
+    /// ubuntutouch/partitions. Nothing is wrapped: the kernel, the disks and
+    /// every system file stay normal files the user can change, and the
+    /// image includes the OpenStore for apps.
+    private static func installUbuntuTouch(instance: VirtualPhoneInstance,
+                                           catalogItem: FirmwareCatalogItem?,
+                                           directory: URL,
+                                           files: [URL],
+                                           log: (String) -> Void) throws -> DeviceManifest {
+        let root = directory.appendingPathComponent("ubuntutouch")
+        let systemDir = root.appendingPathComponent("system")
+        let partitionsDir = root.appendingPathComponent("partitions")
+        guard FileManager.default.fileExists(atPath: systemDir.path) else {
+            throw InstallerError.noPayloadFound("The Ubuntu Touch rootfs was not unpacked. Expected ubuntutouch/system with plain files.")
+        }
+        let plainCount = ArchiveExtractor.files(in: root).count
+        log("Ubuntu Touch: \(plainCount) plain file(s) under ubuntutouch/.")
+        let notes = [
+            "Ubuntu Touch by UBports for the PinePhone (16.04, arm64), from UBports' own system-image server. ePhone checks the SHA-256 of the rootfs, the device package and the keyring before unpacking them.",
+            "Everything is a plain file you can change: ubuntutouch/system holds the root filesystem and ubuntutouch/partitions holds the PinePhone boot images (boot.img, recovery.img, loader.img, scr.img, persist.img). There is no locked wrapper.",
+            "Ubuntu Touch includes the OpenStore for installing apps, and standard Linux tools and system files stay editable.",
+            (partitionsDir.path.isEmpty ? "" : "No boot in ePhone yet. The PinePhone kernel targets the Allwinner A64 phone hardware, not the QEMU virt board, so this image does not start in QEMU virt. ePhone has not booted it. It is experimental and unproven.")
+        ]
+        return DeviceManifest(primaryDisk: "ubuntutouch/system",
+                              userDataDisk: nil,
+                              snapshotDisk: nil,
+                              kernel: nil,
+                              ramdisk: nil,
+                              bios: nil,
+                              guestProfile: "ubuntutouch",
+                              bootArguments: nil,
+                              machine: "virt",
+                              cpu: "cortex-a57",
+                              extraQEMUArgs: catalogItem?.qemuArgs ?? [],
+                              displayWidth: 720,
+                              displayHeight: 1440,
                               notes: notes,
                               installedAt: Date())
     }

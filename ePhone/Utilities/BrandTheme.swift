@@ -98,6 +98,7 @@ enum BrandTheme {
         case .samsung: return "s.circle.fill"
         case .huawei: return "h.circle.fill"
         case .amazon: return "a.circle.fill"
+        case .oneplus: return "plus.circle.fill"
         case .windowsPhone: return "square.grid.2x2.fill"
         }
     }

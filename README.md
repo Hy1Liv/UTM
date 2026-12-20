@@ -2,8 +2,8 @@
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
 realistic hardware bezels. It supports nine platforms. The source tree includes
-the QEMU cores (ARM64/ARM32 and x86), its own free phone system QuantumOS, a ready Debian 12 + Phosh
-Linux phone image, one ready LineageOS 24 VM for the five Android-family tiles, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
+the QEMU cores (ARM64/ARM32 and x86), its own free phone system QuantumOS, a ready Ubuntu Touch (UBports)
+Linux phone image, one ready LineageOS 24 VM for the the Pixel LineageOS tile and the GSI presets, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
 iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, and still accepts
 a prepared Windows 10 ARM32 VHD:
 
@@ -12,17 +12,18 @@ a prepared Windows 10 ARM32 VHD:
 | QuantumOS | QuantumOS 1.0 (Linux 6.1, own shell, apps and local store) | ARM64 | `.zip` image (16 MB) |
 | iPhone | ePhone platform test + kernel loader | ARMv6 + Thumb (built-in engine) | built-in test ROM, or a kernelcache you supply |
 | Android | LineageOS 24 (Pixel body) | ARM64 | `.zip` QEMU VM |
-| Linux | Debian 12 + Phosh | ARM64 | `.img` + kernel / initramfs |
-| Xiaomi | LineageOS 24 (Redmi body), or HyperOS 2 GSI preset | ARM64 | `.zip` QEMU VM, `.img` GSI preset |
-| Samsung | LineageOS 24 (Galaxy body) | ARM64 | `.zip` QEMU VM |
-| Huawei | LineageOS 24 (Mate body), or OpenHarmony 7.0 preset | ARM64 | `.zip` QEMU VM, `.tar.gz` preset |
-| Amazon | LineageOS 24 (Fire body) | ARM64 | `.zip` QEMU VM |
+| Linux | Ubuntu Touch 16.04 (UBports, PinePhone) | ARM64 | `.tar.xz` rootfs + device package (plain files) |
+| Xiaomi | HyperOS 2.0.3.0 GSI (one-tap preset) | ARM64 | `.img` GSI over the base VM |
+| Samsung | One UI 8 GSI (one-tap preset) | ARM64 | `.zip` GSI over the base VM |
+| Huawei | OpenHarmony 7.0 (one-tap preset) | ARM64 | `.tar.gz` preset |
+| Amazon | Fire OS (not available yet) | ARM64 | none yet |
+| OnePlus | OxygenOS 16 GSI (one-tap preset) | ARM64 | `.zip` GSI over the base VM |
 | Windows Phone | Lumia (Windows 10 Mobile 14393, or a Windows 10 ARM32 VHD you supply) | x86 or ARM32 | `.zip` with a VHD, or `.vhd` |
 
 > **One tap creates a phone.** The IPA embeds `libqemu-system-aarch64.dylib`,
 > `libqemu-system-x86_64.dylib`, the `pcbios` ROMs and both UEFI firmware files,
 > so it can boot x86 Windows 10 Mobile and 32-bit ARM Windows Phone. The ready
-> Debian 12 + Phosh phone image, one ready LineageOS 24 VM and the Windows 10
+> Ubuntu Touch (UBports) phone image, one ready LineageOS 24 VM and the Windows 10
 > Mobile 14393 x86 disk download on first use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
 > LineageOS image, so they run LineageOS 24, not One UI, HyperOS, HarmonyOS or
 > Fire OS. The app saves one verified archive and links it into the next phone,
@@ -52,6 +53,11 @@ toolchain used by xtool.
 - QuantumOS 1.0 on the first tile: a real 16 MB image with a Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v1` asset is frozen so its pinned SHA-256 does not change.
 - Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
 - Experimental HyperOS 2 GSI preset on the Xiaomi tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image from a community Internet Archive item (unofficial port by beyondgsi; ePhone links to it and does not host it; no open licence). The app checks the archive MD5, converts a sparse image if needed and attaches the GSI as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. With a GSI attached the VM gets up to 4 GB of RAM and 8 cores from iOS headroom. No HyperOS boot in ePhone has been seen.
+- Experimental One UI 8 GSI preset on the Samsung tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a 4.5 GB One UI 8 (Android 16, ARM64) GSI ZIP from a community Internet Archive copy of the MysticGSI build `Oneui-b6q-16-F741BXXU2CYD7-AB-20250415-MysticGSI.zip` (port from Galaxy Z Flip 6 F741B firmware; ePhone links to it, does not host it, no open licence). The app checks the MD5, unpacks the largest system image and attaches it as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No One UI boot in ePhone has been seen.
+- Experimental OxygenOS 16 GSI preset on the new OnePlus tile: one tap downloads the free LineageOS 24 VM as the base and the 5.0 GB `Oxygenos-OP595DL1-16-1763388908922-AB-20260104-MysticGSI.zip` from Mystic GSI on SourceForge (SHA-256 `6f346e32…b3210`, port from OnePlus OP595DL1 firmware), unpacks its 9.5 GB `system.img` and attaches it as the third disk. Setup needs about 18 GB free. No OxygenOS boot in ePhone has been seen. SourceForge can show a browser check to scripts; if the in-app download is refused, the Mystic GSI channel has a MysticCloud link.
+- Experimental Ubuntu Touch (UBports) files preset on the Linux tile: one tap downloads the PinePhone 16.04 arm64 rootfs (362 MB), device package (30 MB) and keyring from UBports' own server, checks all three SHA-256 values and unpacks them to plain files under `ubuntutouch/` (`system/` and `partitions/`). Nothing is wrapped and Ubuntu Touch includes the OpenStore. No boot in ePhone yet: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. The Debian 12 + Phosh and Debian ARM64 server options are removed.
+- Fire OS, not available yet: the Amazon tile shows Fire OS and offers no LineageOS stand-in. Amazon publishes only block update files; ePhone downloaded the real Fire HD 10 13th gen Fire OS 8 update (1.5 GB) and tried the community repack route, but no Fire OS image boots in ePhone's QEMU virt machine yet.
+- Every tile is marked experimental until a boot on a real iPhone is confirmed. Only the Pixel tile keeps LineageOS 24 as a choice; on the Xiaomi, Samsung and OnePlus tiles the same VM is only the hidden base disk under the GSI.
 - Experimental Windows 10 Mobile 14393 x86 preset on the Windows Phone tile: downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB dynamic VHD (10 GB virtual size, grows as Windows writes) and boots it on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default, an IDE disk, std VGA, USB tablet and an e1000 network card. Setup needs about 5.5 GB free; the saved ZIP is reused for the next Windows x86 phone. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the portrait bezel with black bars. An iPhone boot has not been seen yet, and the interpreter will be much slower.
 - Original ARMv6 + Thumb engine on the iPhone tile: 128 MB machine, 320 × 480
   framebuffer, UART, VIC, timer, NAND command/FIFO subset, CLCD registers and a
@@ -329,7 +335,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 1.8.0, build 43. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 1.9.0, build 44. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3

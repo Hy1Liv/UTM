@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.8.0 · build 43<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.9.0 · build 44<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -76,12 +76,12 @@
         <thead><tr><th>Setting</th><th>Value</th></tr></thead>
         <tbody>
           <tr><td>Distribution</td><td>Debian 12 (bookworm) ARM64 with Phosh 0.24</td></tr>
-          <tr><td>Download</td><td>606 MB ZIP; one tap</td></tr>
+          <tr><td>Download</td><td>362 MB rootfs + 30 MB device package + keyring; one tap from UBports' own server</td></tr>
           <tr><td>Machine</td><td><code>virt</code>, cortex-a57 CPU, 2 vCPU</td></tr>
           <tr><td>Display</td><td>720 × 1280, phone layout</td></tr>
           <tr><td>Memory</td><td>2048 MB by default; adjustable</td></tr>
-          <tr><td>Data disk</td><td>8 GB by default; adjustable</td></tr>
-          <tr><td>Boot</td><td>Bundled UEFI firmware loads the EFI-stub kernel and initramfs; no GRUB and no disk boot menu</td></tr>
+          <tr><td>Storage layout</td><td>Plain files under <code>ubuntutouch/</code>: <code>system/</code> (rootfs) and <code>partitions/</code> (boot.img, recovery.img, loader.img, scr.img, persist.img). Nothing is wrapped; edit any file.</td></tr>
+          <tr><td>Boot</td><td><span class="pill warn">No boot in ePhone yet</span> The PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Experimental and unproven.</td></tr>
           <tr><td>Storage layout</td><td><code>system.img</code> (Debian base, raw ext4) + <code>userdata.qcow2</code> (mounted at <code>/home</code>, named by QEMU serial)</td></tr>
           <tr><td>Console</td><td>Serial log written to <code>serial.log</code> in the phone folder</td></tr>
           <tr><td>Network</td><td>QEMU user-mode card (10.0.2.15, host 10.0.2.2) added by the app in build 41. Network setup inside the hosted v1 image is not verified yet; the next image build writes a NetworkManager keyfile.</td></tr>
@@ -93,7 +93,7 @@
     <ol class="steps">
       <li>
         <h3>Add a phone</h3>
-        <p>In the library, tap <strong>+</strong>. Pick <strong>Linux</strong> and <strong>ePhone Linux Phone (Phosh)</strong>.</p>
+        <p>In the library, tap <strong>+</strong>. Pick <strong>Linux</strong> and <strong>PinePhone / Ubuntu Touch (files only)</strong>.</p>
       </li>
       <li>
         <h3>Set memory and storage</h3>
@@ -134,7 +134,7 @@
     <pre><code>Documents/ePhones/&lt;UUID&gt;/
 ├── instance.json      <span class="c"># brand, image, display, memory</span>
 ├── manifest.json      <span class="c"># installed files and their sizes</span>
-├── system.img         <span class="c"># Debian 12 + Phosh base disk</span>
+├── system.img         <span class="c"># Ubuntu Touch (UBports) base disk</span>
 ├── userdata.qcow2     <span class="c"># your changes</span>
 ├── kernel             <span class="c"># ARM64 Linux kernel</span>
 ├── initrd.img         <span class="c"># initramfs with virtio drivers</span>

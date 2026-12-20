@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 1.8.0 build 43. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the QuantumOS tile and ePhone's original ARMv6 + Thumb platform test.">
+  <meta name="description" content="Download ePhone 1.9.0 build 44. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the QuantumOS tile and ePhone's original ARMv6 + Thumb platform test.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Download ePhone 1.8.0 · ePhone Docs">
+  <meta property="og:title" content="Download ePhone 1.9.0 · ePhone Docs">
   <meta property="og:description" content="The IPA has both QEMU cores, pcbios ROMs, both UEFI firmware files and the original ARMv6 + Thumb platform test inside. iOS 15.0 or later.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/download.html">
@@ -57,7 +57,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.8.0 · build 43<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.9.0 · build 44<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -69,13 +69,13 @@
     <div class="download-card">
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
-        <h3>ePhone 1.8.0</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 43.</p>
+        <h3>ePhone 1.9.0</h3>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 44.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>15.3 MB</span><span>·</span><span>arm64</span></div>
         <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">c51e19d778d965b1ddb8251d246989d77449848dcaba13ee437ac26a3ced2d53</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
       <div class="dl-actions">
-        <a class="btn primary" href="download/ePhone-1.8.0-adhoc.ipa" download="ePhone-1.8.0-adhoc.ipa">Download IPA</a>
+        <a class="btn primary" href="download/ePhone-1.9.0-adhoc.ipa" download="ePhone-1.9.0-adhoc.ipa">Download IPA</a>
         <a class="btn ghost small" href="download/SHA256.txt" download>SHA file</a>
       </div>
     </div>
@@ -89,8 +89,8 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>1.8.0</code> (build 43)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with both QEMU cores, the <code>pcbios</code> ROMs and both UEFI firmware files inside.</td></tr>
-          <tr><td>Changes in build 43</td><td>One-tap HyperOS 2 GSI preset for the Xiaomi tile</td><td><strong>The Xiaomi tile gets an experimental one-tap HyperOS preset.</strong> It downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image from a community Internet Archive item (outside source; ePhone does not host it; no open licence), checks the archive MD5 (<code>38dcae47…</code>), converts a sparse image if needed and attaches the GSI as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The image is an unofficial port from Xiaomi 12S Ultra firmware by <code>beyondgsi</code>. A third-party QEMU boot report exists for a different HyperOS 3 GSI (Mystic GSI, Xiaomi 13); no HyperOS boot in ePhone or with this copy has been seen. Everything from build 42 stays.</td></tr>
+          <tr><td>App version</td><td><code>1.9.0</code> (build 44)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with both QEMU cores, the <code>pcbios</code> ROMs and both UEFI firmware files inside.</td></tr>
+          <tr><td>Changes in build 44</td><td>One-tap HyperOS 2 GSI preset for the Xiaomi tile</td><td><strong>The Xiaomi tile gets an experimental one-tap HyperOS preset.</strong> It downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image from a community Internet Archive item (outside source; ePhone does not host it; no open licence), checks the archive MD5 (<code>38dcae47…</code>), converts a sparse image if needed and attaches the GSI as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The image is an unofficial port from Xiaomi 12S Ultra firmware by <code>beyondgsi</code>. A third-party QEMU boot report exists for a different HyperOS 3 GSI (Mystic GSI, Xiaomi 13); no HyperOS boot in ePhone or with this copy has been seen. Everything from build 42 stays.</td></tr>
           <tr><td>Changes in build 42</td><td>Windows 10 Mobile 14393 x86 preset and x86 QEMU core</td><td><strong>Windows Phone gets an experimental one-tap x86 preset.</strong> It downloads Microsoft's Windows 10 Mobile 14393 emulator disk as a 2.2 GB community Internet Archive ZIP (outside source; ePhone does not host it), checks the ZIP's SHA-256 (<code>e0e10ffd…</code>), unpacks a 2.9 GB dynamic VHD (10 GB virtual size, grows as Windows writes) and boots it on a new x86 QEMU core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default and an IDE disk. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the bezel with black bars, and no iPhone boot has been seen yet. The IPA now embeds <code>libqemu-system-x86_64.dylib</code> and the <code>pcbios</code> ROMs (SeaBIOS, std VGA, e1000). Older alternatives were checked: Windows Phone 8.1 x86 stopped at the loading spinner in a PC test, Windows Phone 7 uses an XDE ROM (<code>.bin</code>), and leaked older Windows 10 Mobile builds are 7z, RAR or MSI packages, not direct VHDs. So no faster or older usable Windows Phone image was found. The ARM32 bring-your-own VHD preset stays.</td></tr>
           <tr><td>Changes in build 41</td><td>QuantumOS 1.0, placeholder fix, Store test and real-system notes</td><td><strong>QuantumOS is now a real free phone tile.</strong> The first tile downloads a 16 MB image (Debian arm64 Linux 6.1 EFI-stub kernel, BusyBox initramfs, 512 MB ext4 disk and the project's own framebuffer shell). Built-in apps: Store, Notes, Calculator, Files, Clock, Gallery and Settings; the local Store installs the Orbit and Focus add-ons. CI boots it in QEMU TCG, taps through every app, and installs and opens the Orbit and Focus add-ons from Store. The published QuantumOS v1 asset is frozen, so this pinned checksum stays valid. The QEMU core now ignores QEMU's placeholder surface (“Display output is not active.”), so the app keeps its own waiting overlay until the guest draws. <strong>Linux</strong> gets a QEMU user-mode network card (network setup inside the hosted image is not verified until it is rebuilt). <strong>Honest real-system notes:</strong> Xiaomi's HyperOS 3 GSI has a QEMU boot report from the SamuraiArtem project, no One UI QEMU boot is documented, and the Windows Phone build 15035 recipe needs Linaro 32-bit ARM UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build; the stock core is not patched. The OpenHarmony preset remains unproven. An iPhone boot is not yet observed.</td></tr>
           <tr><td>Changes in build 40</td><td>OpenHarmony preset and full QuantumOS plan</td><td>The Huawei Mate tile has a second preset, <strong>Mate / OpenHarmony 7.0 (QEMU phone)</strong>. One tap downloads the 1.06 GB upstream arm64 package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks the <code>.tar.gz</code> with a new streaming decoder, and sets up the package's own kernel, ramdisk and six raw disks with serials. It uses 4 cores and sizes RAM from iPhone headroom (4 GB when possible, 2 GB floor). QEMU runs it with the upstream TCG command line, a virtio user-mode network card and PCI tablet and keyboard. Upstream warns TCG can be too slow for a reliable boot and ePhone's core is an interpreter, so no phone boot is claimed yet. Expanded <code>QuantumOS/PLAN.md</code> and added the <a href="quantumos.html">QuantumOS page</a> with the GUI, built-in apps, Quantum Store, <code>.qapp</code> format, SDK and later assistant plan.</td></tr>
@@ -128,8 +128,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>Build 43 is the current download.</strong>
-      <p>Build 43 adds an experimental one-tap preset on the Xiaomi tile for a HyperOS 2 GSI. It downloads the free LineageOS 24 VM as the base and a raw 6.1 GB HyperOS 2.0.3.0 image from a community Internet Archive item, checks the archive MD5 and attaches the image as the third disk. Setup needs about 9.5 GB free. The boot menu steps are still manual, the image is an unofficial port with no open licence, and no HyperOS boot in ePhone has been seen. The build also keeps both QEMU cores, the x86 <code>pcbios</code> ROMs and the Windows 10 Mobile 14393 x86 preset (PC QEMU test reached the Start screen; no iPhone boot seen), the QuantumOS tile with its free phone image, the ARMv6 + Thumb engine and its S5L8900 platform test. QuantumOS has been booted in QEMU and tapped through every built-in app; an iPhone boot has not been observed yet. The iPhone tile still does not boot iPhone OS, and the build has not been run on a physical device. No Android-family or OpenHarmony boot has been seen on a phone yet either. The <a href="engine.html">engine notes</a> list the limits.</p>
+      <strong>Build 44 is the current download.</strong>
+      <p>Build 44 adds an experimental one-tap preset on the Xiaomi tile for a HyperOS 2 GSI. It downloads the free LineageOS 24 VM as the base and a raw 6.1 GB HyperOS 2.0.3.0 image from a community Internet Archive item, checks the archive MD5 and attaches the image as the third disk. Setup needs about 9.5 GB free. The boot menu steps are still manual, the image is an unofficial port with no open licence, and no HyperOS boot in ePhone has been seen. The build also keeps both QEMU cores, the x86 <code>pcbios</code> ROMs and the Windows 10 Mobile 14393 x86 preset (PC QEMU test reached the Start screen; no iPhone boot seen), the QuantumOS tile with its free phone image, the ARMv6 + Thumb engine and its S5L8900 platform test. QuantumOS has been booted in QEMU and tapped through every built-in app; an iPhone boot has not been observed yet. The iPhone tile still does not boot iPhone OS, and the build has not been run on a physical device. No Android-family or OpenHarmony boot has been seen on a phone yet either. The <a href="engine.html">engine notes</a> list the limits.</p>
     </div>
 
     <h2 id="install">Install in three steps</h2>
@@ -149,7 +149,7 @@
     </ol>
 
     <h2 id="other-os">How to emulate another system</h2>
-    <p>The IPA is the emulator. The guest system is a separate disk image. QuantumOS, Linux, the five Android-family tiles, the Huawei Mate OpenHarmony 7.0 preset, the Windows Phone 14393 x86 preset and the Xiaomi HyperOS 2 GSI preset can download their images inside the app. The Windows Phone ARM32 preset, an AOSP GSI, or a vendor GSI such as One UI need an image that you supply. The iPhone tile is a test engine, not a guest image. Read the <a href="images.html">image policy</a>.</p>
+    <p>The IPA is the emulator. The guest system is a separate disk image. QuantumOS, Linux, the the Pixel LineageOS tile and the GSI presets, the Huawei Mate OpenHarmony 7.0 preset, the Windows Phone 14393 x86 preset and the Xiaomi HyperOS 2 GSI preset can download their images inside the app. The Windows Phone ARM32 preset, an AOSP GSI, or a vendor GSI such as One UI need an image that you supply. The iPhone tile is a test engine, not a guest image. Read the <a href="images.html">image policy</a>.</p>
     <ol class="steps">
       <li>
         <h3>Get one image file</h3>
@@ -172,23 +172,23 @@
     <h2 id="verify">Verify the file</h2>
     <p>Check the SHA-256 before you sign it. The value is also in <a href="download/SHA256.txt">SHA256.txt</a>.</p>
     <pre><code><span class="c"># macOS / Linux</span>
-shasum -a 256 ePhone-1.8.0-adhoc.ipa
+shasum -a 256 ePhone-1.9.0-adhoc.ipa
 
 <span class="c"># expected</span>
-c51e19d778d965b1ddb8251d246989d77449848dcaba13ee437ac26a3ced2d53</code></pre>
+IPA_SHA256_PLACEHOLDER</code></pre>
 
     <h2 id="record">Build record</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Field</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>ePhone 1.8.0 (43)</td></tr>
+          <tr><td>App</td><td>ePhone 1.9.0 (44)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0 (ARM and x86 libraries)</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
-          <tr><td>IPA build</td><td>Build 43. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/50537086232">Actions run 50537086232</a></td></tr>
+          <tr><td>IPA build</td><td>Build 44. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/50537086232">Actions run 50537086232</a></td></tr>
           <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/50520055788">Actions run 50520055788</a></td></tr>
         </tbody>
       </table>

@@ -225,6 +225,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             var baseFirmwareURL: URL?
             var firmwareURL: URL
             var shouldVerifyChecksum = false
+            var extraURLs: [URL] = []
             if let basePreset = basePreset {
                 guard let baseURL = URL(string: basePreset.downloadURL),
                       let baseScheme = baseURL.scheme?.lowercased(),
@@ -327,6 +328,35 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     appendLog("Verified the MD5 checksum.")
                 }
             }
+            // Extra files for presets that need more than one download
+            // (Ubuntu Touch: the device package and the keyring). Each file
+            // is checked against its own SHA-256 before use.
+            if localFile == nil, !preset.extraFiles.isEmpty {
+                for (index, extra) in preset.extraFiles.enumerated() {
+                    guard let extraURL = URL(string: extra.url),
+                          let scheme = extraURL.scheme?.lowercased(),
+                          scheme == "https" || scheme == "http" else {
+                        throw DownloadError.invalidURL(extra.url)
+                    }
+                    let extraDestination = directory.appendingPathComponent("extra-\(extra.fileName)")
+                    let start = payloadProgressBase + payloadProgressSpan + Double(index) * 0.012
+                    setPhase(.downloading, progress: start,
+                             status: "Downloading \(extra.fileName)",
+                             detail: preset.displayLabel)
+                    appendLog("Downloading \(extra.fileName) (\(extra.sizeMB) MB).")
+                    _ = try downloadFirmware(url: extraURL,
+                                             destination: extraDestination,
+                                             expectedBytes: Int64(extra.sizeMB) * 1_048_576,
+                                             progressBase: start,
+                                             progressSpan: 0.012)
+                    let actual = try Self.sha256(of: extraDestination)
+                    guard actual == extra.sha256.lowercased() else {
+                        throw ProvisionError.checksumMismatch(expected: extra.sha256, actual: actual)
+                    }
+                    appendLog("Verified the SHA-256 of \(extra.fileName).")
+                    extraURLs.append(extraDestination)
+                }
+            }
             try checkCancelled()
 
             // Step 3: extract. A base archive unpacks into vda.qcow2,
@@ -353,6 +383,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             }
             let payloadExtractStart = hasBase ? 0.68 : 0.58
             let payloadExtractSpan = hasBase ? 0.10 : 0.16
+            // Ubuntu Touch keeps everything under ubuntutouch/ as plain files.
+            let payloadDir = preset.extraFiles.isEmpty ? directory : directory.appendingPathComponent("ubuntutouch")
             setPhase(.extracting, progress: payloadExtractStart,
                      status: "Extracting \(firmwareURL.lastPathComponent)",
                      detail: "Reading the archive with a streaming decoder")
@@ -361,12 +393,23 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 extracted += [firmwareURL]
                 appendLog("Kept the raw image \(firmwareURL.lastPathComponent).")
             } else {
-                let payloadFiles = try ArchiveExtractor.extract(archive: firmwareURL, to: directory) { [weak self] fraction in
+                let payloadFiles = try ArchiveExtractor.extract(archive: firmwareURL, to: payloadDir) { [weak self] fraction in
                     let mapped = payloadExtractStart + (fraction * payloadExtractSpan)
                     self?.updateProgress(mapped, detail: "Extracted \(Int(fraction * 100))%")
                 }
                 extracted += payloadFiles
                 appendLog("Extracted \(payloadFiles.count) file(s).")
+            }
+            for (index, extraURL) in extraURLs.enumerated() {
+                let folder = preset.extraFiles.indices.contains(index) ? preset.extraFiles[index].folder : "extra"
+                let destinationDir = directory.appendingPathComponent(folder)
+                setPhase(.extracting, progress: payloadExtractStart + payloadExtractSpan,
+                         status: "Unpacking \(extraURL.lastPathComponent)",
+                         detail: "Plain files")
+                let extraFiles = try ArchiveExtractor.extract(archive: extraURL, to: destinationDir) { _ in }
+                extracted += extraFiles
+                appendLog("Unpacked \(extraFiles.count) file(s) from \(extraURL.lastPathComponent).")
+                try? FileManager.default.removeItem(at: extraURL)
             }
             try checkCancelled()
 
@@ -424,14 +467,15 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 }
                 appendLog("System image: \(ByteCountFormatter.string(fromByteCount: gsiBytes, countStyle: .file)).")
                 manifest.gsiDisk = GSIImporter.fileName
-                let hyperNotes = [
-                    "The guest system is HyperOS 2.0.3.0 (Android 15, ARM64), an unofficial GSI port from Xiaomi 12S Ultra firmware by beyondgsi, from a community Internet Archive item. ePhone links to it and does not host it. Xiaomi's firmware terms apply and no open licence is granted.",
-                    "The base is the free LineageOS 24 VM, which supplies the kernel, the two disks and the boot menu. The HyperOS image is attached as the third disk (vdc).",
+                let systemName = preset.guestSystem ?? "Android GSI"
+                let gsiNotes = [
+                    "The guest system is \(systemName), an unofficial community GSI port. ePhone links to it and does not host it. The vendor's firmware terms apply and no open licence is granted.",
+                    "The base is the free LineageOS 24 VM, which supplies the kernel, the two disks and the boot menu. The \(systemName) image is attached as the third disk (vdc).",
                     "Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. With a GSI attached, the VM gets up to 4 GB of RAM and 8 cores from the memory headroom iOS reports for the app.",
-                    "A third-party QEMU boot report exists for a different HyperOS 3 GSI (Mystic GSI, Xiaomi 13). No HyperOS boot in ePhone or with this copy has been seen. The ePhone core is an interpreter, not JIT, so it can be very slow or stop."
+                    "No \(systemName) boot in ePhone has been seen. The ePhone core is an interpreter, not JIT, so it can be very slow or stop. This preset is experimental and unproven."
                 ]
-                manifest.notes.insert(contentsOf: hyperNotes, at: 0)
-                appendLog("Attached the HyperOS GSI as the third disk (vdc).")
+                manifest.notes.insert(contentsOf: gsiNotes, at: 0)
+                appendLog("Attached the \(systemName) GSI as the third disk (vdc).")
             }
             try manifest.save(to: directory)
 

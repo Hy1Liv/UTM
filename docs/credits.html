@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.8.0 · build 43<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.9.0 · build 44<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -96,16 +96,18 @@
           <tr><td><strong>SeaBIOS and QEMU option ROMs</strong></td><td>The x86 BIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 PXE/EFI ROMs in <code>pcbios/</code>, taken from the QEMU source tree.</td><td>LGPL-3.0-or-later (SeaBIOS); see the QEMU source for the option ROMs</td></tr>
           <tr><td><strong>Windows 10 Mobile 14393 x86 disk</strong></td><td>Downloaded by the Windows Phone x86 preset from a community Internet Archive ZIP. ePhone does not host or mirror it; Microsoft's licence applies.</td><td>Microsoft SDK licence</td></tr>
           <tr><td><strong>HyperOS 2 GSI (beyondgsi)</strong></td><td>Downloaded by the Xiaomi tile's HyperOS preset from a community Internet Archive item. An unofficial port from Xiaomi firmware; ePhone does not host or mirror it. Xiaomi's firmware terms apply and no open licence is granted.</td><td>Proprietary port, no open licence</td></tr>
-          <tr><td><strong>Debian + Phosh</strong></td><td>The Debian 12 ARM64 phone image, Phosh, GNOME and Squeekboard packages.</td><td>Debian free software licenses; Phosh is GPL-3.0-or-later</td></tr>
+          <tr><td><strong>Ubuntu Touch (UBports)</strong></td><td>PinePhone arm64 system-image: rootfs, device package and keyring from UBports' system-image server. Downloaded by the Linux tile's one-tap preset; not hosted by ePhone.</td><td>Free software licenses (UBports, Ubuntu Touch)</td></tr>
+          <tr><td><strong>One UI 8 GSI (Mystic GSI)</strong></td><td>Downloaded by the Galaxy tile's One UI preset from a community Internet Archive copy of the MysticGSI ZIP (port from Galaxy Z Flip 6 F741B firmware). Not hosted by ePhone.</td><td>Proprietary port, no open licence</td></tr>
+          <tr><td><strong>OxygenOS 16 GSI (Mystic GSI)</strong></td><td>Downloaded by the OnePlus tile's OxygenOS preset from the Mystic GSI SourceForge folder (port from OnePlus OP595DL1 firmware). Not hosted by ePhone.</td><td>Proprietary port, no open licence</td></tr>
+          <tr><td><strong>Fire OS update (Amazon)</strong></td><td>Downloaded for a repack attempt only; no Fire OS image is offered yet.</td><td>Amazon proprietary</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The firmware in the IPA comes from the QEMU tree when available, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The Debian 12 + Phosh phone image is downloaded by the app from the project's GitHub release; it is not inside the IPA. No Apple IPSW and no vendor firmware is included with the app. The current iPhone engine does not use Apple firmware; read the <a href="images.html">image policy</a>.</p>
+    <p>The firmware in the IPA comes from the QEMU tree when available, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The Ubuntu Touch (UBports) phone image is downloaded by the app from the project's GitHub release; it is not inside the IPA. No Apple IPSW and no vendor firmware is included with the app. The current iPhone engine does not use Apple firmware; read the <a href="images.html">image policy</a>.</p>
     <ul>
       <li><a href="https://github.com/tianocore/edk2">EDK2 on GitHub</a></li>
-      <li><a href="https://www.debian.org/">Debian</a></li>
-      <li><a href="https://phosh.mobi/">Phosh</a></li>
-      <li><a href="https://gitlab.gnome.org/World/Phosh/squeekboard">Squeekboard</a></li>
+      <li><a href="https://ubports.com/">UBports</a></li>
+      <li><a href="https://open-store.io/">OpenStore</a></li>
     </ul>
 
     <h2 id="quantumos">QuantumOS</h2>

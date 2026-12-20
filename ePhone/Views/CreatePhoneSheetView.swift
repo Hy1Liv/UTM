@@ -284,7 +284,7 @@ struct CreatePhoneSheetView: View {
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .lineLimit(1)
-                    Text(brand.opensPlatformTest ? "Platform test · no iPhone OS" : (isAvailable ? brand.platformLine : "Core not in this build"))
+                    Text(isAvailable ? brand.platformLine : "Core not in this build")
                         .font(.system(size: 8, weight: .medium, design: .rounded))
                         .foregroundColor(isAvailable ? .white.opacity(0.4) : .orange.opacity(0.85))
                         .lineLimit(1)
@@ -401,7 +401,14 @@ struct CreatePhoneSheetView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if preset.basePresetID != nil && pendingImportURL == nil && customURL.isEmpty {
-                        Label("One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and the 6.1 GB raw HyperOS GSI from the Internet Archive. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI, no licence is granted, and no HyperOS boot in ePhone has been seen.",
+                        Label("One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and the \(preset.sizeText) \(preset.guestSystem ?? "GSI") image. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI, no licence is granted, this preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
+                              systemImage: "exclamationmark.triangle")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.orange.opacity(0.85))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if preset.notAvailableYet {
+                        Label("Fire OS is not available yet. This tile shows the real system name and no stand-in. No preset downloads Fire OS yet.",
                               systemImage: "exclamationmark.triangle")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.orange.opacity(0.85))
@@ -508,9 +515,20 @@ struct CreatePhoneSheetView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         resourceFact(title: "Guest RAM", value: "2 to 4 GB from iPhone headroom")
                         resourceFact(title: "CPU", value: "8 cores (interpreter)")
-                        resourceFact(title: "Disks", value: "LineageOS base + HyperOS GSI (vdc)")
+                        resourceFact(title: "Disks", value: "LineageOS base + \(preset.guestSystem ?? "GSI") (vdc)")
                     }
-                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the raw HyperOS GSI as the third disk. It needs about 9.5 GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The GSI is a community Internet Archive copy, not from ePhone. No open licence is granted and no HyperOS boot in ePhone has been seen.",
+                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the \(preset.guestSystem ?? "GSI") image as the third disk. It needs about 9.5 GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The GSI is an outside community copy, not from ePhone. No open licence is granted, the preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.orange.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if preset.id == FirmwareCatalog.ubuntuTouchID {
+                    VStack(alignment: .leading, spacing: 6) {
+                        resourceFact(title: "Format", value: "Plain files (ubuntutouch/)")
+                        resourceFact(title: "Files", value: "Rootfs, device package, keyring")
+                        resourceFact(title: "Checks", value: "SHA-256 on all three files")
+                    }
+                    Label("Ubuntu Touch by UBports for the PinePhone (16.04, arm64). One tap downloads the rootfs (362 MB), the device package (30 MB) and the keyring from UBports' own server, checks all three SHA-256 values and unpacks them to plain files under ubuntutouch/. Nothing is wrapped: the kernel, disks and system files are normal files you can change, and Ubuntu Touch includes the OpenStore for apps. No boot in ePhone yet: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Experimental and unproven.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
@@ -698,7 +716,7 @@ struct CreatePhoneSheetView: View {
     }
 
     private var canStartCreation: Bool {
-        !provisioner.isBusy && selectedBrand.hasShippedCore && !needsLocalImage
+        !provisioner.isBusy && selectedBrand.hasShippedCore && !needsLocalImage && !preset.notAvailableYet
     }
 
     private var createBar: some View {
@@ -768,11 +786,13 @@ struct CreatePhoneSheetView: View {
                         }
                         Text(provisioner.isBusy
                              ? "Working…"
-                             : (needsLocalImage
-                                ? "Import a file first"
-                                : (provisioner.phase == .failed
-                                   ? "Retry"
-                                   : (pendingImportURL == nil ? "Create ePhone" : "Install local file"))))
+                             : (preset.notAvailableYet
+                                ? "Not available yet"
+                                : (needsLocalImage
+                                   ? "Import a file first"
+                                   : (provisioner.phase == .failed
+                                      ? "Retry"
+                                      : (pendingImportURL == nil ? "Create ePhone" : "Install local file")))))
                             .font(.system(size: 13, weight: .heavy, design: .rounded))
                     }
                     .foregroundColor(.black)
@@ -785,9 +805,11 @@ struct CreatePhoneSheetView: View {
             }
 
             if provisioner.phase == .idle {
-                Text(needsLocalImage
-                     ? "Import a \(selectedBrand.firmwareFormat.displayName) file, or paste a direct link."
-                     : "Downloads \(preset.sizeText) · \(presetArchitecture.displayName)")
+                Text(preset.notAvailableYet
+                     ? "Fire OS is not available yet."
+                     : (needsLocalImage
+                        ? "Import a \(selectedBrand.firmwareFormat.displayName) file, or paste a direct link."
+                        : "Downloads \(preset.sizeText) · \(presetArchitecture.displayName)"))
                     .font(.system(size: 8, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.3))
             }

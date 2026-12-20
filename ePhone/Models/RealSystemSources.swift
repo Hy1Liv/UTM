@@ -84,12 +84,16 @@ enum RealSystemsCatalog {
     static let oneUIGSIPage = "https://sourceforge.net/projects/mystic-gsi-updates/files/OneUI/"
     static let hyperOSQEMUProof = "https://github.com/SamuraiArtem/android-lineage-emulator"
     static let hyperOSArchivePage = "https://archive.org/details/hyperos-unicorn-15-os-2.0.3.0.-vlecnxm-ab-20261113-beyond-gsi"
+    static let oneUIArchivePage = "https://archive.org/details/oneui-b-6q-16-f-741-bxxu-2-cyd-7-ab-20250415-mystic-gsi"
+    static let oxygenOSGSIPage = "https://sourceforge.net/projects/mystic-gsi-updates/files/Oxygen/"
+    static let fireOSRepackPage = "https://github.com/worthdoingbadly/fireos-android-emulator-repack"
+    static let ubuntuTouchPinePage = "https://system-image.ubports.com/16.04/arm64/mainline/devel/pinephone/index.json"
     static let windowsPhoneGuide = "https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU"
     static let windowsPhoneThread = "https://www.betaarchive.com/forum/viewtopic.php?t=40522"
 
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {
-        let covered: [PhoneBrand] = [.samsung, .xiaomi, .huawei, .amazon, .windowsPhone]
+        let covered: [PhoneBrand] = [.samsung, .xiaomi, .huawei, .amazon, .oneplus, .linux, .windowsPhone]
         guard covered.contains(selected) else { return covered }
         return [selected] + covered.filter { $0 != selected }
     }
@@ -105,8 +109,8 @@ enum RealSystemsCatalog {
     static let brandNotes: [RealSystemBrandNote] = [
         RealSystemBrandNote(
             brand: .samsung,
-            headline: "One UI exists only on a Galaxy phone.",
-            note: "Samsung signs One UI for each model. It needs Samsung's bootloader and chip. A third-party One UI GSI can be attached to the LineageOS VM, but no QEMU boot of One UI is documented; the HyperOS QEMU project reports that a One UI 9 GSI stops on the boot animation. Samsung's own system stays on Galaxy hardware."
+            headline: "One UI 8 has an experimental one-tap GSI preset.",
+            note: "Samsung ships One UI only for Galaxy phones. The Samsung tile no longer offers LineageOS. Its one preset downloads the free LineageOS 24 VM as the base disk and a 4.5 GB One UI 8 GSI (an unofficial Mystic GSI port from Galaxy Z Flip 6 F741B firmware, from a community Internet Archive copy), checks the MD5 and attaches it as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image, no licence is granted, and no One UI boot in ePhone has been seen. Another report says a One UI 9 GSI stops on the boot animation."
         ),
         RealSystemBrandNote(
             brand: .xiaomi,
@@ -116,12 +120,22 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .huawei,
             headline: "HarmonyOS has no public image. OpenHarmony does.",
-            note: "OpenHarmony is the free base of HarmonyOS. The Mate tile has a one-tap OpenHarmony 7.0 QEMU preset that downloads the upstream arm64 package and sets up its own kernel, ramdisk and six disks. Upstream warns TCG can be too slow for a reliable boot, and ePhone uses an interpreter. No phone boot has been seen yet. Real HarmonyOS is proprietary and device-only. The default Mate tile still runs LineageOS."
+            note: "OpenHarmony is the free base of HarmonyOS. The Huawei tile no longer offers LineageOS. Its only preset is the experimental, unproven OpenHarmony 7.0 one-tap QEMU phone package: it downloads the upstream arm64 archive, checks the SHA-256 and sets up its own kernel, ramdisk and six disks. Upstream warns TCG can be too slow for a reliable boot, and ePhone uses an interpreter. No phone boot has been seen yet. Real HarmonyOS is proprietary and device-only."
         ),
         RealSystemBrandNote(
             brand: .amazon,
-            headline: "Fire OS ships as an update file, not a disk.",
-            note: "Amazon publishes block updates for Fire tablets. The Fire tile runs the free LineageOS image instead."
+            headline: "Fire OS, not available yet.",
+            note: "Amazon publishes Fire OS only as block update files for Fire tablets, not as a disk image. The Fire tile offers no LineageOS and no stand-in. A Fire OS preset is not available yet: ePhone has downloaded Amazon's Fire HD 10 firmware and tried the community repack route (worthdoingbadly/fireos-android-emulator-repack), but no Fire OS image boots in ePhone's QEMU virt machine yet."
+        ),
+        RealSystemBrandNote(
+            brand: .oneplus,
+            headline: "OxygenOS 16 has an experimental one-tap GSI preset.",
+            note: "OnePlus ships OxygenOS only for OnePlus phones. The OnePlus tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 5.0 GB OxygenOS 16 GSI (an unofficial Mystic GSI port from OnePlus OP595DL1 firmware, from the project's SourceForge folder), checks the SHA-256 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image, no licence is granted, and no OxygenOS boot in ePhone has been seen."
+        ),
+        RealSystemBrandNote(
+            brand: .linux,
+            headline: "Ubuntu Touch is free and unpacked as plain files.",
+            note: "The Linux tile no longer offers Debian or Phosh. Its only preset is Ubuntu Touch by UBports for the PinePhone (16.04, arm64): one tap downloads the rootfs (362 MB), the device package (30 MB) and the keyring from UBports' own server, checks all three SHA-256 values and unpacks them to plain files under ubuntutouch/. Kernel, disks and system files are normal files you can change, and Ubuntu Touch includes the OpenStore for apps. No boot in ePhone yet: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Experimental and unproven."
         ),
         RealSystemBrandNote(
             brand: .windowsPhone,
@@ -160,7 +174,7 @@ enum RealSystemsCatalog {
             urlString: oneUIGSIPage,
             license: "Samsung firmware port, no open licence",
             status: .gsi,
-            detail: "An ARM64 system image ported from Samsung firmware. Download it from the button or the phone menu, then attach it to the LineageOS VM as the third disk. No One UI boot in QEMU is documented; a One UI 9 GSI is reported to stop on the boot animation, so expect it to stop. ePhone does not host it."
+            detail: "An ARM64 system image ported from Samsung firmware. The Samsung tile has a one-tap One UI 8 preset that downloads the free LineageOS 24 VM as the base and attaches the One UI image as the third disk. No One UI boot in QEMU is documented; a One UI 9 GSI is reported to stop on the boot animation, so expect it to stop. ePhone does not host it."
         ),
 
         // MARK: Xiaomi
@@ -238,6 +252,46 @@ enum RealSystemsCatalog {
             license: "Amazon proprietary",
             status: .deviceOnly,
             detail: "An update file that patches blocks on a Fire tablet. It is not a disk image. Amazon has no Fire OS virtual machine."
+        ),
+        RealSystemSource(
+            id: "amazon-fireos-repack",
+            brand: .amazon,
+            system: "Fire OS (repack experiment)",
+            sourceName: "worthdoingbadly/fireos-android-emulator-repack",
+            urlString: fireOSRepackPage,
+            license: "Amazon proprietary · community scripts",
+            status: .pcGuide,
+            detail: "A 2024 community project that repacks the Fire HD 10 (13th gen, Fire OS 8, Android 11, arm64) factory update to boot in the Android Emulator. ePhone downloaded the real Amazon update file (1.5 GB) and tried the repack route, but the Android Emulator image does not boot in ePhone's QEMU virt machine yet. Fire OS stays 'not available yet'. No LineageOS stand-in is offered on the Fire tile."
+        ),
+        RealSystemSource(
+            id: "oneplus-oxygenos-gsi",
+            brand: .oneplus,
+            system: "OxygenOS 16 GSI (one tap preset)",
+            sourceName: "Mystic GSI Oxygen folder",
+            urlString: oxygenOSGSIPage,
+            license: "OnePlus firmware port, no open licence",
+            status: .gsi,
+            detail: "OxygenOS 16 (Android 16, ARM64) ported from OnePlus OP595DL1 firmware by Mystic GSI. The OnePlus / OxygenOS 16 GSI preset downloads the free LineageOS 24 VM as the base and this 5.0 GB ZIP (one 9.5 GB system.img inside), checks its SHA-256 and attaches it as the third disk. No QEMU boot report is known for this copy and no OxygenOS boot in ePhone has been seen. ePhone links to it and does not host it."
+        ),
+        RealSystemSource(
+            id: "samsung-oneui-archive-gsi",
+            brand: .samsung,
+            system: "One UI 8 GSI (one tap preset)",
+            sourceName: "Internet Archive copy of the MysticGSI ZIP",
+            urlString: oneUIArchivePage,
+            license: "Samsung firmware port, no open licence",
+            status: .gsi,
+            detail: "One UI 8 (Android 16, ARM64) ported from Samsung Galaxy Z Flip 6 (F741B) firmware by Mystic GSI. SourceForge shows a browser check to scripts here, so the preset links to a community Internet Archive copy of the same MysticGSI ZIP (4.5 GB, MD5 checked). The Samsung / One UI 8 GSI preset downloads the free LineageOS 24 VM as the base and attaches this image as the third disk. No One UI boot in ePhone has been seen. ePhone does not host the file."
+        ),
+        RealSystemSource(
+            id: "linux-ubuntutouch-pinephone",
+            brand: .linux,
+            system: "Ubuntu Touch (one tap files preset)",
+            sourceName: "UBports system-image server (PinePhone)",
+            urlString: ubuntuTouchPinePage,
+            license: "Free software (UBports, Ubuntu Touch)",
+            status: .qemuPreset,
+            detail: "Ubuntu Touch 16.04 (arm64) for the PinePhone from UBports' own server: rootfs (362 MB), device package (30 MB) and keyring. The Linux / Ubuntu Touch preset checks all three SHA-256 values and unpacks them to plain files under ubuntutouch/. Nothing is wrapped and Ubuntu Touch includes the OpenStore for apps. No boot in ePhone yet: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Experimental and unproven."
         ),
 
         // MARK: Windows Phone

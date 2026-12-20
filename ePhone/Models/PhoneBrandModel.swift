@@ -113,6 +113,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     case samsung
     case huawei
     case amazon
+    case oneplus
     case windowsPhone
 
     var id: String { rawValue }
@@ -135,17 +136,19 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Platform line shown under the brand name.
     var platformLine: String {
         switch self {
-        case .quantumOS: return "QuantumOS 1.0"
-        case .iphone: return "iPhone OS 3.1.3"
-        case .android: return "Pixel / LineageOS"
-        case .linux: return "Debian · Phosh"
-        // The free image for these bodies is LineageOS. One UI, HyperOS,
-        // HarmonyOS and Fire OS are proprietary, so the label says what boots.
-        case .xiaomi: return "Redmi body · LineageOS"
-        case .samsung: return "Galaxy body · LineageOS"
-        case .huawei: return "Mate body · LineageOS"
-        case .amazon: return "Fire body · LineageOS"
-        case .windowsPhone: return "Lumia"
+        case .quantumOS: return "QuantumOS 1.0 · experimental"
+        case .iphone: return "Platform test · not real iOS"
+        case .android: return "Pixel / LineageOS · experimental"
+        case .linux: return "Ubuntu Touch · experimental"
+        // Every brand tile shows the real system name, marked experimental.
+        // It stays experimental until a boot on a real iPhone is confirmed.
+        case .xiaomi: return "HyperOS 2 GSI · experimental"
+        case .samsung: return "One UI 8 GSI · experimental"
+        case .huawei: return "OpenHarmony 7.0 · experimental"
+        case .amazon: return "Fire OS · not available yet"
+        case .oneplus: return "OxygenOS 16 GSI · experimental"
+        case .android: return "Pixel / LineageOS 24 · experimental"
+        case .windowsPhone: return "Windows 10 Mobile · experimental"
         }
     }
 
@@ -157,7 +160,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var architecture: PhoneArchitecture {
         switch self {
         case .iphone: return .armQemuIOS
-        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon: return .aarch64
+        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return .aarch64
         case .windowsPhone: return .arm32
         }
     }
@@ -178,7 +181,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// True for the brands that use an Android boot path.
     var isAndroidFamily: Bool {
         switch self {
-        case .android, .xiaomi, .samsung, .huawei, .amazon: return true
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return true
         case .iphone, .linux, .quantumOS, .windowsPhone: return false
         }
     }
@@ -200,21 +203,22 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var firmwareFormat: FirmwareFormat {
         switch self {
         case .iphone: return .ipsw
-        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon: return .img
+        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return .img
         case .windowsPhone: return .vhd
         }
     }
 
     var defaultPresetName: String {
         switch self {
-        case .quantumOS: return "QuantumOS 1.0 (Built-in)"
-        case .iphone: return "ePhone Engine (original)"
-        case .android: return "Pixel / LineageOS 24 (QEMU VM)"
-        case .linux: return "ePhone Linux Phone (Phosh)"
-        case .xiaomi: return "Redmi / LineageOS 24 (QEMU VM)"
-        case .samsung: return "Galaxy / LineageOS 24 (QEMU VM)"
-        case .huawei: return "Mate / LineageOS 24 (QEMU VM)"
-        case .amazon: return "Fire / LineageOS 24 (QEMU VM)"
+        case .quantumOS: return "QuantumOS 1.0 (Built-in, experimental)"
+        case .iphone: return "ePhone Engine platform test (not real iOS)"
+        case .android: return "Pixel / LineageOS 24 (QEMU VM, experimental)"
+        case .linux: return "PinePhone / Ubuntu Touch (files, experimental)"
+        case .xiaomi: return "Redmi / HyperOS 2 GSI (one tap setup)"
+        case .samsung: return "Galaxy / One UI 8 GSI (one tap setup)"
+        case .huawei: return "Mate / OpenHarmony 7.0 (QEMU phone)"
+        case .amazon: return "Fire / Fire OS (not available yet)"
+        case .oneplus: return "OnePlus / OxygenOS 16 GSI (one tap setup)"
         case .windowsPhone: return "Windows 10 Mobile 14393 (x86, experimental)"
         }
     }
@@ -230,6 +234,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .samsung: return "square.stack.3d.up.fill"
         case .huawei: return "globe"
         case .amazon: return "cart.fill"
+        case .oneplus: return "plus.circle.fill"
         case .windowsPhone: return "rectangle.on.rectangle"
         }
     }
@@ -245,6 +250,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .samsung: return "4C8DFF"
         case .huawei: return "E63946"
         case .amazon: return "FF9900"
+        case .oneplus: return "EB0028"
         case .windowsPhone: return "00A4EF"
         }
     }
@@ -260,6 +266,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .samsung: return "0E1E3F"
         case .huawei: return "2A0A0E"
         case .amazon: return "2A1B00"
+        case .oneplus: return "2A070D"
         case .windowsPhone: return "00243D"
         }
     }
@@ -274,6 +281,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .samsung: return "030812"
         case .huawei: return "120306"
         case .amazon: return "120B00"
+        case .oneplus: return "0D0204"
         case .windowsPhone: return "000B14"
         }
     }
@@ -283,7 +291,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .quantumOS: return 480.0 / 1040.0
         case .iphone: return 2.0 / 3.0
-        case .android, .linux, .xiaomi, .samsung, .huawei: return 9.0 / 19.5
+        case .android, .linux, .xiaomi, .samsung, .huawei, .oneplus: return 9.0 / 19.5
         case .amazon: return 9.0 / 19.0
         case .windowsPhone: return 9.0 / 16.0
         }
@@ -296,7 +304,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return 64
         case .linux: return 2048
         case .windowsPhone: return 4096
-        case .android, .xiaomi, .samsung, .huawei, .amazon: return 2048
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return 2048
         }
     }
 
@@ -307,7 +315,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return 8
         case .linux: return 8
         case .windowsPhone: return 16
-        case .android, .xiaomi, .samsung, .huawei, .amazon: return 32
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return 32
         }
     }
 
@@ -317,7 +325,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .quantumOS: return CGSize(width: 480, height: 1040)
         case .iphone: return CGSize(width: 320, height: 480)
         case .linux: return CGSize(width: 720, height: 1280)
-        case .android, .xiaomi, .samsung, .huawei: return CGSize(width: 1080, height: 2340)
+        case .android, .xiaomi, .samsung, .huawei, .oneplus: return CGSize(width: 1080, height: 2340)
         case .amazon: return CGSize(width: 1080, height: 2280)
         case .windowsPhone: return CGSize(width: 720, height: 1280)
         }
@@ -326,7 +334,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// True for the Android-family launchers that show a navigation bar.
     var usesAndroidNavigationBar: Bool {
         switch self {
-        case .android, .xiaomi, .samsung, .huawei, .amazon: return true
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return true
         case .iphone, .linux, .quantumOS, .windowsPhone: return false
         }
     }
@@ -447,7 +455,9 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
         } else if manifest?.guestProfile == "windows-x86" {
             storage = "fixed VHD"
         } else if manifest?.gsiDisk != nil {
-            storage = "LineageOS + GSI"
+            storage = "base VM + GSI"
+        } else if manifest?.guestProfile == "ubuntutouch" {
+            storage = "plain files"
         } else {
             storage = "\(storageGB) GB"
         }
@@ -520,6 +530,19 @@ enum FirmwareAvailability: String, Codable, CaseIterable, Hashable {
     }
 }
 
+/// One extra file that a preset downloads with its main payload.
+/// Ubuntu Touch needs the UBports rootfs, the device package and the keyring.
+/// Every extra file is checked against its SHA-256 before use.
+struct FirmwareExtraFile: Codable, Hashable {
+    var url: String
+    var sizeMB: Int
+    var sha256: String
+    /// File name used for the download and the extracted folder.
+    var fileName: String
+    /// Sub-folder under the device folder that receives the unpacked files.
+    var folder: String
+}
+
 /// One downloadable firmware / GSI / IPSW / VHD entry.
 struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     var id: String
@@ -553,6 +576,13 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     /// one-tap HyperOS preset uses the LineageOS VM as its base and attaches
     /// the HyperOS GSI as the third disk (vdc).
     var basePresetID: String? = nil
+    /// Extra files downloaded with the payload and checked against SHA-256.
+    var extraFiles: [FirmwareExtraFile] = []
+    /// Guest system name for a one-tap GSI preset, e.g. "One UI 8".
+    var guestSystem: String? = nil
+    /// True for a tile whose real system has no working image yet. The tile
+    /// stays visible with a clear "not available yet" message and no stand-in.
+    var notAvailableYet: Bool = false
 
     /// Note to show, falling back to the policy for this class.
     var resolvedAvailabilityNote: String {
@@ -606,33 +636,36 @@ enum FirmwareCatalog {
         shipsOwnDisks: true
     )
 
-    static let linuxPhone = FirmwareCatalogItem(
-        id: "linux-phone-phosh-arm64",
-        brand: .linux,
-        title: "ePhone Linux Phone (Phosh)",
-        version: "Debian 12 · Phosh",
-        downloadURL: "https://github.com/RunContainer-7/ePhone/releases/download/linux-phone-v1/ePhone-Linux-Phone-1.0.zip",
-        archiveType: .zip,
-        sizeMB: 606,
-        qemuArgs: [],
-        sha256: "a2ee2569dc5e9e816210275f8700ef040afabaeeae828628a97eeae39dfed616",
-        availability: .freeHosted,
-        availabilityNote: "Built here from Debian 12 and Phosh. The project hosts this ZIP."
-    )
+    // Ubuntu Touch (UBports) for the PinePhone is free software. UBports
+    // publishes it as a system-image update: a rootfs tar.xz (about 362 MB),
+    // a device tar.xz (about 30 MB) and a keyring. The three files live on
+    // UBports' own server. ePhone links to them, checks each SHA-256 and
+    // unpacks them to plain files the user can change.
+    static let ubuntuTouchID = "linux-ubuntutouch-pinephone"
+    static let ubuntuTouchRootfsURL = "https://system-image.ubports.com/pool/ubports-0c802f412bf028e1664fe39e54ea58fe6d180131161773bda89efdadecc79ad0.tar.xz"
+    static let ubuntuTouchRootfsSHA256 = "a3e2ca282fbf1eab7ce5f33b3d2ab75aa00f7f6b2d8057b09a3e9a909e508049"
+    static let ubuntuTouchDeviceURL = "https://system-image.ubports.com/pool/device-8bad16ab1fd390c8e82aa75b6052b59a467c330db2e58b12a928ff79c1b89323.tar.xz"
+    static let ubuntuTouchDeviceSHA256 = "db95adaa7730b0b5387819d4ecc9c81523c935d3c69a824db626eb19d483282c"
+    static let ubuntuTouchKeyringURL = "https://system-image.ubports.com/pool/keyring-28992f008be20d562ea06745f563d3abe00b08da1b16e5b92e448e2d4ba21e9f.tar.xz"
+    static let ubuntuTouchKeyringSHA256 = "aa88fbf7d1aa6d9ab95a2a41cdf50b5b8da705a887cc34cde101c821ae7eb3d8"
 
-    static let linuxDebian = FirmwareCatalogItem(
-        id: "linux-debian-arm64",
+    static let linuxUbuntuTouch = FirmwareCatalogItem(
+        id: ubuntuTouchID,
         brand: .linux,
-        title: "Debian 12 ARM64 (server)",
-        version: "Bookworm cloud image",
-        downloadURL: "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2",
-        archiveType: .raw,
-        sizeMB: 350,
+        title: "PinePhone / Ubuntu Touch (files only, experimental)",
+        version: "Ubuntu Touch 16.04 · ARM64 · experimental · unproven",
+        downloadURL: ubuntuTouchRootfsURL,
+        archiveType: .xz,
+        sizeMB: 362,
         qemuArgs: [],
-        availability: .freeHosted,
-        availabilityNote: "Debian's own ARM64 cloud image. Free software, downloaded from Debian."
+        sha256: ubuntuTouchRootfsSHA256,
+        availability: .ownerDownload,
+        availabilityNote: "Ubuntu Touch by UBports for the PinePhone, from UBports' own update server. One tap downloads the rootfs (362 MB), the device package (30 MB) and the keyring, checks all three SHA-256 values and unpacks them to plain files under ubuntutouch/ in the device folder. Nothing is locked: the kernel, disks and system files are normal files you can change, and Ubuntu Touch includes the OpenStore for apps. No boot in ePhone yet: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board, and ePhone has not booted this image.",
+        extraFiles: [
+            FirmwareExtraFile(url: ubuntuTouchDeviceURL, sizeMB: 30, sha256: ubuntuTouchDeviceSHA256, fileName: "ubports-device.tar.xz", folder: "ubuntutouch"),
+            FirmwareExtraFile(url: ubuntuTouchKeyringURL, sizeMB: 1, sha256: ubuntuTouchKeyringSHA256, fileName: "ubports-keyring.tar.xz", folder: "ubuntutouch")
+        ]
     )
-
     /// A ready LineageOS image for the QEMU virt machine. It brings its own
     /// kernel, both disks and a UEFI variable store, so the tile sets up with
     /// one download. It is a third-party build; ePhone links to it. One free
@@ -658,66 +691,63 @@ enum FirmwareCatalog {
         shipsOwnDisks: true
     )
 
-    static let samsungLineageVM = FirmwareCatalogItem(
-        id: "samsung-lineage-qemu-arm64",
+    // One UI 8 (Android 16, ARM64) is a free community GSI port from Samsung
+    // Galaxy Z Flip 6 (b6q, F741B) firmware by Mystic GSI. The SourceForge
+    // copy is behind a browser check, so the preset links to a community
+    // Internet Archive copy of the same MysticGSI ZIP. One tap downloads the
+    // LineageOS 24 VM as the base and attaches One UI as the third disk.
+    static let oneUIGSIID = "samsung-oneui-gsi-one-tap"
+    static let oneUIGSIURL = "https://archive.org/download/oneui-b-6q-16-f-741-bxxu-2-cyd-7-ab-20250415-mystic-gsi/Oneui-b6q-16-F741BXXU2CYD7-AB-20250415-MysticGSI.zip"
+    static let oneUIGSIMD5 = "ba608ca92c6614691566591cec3843b4"
+    static let oneUIGSISizeMB = 4285
+
+    static let samsungOneUIGSI = FirmwareCatalogItem(
+        id: oneUIGSIID,
         brand: .samsung,
-        title: "Galaxy / LineageOS 24 (QEMU VM)",
-        version: "LineageOS 24 · Android 17 · ARM64",
-        downloadURL: lineageVMURL,
+        title: "Galaxy / One UI 8 GSI (one tap setup)",
+        version: "One UI 8 · Android 16 · ARM64 · experimental · unproven",
+        downloadURL: oneUIGSIURL,
         archiveType: .zip,
-        sizeMB: lineageVMSizeMB,
+        sizeMB: oneUIGSISizeMB,
         qemuArgs: [],
-        sha256: lineageVMSHA256,
-        availability: .ownerDownload,
-        availabilityNote: "The same free LineageOS image as the Pixel tile. Samsung's One UI is proprietary, so it does not ship.",
-        shipsOwnDisks: true
+        availability: .outsideDownload,
+        availabilityNote: "An unofficial One UI 8 GSI port from Samsung Galaxy Z Flip 6 (F741B) firmware by Mystic GSI, from a community Internet Archive copy of the MysticGSI ZIP. ePhone links to it and does not host it; Samsung's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the One UI image as the third disk. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No One UI boot in ePhone has been seen.",
+        shipsOwnDisks: true,
+        expandedSizeMB: hyperOSGSIBaseMB,
+        md5: oneUIGSIMD5,
+        basePresetID: "android-lineage-qemu-arm64",
+        guestSystem: "One UI 8"
     )
 
-    static let xiaomiLineageVM = FirmwareCatalogItem(
-        id: "xiaomi-lineage-qemu-arm64",
-        brand: .xiaomi,
-        title: "Redmi / LineageOS 24 (QEMU VM)",
-        version: "LineageOS 24 · Android 17 · ARM64",
-        downloadURL: lineageVMURL,
-        archiveType: .zip,
-        sizeMB: lineageVMSizeMB,
-        qemuArgs: [],
-        sha256: lineageVMSHA256,
-        availability: .ownerDownload,
-        availabilityNote: "The same free LineageOS image as the Pixel tile. Xiaomi's HyperOS is proprietary, so it does not ship.",
-        shipsOwnDisks: true
-    )
+    // OxygenOS 16 (Android 16, ARM64) is a free community GSI port by Mystic
+    // GSI from OnePlus (OP595DL1) firmware. The preset links to the SourceForge
+    // file and one tap attaches it to the LineageOS 24 VM as the third disk.
+    static let oxygenOSGSIID = "oneplus-oxygenos-gsi"
+    static let oxygenOSGSIURL = "https://sourceforge.net/projects/mystic-gsi-updates/files/Oxygen/Oxygenos-OP595DL1-16-1763388908922-AB-20260104-MysticGSI.zip/download"
+    static let oxygenOSGSISizeMB = 4961
+    /// The ZIP holds one 9.5 GB raw system.img, plus the 2.8 GB base VM.
+    static let oxygenOSGSIExpandedMB = 12520
+    static let oxygenOSGSISHA256 = "6f346e322ae76362e7823b081b49d7258412ae59b6c95319e825b659206b3210"
+    static let oxygenOSGSIMD5 = "08791d2919a9103e72c85f92874f4b94"
 
-    static let amazonLineageVM = FirmwareCatalogItem(
-        id: "amazon-lineage-qemu-arm64",
-        brand: .amazon,
-        title: "Fire / LineageOS 24 (QEMU VM)",
-        version: "LineageOS 24 · Android 17 · ARM64",
-        downloadURL: lineageVMURL,
+    static let oneplusOxygenOSGSI = FirmwareCatalogItem(
+        id: oxygenOSGSIID,
+        brand: .oneplus,
+        title: "OnePlus / OxygenOS 16 GSI (one tap setup)",
+        version: "OxygenOS 16 · Android 16 · ARM64 · experimental · unproven",
+        downloadURL: oxygenOSGSIURL,
         archiveType: .zip,
-        sizeMB: lineageVMSizeMB,
+        sizeMB: oxygenOSGSISizeMB,
         qemuArgs: [],
-        sha256: lineageVMSHA256,
-        availability: .ownerDownload,
-        availabilityNote: "The same free LineageOS image as the Pixel tile. Amazon's Fire OS is proprietary, so it does not ship.",
-        shipsOwnDisks: true
+        sha256: oxygenOSGSISHA256,
+        availability: .outsideDownload,
+        availabilityNote: "An unofficial OxygenOS 16 GSI port from OnePlus (OP595DL1) firmware by Mystic GSI, from the project's free SourceForge folder. ePhone checks the SHA-256 of the 5.0 GB ZIP (one 9.5 GB system.img inside). ePhone links to it and does not host it; OnePlus firmware terms apply and no open licence is granted. SourceForge can show a browser check to scripts; if the download is refused, use the MysticCloud link in the Mystic GSI channel. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the OxygenOS image as the third disk. Setup needs about 18 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No OxygenOS boot in ePhone has been seen.",
+        shipsOwnDisks: true,
+        expandedSizeMB: oxygenOSGSIExpandedMB,
+        md5: oxygenOSGSIMD5,
+        basePresetID: "android-lineage-qemu-arm64",
+        guestSystem: "OxygenOS 16"
     )
-
-    static let huaweiLineageVM = FirmwareCatalogItem(
-        id: "huawei-lineage-qemu-arm64",
-        brand: .huawei,
-        title: "Mate / LineageOS 24 (QEMU VM)",
-        version: "LineageOS 24 · Android 17 · ARM64",
-        downloadURL: lineageVMURL,
-        archiveType: .zip,
-        sizeMB: lineageVMSizeMB,
-        qemuArgs: [],
-        sha256: lineageVMSHA256,
-        availability: .ownerDownload,
-        availabilityNote: "The same free LineageOS image as the Pixel tile. Huawei's HarmonyOS is proprietary, so it does not ship.",
-        shipsOwnDisks: true
-    )
-
     // HyperOS 2.0.3.0 (Android 15, ARM64) is an unofficial GSI port from Xiaomi
     // 12S Ultra (unicorn) firmware by beyondgsi, kept in a community Internet
     // Archive item. It is a raw 6.1 GB image, so one tap also downloads the
@@ -744,7 +774,8 @@ enum FirmwareCatalog {
         shipsOwnDisks: true,
         expandedSizeMB: hyperOSGSIBaseMB,
         md5: hyperOSGSIMD5,
-        basePresetID: "android-lineage-qemu-arm64"
+        basePresetID: "android-lineage-qemu-arm64",
+        guestSystem: "HyperOS 2.0.3.0"
     )
 
     // OpenHarmony is the free base of HarmonyOS. The harmony-contrib project
@@ -759,7 +790,7 @@ enum FirmwareCatalog {
         id: openHarmonyID,
         brand: .huawei,
         title: "Mate / OpenHarmony 7.0 (QEMU phone)",
-        version: "OpenHarmony 7.0 · ARM64 · TCG",
+        version: "OpenHarmony 7.0 · ARM64 · TCG · experimental · unproven",
         downloadURL: openHarmonyURL,
         archiveType: .tarGz,
         sizeMB: 1006,
@@ -767,6 +798,24 @@ enum FirmwareCatalog {
         sha256: openHarmonySHA256,
         availability: .ownerDownload,
         availabilityNote: "OpenHarmony 7.0 arm64 phone image from the harmony-contrib/ohos-qemu release. ePhone checks the SHA-256 and sets up the upstream six-disk boot recipe with 4 cores. It gets 4 GB of RAM when iPhone headroom allows, with a 2 GB floor. Upstream warns that TCG can be too slow for a reliable boot and the ePhone core is an interpreter, so no phone boot is claimed yet. The archive is 1.06 GB and needs several GB free to unpack."
+    )
+
+    // Fire OS is Amazon's proprietary Android-based system for Fire tablets.
+    // Amazon publishes block update files, not a disk image, and no Fire OS
+    // image has been made to work in ePhone yet. The tile stays with a clear
+    // "not available yet" state and does not use LineageOS as a stand-in.
+    static let amazonFireOS = FirmwareCatalogItem(
+        id: "amazon-fire-os",
+        brand: .amazon,
+        title: "Fire / Fire OS (not available yet)",
+        version: "Fire OS 8 · not available yet · experimental",
+        downloadURL: "https://www.amazon.com/gp/help/customer/display.html?nodeId=G2JXLC4L34GX73TE",
+        archiveType: .raw,
+        sizeMB: 0,
+        qemuArgs: [],
+        availability: .userImport,
+        availabilityNote: "Fire OS is not available yet. Amazon publishes Fire OS only as block update files for Fire tablets, and a repack for ePhone's QEMU virt machine does not boot yet. The tile shows Fire OS and no stand-in system; no LineageOS choice is offered here. This entry opens Amazon's own update page. No ePhone preset downloads Fire OS yet.",
+        notAvailableYet: true
     )
 
     static let androidGSI = FirmwareCatalogItem(
@@ -831,15 +880,13 @@ enum FirmwareCatalog {
     static let defaultItems: [FirmwareCatalogItem] = [
         quantumOS,
         androidLineageVM,
-        samsungLineageVM,
-        xiaomiLineageVM,
+        samsungOneUIGSI,
         xiaomiHyperOSGSI,
-        amazonLineageVM,
-        huaweiLineageVM,
         huaweiOpenHarmony,
+        amazonFireOS,
+        oneplusOxygenOSGSI,
         androidGSI,
-        linuxPhone,
-        linuxDebian,
+        linuxUbuntuTouch,
         windowsPhoneX86,
         windowsPhoneVHD
     ]

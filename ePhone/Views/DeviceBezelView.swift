@@ -170,6 +170,10 @@ struct DeviceBezelView<Screen: View>: View {
                 Capsule()
                     .fill(Color.black)
                     .frame(width: 20, height: 5)
+            case .oneplus:
+                Circle()
+                    .fill(Color.black)
+                    .frame(width: 7, height: 7)
             default:
                 EmptyView()
             }

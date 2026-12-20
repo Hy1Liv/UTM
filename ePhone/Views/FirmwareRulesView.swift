@@ -79,7 +79,7 @@ struct FirmwareRulesView: View {
             ruleCard(icon: "shippingbox.fill",
                      color: .green,
                      title: "Free images can be hosted",
-                     text: "If the image and the software needed to run it are free, ePhone can host a copy. The Linux phone is this kind of image.")
+                     text: "If the image and the software needed to run it are free, ePhone can host a copy. QuantumOS is this kind of image. Ubuntu Touch is free software too, downloaded from UBports' own server.")
 
             ruleCard(icon: "arrow.down.circle.fill",
                      color: .orange,
@@ -89,7 +89,7 @@ struct FirmwareRulesView: View {
             ruleCard(icon: "globe",
                      color: .orange,
                      title: "Outside copies are linked, not hosted",
-                     text: "Some files live on a community archive, not on the owner's server. The Windows 10 Mobile x86 disk and the HyperOS GSI copy are two: the app downloads them from the Internet Archive and ePhone does not mirror them. Microsoft's or Xiaomi's terms still apply.")
+                     text: "Some files live on a community archive, not on the owner's server. The Windows 10 Mobile x86 disk, the HyperOS 2 GSI and the One UI 8 GSI are three: the app downloads them from the Internet Archive and ePhone does not mirror them. The OxygenOS 16 GSI comes from Mystic GSI's SourceForge folder. Microsoft's, Xiaomi's, Samsung's or OnePlus's terms still apply.")
 
             ruleCard(icon: "lock.shield.fill",
                      color: .cyan,

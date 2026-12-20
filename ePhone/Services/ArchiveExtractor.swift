@@ -42,6 +42,7 @@ enum ArchiveKind: String {
     case zip
     case xz
     case tarGz
+    case tarXz
     case raw
 }
 
@@ -53,10 +54,13 @@ struct ArchiveExtractor {
         if ["zip", "ipsw"].contains(extensionName) {
             return .zip
         }
-        if ["xz", "txz"].contains(extensionName) {
+        let lowerName = url.lastPathComponent.lowercased()
+        if lowerName.hasSuffix(".tar.xz") || extensionName == "txz" {
+            return .tarXz
+        }
+        if ["xz"].contains(extensionName) {
             return .xz
         }
-        let lowerName = url.lastPathComponent.lowercased()
         if lowerName.hasSuffix(".tar.gz") || extensionName == "tgz" {
             return .tarGz
         }
@@ -106,6 +110,8 @@ struct ArchiveExtractor {
             return try unxz(archive: archive, to: directory, progress: progress)
         case .tarGz:
             return try untarGz(archive: archive, to: directory, progress: progress)
+        case .tarXz:
+            return try untarXz(archive: archive, to: directory, progress: progress)
         }
     }
 
@@ -447,6 +453,62 @@ struct ArchiveExtractor {
         progress(1.0)
         let archiveURL = archive.standardizedFileURL
         return files(in: directory).filter { $0.standardizedFileURL != archiveURL }
+    }
+
+    // MARK: - TAR.XZ
+
+    /// Unpacks a POSIX tar.xz (for example the UBports Ubuntu Touch rootfs)
+    /// into plain files. XZ is decoded by SWCompression, then the tar stream
+    /// is split into normal files. Symlinks and links are skipped so the
+    /// result stays plain files that the user can edit.
+    private static func untarXz(archive: URL,
+                                to directory: URL,
+                                progress: @escaping (Double) -> Void) throws -> [URL] {
+        let compressedSize = ArchiveExtractor.fileSize(archive)
+        guard compressedSize > 0, compressedSize < 1_500_000_000 else {
+            throw ArchiveError.unsupportedArchive("tar.xz archives larger than 1.5 GB are not supported in memory. Unpack the file on a computer and import the files.")
+        }
+        progress(0.1)
+        let data: Data
+        do {
+            data = try Data(contentsOf: archive, options: .mappedIfSafe)
+        } catch {
+            throw ArchiveError.unreadableArchive(error.localizedDescription)
+        }
+        let tarData: Data
+        do {
+            tarData = try XZArchive.unarchive(archive: data)
+        } catch {
+            throw ArchiveError.decompressionFailed("\(error)")
+        }
+        let entries: [TarEntry]
+        do {
+            entries = try TarContainer.open(container: tarData)
+        } catch {
+            throw ArchiveError.corruptArchive("\(error)")
+        }
+        progress(0.4)
+        var result: [URL] = []
+        for entry in entries {
+            let path = try safeRelativePath(entry.info.name)
+            let destination = directory.appendingPathComponent(path)
+            if entry.info.type == .directory {
+                try AppPaths.ensureDirectory(destination)
+                continue
+            }
+            guard let contents = entry.data else { continue }
+            try AppPaths.ensureDirectory(destination.deletingLastPathComponent())
+            if FileManager.default.fileExists(atPath: destination.path) {
+                try FileManager.default.removeItem(at: destination)
+            }
+            try contents.write(to: destination, options: .atomic)
+            result.append(destination)
+            if result.count % 500 == 0 {
+                progress(min(0.95, 0.4 + Double(result.count) / Double(max(entries.count, 1)) * 0.55))
+            }
+        }
+        progress(1.0)
+        return result
     }
 
     // MARK: - Helpers

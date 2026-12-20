@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ePhone Docs — a real phone, an original engine</title>
-  <meta name="description" content="ePhone ships a real QEMU core, one-tap LineageOS 24 for five phone bodies, a Debian Linux phone and an original ARMv6 + Thumb engine for the iPhone tile. Read the limits.">
+  <meta name="description" content="ePhone ships a real QEMU core, one-tap GSI presets for the Xiaomi, Samsung and OnePlus tiles, an Ubuntu Touch files preset for Linux and an original ARMv6 + Thumb engine for the iPhone tile. Read the limits.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ePhone Docs">
   <meta property="og:title" content="ePhone Docs — a real phone, an original engine">
-  <meta property="og:description" content="A real QEMU core, a Debian 12 Linux phone, an original ARMv6 + Thumb platform test, and the IPA to install it.">
+  <meta property="og:description" content="A real QEMU core, HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, Ubuntu Touch as plain files, an original ARMv6 + Thumb platform test, and the IPA to install it.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ePhone Docs">
-  <meta name="twitter:description" content="A real QEMU core and a Debian 12 Linux phone on iOS.">
+  <meta name="twitter:description" content="A real QEMU core and experimental one-tap phone presets on iOS.">
   <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/">
   <script src="assets/site.js" defer></script>
 </head>
@@ -65,16 +65,16 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v1.8.0 · build 43<br>iOS 15.0 or later</div>
+    <div class="side-meta">v1.9.0 · build 44<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v1.8.0</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v1.9.0</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
-        <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. QuantumOS, the project's own free phone, boots in one tap with its own shell, apps and store. Five Android-family tiles download one ready LineageOS 24 image in one tap, and the Linux tile boots Debian 12 with Phosh on ARM64. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. The Xiaomi tile also has an experimental one-tap HyperOS 2 GSI preset. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
+        <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. QuantumOS, the project's own free phone, boots in one tap with its own shell, apps and store. Five Android-family tiles download one ready LineageOS 24 image in one tap, and the Linux tile boots Ubuntu Touch by UBports on ARM64. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. The Xiaomi tile also has an experimental one-tap HyperOS 2 GSI preset. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
           <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">15.3 MB</span></a>
           <a class="btn ghost" href="quantumos.html">Meet QuantumOS</a>
@@ -120,7 +120,7 @@
       <a class="card" href="linux.html">
         <span class="card-kicker">Step 2</span>
         <h3>Boot the Linux phone</h3>
-        <p>One tap downloads Debian 12 with Phosh, prepares the kernel and disks, and starts the core.</p>
+        <p>One tap downloads Ubuntu Touch by UBports, prepares the kernel and disks, and starts the core.</p>
         <span class="card-go">Linux guide →</span>
       </a>
       <a class="card" href="engine.html">
@@ -145,7 +145,7 @@
           </tr>
           <tr>
             <td><strong>Linux</strong></td>
-            <td>Debian 12 + Phosh</td>
+            <td>Ubuntu Touch (UBports)</td>
             <td><span class="pill info">Tested in QEMU</span></td>
             <td>A real touch phone shell. The ready-to-run image is tested in QEMU; a physical-device boot is still the test to run. Build 41 adds a QEMU user-mode network card, but network setup inside the hosted image is not verified yet. No audio.</td>
           </tr>
@@ -157,9 +157,9 @@
           </tr>
           <tr>
             <td><strong>Android family</strong></td>
-            <td>LineageOS 24 on five bodies</td>
+            <td>LineageOS 24 (Pixel) · HyperOS 2, One UI 8, OxygenOS 16 GSI presets · OpenHarmony 7.0</td>
             <td><span class="pill warn">One tap · device boot not yet seen</span></td>
-            <td>The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download the same ready LineageOS 24 image in one tap: two disks and UEFI variables, 1.12 GB, 2 GB of RAM. The guest is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. One saved copy serves all five tiles. You can attach a HyperOS or One UI GSI as an extra disk: see the <a href="brands.html#gsi">GSI steps</a>. The Xiaomi tile also has an experimental one-tap <strong>Redmi / HyperOS 2 GSI</strong> preset: it downloads the free LineageOS 24 VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the MD5 and attaches it as the third disk. The LineageOS boot menu steps are still manual, setup needs about 9.5 GB free, and no HyperOS boot in ePhone has been seen. The boot path is new and a device boot is the test still to run.</td>
+            <td>The Pixel tile downloads the ready LineageOS 24 image in one tap; the other brand tiles offer their own system presets and no LineageOS choice: two disks and UEFI variables, 1.12 GB, 2 GB of RAM. The guest is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. One saved copy serves all five tiles. You can attach a HyperOS or One UI GSI as an extra disk: see the <a href="brands.html#gsi">GSI steps</a>. The Xiaomi tile also has an experimental one-tap <strong>Redmi / HyperOS 2 GSI</strong> preset: it downloads the free LineageOS 24 VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the MD5 and attaches it as the third disk. The LineageOS boot menu steps are still manual, setup needs about 9.5 GB free, and no HyperOS boot in ePhone has been seen. The boot path is new and a device boot is the test still to run.</td>
           </tr>
           <tr>
             <td><strong>Huawei Mate</strong></td>
@@ -177,8 +177,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 43.</strong>
-      <p>It adds an experimental one-tap HyperOS 2 GSI preset on the Xiaomi tile. One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and a raw 6.1 GB HyperOS 2.0.3.0 ARM64 image from a community Internet Archive item, checks the archive MD5 and attaches the image as the third disk. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI; no open licence is granted, and no HyperOS boot in ePhone has been seen. A third-party QEMU boot report exists for a different HyperOS 3 GSI. The build also keeps the x86 QEMU core, the Windows 10 Mobile 14393 x86 preset (PC QEMU test reached the Start screen; no iPhone boot seen), the QuantumOS tile, the ARMv6 + Thumb engine, the S5L8900 platform test and the iPhone OS kernel loader. The iPhone tile does not finish an iPhone OS boot yet, and the build has not been tested on a physical device.</p>
+      <strong>The download is build 44.</strong>
+      <p>It makes every tile show its real system, marked experimental, and removes the LineageOS stand-in from the brand tiles. The Xiaomi, Samsung and OnePlus tiles have one-tap HyperOS 2, One UI 8 and OxygenOS 16 GSI presets (a real vendor image attached to the free LineageOS VM as the base disk). The Huawei tile keeps only OpenHarmony 7.0. The Linux tile now offers Ubuntu Touch by UBports as plain files, and Debian/Phosh is removed. The Amazon tile shows Fire OS as not available yet and uses no LineageOS. One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and a raw 6.1 GB HyperOS 2.0.3.0 ARM64 image from a community Internet Archive item, checks the archive MD5 and attaches the image as the third disk. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI; no open licence is granted, and no HyperOS boot in ePhone has been seen. A third-party QEMU boot report exists for a different HyperOS 3 GSI. The build also keeps the x86 QEMU core, the Windows 10 Mobile 14393 x86 preset (PC QEMU test reached the Start screen; no iPhone boot seen), the QuantumOS tile, the ARMv6 + Thumb engine, the S5L8900 platform test and the iPhone OS kernel loader. The iPhone tile does not finish an iPhone OS boot yet, and the build has not been tested on a physical device.</p>
     </div>
     <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. QuantumOS and the Linux phone are tested in QEMU. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
 
@@ -215,7 +215,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 1.8.0, build 43. SHA-256 and install notes on one page.</p>
+        <p>Version 1.9.0, build 44. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">
