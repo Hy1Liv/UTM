@@ -1,1 +1,1 @@
-45d0160216150f6f160a589beab1c30a96ece30d7cc0455dc62957c2b96ce8c7  ePhone-2.2.1-adhoc.ipa
+c20a87b71f6ae23bcafbe8b5f1c096329175f27fab457c2d13cac9ec435ee267  ePhone-2.2.2-adhoc.ipa
