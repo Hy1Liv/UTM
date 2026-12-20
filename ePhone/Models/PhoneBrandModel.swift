@@ -520,6 +520,7 @@ enum FirmwareArchiveType: String, Codable, CaseIterable {
     case zip
     case xz
     case tarGz
+    case tarXz
     case gz
     case raw
 
@@ -528,6 +529,7 @@ enum FirmwareArchiveType: String, Codable, CaseIterable {
         case .zip: return "ZIP"
         case .xz: return "XZ"
         case .tarGz: return "TAR.GZ"
+        case .tarXz: return "TAR.XZ"
         case .gz: return "GZ"
         case .raw: return "RAW"
         }

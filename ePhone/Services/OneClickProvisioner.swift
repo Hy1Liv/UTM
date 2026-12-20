@@ -646,6 +646,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             return "xz"
         case .tarGz:
             return "tar.gz"
+        case .tarXz:
+            return "tar.xz"
         case .gz:
             return "gz"
         case .raw:
