@@ -1040,7 +1040,7 @@ enum FirmwareCatalog {
         qemuArgs: [],
         sha256: openHarmonySHA256,
         availability: .ownerDownload,
-        availabilityNote: "OpenHarmony 7.0 arm64 phone image from the harmony-contrib/ohos-qemu release. ePhone checks the SHA-256 and sets up the upstream six-disk boot recipe with 4 cores. It gets 4 GB of RAM when iPhone headroom allows, with a 2 GB floor. Upstream warns that TCG can be too slow for a reliable boot and the ePhone core is an interpreter, so no phone boot is claimed yet. The archive is 1.06 GB and needs several GB free to unpack."
+        availabilityNote: "OpenHarmony 7.0 arm64 phone image from the harmony-contrib/ohos-qemu release. ePhone checks the SHA-256 and sets up the upstream six-disk boot recipe with up to 4 cores, never more than the iPhone has. RAM is recommended for this iPhone (up to 4 GB) and can be set from 1 to 4 GB. Upstream warns that TCG can be too slow for a reliable boot and the ePhone core is an interpreter, so no phone boot is claimed yet. The archive is 1.06 GB and needs several GB free to unpack."
     )
 
     // Fire OS is Amazon's proprietary Android-based system for Fire tablets.

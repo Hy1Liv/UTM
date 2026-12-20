@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.2 · build 50<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.3 · build 51<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -102,7 +102,7 @@
     <h2 id="livecontainer">ePhone in LiveContainer</h2>
     <p>LiveContainer runs ePhone inside its own process. The QEMU library must be signed with LiveContainer's certificate before iOS will load it. Build 16 shows the real core state; older builds could say the app had no QEMU even when the library was present.</p>
     <ol>
-      <li>Install build 50 from the <a href="download.html">download page</a>.</li>
+      <li>Install build 51 from the <a href="download.html">download page</a>.</li>
       <li>Stop ePhone if it is running. Open the ePhone app settings in LiveContainer. Tap <strong>Force Sign</strong> and wait for it to finish.</li>
       <li>If <strong>Don't Sign New Apps</strong> is on, turn it off. Install ePhone again, then repeat Force Sign.</li>
       <li>Launch ePhone and open <strong>Emulator Core</strong>. <strong>Core in app bundle</strong> means the file is present; tap <strong>Test the core</strong>. Only <strong>Core loaded</strong> means the library is usable.</li>
@@ -132,7 +132,7 @@
     <p>That text is QEMU's placeholder surface, drawn before the guest produces a real frame. Build 41 and newer ignore placeholder surfaces in the ePhone core: the placeholder is never copied to the app, and the app keeps its own Compuxter boot screen (or its waiting overlay for other guests) until the guest draws. If the wait is long, the guest is still booting under the interpreter; check <code>serial.log</code> in the phone folder. Update to build 41 or newer from the <a href="download.html">download page</a>.</p>
 
     <h2 id="delete">A phone will not delete</h2>
-    <p>Update to build 50. Earlier builds put two alerts on the same view, so the Delete confirmation could not open (fixed in build 46), and menu Delete could be dropped while the menu was closing (fixed in build 48). Every phone card now has a direct <strong>trash</strong> button; the <strong>…</strong> menu and long-press <strong>Delete</strong> items wait 0.35 seconds for the menu to close, then open one confirmation alert. Tap the trash button or choose <strong>Delete</strong>, then confirm. Stop the phone first if it is running. If iOS still cannot remove the folder, ePhone shows the reason (for example a busy file) instead of failing silently. You can also remove the phone's folder in the Files app while ePhone is closed.</p>
+    <p>Update to build 51. Earlier builds put two alerts on the same view, so the Delete confirmation could not open (fixed in build 46), and menu Delete could be dropped while the menu was closing (fixed in build 48). Every phone card now has a direct <strong>trash</strong> button; the <strong>…</strong> menu and long-press <strong>Delete</strong> items wait 0.35 seconds for the menu to close, then open one confirmation alert. Tap the trash button or choose <strong>Delete</strong>, then confirm. Stop the phone first if it is running. If iOS still cannot remove the folder, ePhone shows the reason (for example a busy file) instead of failing silently. You can also remove the phone's folder in the Files app while ePhone is closed.</p>
 
     <h2 id="black">Black screen</h2>
     <ol>

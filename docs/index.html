@@ -65,14 +65,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.2 · build 50<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.3 · build 51<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v2.2.2</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v2.2.3</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
         <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. <strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: it boots its own custom kernel and shell directly with no UEFI firmware, and comes with its own apps and store. The <strong>Linux</strong> tile now boots <strong>Debian 12 + Phosh</strong> (ePhone Linux Phone 1.0) in one tap, directly on QEMU virt with no UEFI; a PC QEMU test reached the Phosh app grid, while an iPhone boot is still the test to run. The Android-family tiles use one ready LineageOS 24 image, and the Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles attach their own GSI over it. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. Guest RAM is adjustable for every phone, before and after setup. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
@@ -159,13 +159,13 @@
             <td><strong>Android family</strong></td>
             <td>Pixel LineageOS 24 · GSI presets: HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14 · OpenHarmony 7.0 · webOS (LuneOS) · Firefox OS · BlackBerry 10</td>
             <td><span class="pill warn">One tap · device boot not yet seen</span></td>
-            <td>The Pixel tile downloads the ready LineageOS 24 image in one tap; the other brand tiles offer their own GSI presets and no LineageOS choice: two disks and UEFI variables, 1.12 GB. RAM starts at 2 GB for the GSI presets and is adjustable from 1 to 4 GB, capped by iPhone headroom. On the Pixel tile and the hidden base the guest is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. One saved copy of the base VM serves the Pixel tile and every GSI preset. The Xiaomi tile's one-tap <strong>Redmi / HyperOS 2 GSI</strong> preset downloads the free LineageOS 24 VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the MD5 and attaches it as the third disk; Samsung, OnePlus, OPPO, Tecno and Infinix work the same way. The LineageOS boot menu steps are still manual and no vendor GSI boot in ePhone has been seen yet. See the <a href="brands.html#gsi">GSI steps</a>.</td>
+            <td>The Pixel tile downloads the ready LineageOS 24 image in one tap; the other brand tiles offer their own GSI presets and no LineageOS choice: two disks and UEFI variables, 1.12 GB. RAM starts at 2 GB for the Pixel LineageOS VM (adjustable from 2 to 4 GB), and GSI presets start at the value recommended for this iPhone (adjustable from 1 to 4 GB). Every value is capped by iPhone headroom. On the Pixel tile and the hidden base the guest is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. One saved copy of the base VM serves the Pixel tile and every GSI preset. The Xiaomi tile's one-tap <strong>Redmi / HyperOS 2 GSI</strong> preset downloads the free LineageOS 24 VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the MD5 and attaches it as the third disk; Samsung, OnePlus, OPPO, Tecno and Infinix work the same way. The LineageOS boot menu steps are still manual and no vendor GSI boot in ePhone has been seen yet. See the <a href="brands.html#gsi">GSI steps</a>.</td>
           </tr>
           <tr>
             <td><strong>Huawei Mate</strong></td>
             <td>OpenHarmony 7.0 preset</td>
             <td><span class="pill warn">One tap · experimental</span></td>
-            <td>The Mate tile has a second preset that downloads the free OpenHarmony 7.0 arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks it and sets up its kernel, ramdisk and six raw disks with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and the phone core is an interpreter, so no phone boot is claimed. ePhone uses 4 cores; the Guest RAM slider sets 1 to 4 GB, capped by the iPhone memory headroom, and the card's RAM button changes it later.</td>
+            <td>The Mate tile has a second preset that downloads the free OpenHarmony 7.0 arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks it and sets up its kernel, ramdisk and six raw disks with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and the phone core is an interpreter, so no phone boot is claimed. ePhone uses up to 4 cores, never more than the iPhone has; the Guest RAM slider sets 1 to 4 GB, capped by the iPhone memory headroom, and the card's RAM button changes it later.</td>
           </tr>
           <tr>
             <td><strong>Windows Phone</strong></td>
@@ -177,8 +177,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 50 (version 2.2.2).</strong>
-      <p>Build 50 adds <strong>My iPhone</strong>: ePhone reads the iPhone model, chip, CPU cores and memory, shows how much memory iOS lets ePhone use now, and recommends guest RAM and CPU cores for every preset. A new banner in the library opens this page, and <strong>Optimise all phones</strong> sets the recommended RAM on every QEMU phone in one tap (plain-files phones are skipped). When a preset would take the whole safe headroom, the recommendation keeps 512 MB more free for iOS; otherwise it uses the preset's tested default. Guest CPU cores are never set higher than the iPhone has. Every phone card still has a <strong>RAM</strong> slider with a <strong>Use recommended</strong> button, and QEMU gets the saved value as its <code>-m</code> argument at boot. Build 50 keeps every build 49 change: honest RAM controls for plain-files presets, one source for RAM ranges, and the 2 GB minimum for the plain LineageOS VM; and every build 48 change: <strong>ePhone Linux Phone 1.0</strong> (Debian 12 ARM64 + Phosh, direct kernel boot on QEMU virt with no UEFI and no GRUB, a PC QEMU test that reached the Phosh app grid), Ubuntu Touch by UBports as a second plain-files preset, the per-phone RAM editor and the Delete fix. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
+      <strong>The download is build 51 (version 2.2.3).</strong>
+      <p>Build 51 polishes <strong>My iPhone</strong>: guest CPU core counts come from one shared function, the iPhone name table includes the 2026 models (iPhone 17e, iPhone 18 Pro, iPhone 18 Pro Max, iPhone Duo), <strong>Optimise all phones</strong> treats a vendor GSI preset phone as a GSI even before its image file is on disk, and one RAM formatter is used everywhere (3.5 GB, 1.25 GB). Docs now give the plain LineageOS VM range as 2–4 GB. Build 51 keeps every build 50 change: <strong>My iPhone</strong> detection, recommended RAM and cores for every preset, <strong>Optimise all phones</strong>, <strong>Use recommended</strong>, and guest CPU cores never higher than the iPhone has. It also keeps build 49 (honest RAM controls for plain-files presets) and build 48 (ePhone Linux Phone 1.0, per-phone RAM editor, Delete fix). All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
     </div>
     <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. Compuxter (QuantumOS) is tested in QEMU with app taps. ePhone Linux Phone 1.0 (Debian 12 + Phosh) reached the Phosh app grid in a PC QEMU test; no iPhone boot of it has been seen yet. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
 
@@ -215,7 +215,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 2.2.2, build 50. SHA-256 and install notes on one page.</p>
+        <p>Version 2.2.3, build 51. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">

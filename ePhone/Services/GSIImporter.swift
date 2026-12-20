@@ -145,6 +145,17 @@ enum GSIImporter {
             instance.directoryURL.appendingPathComponent(name).path)
     }
 
+    /// True for a vendor GSI preset phone, even when its image file is not on
+    /// disk yet, or when a GSI image is already attached.
+    static func isGSIPhone(_ instance: VirtualPhoneInstance) -> Bool {
+        if hasImage(in: instance) { return true }
+        if let manifest = DeviceManifest.load(from: instance.directoryURL),
+           let name = manifest.gsiDisk, !name.isEmpty {
+            return true
+        }
+        return instance.presetName.contains("GSI")
+    }
+
     /// Returns a user message when the volume has less free space than
     /// `needed`. The download path calls this as soon as the server reports a
     /// size, so a large link is stopped before it fills the iPhone.

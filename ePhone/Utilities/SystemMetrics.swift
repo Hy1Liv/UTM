@@ -26,6 +26,18 @@ enum SystemMetrics {
         return Int(info.phys_footprint / 1_048_576)
     }
 
+    /// Guest RAM text in MB as GB when 1 GB or more: 4096 -> "4 GB",
+    /// 3584 -> "3.5 GB", 1280 -> "1.25 GB", 768 -> "768 MB".
+    static func ramText(_ mb: Int) -> String {
+        if mb >= 1024 {
+            if mb % 1024 == 0 { return "\(mb / 1024) GB" }
+            let gb = Double(mb) / 1024.0
+            let exactOneDecimal = (gb * 10).rounded() == gb * 10
+            return String(format: exactOneDecimal ? "%.1f GB" : "%.2f GB", gb)
+        }
+        return "\(mb) MB"
+    }
+
     /// Formats a megabyte value as a short string.
     static func memoryText(_ megabytes: Int) -> String {
         if megabytes >= 1024 {

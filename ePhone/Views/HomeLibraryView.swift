@@ -682,7 +682,7 @@ struct PhoneResourcesSheet: View {
         let loaded = DeviceManifest.load(from: instance.directoryURL)
         let limits = GuestResources.ramLimits(brand: instance.brand,
                                               manifest: loaded,
-                                              gsiAttached: GSIImporter.hasImage(in: instance))
+                                              gsiAttached: GSIImporter.isGSIPhone(instance))
         self.manifest = loaded
         self.limits = limits
         self.accent = BrandTheme.accent(instance.brand)
@@ -733,7 +733,7 @@ struct PhoneResourcesSheet: View {
                                     .font(.system(size: 12, weight: .bold, design: .rounded))
                                     .foregroundColor(.white.opacity(0.85))
                                 Spacer()
-                                Text(ramText(clampedRAM))
+                                Text(SystemMetrics.ramText(clampedRAM))
                                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                                     .foregroundColor(accent)
                             }
@@ -743,7 +743,7 @@ struct PhoneResourcesSheet: View {
                                    step: 256)
                                 .accentColor(accent)
                                 .disabled(limits.minimumMB >= limits.maximumMB || isPlainFiles)
-                            Text("The guest uses this memory only while it runs. Lower values leave more memory for iOS and other apps. Recommended for this iPhone: \(ramText(recommendedRAM)). iOS gives ePhone up to \(max(512, GuestResources.headroomAvailableMB())) MB of memory headroom now; a value above the headroom is not used.")
+                            Text("The guest uses this memory only while it runs. Lower values leave more memory for iOS and other apps. Recommended for this iPhone: \(SystemMetrics.ramText(recommendedRAM)). iOS gives ePhone up to \(max(512, GuestResources.headroomAvailableMB())) MB of memory headroom now; a value above the headroom is not used.")
                                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
                                 .foregroundColor(.white.opacity(0.5))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -763,7 +763,7 @@ struct PhoneResourcesSheet: View {
                                             .font(.system(size: 10, weight: .bold))
                                         Text(clampedRAM == recommendedRAM
                                              ? "Recommended value is set"
-                                             : "Use recommended: \(ramText(recommendedRAM))")
+                                             : "Use recommended: \(SystemMetrics.ramText(recommendedRAM))")
                                             .font(.system(size: 10.5, weight: .bold, design: .rounded))
                                     }
                                     .foregroundColor(accent)
@@ -850,13 +850,6 @@ struct PhoneResourcesSheet: View {
         }
     }
 
-    private func ramText(_ mb: Int) -> String {
-        if mb >= 1024 {
-            let gb = Double(mb) / 1024.0
-            return gb == gb.rounded() ? String(format: "%.0f GB", gb) : String(format: "%.1f GB", gb)
-        }
-        return "\(mb) MB"
-    }
 
     private func factRow(_ title: String, _ value: String) -> some View {
         HStack(alignment: .top) {

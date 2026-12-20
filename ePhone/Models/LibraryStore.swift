@@ -24,6 +24,7 @@ struct RAMOptimisationSummary {
     var unchanged = 0
     var skipped = 0
     var failed = 0
+    var firstError: String?
 }
 
 final class LibraryStore: ObservableObject {
@@ -164,7 +165,7 @@ final class LibraryStore: ObservableObject {
             }
             let limits = GuestResources.ramLimits(brand: instance.brand,
                                                   manifest: manifest,
-                                                  gsiAttached: GSIImporter.hasImage(in: instance))
+                                                  gsiAttached: GSIImporter.isGSIPhone(instance))
             let target = profile.recommendedRAM(for: limits)
             if target == instance.ramMB {
                 summary.unchanged += 1
@@ -174,6 +175,7 @@ final class LibraryStore: ObservableObject {
                 summary.updated += 1
             } else {
                 summary.failed += 1
+                if summary.firstError == nil { summary.firstError = lastError }
             }
         }
         return summary

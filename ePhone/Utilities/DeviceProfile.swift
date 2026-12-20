@@ -12,7 +12,7 @@ import Darwin
 
 /// What ePhone knows about the iPhone it runs on, and the guest resources
 /// that fit that iPhone.
-struct DeviceProfile: Equatable {
+struct DeviceProfile {
     let modelIdentifier: String
     let modelName: String
     let chipName: String?
@@ -76,7 +76,12 @@ struct DeviceProfile: Equatable {
         "iPhone18,3": ("iPhone 17", "Apple A19"),
         "iPhone18,4": ("iPhone Air", "Apple A19 Pro"),
         "iPhone18,1": ("iPhone 17 Pro", "Apple A19 Pro"),
-        "iPhone18,2": ("iPhone 17 Pro Max", "Apple A19 Pro")
+        "iPhone18,2": ("iPhone 17 Pro Max", "Apple A19 Pro"),
+        "iPhone18,5": ("iPhone 17e", "Apple A19"),
+        "iPhone19,2": ("iPhone 18 Pro", "Apple A20 Pro"),
+        "iPhone19,3": ("iPhone 18 Pro Max", "Apple A20 Pro"),
+        "iPhone19,7": ("iPhone 18 Pro Max", "Apple A20 Pro"),
+        "iPhone19,4": ("iPhone Duo", "Apple A20 Pro")
     ]
 
     /// Reads the current iPhone. Call again when the sheet opens because the
@@ -121,11 +126,6 @@ struct DeviceProfile: Equatable {
             return result + String(UnicodeScalar(UInt8(bitPattern: value)))
         }
         return identifier.isEmpty ? "Unknown" : identifier
-    }
-
-    /// Short line for banners, for example "iPhone 15 Pro · 6 CPU cores · 8.0 GB RAM".
-    var summaryLine: String {
-        "\(modelName) · \(cpuCores) CPU cores · \(SystemMetrics.memoryText(deviceMemoryMB)) RAM"
     }
 
     /// Guest RAM that fits this iPhone for one profile. When a profile would

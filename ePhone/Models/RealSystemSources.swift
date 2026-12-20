@@ -259,7 +259,7 @@ enum RealSystemsCatalog {
             urlString: "https://github.com/harmony-contrib/ohos-qemu/releases",
             license: "MIT packaging · OpenHarmony 7.0",
             status: .qemuPreset,
-            detail: "OpenHarmony 7.0 arm64 phone package, 1.06 GB, from harmony-contrib/ohos-qemu. Pick Mate, choose the OpenHarmony 7.0 preset, then tap Create ePhone. ePhone verifies the SHA-256, unpacks the tar.gz and uses the upstream kernel, ramdisk, six disks and command line. Upstream warns TCG can be too slow for a reliable boot; the phone interpreter is slower, so no boot is claimed yet. ePhone uses 4 cores and sizes RAM to 4 GB when iPhone headroom allows, with a 2 GB floor."
+            detail: "OpenHarmony 7.0 arm64 phone package, 1.06 GB, from harmony-contrib/ohos-qemu. Pick Mate, choose the OpenHarmony 7.0 preset, then tap Create ePhone. ePhone verifies the SHA-256, unpacks the tar.gz and uses the upstream kernel, ramdisk, six disks and command line. Upstream warns TCG can be too slow for a reliable boot; the phone interpreter is slower, so no boot is claimed yet. ePhone uses up to 4 cores, never more than the iPhone has, and recommends RAM for this iPhone (up to 4 GB, set from 1 to 4 GB)."
         ),
         RealSystemSource(
             id: "huawei-harmonyos",

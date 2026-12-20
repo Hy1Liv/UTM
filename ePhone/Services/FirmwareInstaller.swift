@@ -173,7 +173,7 @@ struct FirmwareInstaller {
 
         var notes = [
             "OpenHarmony 7.0 arm64 phone image from harmony-contrib/ohos-qemu. ePhone checks its SHA-256 and uses its own kernel, ramdisk and six disks.",
-            "The VM boots with the upstream TCG recipe: virt machine, cortex-a57, 4 cores, user-mode network, virtio-gpu and PCI tablet and keyboard.",
+            "The VM boots with the upstream TCG recipe: virt machine, cortex-a57, up to 4 cores (never more than the iPhone has), user-mode network, virtio-gpu and PCI tablet and keyboard.",
             "Upstream warns that TCG can be too slow for a reliable standard-system boot. The ePhone core is an interpreter, which is slower than TCG. No OpenHarmony phone boot has been seen yet.",
             "The userdata image is the data disk. The storage slider does not resize it."
         ]

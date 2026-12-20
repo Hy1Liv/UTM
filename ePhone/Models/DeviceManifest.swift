@@ -215,6 +215,26 @@ struct GuestResources: Equatable {
         return min(max(requested, lower), cap)
     }
 
+    /// CPU cores a guest profile asks for, before the iPhone core cap. One
+    /// function serves QEMU arguments and the My iPhone recommendation list.
+    static func requestedCoreCount(brand: PhoneBrand,
+                                   guestProfile: String?,
+                                   usesAndroidVM: Bool,
+                                   gsiAttached: Bool) -> Int {
+        if brand == .quantumOS || guestProfile == "quantumos" {
+            return 2
+        } else if guestProfile == "openharmony" {
+            return 4
+        } else if guestProfile == "windows-x86" {
+            return 2
+        } else if usesAndroidVM {
+            return gsiAttached ? gsiCPUCount : 2
+        } else if brand == .windowsPhone || brand == .linux {
+            return 2
+        }
+        return brand.architecture == .aarch64 ? 4 : 1
+    }
+
     /// Resolves the memory and cores for one phone from its manifest. The
     /// Guest RAM value stored on the phone is respected for every profile,
     /// clamped to the profile limits and the iOS headroom.
@@ -230,22 +250,12 @@ struct GuestResources: Equatable {
                                gsiAttached: gsiAttached)
         let requested = min(max(instance.ramMB, limits.minimumMB), limits.maximumMB)
         let ram = safeMemoryMB(requested: requested, minimum: 512)
-        let cores: Int
-        if instance.brand == .quantumOS || profile == "quantumos" {
-            cores = 2
-        } else if profile == "openharmony" {
-            cores = 4
-        } else if profile == "windows-x86" {
-            cores = 2
-        } else if usesAndroidVM {
-            cores = gsiAttached ? gsiCPUCount : 2
-        } else if instance.brand == .windowsPhone || instance.brand == .linux {
-            cores = 2
-        } else {
-            cores = instance.brand.architecture == .aarch64 ? 4 : 1
-        }
+        let requestedCores = requestedCoreCount(brand: instance.brand,
+                                               guestProfile: profile,
+                                               usesAndroidVM: usesAndroidVM,
+                                               gsiAttached: gsiAttached)
         // Never give the guest more CPU cores than this iPhone has.
-        return GuestResources(ramMB: ram, cpuCount: min(cores, hostCPUCores), gsiAttached: gsiAttached)
+        return GuestResources(ramMB: ram, cpuCount: min(requestedCores, hostCPUCores), gsiAttached: gsiAttached)
     }
 }
 

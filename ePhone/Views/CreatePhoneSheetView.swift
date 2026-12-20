@@ -467,7 +467,7 @@ struct CreatePhoneSheetView: View {
                 if preset.id == FirmwareCatalog.quantumOS.id {
                     VStack(spacing: 14) {
                         sliderRow(title: "Guest RAM",
-                                  value: ramText(ramMB),
+                                  value: SystemMetrics.ramText(ramMB),
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
                                   range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
@@ -486,7 +486,7 @@ struct CreatePhoneSheetView: View {
                 } else if preset.id == FirmwareCatalog.openHarmonyID {
                     VStack(spacing: 14) {
                         sliderRow(title: "Guest RAM",
-                                  value: ramText(ramMB),
+                                  value: SystemMetrics.ramText(ramMB),
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
                                   range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
@@ -523,7 +523,7 @@ struct CreatePhoneSheetView: View {
                 } else if preset.basePresetID != nil {
                     VStack(spacing: 14) {
                         sliderRow(title: "Guest RAM",
-                                  value: ramText(ramMB),
+                                  value: SystemMetrics.ramText(ramMB),
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
                                   range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
@@ -541,7 +541,7 @@ struct CreatePhoneSheetView: View {
                 } else if preset.id == FirmwareCatalog.linuxPhoneID {
                     VStack(spacing: 14) {
                         sliderRow(title: "Guest RAM",
-                                  value: ramText(ramMB),
+                                  value: SystemMetrics.ramText(ramMB),
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
                                   range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
@@ -584,7 +584,7 @@ struct CreatePhoneSheetView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     sliderRow(title: "Guest RAM",
-                              value: ramText(ramMB),
+                              value: SystemMetrics.ramText(ramMB),
                               binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
                               range: ramRange(brand: selectedBrand, preset: preset),
                               step: 256)
@@ -768,13 +768,9 @@ struct CreatePhoneSheetView: View {
         DeviceProfile.current().recommendedRAM(for: ramLimits(brand: selectedBrand, preset: preset))
     }
 
-    /// Guest RAM text for the sliders.
-    private func ramText(_ mb: Int) -> String {
-        mb % 1024 == 0 ? "\(mb / 1024) GB" : "\(mb) MB"
-    }
 
     private var ramHeadroomNote: some View {
-        Label("Recommended for this iPhone: \(ramText(recommendedRAMForSelection)). Guest RAM is limited to the memory headroom iOS gives ePhone (up to \(maxGuestRAMMB) MB now). A bigger guest can make iOS stop the app when a phone boots.", systemImage: "memorychip")
+        Label("Recommended for this iPhone: \(SystemMetrics.ramText(recommendedRAMForSelection)). Guest RAM is limited to the memory headroom iOS gives ePhone (up to \(maxGuestRAMMB) MB now). A bigger guest can make iOS stop the app when a phone boots.", systemImage: "memorychip")
             .font(.system(size: 9, weight: .medium, design: .rounded))
             .foregroundColor(.white.opacity(0.5))
             .fixedSize(horizontal: false, vertical: true)

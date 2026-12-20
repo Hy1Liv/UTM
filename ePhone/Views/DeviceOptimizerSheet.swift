@@ -23,25 +23,25 @@ struct DeviceOptimizerSheet: View {
         let detail: String
         let brand: PhoneBrand
         let presetID: String?
+        let guestProfile: String?
         let gsiAttached: Bool
-        let presetCores: Int
     }
 
     private let recommendations: [Recommendation] = [
-        Recommendation(id: "quantumos", name: "Compuxter · QuantumOS", detail: "Own kernel, 2 cores",
-                       brand: .quantumOS, presetID: FirmwareCatalog.quantumOS.id, gsiAttached: false, presetCores: 2),
-        Recommendation(id: "lineage", name: "Pixel · LineageOS 24", detail: "Android VM, 2 cores",
-                       brand: .android, presetID: FirmwareCatalog.androidLineageVM.id, gsiAttached: false, presetCores: 2),
-        Recommendation(id: "gsi", name: "Vendor GSI", detail: "HyperOS, One UI, OxygenOS · up to 8 cores",
-                       brand: .android, presetID: nil, gsiAttached: true, presetCores: GuestResources.gsiCPUCount),
-        Recommendation(id: "openharmony", name: "Huawei · OpenHarmony 7.0", detail: "Upstream QEMU image, 4 cores",
-                       brand: .huawei, presetID: FirmwareCatalog.openHarmonyID, gsiAttached: false, presetCores: 4),
-        Recommendation(id: "linux", name: "Linux · Debian 12 + Phosh", detail: "ePhone Linux Phone 1.0, 2 cores",
-                       brand: .linux, presetID: FirmwareCatalog.linuxPhoneID, gsiAttached: false, presetCores: 2),
-        Recommendation(id: "windows-x86", name: "Windows Phone · x86", detail: "Windows 10 Mobile 14393, 2 cores",
-                       brand: .windowsPhone, presetID: FirmwareCatalog.windowsPhoneX86ID, gsiAttached: false, presetCores: 2),
-        Recommendation(id: "windows-arm32", name: "Windows Phone · ARM32", detail: "Your own VHD, 2 cores",
-                       brand: .windowsPhone, presetID: FirmwareCatalog.windowsPhoneVHD.id, gsiAttached: false, presetCores: 2)
+        Recommendation(id: "quantumos", name: "Compuxter · QuantumOS", detail: "Own kernel",
+                       brand: .quantumOS, presetID: FirmwareCatalog.quantumOS.id, guestProfile: "quantumos", gsiAttached: false),
+        Recommendation(id: "lineage", name: "Pixel · LineageOS 24", detail: "Android VM",
+                       brand: .android, presetID: FirmwareCatalog.androidLineageVM.id, guestProfile: nil, gsiAttached: false),
+        Recommendation(id: "gsi", name: "Vendor GSI", detail: "HyperOS, One UI, OxygenOS",
+                       brand: .android, presetID: nil, guestProfile: nil, gsiAttached: true),
+        Recommendation(id: "openharmony", name: "Huawei · OpenHarmony 7.0", detail: "Upstream QEMU image",
+                       brand: .huawei, presetID: FirmwareCatalog.openHarmonyID, guestProfile: "openharmony", gsiAttached: false),
+        Recommendation(id: "linux", name: "Linux · Debian 12 + Phosh", detail: "ePhone Linux Phone 1.0",
+                       brand: .linux, presetID: FirmwareCatalog.linuxPhoneID, guestProfile: nil, gsiAttached: false),
+        Recommendation(id: "windows-x86", name: "Windows Phone · x86", detail: "Windows 10 Mobile 14393",
+                       brand: .windowsPhone, presetID: FirmwareCatalog.windowsPhoneX86ID, guestProfile: "windows-x86", gsiAttached: false),
+        Recommendation(id: "windows-arm32", name: "Windows Phone · ARM32", detail: "Your own VHD",
+                       brand: .windowsPhone, presetID: FirmwareCatalog.windowsPhoneVHD.id, guestProfile: nil, gsiAttached: false)
     ]
 
     var body: some View {
@@ -145,13 +145,17 @@ struct DeviceOptimizerSheet: View {
         let limits = GuestResources.ramLimits(brand: item.brand,
                                               presetID: item.presetID,
                                               gsiAttached: item.gsiAttached)
+        let requested = GuestResources.requestedCoreCount(brand: item.brand,
+                                                         guestProfile: item.guestProfile,
+                                                         usesAndroidVM: item.brand.isAndroidFamily,
+                                                         gsiAttached: item.gsiAttached)
         let ram = profile.recommendedRAM(for: limits)
-        let cores = profile.recommendedCores(item.presetCores)
+        let cores = profile.recommendedCores(requested)
         return VStack(alignment: .leading, spacing: 2) {
             Text(item.name)
                 .font(.system(size: 11.5, weight: .bold, design: .rounded))
                 .foregroundColor(.white.opacity(0.9))
-            Text("\(ramText(ram)) RAM · \(cores) core\(cores == 1 ? "" : "s") · range \(ramText(limits.minimumMB)) to \(ramText(limits.maximumMB))")
+            Text("\(SystemMetrics.ramText(ram)) RAM · \(cores) core\(cores == 1 ? "" : "s") · range \(SystemMetrics.ramText(limits.minimumMB)) to \(SystemMetrics.ramText(limits.maximumMB))")
                 .font(.system(size: 10, weight: .semibold, design: .rounded))
                 .foregroundColor(accent)
             Text(item.detail)
@@ -205,8 +209,9 @@ struct DeviceOptimizerSheet: View {
     }
 
     private func applyToAll() {
-        profile = DeviceProfile.current()
-        let summary = store.optimiseRAM(using: profile)
+        let fresh = DeviceProfile.current()
+        profile = fresh
+        let summary = store.optimiseRAM(using: fresh)
         var parts: [String] = []
         if summary.updated > 0 {
             parts.append("updated \(summary.updated) phone\(summary.updated == 1 ? "" : "s")")
@@ -221,7 +226,7 @@ struct DeviceOptimizerSheet: View {
             parts.append("\(summary.failed) could not be saved")
         }
         var text = parts.isEmpty ? "No changes." : parts.joined(separator: ", ") + "."
-        if summary.failed > 0, let error = store.lastError {
+        if summary.failed > 0, let error = summary.firstError {
             text += " \(error)"
         }
         resultMessage = text
@@ -240,11 +245,4 @@ struct DeviceOptimizerSheet: View {
         }
     }
 
-    private func ramText(_ mb: Int) -> String {
-        if mb >= 1024 {
-            let gb = Double(mb) / 1024.0
-            return gb == gb.rounded() ? String(format: "%.0f GB", gb) : String(format: "%.1f GB", gb)
-        }
-        return "\(mb) MB"
-    }
 }
