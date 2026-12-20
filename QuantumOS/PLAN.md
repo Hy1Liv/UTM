@@ -365,11 +365,12 @@ assistant itself is deliberately last.
 
 ## Boot chain and image layout
 
-1. ePhone's bundled UEFI firmware loads the EFI-stub kernel `Image` with
-   `initrd.img`.
-2. The tiny initramfs finds the root disk by virtio serial `ephone-root` and
-   the data disk by `ephone-data`, mounts it at `/home`, and switches to
-   `/init` (our `quantum-init`).
+1. ePhone starts the QuantumOS kernel `Image` directly with `-kernel Image
+   -initrd initrd.img`, with no UEFI or other firmware (the old `bios` field in
+   a manifest is ignored). ePhone draws a Compuxter boot screen until the shell
+   draws its first frame.
+2. The initramfs loads the storage, display and input drivers, mounts the root
+   disk (`/dev/vda`, `virtio-blk-pci`) and switches to `/sbin/quantum-init`.
 3. `quantum-init` mounts `/proc`, `/sys`, `/dev` and `/tmp`, sets hostname
    `quantum`, starts `quantum-shell` with a respawn limit of 3 in 60 seconds,
    and handles restart and power off.
@@ -378,8 +379,8 @@ assistant itself is deliberately last.
 
 | File in `quantum-os-1.0.zip` | Role |
 | --- | --- |
-| `Image` | arm64 EFI-stub Linux kernel with virtio, DRM framebuffer, evdev, ext4 and user-mode net built in |
-| `initrd.img` | BusyBox initramfs that mounts the system and data disks |
+| `Image` | arm64 kernel with virtio, DRM framebuffer, evdev and ext4 built in; booted directly, no UEFI |
+| `initrd.img` | small initramfs that loads the drivers and mounts the root disk |
 | `system.img` | raw ext4 root disk (64 MB release target) with `/init`, `/usr/bin/quantum-shell`, `/usr/lib/quantum-store`, `/usr/share/quantum` |
 | `VERSION` | plain text `1.0` plus build date |
 
@@ -450,8 +451,8 @@ New workflow `.github/workflows/build-quantumos.yml` on `ubuntu-latest`:
    `DRM_FBDEV_EMULATION` or `simpledrm`, `evdev`, `virtio_input`, `ext4`), and
    build `Image`.
 7. QEMU smoke test, TCG only: `qemu-system-aarch64 -M virt -cpu cortex-a57
-   -m 512 -smp 2 -display none`, serial to a file, the image disks by serial,
-   UEFI firmware and kernel. Add `-qmp unix:qmp.sock,server=on,wait=off`. The
+   -m 512 -smp 2 -display none`, serial to a file, direct kernel boot (`-kernel`
+   and `-initrd`, no UEFI firmware). Add `-qmp unix:qmp.sock,server=on,wait=off`. The
    job passes only if the serial log shows `QUANTUMOS_READY` and
    `QUANTUMOS_UI_OK` within 180 s. Then send `qmp_capabilities` and
    `screendump` on the QMP socket to save `screen.ppm` as a screenshot

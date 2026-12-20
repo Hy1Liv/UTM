@@ -69,16 +69,24 @@ final class LibraryStore: ObservableObject {
         }
     }
 
-    /// Deletes the instance and its folder.
-    func delete(_ instance: VirtualPhoneInstance) {
+    /// Deletes the instance and its folder. Returns true when the folder is
+    /// gone. On failure the item stays in the list and `lastError` says why.
+    @discardableResult
+    func delete(_ instance: VirtualPhoneInstance) -> Bool {
+        lastError = nil
         do {
             if fileManager.fileExists(atPath: instance.directoryURL.path) {
                 try fileManager.removeItem(at: instance.directoryURL)
             }
             instances.removeAll { $0.id == instance.id }
-            lastError = nil
+            return true
         } catch {
+            // Keep the item only when the folder is really still on disk.
+            if !fileManager.fileExists(atPath: instance.directoryURL.path) {
+                instances.removeAll { $0.id == instance.id }
+            }
             lastError = error.localizedDescription
+            return false
         }
     }
 

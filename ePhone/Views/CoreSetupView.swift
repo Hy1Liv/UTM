@@ -301,7 +301,7 @@ struct CoreSetupSheet: View {
             note("The core must be built for arm64 iOS, export qemu_main (or ephone_qemu_main) and ephone_qemu_framebuffer, and be signed with the same certificate as ePhone. A core without the framebuffer hook is unloaded.")
             note("A stock qemu-ios build uses a different loader interface and library name. It will not load unless it is built with these hooks.")
             note("A core is only the CPU emulator. A bootable firmware image is still required. The iPhone row has no core in this build; the separate ePhone Engine card runs the original ARMv6 + Thumb platform test.")
-            note("JIT READY means executable memory is open. The shipped core is an interpreter and does not use it.")
+            note("JIT ON means a debugger is attached and executable memory is writable. The shipped core is an interpreter, so it does not use JIT. JIT OFF is normal.")
         }
     }
 

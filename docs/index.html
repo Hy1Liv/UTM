@@ -65,16 +65,16 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.0.0 · build 45<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v2.0.0</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v2.1.0</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
-        <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. QuantumOS, the project's own free phone, boots in one tap with its own shell, apps and store. Five Android-family tiles download one ready LineageOS 24 image in one tap, and the Linux tile boots Ubuntu Touch by UBports on ARM64. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. The Xiaomi tile also has an experimental one-tap HyperOS 2 GSI preset. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
+        <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. <strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: it boots its own custom kernel and shell directly with no UEFI firmware, and comes with its own apps and store. Five Android-family tiles download one ready LineageOS 24 image in one tap, and the Linux tile offers Ubuntu Touch by UBports as plain files. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. The Xiaomi tile also has an experimental one-tap HyperOS 2 GSI preset. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
           <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">15.3 MB</span></a>
           <a class="btn ghost" href="quantumos.html">Meet QuantumOS</a>
@@ -138,10 +138,10 @@
         <thead><tr><th>Brand</th><th>Image</th><th>Status</th><th>What it means</th></tr></thead>
         <tbody>
           <tr>
-            <td><strong>QuantumOS</strong></td>
-            <td>QuantumOS 1.0 (Linux 6.1)</td>
+            <td><strong>Compuxter</strong></td>
+            <td>QuantumOS 1.0 (custom kernel + shell)</td>
             <td><span class="pill info">Booted in QEMU · touch-tested</span></td>
-            <td>The project's own free phone system: its own framebuffer shell, built-in apps and a local store on a Debian arm64 Linux 6.1 kernel. CI boots it in QEMU and taps through every built-in app. Offline in v1, 512 MB disk, 2 cores. An iPhone boot is still the test to run. <a href="quantumos.html">QuantumOS guide</a>.</td>
+            <td>The project's own free phone system: its own custom kernel and shell, built-in apps and a local store. QuantumOS boots its own kernel directly with no UEFI firmware, and ePhone shows the Compuxter boot screen while it starts. CI boots it in QEMU and taps through every built-in app. Offline in v1, 512 MB disk, 2 cores. An iPhone boot is still the test to run. <a href="quantumos.html">QuantumOS guide</a>.</td>
           </tr>
           <tr>
             <td><strong>Linux</strong></td>
@@ -177,10 +177,10 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 45.</strong>
-      <p>It makes every tile show its real system, marked experimental, and removes the LineageOS stand-in from the brand tiles. The Xiaomi, Samsung and OnePlus tiles have one-tap HyperOS 2, One UI 8 and OxygenOS 16 GSI presets (a real vendor image attached to the free LineageOS VM as the base disk). The Huawei tile keeps only OpenHarmony 7.0. The Linux tile now offers Ubuntu Touch by UBports as plain files, and Debian/Phosh is removed. The new OPPO (ColorOS 16), Tecno (HiOS 15) and Infinix (XOS 14) tiles have one-tap GSI presets over the same base; Palm (webOS via LuneOS), Alcatel One Touch Fire (Firefox OS 1.3 stock firmware) and BlackBerry (BlackBerry 10 Device Simulator) unpack real files as plain, editable files. The Amazon tile shows Fire OS as not available yet and uses no LineageOS. One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and a raw 6.1 GB HyperOS 2.0.3.0 ARM64 image from a community Internet Archive item, checks the archive MD5 and attaches the image as the third disk. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI; no open licence is granted, and no HyperOS boot in ePhone has been seen. A third-party QEMU boot report exists for a different HyperOS 3 GSI. The build also keeps the x86 QEMU core, the Windows 10 Mobile 14393 x86 preset (PC QEMU test reached the Start screen; no iPhone boot seen), the QuantumOS tile, the ARMv6 + Thumb engine, the S5L8900 platform test and the iPhone OS kernel loader. The iPhone tile does not finish an iPhone OS boot yet, and the build has not been tested on a physical device.</p>
+      <strong>The download is build 46 (version 2.1.0).</strong>
+      <p><strong>Compuxter</strong> is the new name of the first tile; its system is still <strong>QuantumOS</strong>, with the same atom logo. QuantumOS now boots its own custom kernel directly, with no UEFI or Tianocore screen: ePhone shows a Compuxter boot screen until the shell draws Home. The JIT badge is now honest: <strong>JIT ON</strong> only when a debugger is attached, otherwise <strong>JIT OFF</strong> with a plain note that the shipped core is an interpreter. Guest RAM is capped by the iPhone memory headroom, so a large RAM setting cannot make iOS stop the app when a phone boots. Deleting a phone now works every time and shows the reason if the folder cannot be removed. Build 46 also keeps every earlier tile and preset: the six new tiles (Palm, OPPO, Tecno, Infinix, Alcatel, BlackBerry), the GSI presets, OpenHarmony 7.0, Linux (Ubuntu Touch plain files), Windows 10 Mobile 14393 x86, LineageOS 24 on the Pixel tile, the ARMv6 + Thumb engine and the iPhone OS kernel loader. No boot on a real iPhone has been confirmed for any tile; every tile stays experimental.</p>
     </div>
-    <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. QuantumOS and the Linux phone are tested in QEMU. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
+    <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. Compuxter (QuantumOS) is tested in QEMU. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
 
     <h2 id="inside">What is inside the IPA</h2>
     <p>The build is not a shell. Both QEMU libraries (ARM and x86), the x86 <code>pcbios</code> ROMs, both UEFI firmware files, the original ARMv6 engine and the app are all in the signed bundle.</p>
@@ -191,7 +191,7 @@
           <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The ARM QEMU engine. arm64 iOS, minimum iOS 15.0. Runs ARM64 and 32-bit ARM guests.</td></tr>
           <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>26.7 MB</td><td>The x86 QEMU engine. arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
           <tr><td><code>pcbios/</code></td><td>small</td><td>SeaBIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 option ROMs for the x86 preset.</td></tr>
-          <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware for the QuantumOS and Android-family guests. The Ubuntu Touch files preset has no boot in ePhone yet, so it uses no firmware step.</td></tr>
+          <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware for the Android-family guests and Linux. Compuxter / QuantumOS boots its own kernel directly and needs no UEFI firmware.</td></tr>
           <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the ARM32 Windows Phone <code>virt</code> machine.</td></tr>
           <tr><td>Original ARMv6 + Thumb engine</td><td>in app</td><td>ePhone's own CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer, platform test and iPhone OS kernel loader. <a href="engine.html">Engine notes</a>.</td></tr>
           <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the original engine.</td></tr>
@@ -207,7 +207,7 @@
 
     <div class="callout warn">
       <strong>Known limits: speed and audio.</strong>
-      <p>The Linux tile is now an Ubuntu Touch (UBports) files preset, experimental and with no boot in ePhone yet. QuantumOS boots in QEMU and stays offline in v1. The TCG interpreter makes the x86 Windows preset and both ARM guests slow. Audio is off, and a boot on a real iPhone is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
+      <p>The Linux tile is an Ubuntu Touch (UBports) files preset, experimental and with no boot in ePhone yet. Compuxter (QuantumOS) boots its own kernel directly in QEMU and stays offline in v1. The TCG interpreter makes the x86 Windows preset and both ARM guests slow. Audio is off, and a boot on a real iPhone is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
     </div>
 
     <h2 id="next">Where to go next</h2>
@@ -215,7 +215,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 2.0.0, build 45. SHA-256 and install notes on one page.</p>
+        <p>Version 2.1.0, build 46. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">
@@ -226,9 +226,9 @@
       </a>
       <a class="card" href="quantumos.html">
         <span class="card-kicker">Our own phone</span>
-        <h3>QuantumOS</h3>
-        <p>A free, fully open phone system built in this repo: real QEMU boot, its own shell, built-in apps and a local store. Offline in v1; images from the QEMU test are on its page.</p>
-        <span class="card-go">QuantumOS →</span>
+        <h3>Compuxter · QuantumOS</h3>
+        <p>Compuxter is the brand and QuantumOS is its free, fully open phone system built in this repo: direct kernel boot with no UEFI, its own shell, built-in apps and a local store. Offline in v1; images from the QEMU test are on its page.</p>
+        <span class="card-go">QuantumOS guide →</span>
       </a>
       <a class="card" href="build.html">
         <span class="card-kicker">Source</span>

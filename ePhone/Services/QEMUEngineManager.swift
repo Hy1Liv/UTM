@@ -332,7 +332,9 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-serial", "file:\(serialLog)"]
         }
 
-        let bios = manifest.url(for: manifest.bios, directory: directory)
+        // Compuxter / QuantumOS boots its own kernel directly. Never load UEFI
+        // firmware for it, even when an older manifest still names the file.
+        let bios = isQuantumOS ? nil : manifest.url(for: manifest.bios, directory: directory)
         let vars = manifest.url(for: manifest.firmwareVars, directory: directory)
         if let bios = bios, let vars = vars {
             // A guest with a writable UEFI variable store uses both pflash
@@ -362,7 +364,9 @@ final class QEMUEngineManager: ObservableObject {
         // UEFI guests use a PCI virtio disk. Linux uses UEFI only to launch
         // its EFI-stub kernel, but the PCI disk also exposes the serial that
         // names the root and data filesystems. Android keeps the MMIO disk.
-        let diskDevice = manifest.bios == nil ? "virtio-blk-device" : "virtio-blk-pci"
+        // QuantumOS boots directly with no firmware and uses the PCI disk too:
+        // its initramfs carries the virtio-pci modules, not virtio-mmio.
+        let diskDevice = (manifest.bios == nil && !isQuantumOS) ? "virtio-blk-device" : "virtio-blk-pci"
         // Linux identifies its two disks by serial, not by vda/vdb order.
         // The serial belongs on the virtio device, not on the raw drive.
         let primarySerial: String

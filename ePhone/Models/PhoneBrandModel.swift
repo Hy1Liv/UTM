@@ -127,7 +127,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// Short name used on badges and cards.
     var displayName: String {
         switch self {
-        case .quantumOS: return "QuantumOS"
+        case .quantumOS: return "Compuxter"
         case .iphone: return "iPhone"
         case .android: return "Android"
         case .oneplus: return "OnePlus"
@@ -228,7 +228,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
 
     var defaultPresetName: String {
         switch self {
-        case .quantumOS: return "QuantumOS 1.0 (Built-in, experimental)"
+        case .quantumOS: return "Compuxter / QuantumOS 1.0 (Built-in, experimental)"
         case .iphone: return "ePhone Engine platform test (not real iOS)"
         case .android: return "Pixel / LineageOS 24 (QEMU VM, experimental)"
         case .linux: return "PinePhone / Ubuntu Touch (files, experimental)"
@@ -673,22 +673,23 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
 /// an Apple image in this sheet. Entries flag source pages so the UI can ask
 /// for a direct file when the vendor does not expose one.
 enum FirmwareCatalog {
-    /// QuantumOS is the project's own free phone: Linux 6.1 with the Quantum
-    /// shell, built-in apps and a local store. The image carries its own
-    /// 512 MB ext4 disk, kernel and initramfs. The SHA-256 and size come from
-    /// the Build QuantumOS CI run that booted it in QEMU.
+    /// Compuxter is the brand. QuantumOS is its free phone system: its own
+    /// custom kernel and shell, built-in apps and a local store. The image
+    /// carries its own 512 MB disk, kernel and initramfs and boots directly,
+    /// with no UEFI firmware. The SHA-256 and size come from the Build
+    /// QuantumOS CI run that booted it in QEMU.
     static let quantumOS = FirmwareCatalogItem(
         id: "quantumos-arm64",
         brand: .quantumOS,
-        title: "QuantumOS 1.0 (Free phone)",
-        version: "QuantumOS 1.0 · Linux 6.1 · ARM64",
+        title: "Compuxter / QuantumOS 1.0 (Free phone)",
+        version: "QuantumOS 1.0 · ARM64",
         downloadURL: "https://github.com/RunContainer-7/ePhone/releases/download/quantumos-v1/QuantumOS-1.0-arm64.zip",
         archiveType: .zip,
         sizeMB: 16,
         qemuArgs: [],
         sha256: "5dda82be805852107d4fdf52cb6f1957f7917290c949f538f6a1b133e3c34b21",
         availability: .freeHosted,
-        availabilityNote: "Built in the ePhone repository from a Debian arm64 Linux 6.1 kernel, BusyBox and the Quantum shell. GPL-3.0-or-later. CI boots it in QEMU and taps through the built-in apps; an iPhone boot is not observed yet. Offline v1: no network or audio.",
+        availabilityNote: "Compuxter's own free phone system, built in the ePhone repository with a custom kernel and the Quantum shell. GPL-3.0-or-later. QuantumOS boots its own kernel directly with no UEFI firmware. CI boots it in QEMU and taps through the built-in apps; an iPhone boot is not observed yet. Offline v1: no network or audio.",
         shipsOwnDisks: true
     )
 

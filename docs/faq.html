@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.0.0 · build 45<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -66,10 +66,11 @@
     <p class="lead">Short answers. The long ones link to the page that has the detail.</p>
 
     <h2 id="real">Does ePhone really run a phone?</h2>
-    <p>QuantumOS, the project's own free phone (Linux 6.1 with its own shell, apps and local store), is the first tile; CI boots it in QEMU and taps through every built-in app, while an iPhone boot is not yet observed. Every other tile shows its real system and is marked experimental: Pixel keeps LineageOS 24, Xiaomi/Samsung/OnePlus have HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, Huawei has OpenHarmony 7.0, Linux offers Ubuntu Touch by UBports as plain files, Amazon shows Fire OS as not available yet, and Windows Phone uses Windows 10 Mobile 14393. The app does not simulate a boot animation and it does not stream a remote phone. The core and firmware are in the IPA.</p>
+    <p><strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: its own custom kernel and shell, built-in apps and a local store. QuantumOS boots its kernel directly with no UEFI firmware, and CI boots it in QEMU and taps through every built-in app, while an iPhone boot is not yet observed. Every other tile shows its real system and is marked experimental: Pixel keeps LineageOS 24, Xiaomi/Samsung/OnePlus have HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, Huawei has OpenHarmony 7.0, Linux offers Ubuntu Touch by UBports as plain files, Amazon shows Fire OS as not available yet, and Windows Phone uses Windows 10 Mobile 14393. The app does not simulate a boot animation and it does not stream a remote phone. The core and firmware are in the IPA.</p>
 
     <h2 id="jit">Do I need JIT or StikDebug?</h2>
     <p>No, not for the shipped core. It is a TCG interpreter build and needs no executable memory. JIT is only useful for a JIT-enabled QEMU core, which this IPA does not contain. You still need to sign the app, because iOS will not install an ad-hoc IPA.</p>
+    <p>The badge says <strong>JIT ON</strong> only when a debugger is attached and executable memory is writable. Otherwise it says <strong>JIT OFF</strong>. Passing the executable-memory test alone does not turn JIT on; a development-signed app often passes it without any debugger.</p>
 
     <h2 id="signing">Why must I re-sign the IPA?</h2>
     <p>Apple ties app signatures to a certificate and a provisioning profile. The download is ad-hoc signed because the project cannot sign with your certificate. AltStore, SideStore, Sideloadly, Feather, Scarlet, LiveContainer or Xcode replace that signature with yours. A free Apple ID works for 7 days; a paid Apple Developer certificate lasts a year. On iOS versions that TrollStore supports, TrollStore installs the ad-hoc IPA as it is, with no certificate and no expiry. See the <a href="installation.html#tools">tool list</a>.</p>
@@ -81,13 +82,19 @@
     <p>No for the interpreter core. A free Apple ID certificate can install and run it with AltStore, SideStore, Sideloadly, Scarlet or LiveContainer. The trade-off is the 7-day expiry and the need to refresh. A paid Apple Developer account gives a development certificate that lasts a year and works with every signing tool here, including Feather. TrollStore needs no certificate at all on the iOS versions it supports.</p>
 
     <h2 id="iphone">Can it boot an iPhone?</h2>
-    <p>Not a finished boot, no. The <strong>iPhone</strong> tile opens ePhone's own ARMv6 + Thumb engine. It runs an S5L8900 platform test, and its <strong>Kernelcache</strong> button loads a real iPhone OS kernel: IMG3, LZSS and the ARM Mach-O segments go into RAM, the loader writes XNU boot arguments and a minimal device tree, and the CPU starts at the kernel entry. Build 41 added this loader and build 45 keeps it. The S5L8900 drivers are not built yet, so the kernel can stop early and the status line shows where the engine stopped. No Apple firmware ships in the app, and the screen never draws a pretend iPhone. See the <a href="engine.html#kernel">kernel loader</a> and <a href="brands.html#iphone">iPhone status</a>.</p>
+    <p>Not a finished boot, no. The <strong>iPhone</strong> tile opens ePhone's own ARMv6 + Thumb engine. It runs an S5L8900 platform test, and its <strong>Kernelcache</strong> button loads a real iPhone OS kernel: IMG3, LZSS and the ARM Mach-O segments go into RAM, the loader writes XNU boot arguments and a minimal device tree, and the CPU starts at the kernel entry. Build 41 added this loader and build 46 keeps it. The S5L8900 drivers are not built yet, so the kernel can stop early and the status line shows where the engine stopped. No Apple firmware ships in the app, and the screen never draws a pretend iPhone. See the <a href="engine.html#kernel">kernel loader</a> and <a href="brands.html#iphone">iPhone status</a>.</p>
 
     <h2 id="quantumos">Is QuantumOS a real phone system?</h2>
-    <p>Yes, in QEMU. QuantumOS 1.0 is a 16 MB image with a Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 disk. Its own framebuffer shell draws Home, Store, Notes, Calculator, Files, Clock, Gallery and Settings, and the local Store installs the Orbit and Focus add-ons. CI boots it with QEMU TCG, takes screenshots and taps through the apps. It is fully offline and silent in v1. An iPhone boot is not yet observed. See the <a href="quantumos.html">QuantumOS page</a>.</p>
+    <p>Yes, in QEMU. QuantumOS 1.0 is the 16 MB phone system from <strong>Compuxter</strong>: its own custom kernel and shell on a 512 MB disk. Its shell draws Home, Store, Notes, Calculator, Files, Clock, Gallery and Settings, and the local Store installs the Orbit and Focus add-ons. CI boots its kernel directly with QEMU TCG (no UEFI firmware), takes screenshots and taps through the apps. It is fully offline and silent in v1. An iPhone boot is not yet observed. See the <a href="quantumos.html">QuantumOS page</a>.</p>
 
     <h2 id="linux-login">Does the Linux tile boot yet?</h2>
     <p>Not in ePhone yet. The Linux tile offers Ubuntu Touch by UBports (PinePhone arm64) as plain files under <code>ubuntutouch/</code>: the UBports rootfs, device package and keyring are downloaded, each SHA-256 is checked, and nothing is wrapped, so the user can edit kernel, disk and system files and Ubuntu Touch includes the OpenStore. The PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board, so a QEMU boot in ePhone is not proven yet. The preset is experimental.</p>
+
+    <h2 id="memory">Why is guest RAM limited?</h2>
+    <p>iOS gives each app only a share of the device memory. If a guest asks for more than that, iOS stops the app when Boot starts. ePhone caps guest RAM at the memory headroom iOS reports for the app, minus room for QEMU and the app itself. The RAM slider, the QEMU arguments and the device cards all use the same capped value. A large setting such as 8 GB is therefore reduced to what the iPhone can give.</p>
+
+    <h2 id="delete">How do I delete a phone?</h2>
+    <p>Open the library, tap the <strong>…</strong> menu on the phone card (or long-press the card), choose <strong>Delete</strong> and confirm. This removes the phone folder, its disks and snapshots and cannot be undone. Close the phone first if it is running. If the folder cannot be removed, the app now shows the reason instead of doing nothing. Back up important phones first; see <a href="data.html#backup">backup</a>.</p>
 
     <h2 id="speed">Why is it slow?</h2>
     <p>The core interprets guest instructions instead of compiling them to native code. That is what makes it work without a JIT entitlement. It is correct but slow. A first boot can take minutes, and the guest will not feel like a modern phone.</p>

@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.0.0 · build 45<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -177,7 +177,7 @@ cd build &amp;&amp; zip -qry ePhone-adhoc.ipa Payload</code></pre>
         <tbody>
           <tr><td><code>build-core.yml</code></td><td>Changes under <code>Core/</code> or the workflow file, or manual dispatch</td><td><code>qemu-ios-core</code> artifact with both dylibs (ARM and x86), the <code>pcbios</code> ROMs and firmware. 30-day retention.</td></tr>
           <tr><td><code>build-ipa.yml</code></td><td>Changes under <code>ePhone/</code>, <code>Engine/</code>, <code>project.yml</code> or the workflow, or manual dispatch</td><td><code>ePhone-adhoc-ipa</code> artifact. A Linux job first runs the CPU, bus and engine tests with ASan and UBSan. The macOS build waits for that job, compiles the original engine, then downloads the latest successful core run on the same branch.</td></tr>
-          <tr><td><code>build-quantumos.yml</code></td><td>Changes under <code>QuantumOS/</code>, its build scripts or the workflow, or manual dispatch</td><td>Builds <code>QuantumOS-1.0-arm64.zip</code> (Linux 6.1 kernel, BusyBox initramfs, 512 MB ext4 disk), boots it in QEMU TCG, taps through every built-in app with screenshots, uploads the image artifact and publishes the <code>quantumos-v1</code> release.</td></tr>
+          <tr><td><code>build-quantumos.yml</code></td><td>Changes under <code>QuantumOS/</code>, its build scripts or the workflow, or manual dispatch</td><td>Builds <code>QuantumOS-1.0-arm64.zip</code> (custom kernel, initramfs, 512 MB disk), boots its kernel directly in QEMU TCG with no UEFI firmware, taps through every built-in app with screenshots, uploads the image artifact and publishes the <code>quantumos-v1</code> release.</td></tr>
           <tr><td><code>pages.yml</code></td><td>Changes under <code>docs/</code> or manual dispatch</td><td>Publishes this site to GitHub Pages.</td></tr>
         </tbody>
       </table>

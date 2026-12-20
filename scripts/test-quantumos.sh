@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Boot QuantumOS in QEMU (TCG) with the same machine, display and input
-# devices the ePhone app uses. The test passes only when the shell reports
-# ready serially, the Home screen is drawn, and taps open the built-in apps.
+# devices the ePhone app uses. Like the app, it boots the kernel directly with
+# no UEFI or other firmware. The test passes only when the shell reports ready
+# serially, the Home screen is drawn, and taps open the built-in apps.
 #
 # Usage: bash scripts/test-quantumos.sh <package-dir> <test-out-dir>
 
@@ -9,7 +10,6 @@ set -euo pipefail
 
 PKG=${1:?package directory with Image, initrd.img, system.img}
 OUT=${2:?test output directory}
-BIOS=${QEMU_BIOS:-/usr/share/AAVMF/AAVMF_CODE.fd}
 TIMEOUT=${QUANTUMOS_BOOT_TIMEOUT:-240}
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -22,12 +22,13 @@ rm -f "$SERIAL" "$QMP" "$OUT"/*.ppm "$OUT"/*.png
 test -f "$PKG/Image"
 test -f "$PKG/initrd.img"
 test -f "$PKG/system.img"
-test -f "$BIOS" || { echo "UEFI firmware not found at $BIOS" >&2; exit 1; }
 
+# Direct kernel boot: no UEFI firmware. This is the Compuxter / QuantumOS boot
+# path in the ePhone app. virtio-blk-pci is used because the initramfs carries
+# the virtio-pci modules (not virtio-mmio).
 qemu-system-aarch64 \
     -M virt -cpu cortex-a57 -m 1024 -smp 2 \
     -accel tcg,thread=multi \
-    -bios "$BIOS" \
     -kernel "$PKG/Image" \
     -initrd "$PKG/initrd.img" \
     -append "root=/dev/vda rw console=ttyAMA0 loglevel=4" \

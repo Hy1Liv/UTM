@@ -14,8 +14,7 @@ struct HomeLibraryView: View {
 
     @State private var activeSheet: LibrarySheet?
     @State private var bootTarget: VirtualPhoneInstance?
-    @State private var pendingDelete: VirtualPhoneInstance?
-    @State private var cloneAlert: LibraryAlert?
+    @State private var activeAlert: LibraryAlert?
     @State private var jitStatus = JITDetector.current()
     @State private var coreInstalled = false
     @State private var coreFileFound = false
@@ -67,12 +66,12 @@ struct HomeLibraryView: View {
                                     DeviceLibraryCard(instance: instance,
                                                       onBoot: { bootTarget = instance },
                                                       onClone: { clone(instance) },
-                                                      onDelete: { pendingDelete = instance })
+                                                      onDelete: { activeAlert = .delete(instance) })
                                 }
                             }
                         }
 
-                        Text("The IPA includes the ARM64 QEMU core, the x86 QEMU core and the UEFI firmware. Every tile is marked experimental until an iPhone boot is confirmed. QuantumOS downloads the project's own free phone image in one tap: its own shell, apps and store on Linux 6.1, booted and touch-tested in QEMU. The Pixel tile runs the free LineageOS 24 build. The Redmi, Galaxy and OnePlus tiles have one-tap presets for HyperOS 2, One UI 8 and OxygenOS 16 GSIs (unofficial ports attached to the LineageOS VM as the third disk), and the Mate tile has the OpenHarmony 7.0 one-tap preset; no boot of these systems in ePhone has been seen. The Linux tile offers Ubuntu Touch from UBports as plain files, and the Fire tile shows Fire OS as not available yet with no stand-in. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, linked from the Internet Archive, and an ARM32 preset that takes your own VHD. The x86 path is very slow on iPhone and no iPhone boot has been seen. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
+                        Text("The IPA includes the ARM64 QEMU core, the x86 QEMU core and the UEFI firmware that some guests need. Every tile is marked experimental until an iPhone boot is confirmed. Compuxter is the first tile and runs QuantumOS, the project's own free phone system: one tap downloads its image, with its own custom kernel, shell, apps and store, and it boots its kernel directly with no UEFI firmware. CI boots and touch-tests it in QEMU. The Pixel tile runs the free LineageOS 24 build. The Redmi, Galaxy and OnePlus tiles have one-tap presets for HyperOS 2, One UI 8 and OxygenOS 16 GSIs (unofficial ports attached to the LineageOS VM as the third disk), and the Mate tile has the OpenHarmony 7.0 one-tap preset; no boot of these systems in ePhone has been seen. The Linux tile offers Ubuntu Touch from UBports as plain files, and the Fire tile shows Fire OS as not available yet with no stand-in. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, linked from the Internet Archive, and an ARM32 preset that takes your own VHD. The x86 path is very slow on iPhone and no iPhone boot has been seen. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.28))
                             .padding(.top, 8)
@@ -100,18 +99,20 @@ struct HomeLibraryView: View {
         .fullScreenCover(item: $bootTarget, onDismiss: { store.reload(); refreshRuntimeState() }) { instance in
             EmulatorScreenView(instance: instance)
         }
-        .alert(item: $pendingDelete) { instance in
-            Alert(title: Text("Delete \(instance.name)?"),
-                  message: Text("This removes the device folder, its disks and snapshots."),
-                  primaryButton: .destructive(Text("Delete")) {
-                      store.delete(instance)
-                  },
-                  secondaryButton: .cancel())
-        }
-        .alert(item: $cloneAlert) { alert in
-            Alert(title: Text("Clone failed"),
-                  message: Text(alert.message),
-                  dismissButton: .default(Text("OK")))
+        .alert(item: $activeAlert) { alert in
+            switch alert {
+            case .delete(let instance):
+                return Alert(title: Text("Delete \(instance.name)?"),
+                             message: Text("This removes the device folder, its disks and snapshots. This cannot be undone."),
+                             primaryButton: .destructive(Text("Delete")) {
+                                 delete(instance)
+                             },
+                             secondaryButton: .cancel())
+            case .message(let title, let message):
+                return Alert(title: Text(title),
+                             message: Text(message),
+                             dismissButton: .default(Text("OK")))
+            }
         }
         .onAppear {
             store.reload()
@@ -228,11 +229,7 @@ struct HomeLibraryView: View {
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.white.opacity(0.9))
                         .lineLimit(1)
-                    Text(jitStatus.isActive
-                         ? "Executable memory is open. This core is an interpreter."
-                         : (jitStatus.signing.isDevelopmentSigned
-                            ? "Tap to attach StikDebug and turn JIT on."
-                            : "No get-task-allow. Tap for signing help."))
+                    Text(jitStatus.subtitleText)
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.4))
                         .lineLimit(1)
@@ -276,7 +273,7 @@ struct HomeLibraryView: View {
                 Text("No ePhones yet")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
-                Text("Create a phone in one tap.\nQuantumOS, Linux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image. Windows Phone can download a very slow x86 disk, or take your own VHD.")
+                Text("Create a phone in one tap.\nCompuxter (QuantumOS), Linux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image. Windows Phone can download a very slow x86 disk, or take your own VHD.")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
                     .multilineTextAlignment(.center)
@@ -323,14 +320,33 @@ struct HomeLibraryView: View {
         do {
             _ = try store.clone(instance)
         } catch {
-            cloneAlert = LibraryAlert(message: error.localizedDescription)
+            activeAlert = .message(title: "Clone failed", message: error.localizedDescription)
         }
+    }
+
+    private func delete(_ instance: VirtualPhoneInstance) {
+        if store.delete(instance) { return }
+        let detail = store.lastError ?? "The device folder could not be removed."
+        activeAlert = .message(title: "Could not delete \(instance.name)",
+                               message: "\(detail)\n\nMake sure no phone is running, then try again.")
     }
 }
 
-struct LibraryAlert: Identifiable {
-    let id = UUID()
-    let message: String
+/// One alert presenter for the library. A single `.alert(item:)` serves both
+/// the delete confirmation and error messages, so one alert cannot shadow the
+/// other (two alert modifiers on the same view caused Delete to do nothing).
+enum LibraryAlert: Identifiable {
+    case delete(VirtualPhoneInstance)
+    case message(title: String, message: String)
+
+    var id: String {
+        switch self {
+        case .delete(let instance):
+            return "delete-\(instance.id.uuidString)"
+        case .message(let title, let message):
+            return "message-\(title)-\(message)"
+        }
+    }
 }
 
 private enum LibrarySheet: String, Identifiable {

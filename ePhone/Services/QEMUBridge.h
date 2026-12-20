@@ -47,11 +47,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Result of the executable-memory / debugger probe.
 typedef struct {
-    /// 1 when executable memory was writable (W^X lifted).
+    /// 1 only when a debugger is attached and executable memory is writable
+    /// (JIT on). Executable memory alone does not turn JIT on.
     int32_t jit_active;
     /// 1 when the kernel reports CS_DEBUGGED for this process.
     int32_t cs_debugged;
-    /// 1 when an RW page could be made executable (W^X lift).
+    /// 1 when an RW page could be made executable (the W^X test). This alone
+    /// does not mean JIT is on.
     int32_t executable_memory;
     /// Value of kern.secure_kernel, -1 when unavailable.
     int32_t secure_kernel;

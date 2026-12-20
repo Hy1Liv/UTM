@@ -129,9 +129,9 @@ struct GuestResources: Equatable {
         headroomMemoryMB()
     }
 
-    /// Guest RAM sized from the memory headroom iOS reports for this app,
-    /// between 2 GB and 4 GB. Shared by the GSI path and OpenHarmony.
-    static func headroomMemoryMB() -> Int {
+    /// Memory the app may still allocate, in MB, minus room for QEMU, the
+    /// framebuffer and the app. Rounded down to 256 MB.
+    static func headroomAvailableMB(overheadMB: Int = gsiOverheadMB) -> Int {
         let availableMB = Int(ephone_available_memory() / 1_048_576)
         let headroomMB: Int
         if availableMB > 0 {
@@ -140,9 +140,21 @@ struct GuestResources: Equatable {
             // No headroom value: use half of the device memory as a guess.
             headroomMB = Int(ProcessInfo.processInfo.physicalMemory / 1_048_576 / 2)
         }
-        let usable = headroomMB - gsiOverheadMB
-        let rounded = (usable / 256) * 256
-        return min(gsiMaxMemoryMB, max(gsiMinMemoryMB, rounded))
+        let usable = headroomMB - overheadMB
+        return (usable / 256) * 256
+    }
+
+    /// Guest RAM sized from the memory headroom iOS reports for this app,
+    /// between 2 GB and 4 GB. Shared by the GSI path and OpenHarmony.
+    static func headroomMemoryMB() -> Int {
+        min(gsiMaxMemoryMB, max(gsiMinMemoryMB, headroomAvailableMB()))
+    }
+
+    /// Clamps a guest RAM request to the headroom iOS gives this app. A guest
+    /// sized above it can make iOS stop the app as soon as Boot starts.
+    static func safeMemoryMB(requested: Int, minimum: Int = 512) -> Int {
+        let cap = max(minimum, headroomAvailableMB())
+        return min(max(requested, minimum), cap)
     }
 
     /// Resolves the memory and cores for one phone from its manifest.
@@ -155,14 +167,17 @@ struct GuestResources: Equatable {
         if manifest?.guestProfile == "openharmony" {
             return GuestResources(ramMB: headroomMemoryMB(), cpuCount: 4, gsiAttached: false)
         }
-        // QuantumOS uses a fixed 2-core profile and 512 MB to 2 GB of RAM.
+        // QuantumOS uses a fixed 2-core profile and 512 MB to 2 GB of RAM,
+        // capped by the memory headroom iOS gives the app.
         if instance.brand == .quantumOS || manifest?.guestProfile == "quantumos" {
-            return GuestResources(ramMB: min(max(instance.ramMB, 512), 2048), cpuCount: 2, gsiAttached: false)
+            return GuestResources(ramMB: safeMemoryMB(requested: min(max(instance.ramMB, 512), 2048), minimum: 512),
+                                  cpuCount: 2, gsiAttached: false)
         }
         // The x86 Windows 10 Mobile disk was tested with 1536 MB and 2 cores.
-        // Keep it at 1 to 2 GB so iOS has room for QEMU and the framebuffer.
+        // Keep it at 1 to 2 GB, capped by the iOS headroom.
         if manifest?.guestProfile == "windows-x86" {
-            return GuestResources(ramMB: min(max(instance.ramMB, 1024), 2048), cpuCount: 2, gsiAttached: false)
+            return GuestResources(ramMB: safeMemoryMB(requested: min(max(instance.ramMB, 1024), 2048), minimum: 512),
+                                  cpuCount: 2, gsiAttached: false)
         }
         let usesAndroidVM = instance.brand.isAndroidFamily && manifest?.firmwareVars != nil
         let gsiURL = manifest.flatMap { $0.url(for: $0.gsiDisk, directory: instance.directoryURL) }
@@ -174,9 +189,13 @@ struct GuestResources: Equatable {
                                       gsiAttached: true)
             }
             // The LineageOS VM alone expects 2 GB and iOS limits app memory.
-            return GuestResources(ramMB: 2048, cpuCount: 2, gsiAttached: false)
+            return GuestResources(ramMB: safeMemoryMB(requested: 2048, minimum: 1024),
+                                  cpuCount: 2, gsiAttached: false)
         }
-        let ram = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
+        // Every other QEMU guest is capped by the memory headroom too, so a
+        // large RAM setting cannot make iOS stop the app when Boot starts.
+        let requested = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
+        let ram = safeMemoryMB(requested: requested, minimum: 512)
         let cores: Int
         if instance.brand == .windowsPhone || instance.brand == .linux || instance.brand == .quantumOS {
             cores = 2

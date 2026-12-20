@@ -9,7 +9,7 @@ a prepared Windows 10 ARM32 VHD:
 
 | Brand | Guest system | Guest architecture | Firmware |
 | --- | --- | --- | --- |
-| QuantumOS | QuantumOS 1.0 (Linux 6.1, own shell, apps and local store) | ARM64 | `.zip` image (16 MB) |
+| Compuxter | QuantumOS 1.0 (custom kernel and shell, apps and local store) | ARM64 | `.zip` image (16 MB), no UEFI |
 | iPhone | ePhone platform test + kernel loader | ARMv6 + Thumb (built-in engine) | built-in test ROM, or a kernelcache you supply |
 | Android | LineageOS 24 (Pixel body) | ARM64 | `.zip` QEMU VM |
 | Linux | Ubuntu Touch 16.04 (UBports, PinePhone) | ARM64 | `.tar.xz` rootfs + device package (plain files) |
@@ -33,8 +33,8 @@ a prepared Windows 10 ARM32 VHD:
 > Mobile 14393 x86 disk download on first use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
 > LineageOS image, so they run LineageOS 24, not One UI, HyperOS, HarmonyOS or
 > Fire OS. The app saves one verified archive and links it into the next phone,
-> so only the first Android-family setup downloads 1 GB, and a second Windows x86 phone reuses the saved 2.2 GB ZIP. The Xiaomi tile also has an experimental one-tap HyperOS 2 GSI preset: it downloads the free LineageOS VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the archive MD5 and attaches it as the third disk. The boot menu steps are still manual and no HyperOS boot in ePhone has been seen. The QuantumOS tile downloads the project's own 16 MB image, which CI boots in QEMU and taps through app by app. The bundled UEFI
-> firmware loads Debian's and QuantumOS's EFI-stub kernels, with no GRUB or disk boot menu. The
+> so only the first Android-family setup downloads 1 GB, and a second Windows x86 phone reuses the saved 2.2 GB ZIP. The Xiaomi tile also has an experimental one-tap HyperOS 2 GSI preset: it downloads the free LineageOS VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the archive MD5 and attaches it as the third disk. The boot menu steps are still manual and no HyperOS boot in ePhone has been seen. The Compuxter tile runs QuantumOS, the project's own free phone system, and downloads its 16 MB image, which CI boots in QEMU and taps through app by app. QuantumOS boots its own kernel directly with no UEFI firmware; ePhone shows a Compuxter boot screen while it starts. The bundled UEFI
+> firmware loads the EFI-stub kernel of the other guests that need it, with no GRUB or disk boot menu. The
 > iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
 > does not need the QEMU core. Its platform test does not boot iPhone OS; its
 > Kernelcache button loads an Apple kernel image into RAM and starts it. See
@@ -47,7 +47,7 @@ toolchain used by xtool.
 
 ## What works
 
-- Device library with brand badges, boot, clone and delete.
+- Device library with brand badges, boot, clone and delete. Delete works: one alert handles Delete and Clone, removes the whole folder and shows the reason if the folder cannot be removed.
 - One-click creation pipeline with five live steps:
   1. isolated folder under `Documents/ePhones/<UUID>/`
   2. firmware download with percentage, transferred bytes and MB/s
@@ -56,7 +56,7 @@ toolchain used by xtool.
      or the two disks and UEFI variables of a ready Android VM)
   5. `instance.json` and `isProvisioned = true`
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip`, `.xz` or `.tar.gz` files. A streaming tar.gz extractor unpacks the OpenHarmony package without holding it in memory.
-- QuantumOS 1.0 on the first tile: a real 16 MB image with a Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v1` asset is frozen so its pinned SHA-256 does not change.
+- Compuxter / QuantumOS 1.0 on the first tile: a real 16 MB image with its own custom kernel, initramfs and a 512 MB root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. It boots its kernel directly with no UEFI or Tianocore firmware, and ePhone shows a Compuxter boot screen until the shell draws Home. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v1` asset is frozen so its pinned SHA-256 does not change.
 - Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
 - Experimental HyperOS 2 GSI preset on the Xiaomi tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image from a community Internet Archive item (unofficial port by beyondgsi; ePhone links to it and does not host it; no open licence). The app checks the archive MD5, converts a sparse image if needed and attaches the GSI as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. With a GSI attached the VM gets up to 4 GB of RAM and 8 cores from iOS headroom. No HyperOS boot in ePhone has been seen.
 - Experimental One UI 8 GSI preset on the Samsung tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a 4.5 GB One UI 8 (Android 16, ARM64) GSI ZIP from a community Internet Archive copy of the MysticGSI build `Oneui-b6q-16-F741BXXU2CYD7-AB-20250415-MysticGSI.zip` (port from Galaxy Z Flip 6 F741B firmware; ePhone links to it, does not host it, no open licence). The app checks the MD5, unpacks the largest system image and attaches it as the third disk (vdc). Setup needs about 14 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No One UI boot in ePhone has been seen.
@@ -85,11 +85,16 @@ toolchain used by xtool.
 - Image rules sheet: free images, owner downloads and user-supplied files are
   labelled separately. No proprietary image is bundled.
 - JIT probe (`csops` CS_DEBUGGED plus a W^X executable-memory test) with an
-  automatic JIT / TCG-interpreter core choice. **JIT READY** means the W^X test
-  passed; a debugger alone still shows JIT OFF. The JIT panel also reads
+  automatic JIT / TCG-interpreter core choice. **JIT ON** needs both: a debugger
+  attached and executable memory writable. A development-signed app that passes
+  the W^X test without a debugger shows **JIT OFF**. The JIT panel also reads
   `get-task-allow` from the installed provisioning profile.
-- A JIT & Signing panel with plain **JIT READY** / **JIT OFF** status, StikDebug
-  steps and a re-check button.
+- A JIT & Signing panel with plain **JIT ON** / **JIT OFF** status and a note
+  that the shipped core is an interpreter, StikDebug steps and a re-check button.
+- Guest RAM is capped by the memory headroom iOS reports for the app, minus
+  room for QEMU and the app. The RAM slider, the QEMU arguments and the library
+  card all use the capped value, so a large RAM setting cannot make iOS stop the
+  app when a phone boots.
 - Core Setup: lists the exact core names and folders, imports a `.dylib`,
   tests it with `dlopen` and checks for the framebuffer hook. See
   [QEMU core](#qemu-core).
@@ -258,15 +263,19 @@ The old iPhone IPSW path still writes `restore-plan.json` and `nand.img` in the
 provisioner, but the tile does not call it. No Apple firmware is downloaded or
 bundled.
 
-## QuantumOS
+## Compuxter / QuantumOS
 
-QuantumOS is ePhone's own free phone system. `scripts/build-quantumos.sh` and
-`.github/workflows/build-quantumos.yml` build `QuantumOS-1.0-arm64.zip`: a
-Debian arm64 Linux 6.1 EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4
-root disk with the static `quantum-shell`, built-in apps and a local store.
-CI boots it in QEMU TCG, takes screenshots and taps through every built-in
-app; the `quantumos-v1` release holds the image and screenshots. The first
-tile in ePhone installs it in one tap. No network, audio or iPhone boot yet.
+Compuxter is the brand of the first tile; QuantumOS is ePhone's own free phone
+system. `scripts/build-quantumos.sh` and `.github/workflows/build-quantumos.yml`
+build `QuantumOS-1.0-arm64.zip`: its own custom arm64 kernel, its own initramfs
+and a 512 MB root disk with the static `quantum-shell`, built-in apps and a
+local store. QuantumOS boots its own kernel directly: the app passes `-kernel`
+and `-initrd` with no UEFI firmware, keeps `virtio-blk-pci`, and shows a
+Compuxter boot screen until the shell draws its first frame. CI boots it in
+QEMU TCG, takes screenshots and taps through every built-in app; the
+`quantumos-v1` release holds the image and screenshots. The first tile in
+ePhone installs it in one tap. Guest RAM is adjustable from 512 MB to 2 GB but
+capped by iPhone memory headroom. No network, audio or iPhone boot yet.
 
 ## Linux and Windows
 
@@ -304,7 +313,7 @@ its growth as Windows writes.
 
 ## JIT and StikDebug
 
-ePhone shows **JIT READY** or **JIT OFF** in the library and in the emulator. Tap
+ePhone shows **JIT ON** or **JIT OFF** in the library and in the emulator. Tap
 the badge to open **JIT & Signing**. The panel reports:
 
 - whether a debugger is attached (`CS_DEBUGGED`);
@@ -313,10 +322,11 @@ the badge to open **JIT & Signing**. The panel reports:
 - the profile name, team and expiry date;
 - whether a QEMU core is loaded.
 
-**JIT READY** means executable memory is open. It can come from LiveContainer or
-StikDebug, not from a switch in the app, and the shipped interpreter core does
-not use it. A debugger can be attached while JIT is still off; the panel shows
-the debugger and W^X rows separately.
+**JIT ON** means a debugger is attached (`CS_DEBUGGED`) and executable memory is
+writable. It can come from StikDebug or Xcode, not from a switch in the app,
+and the shipped interpreter core does not use it. A development-signed app
+often passes the W^X test without a debugger; the badge then stays **JIT OFF**,
+and the panel shows the debugger and W^X rows separately.
 
 The app declares `get-task-allow` in `project.yml`, and the CI build ad-hoc
 signs the app with it. The entitlement only reaches the device when your
@@ -332,7 +342,7 @@ To enable JIT with [StikDebug](https://github.com/StikDebug/StikDebug):
 2. Install StikDebug and its pairing file, and turn on LocalDevVPN.
 3. In StikDebug, choose ePhone and attach the debugger. Keep StikDebug running.
 4. Return to ePhone and tap **Check again**. The badge turns to
-   **JIT READY**.
+   **JIT ON**.
 
 StikDebug needs iOS 17.4 or later. On an older iOS version, use Xcode or another
 debugger to attach. JIT only speeds up a QEMU core; it cannot boot a machine
@@ -346,7 +356,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 2.0.0, build 45. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 2.1.0, build 46. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -444,7 +454,7 @@ project.yml                XcodeGen spec
   The release IPA in `docs/download/` embeds both QEMU cores, the `pcbios` ROMs
   and the UEFI firmware. A local build without them can create a phone but
   cannot boot it.
-- QuantumOS and the Linux phone are tested in QEMU. The Windows 10 Mobile 14393
+- Compuxter (QuantumOS) and the Linux phone are tested in QEMU. The Windows 10 Mobile 14393
   x86 path reached the Start screen in a PC QEMU test, but no iPhone boot has
   been seen. The ARM32 Windows Phone path is built but not device-tested. An
   iPhone boot of any guest is not observed yet, and

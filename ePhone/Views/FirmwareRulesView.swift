@@ -79,7 +79,7 @@ struct FirmwareRulesView: View {
             ruleCard(icon: "shippingbox.fill",
                      color: .green,
                      title: "Free images can be hosted",
-                     text: "If the image and the software needed to run it are free, ePhone can host a copy. QuantumOS is this kind of image. Ubuntu Touch is free software too, downloaded from UBports' own server.")
+                     text: "If the image and the software needed to run it are free, ePhone can host a copy. Compuxter (QuantumOS) is this kind of image. Ubuntu Touch is free software too, downloaded from UBports' own server.")
 
             ruleCard(icon: "arrow.down.circle.fill",
                      color: .orange,

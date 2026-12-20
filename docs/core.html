@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.0.0 · build 45<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -158,7 +158,7 @@ libqemu-system-x86_64.dylib</code></pre>
 -device virtio-gpu-pci,xres=720,yres=1280
 -device virtio-tablet
 -device virtio-keyboard</code></pre>
-    <p>The Linux phone and the OpenHarmony preset get a QEMU user-mode network card, and the LineageOS Android VM gets one too, so outbound internet goes through the host with no inbound port. Network setup inside the hosted Linux image is not verified until the image is rebuilt with the NetworkManager keyfile. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. The Phosh image and QuantumOS both load their EFI-stub kernel through the bundled UEFI firmware; there is no GRUB or disk boot menu. The kernel, initramfs and disk serials come from the device manifest.</p>
+    <p>The Linux phone and the OpenHarmony preset get a QEMU user-mode network card, and the LineageOS Android VM gets one too, so outbound internet goes through the host with no inbound port. Network setup inside the hosted Linux image is not verified until the image is rebuilt with the NetworkManager keyfile. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. Compuxter / QuantumOS boots its own kernel directly with no UEFI firmware at all; ePhone passes <code>-kernel</code> and <code>-initrd</code> and shows its own Compuxter boot screen until the shell draws. The Linux (Phosh) image loads its EFI-stub kernel through the bundled UEFI firmware; there is no GRUB or disk boot menu. The kernel, initramfs and disk serials come from the device manifest.</p>
     <p>The Windows 10 Mobile 14393 preset uses the x86 library with q35, Core 2 Duo, an IDE VHD, std VGA, USB input and an e1000 NIC:</p>
     <pre><code>-name ePhone-windows-x86
 -M q35 -cpu core2duo -m 1536 -smp 2
@@ -184,6 +184,7 @@ libqemu-system-x86_64.dylib</code></pre>
     <h2 id="jit">Why TCG, not JIT</h2>
     <p>iOS does not allow an app to allocate writable memory and then execute it, unless a debugger or a special entitlement lifts the W^X restriction. A JIT build of QEMU needs exactly that. The usual route is StikDebug and a development-signed app; it is fragile, and a distribution certificate cannot do it.</p>
     <p>The TCG interpreter avoids executable memory completely. It decodes guest instructions and runs them in a loop. That is why the shipped core can run without StikDebug and why you do not need to enable JIT for it. The cost is speed: interpreter execution is much slower than a JIT, and this build also forces <code>-accel tcg,thread=single</code> because multi-threaded TCG is not available in an interpreter build.</p>
+    <p>The library badge says <strong>JIT ON</strong> only when a debugger is attached (<code>CS_DEBUGGED</code>) and executable memory is writable. A development-signed app often passes the executable-memory test without a debugger; the badge stays <strong>JIT OFF</strong> in that case, and the JIT panel lists the debugger and W^X rows separately.</p>
     <p>If a JIT core is added later, the app already has the probe, the core name convention and the multi-threaded TCG branch. The IPA does not ship one.</p>
 
     <h2 id="limits">What the core does not do</h2>
@@ -198,7 +199,7 @@ libqemu-system-x86_64.dylib</code></pre>
 
     <h2 id="verify">Verify the library</h2>
     <p>From a Mac, after downloading the IPA:</p>
-    <pre><code>unzip -q ePhone-2.0.0-adhoc.ipa -d ephone-ipa
+    <pre><code>unzip -q ePhone-2.1.0-adhoc.ipa -d ephone-ipa
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib
 ls ephone-ipa/Payload/ePhone.app/pcbios

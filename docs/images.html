@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.0.0 · build 45<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -69,7 +69,7 @@
       <div class="card">
         <span class="card-kicker">Rule 1</span>
         <h3>Free images can be hosted</h3>
-        <p>If the image and the software needed to run it are free, ePhone can host a copy. QuantumOS is this kind of image. Ubuntu Touch by UBports is free software too and is downloaded from UBports' own server.</p>
+        <p>If the image and the software needed to run it are free, ePhone can host a copy. Compuxter / QuantumOS is this kind of image. Ubuntu Touch by UBports is free software too and is downloaded from UBports' own server.</p>
       </div>
       <div class="card">
         <span class="card-kicker">Rule 2</span>
@@ -93,9 +93,9 @@
       <table>
         <thead><tr><th>Image</th><th>Rule</th><th>How ePhone gets it</th></tr></thead>
         <tbody>
-          <tr><td><strong>QuantumOS 1.0 (Free phone)</strong></td><td><span class="pill info">Free image</span></td><td>Built by this project in CI from a Debian arm64 Linux 6.1 kernel, BusyBox and the Quantum shell. Hosted on the <code>quantumos-v1</code> GitHub release as a 16 MB ZIP. One tap on the first tile; fully offline in v1.</td></tr>
+          <tr><td><strong>Compuxter / QuantumOS 1.0 (Free phone)</strong></td><td><span class="pill info">Free image</span></td><td>Built by this project in CI: its own custom kernel and the Quantum shell. Boots its kernel directly with no UEFI firmware. Hosted on the <code>quantumos-v1</code> GitHub release as a 16 MB ZIP. One tap on the first tile; fully offline in v1.</td></tr>
           <tr><td><strong>Ubuntu Touch (UBports, PinePhone)</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from UBports' own server by the Linux tile's one-tap preset: rootfs (362 MB), device package (30 MB) and keyring, each SHA-256 checked, unpacked to plain files under <code>ubuntutouch/</code>. ePhone does not host it. Experimental, no boot proven yet.</td></tr>
-          <tr><td><strong>Ubuntu Touch rootfs + device package + keyring</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from Debian's own server. It is a server image, not a phone shell.</td></tr>
+          <tr><td><strong>Ubuntu Touch rootfs + device package + keyring</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from UBports' own server and unpacked to plain files. Experimental; no boot in ePhone yet.</td></tr>
           <tr><td><strong>LineageOS 24 QEMU VM</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the jqssun/android-lineage-qemu GitHub release. One image serves the Pixel tile and the base disk under the HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, and the app saves one verified copy for all of them. ePhone does not mirror it.</td></tr>
           <tr><td><strong>Google AOSP ARM64 GSI</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from Google's Android developer server. It is a system image. The LineageOS VM can attach it as the third disk.</td></tr>
           <tr><td><strong>OpenHarmony 7.0 QEMU phone (arm64)</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the harmony-contrib/ohos-qemu GitHub release for the Mate tile's OpenHarmony preset. The 1.06 GB tar.gz is verified with its SHA-256 and unpacked on the device. ePhone does not mirror it. ePhone uses 4 cores and sizes RAM from iPhone headroom (4 GB when possible, 2 GB floor). Upstream warns TCG can be slow; no phone boot has been seen yet.</td></tr>

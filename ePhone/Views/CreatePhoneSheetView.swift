@@ -469,15 +469,16 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: "\(ramMB) MB",
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: 512...2048,
+                                  range: 512.0...Double(max(512, min(2048, maxGuestRAMMB))),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
                             resourceFact(title: "CPU", value: "2 cores")
-                            resourceFact(title: "Root disk", value: "512 MB ext4 (fixed)")
+                            resourceFact(title: "Root disk", value: "512 MB (fixed)")
                             resourceFact(title: "Display", value: "480 × 1040")
                         }
+                        ramHeadroomNote
                     }
-                    Label("QuantumOS is the project's own free phone system: its own shell, apps and local store on a Linux 6.1 kernel, with no systemd, X11 or Wayland. The image carries its own 512 MB disk and uses 2 cores. RAM is adjustable from 512 MB to 2 GB. CI boots it in QEMU and checks the built-in apps with touch input; an iPhone boot has not been observed yet. The first boot is slow on the interpreter.",
+                    Label("Compuxter is the brand. QuantumOS is its free phone system: its own custom kernel and shell, built-in apps and a local store, with no UEFI or other third-party boot firmware. The image carries its own 512 MB disk and uses 2 cores. RAM is adjustable from 512 MB to 2 GB, limited to the memory headroom iOS gives ePhone. CI boots it in QEMU and checks the built-in apps with touch input; an iPhone boot has not been observed yet. The first boot is slow on the interpreter.",
                           systemImage: "atom")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.55))
@@ -498,13 +499,14 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: "\(ramMB) MB",
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: 1024...2048,
+                                  range: 1024.0...Double(max(1024, min(2048, maxGuestRAMMB))),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
                             resourceFact(title: "CPU", value: "2 cores (software emulation)")
                             resourceFact(title: "Disk", value: "Fixed VHD from the image")
                             resourceFact(title: "Display", value: "Set by the guest")
                         }
+                        ramHeadroomNote
                     }
                     Label("This downloads Microsoft's x86 Windows 10 Mobile 14393 emulator disk from a community Internet Archive ZIP. ePhone does not host it. The ZIP is about 2.2 GB and unpacks to a 2.9 GB dynamic VHD, so setup needs about 5.5 GB free. The VHD grows as Windows writes (10 GB virtual size), so keep free space for it. The x86 core is an interpreter: the first boot can take a very long time or may not finish. The storage slider does not apply.",
                           systemImage: "exclamationmark.triangle")
@@ -544,6 +546,7 @@ struct CreatePhoneSheetView: View {
                               binding: Binding<Double>(get: { Double(storageGB) }, set: { storageGB = Int($0) }),
                               range: 1...128,
                               step: 1)
+                    ramHeadroomNote
 
                     if preset.shipsOwnDisks {
                         Label("The image carries its own disks and needs at least 2 GB of RAM. A GSI added later gets up to 4 GB and 8 cores. The storage slider does not resize it.",
@@ -695,18 +698,35 @@ struct CreatePhoneSheetView: View {
         )
     }
 
+    /// Largest guest RAM iOS still lets ePhone allocate, in MB. One rule in
+    /// GuestResources serves this slider, the QEMU arguments and the cards.
+    private var maxGuestRAMMB: Int {
+        max(512, GuestResources.headroomAvailableMB())
+    }
+
     /// LineageOS stops below 2 GB, so the slider starts there for Android.
+    /// The top of every slider is capped by the iPhone memory headroom, so a
+    /// large setting cannot make iOS stop the app when a phone boots.
     private var ramSliderRange: ClosedRange<Double> {
         if selectedBrand == .quantumOS {
-            return 512.0...2048.0
+            return 512.0...Double(max(512, min(2048, maxGuestRAMMB)))
         }
         if selectedBrand == .windowsPhone {
-            return presetArchitecture == .x86 ? 1024.0...2048.0 : 1024.0...4096.0
+            return presetArchitecture == .x86
+                ? 1024.0...Double(max(1024, min(2048, maxGuestRAMMB)))
+                : 1024.0...Double(max(1024, min(4096, maxGuestRAMMB)))
         }
         if selectedBrand.isAndroidFamily {
-            return 2048.0...8192.0
+            return 2048.0...Double(max(2048, min(8192, maxGuestRAMMB)))
         }
-        return 256.0...8192.0
+        return 256.0...Double(max(256, min(8192, maxGuestRAMMB)))
+    }
+
+    private var ramHeadroomNote: some View {
+        Label("Guest RAM is limited to the memory headroom iOS gives ePhone (up to \(maxGuestRAMMB) MB now). A bigger guest can make iOS stop the app when a phone boots.", systemImage: "memorychip")
+            .font(.system(size: 9, weight: .medium, design: .rounded))
+            .foregroundColor(.white.opacity(0.5))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var needsLocalImage: Bool {
@@ -911,7 +931,7 @@ struct CreatePhoneSheetView: View {
         selectedPresetID = FirmwareCatalog.quantumOS.id
         ramMB = PhoneBrand.quantumOS.defaultRAMMB
         storageGB = PhoneBrand.quantumOS.defaultStorageGB
-        deviceName = store.uniqueName(for: "QuantumOS 1")
+        deviceName = store.uniqueName(for: "Compuxter 1")
         coreInstalled = QEMUCoreSupport.report(for: selectedBrand, architecture: presetArchitecture).isFileFound
     }
 
@@ -940,10 +960,31 @@ struct CreatePhoneSheetView: View {
     }
 
     private func defaultRAM(for brand: PhoneBrand, preset: FirmwareCatalogItem?) -> Int {
+        let preferred: Int
         if preset?.guestArchitecture == .x86 {
-            return 1536
+            preferred = 1536
+        } else {
+            preferred = brand.defaultRAMMB
         }
-        return brand.defaultRAMMB
+        let lower: Int
+        let upper: Int
+        if preset?.guestArchitecture == .x86 {
+            lower = 1024
+            upper = max(1024, min(2048, maxGuestRAMMB))
+        } else if brand == .quantumOS {
+            lower = 512
+            upper = max(512, min(2048, maxGuestRAMMB))
+        } else if brand == .windowsPhone {
+            lower = 1024
+            upper = max(1024, min(4096, maxGuestRAMMB))
+        } else if brand.isAndroidFamily {
+            lower = 2048
+            upper = max(2048, min(8192, maxGuestRAMMB))
+        } else {
+            lower = 256
+            upper = max(256, min(8192, maxGuestRAMMB))
+        }
+        return min(max(preferred, lower), upper)
     }
 
     private func startCreation() {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Getting started · ePhone Docs</title>
-  <meta name="description" content="Install ePhone, create a QuantumOS, Ubuntu Touch or GSI phone, and start it with the real QEMU core.">
+  <meta name="description" content="Install ePhone, create a Compuxter (QuantumOS), Ubuntu Touch or GSI phone, and start it with the real QEMU core.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.0.0 · build 45<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -67,7 +67,7 @@
 
     <div class="callout note">
       <strong>Three one-tap QEMU paths.</strong>
-      <p><strong>QuantumOS</strong>, the project's own free phone, is the first tile and downloads a 16 MB image that CI boots in QEMU and taps through app by app. Every other tile shows its real system, marked experimental: <strong>Pixel</strong> keeps LineageOS 24; <strong>Xiaomi</strong>, <strong>Samsung</strong> and <strong>OnePlus</strong> have one-tap GSI presets (HyperOS 2, One UI 8, OxygenOS 16) attached to the free LineageOS 24 base disk; <strong>Huawei</strong> has OpenHarmony 7.0; <strong>Linux</strong> offers Ubuntu Touch by UBports as plain files; <strong>Amazon</strong> shows Fire OS as not available yet; <strong>Windows Phone</strong> has the x86 Windows 10 Mobile 14393 preset. No boot on a real iPhone has been confirmed for any tile. The iPhone tile opens an original ARMv6 + Thumb platform test and is labelled not real iOS.</p>
+      <p><strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: one tap downloads a 16 MB image that boots its own custom kernel and shell directly with no UEFI firmware, and CI boots it in QEMU and taps through app by app. Every other tile shows its real system, marked experimental: <strong>Pixel</strong> keeps LineageOS 24; <strong>Xiaomi</strong>, <strong>Samsung</strong> and <strong>OnePlus</strong> have one-tap GSI presets (HyperOS 2, One UI 8, OxygenOS 16) attached to the free LineageOS 24 base disk; <strong>Huawei</strong> has OpenHarmony 7.0; <strong>Linux</strong> offers Ubuntu Touch by UBports as plain files; <strong>Amazon</strong> shows Fire OS as not available yet; <strong>Windows Phone</strong> has the x86 Windows 10 Mobile 14393 preset. No boot on a real iPhone has been confirmed for any tile. The iPhone tile opens an original ARMv6 + Thumb platform test and is labelled not real iOS.</p>
     </div>
 
     <h2 id="before">Before you start</h2>
@@ -75,7 +75,7 @@
       <li>An iPhone or iPad with <strong>iOS or iPadOS 15.0 or later</strong>.</li>
       <li>An install tool and its setup: <strong>AltStore</strong>, <strong>Sideloadly</strong> or <strong>Xcode</strong> on a computer, or <strong>SideStore</strong>, <strong>Feather</strong>, <strong>Scarlet</strong> or <strong>LiveContainer</strong> on the iPhone. <strong>TrollStore</strong> installs the IPA with no computer and no certificate on the iOS versions it supports. The <a href="installation.html#tools">installation page</a> lists them all.</li>
       <li>An Apple ID certificate. A free certificate is enough, but it expires after 7 days. A paid Apple Developer certificate lasts a year. TrollStore needs no certificate.</li>
-      <li><strong>Free space:</strong> QuantumOS needs under 1 GB (about 16 MB download and a 512 MB disk). The Linux tile (Ubuntu Touch, plain files) needs about 1 GB free (about 392 MB of downloads and about 1.5 GB unpacked). The three GSI presets need about 10–18 GB free. The Windows 10 Mobile 14393 x86 preset needs about 5.5 GB free (2.2 GB ZIP and 2.9 GB unpacked VHD).</li>
+      <li><strong>Free space:</strong> Compuxter (QuantumOS) needs under 1 GB (about 16 MB download and a 512 MB disk). The Linux tile (Ubuntu Touch, plain files) needs about 1 GB free (about 392 MB of downloads and about 1.5 GB unpacked). The three GSI presets need about 10–18 GB free. The Windows 10 Mobile 14393 x86 preset needs about 5.5 GB free (2.2 GB ZIP and 2.9 GB unpacked VHD).</li>
       <li>A Wi-Fi connection for the first image download.</li>
     </ul>
 
@@ -83,7 +83,7 @@
     <ol class="steps">
       <li>
         <h3>Download the IPA</h3>
-        <p>Get <a href="download/ePhone-2.0.0-adhoc.ipa" download>ePhone-2.0.0-adhoc.ipa</a>. The page also lists the SHA-256 and the current size.</p>
+        <p>Get <a href="download/ePhone-2.1.0-adhoc.ipa" download>ePhone-2.1.0-adhoc.ipa</a>. The page also lists the SHA-256 and the current size.</p>
       </li>
       <li>
         <h3>Sign and install</h3>
@@ -91,24 +91,24 @@
       </li>
       <li>
         <h3>Open ePhone</h3>
-        <p>The library starts empty. The top badge shows <strong>JIT READY</strong> or <strong>JIT OFF</strong>. JIT READY means the app can use executable memory; it is not a switch you turned on. The shipped core is an interpreter, so either state is fine.</p>
+        <p>The library starts empty. The top badge shows <strong>JIT ON</strong> or <strong>JIT OFF</strong>. JIT ON means a debugger is attached and executable memory is writable. JIT OFF is normal: the shipped core is an interpreter and needs no JIT.</p>
       </li>
       <li>
         <h3>Create a phone</h3>
-        <p>Tap <strong>+</strong> in the library. <strong>QuantumOS</strong> is the first tile and selected by default: keep the preset, pick RAM (512–2048 MB, default 1024 MB) and tap <strong>Create</strong>. For the Linux tile, choose <strong>Linux</strong>, then <strong>PinePhone / Ubuntu Touch (files only)</strong>; it downloads the UBports rootfs, device package and keyring and unpacks them to plain files. The Fire tile is marked not available yet.</p>
+        <p>Tap <strong>+</strong> in the library. <strong>Compuxter</strong> (QuantumOS) is the first tile and selected by default: keep the preset, pick RAM (512–2048 MB, default 1024 MB, capped by the memory headroom iOS gives ePhone) and tap <strong>Create</strong>. For the Linux tile, choose <strong>Linux</strong>, then <strong>PinePhone / Ubuntu Touch (files only)</strong>; it downloads the UBports rootfs, device package and keyring and unpacks them to plain files. The Fire tile is marked not available yet.</p>
       </li>
       <li>
         <h3>Wait for the download</h3>
-        <p>QuantumOS downloads about 16 MB from the <code>quantumos-v1</code> release and unpacks its kernel, initramfs and 512 MB disk. The Linux tile downloads the Ubuntu Touch rootfs, device package and keyring from UBports (about 392 MB), checks each SHA-256 and unpacks them to plain files under ubuntutouch/. Do not close the app.</p>
+        <p>Compuxter (QuantumOS) downloads about 16 MB from the <code>quantumos-v1</code> release and unpacks its kernel, initramfs and 512 MB disk. The Linux tile downloads the Ubuntu Touch rootfs, device package and keyring from UBports (about 392 MB), checks each SHA-256 and unpacks them to plain files under ubuntutouch/. Do not close the app.</p>
       </li>
       <li>
         <h3>Boot</h3>
-        <p>Open the new phone and tap <strong>Boot</strong>. For QuantumOS, the bundled UEFI firmware loads the Linux 6.1 EFI-stub kernel, the BusyBox initramfs mounts the 512 MB disk and <code>quantum-shell</code> draws the Home screen. The GSI presets and Ubuntu Touch have no proven boot in ePhone yet; the <a href="quantumos.html">QuantumOS page</a> covers the boot that is tested.</p>
+        <p>Open the new phone and tap <strong>Boot</strong>. For Compuxter (QuantumOS), ePhone shows the Compuxter boot screen and starts the QuantumOS kernel directly with no UEFI firmware; the initramfs mounts the 512 MB disk and <code>quantum-shell</code> draws the Home screen. The GSI presets and Ubuntu Touch have no proven boot in ePhone yet; the <a href="quantumos.html">QuantumOS page</a> covers the boot that is tested.</p>
       </li>
     </ol>
 
-    <h2 id="quantumos">QuantumOS in one tap</h2>
-    <p><strong>QuantumOS</strong> is the first tile in Create ePhone and the default choice. Keep <strong>QuantumOS 1.0 (Free phone)</strong>, choose RAM from 512 MB to 2 GB and tap <strong>Create</strong>. The app downloads <code>QuantumOS-1.0-arm64.zip</code> (about 15.4 MiB) from the <code>quantumos-v1</code> release, checks its SHA-256, unpacks <code>Image</code>, <code>initrd.img</code> and <code>system.img</code>, and copies the bundled UEFI firmware. Boot it and the shell draws Home at 480 × 1040; the grid, dock and Back button open Store, Notes, Calculator, Files, Clock, Gallery and Settings. CI has booted this image in QEMU and tapped through every built-in app. An iPhone boot is not yet observed, network and audio are off in v1, and the first boot is slow. <a href="quantumos.html">QuantumOS details</a>.</p>
+    <h2 id="quantumos">Compuxter · QuantumOS in one tap</h2>
+    <p><strong>Compuxter</strong> is the first tile in Create ePhone and the default choice; it runs <strong>QuantumOS</strong>. Keep <strong>Compuxter / QuantumOS 1.0 (Free phone)</strong>, choose RAM from 512 MB to 2 GB (capped by the iPhone memory headroom) and tap <strong>Create</strong>. The app downloads <code>QuantumOS-1.0-arm64.zip</code> (about 15.4 MiB) from the <code>quantumos-v1</code> release, checks its SHA-256, unpacks <code>Image</code>, <code>initrd.img</code> and <code>system.img</code>, and writes the manifest. No UEFI firmware is copied. Boot it: ePhone shows the Compuxter boot screen and starts the kernel directly; the shell then draws Home at 480 × 1040, and the grid, dock and Back button open Store, Notes, Calculator, Files, Clock, Gallery and Settings. CI has booted this image in QEMU with direct kernel boot and tapped through every built-in app. An iPhone boot is not yet observed, network and audio are off in v1, and the first boot is slow. <a href="quantumos.html">QuantumOS details</a>.</p>
 
     <h2 id="android-family">One-tap Android-family phone</h2>
     <p>The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles each have a ready preset. Tap <strong>+</strong>, pick the brand, keep the first preset (<strong>LineageOS 24 QEMU VM</strong>) and tap <strong>Create</strong>. The app downloads 1.12 GB once, checks the SHA-256, keeps both disks and the UEFI variable store, and copies the bundled UEFI firmware.</p>
@@ -122,8 +122,8 @@
     <p>Pick <strong>Windows Phone</strong> in Create ePhone. The first preset, <strong>Windows 10 Mobile 14393 (x86, very slow)</strong>, downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD and boots it on the x86 core with 1536 MB RAM by default and 2 cores. Keep about 5.5 GB free at setup. The VHD is dynamic and grows as Windows writes (10 GB virtual size), so keep free space for it. The saved ZIP is reused for the next Windows x86 phone. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the bezel with black bars. No iPhone boot has been seen yet, and the interpreter core is much slower. The second preset, <strong>Windows disk (bring an ARM32 VHD)</strong>, boots a prepared 32-bit ARM Windows VHD with the aarch64 core and the bundled ARM32 UEFI firmware. No Windows image is bundled, and a Lumia firmware file is not a QEMU disk. The <a href="brands.html#windows">Windows Phone section</a> explains both paths.</p>
 
     <h2 id="first-boot">What the first boot looks like</h2>
-    <p>This is the chain the build sets up. No physical-device boot is recorded for 2.0.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads the guest kernel, then the system starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
-    <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>Linux kernel</span><span>·</span><span>systemd</span><span>·</span><span>phone shell (QuantumOS proven; others experimental)</span></div>
+    <p>This is the chain the build sets up. No physical-device boot is recorded for 2.1.0 yet. For Compuxter (QuantumOS), QEMU starts the QuantumOS kernel directly with no UEFI firmware and ePhone shows a Compuxter boot screen; the guest then starts its shell. Other guests that need firmware (Android-family, Linux, Windows Phone) start their firmware first, and the firmware loads the guest kernel. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
+    <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>custom kernel</span><span>·</span><span>custom shell</span><span>·</span><span>phone shell (Compuxter / QuantumOS proven in QEMU; others experimental)</span></div>
     <div class="callout warn">
       <strong>A phone shell, but slow.</strong>
       <p>The Linux tile now offers Ubuntu Touch by UBports as plain files, and it is experimental and unproven in ePhone: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Every other brand tile shows its real system name and stays experimental until a boot on a real iPhone is confirmed. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
@@ -132,7 +132,7 @@
     <h2 id="check">Check that the core is real</h2>
     <p>Open the phone's <strong>Core Setup</strong> or the app log. A working build shows the library loaded and the engine started. If Boot stops with a core-load error, open Emulator Core and read the detail. The IPA from the <a href="download.html">download page</a> has the core inside, so this is usually a signing problem, not a missing file.</p>
     <pre><code><span class="c"># from a Mac, check the IPA itself</span>
-unzip -l ePhone-2.0.0-adhoc.ipa | grep -E 'libqemu|pcbios|edk2'</code></pre>
+unzip -l ePhone-2.1.0-adhoc.ipa | grep -E 'libqemu|pcbios|edk2'</code></pre>
 
     <h2 id="next">Next</h2>
     <p>Learn what QuantumOS and the Linux guest can and cannot do, then read how the engine is built.</p>

@@ -31,7 +31,7 @@ struct JITStatusSheet: View {
                         header
                         statusRows
                         if !status.signing.hasProvisioningProfile {
-                            Text("This ad-hoc build has no provisioning profile. Re-sign with AltStore or SideStore, install, then tap Check again.")
+                            Text("This ad-hoc build has no provisioning profile. Re-sign with AltStore, SideStore, Sideloadly, Feather or Scarlet, install, then tap Check again.")
                                 .font(.system(size: 10, weight: .medium, design: .rounded))
                                 .foregroundColor(.orange.opacity(0.85))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -92,7 +92,7 @@ struct JITStatusSheet: View {
             row("Debugger attached", value: status.isDebugged ? "Yes" : "No",
                 color: status.isDebugged ? .green : .white.opacity(0.45))
             divider
-            row("Executable memory", value: status.hasExecutableMemory ? "Yes" : "No",
+            row("Executable memory writable", value: status.hasExecutableMemory ? "Yes" : "No",
                 color: status.hasExecutableMemory ? .green : .white.opacity(0.45))
             divider
             row("get-task-allow", value: status.signing.getTaskAllow.label,
@@ -116,11 +116,11 @@ struct JITStatusSheet: View {
 
     private var activeNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("JIT READY")
+            Text("JIT ON")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
                 .foregroundColor(.green.opacity(0.8))
-            Text("Executable memory is open for this run. It can come from LiveContainer or StikDebug. The shipped core is an interpreter, so it does not use JIT.")
+            Text("A debugger is attached and executable memory is writable. The shipped QEMU core is an interpreter build, so ePhone still does not use JIT.")
                 .font(.system(size: 12, weight: .regular, design: .rounded))
                 .foregroundColor(.white.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)
@@ -129,7 +129,7 @@ struct JITStatusSheet: View {
 
     private var enableSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("TURN JIT ON")
+            Text("WHY JIT IS OFF")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
                 .foregroundColor(.white.opacity(0.35))
@@ -172,8 +172,8 @@ struct JITStatusSheet: View {
                 .foregroundColor(.white.opacity(0.35))
 
             if #available(iOS 17.4, *) {
-                step(1, "Install AltStore, SideStore or Sideloadly on your computer.")
-                step(2, "Install ePhone with a development certificate. Confirm get-task-allow shows Present above.")
+                step(1, "Install ePhone with AltStore, SideStore, Sideloadly, Feather or Scarlet and a development certificate.")
+                step(2, "Confirm get-task-allow shows Present above.")
                 step(3, "Install StikDebug and its pairing file. Turn on LocalDevVPN.")
                 step(4, "In StikDebug, choose ePhone and attach the debugger. Keep StikDebug running.")
                 step(5, "Return to ePhone and tap Check again.")
@@ -316,9 +316,9 @@ struct JITStatusSheet: View {
         let text = """
         ePhone JIT report
         iOS: \(UIDevice.current.systemVersion)
-        JIT ready: \(status.isActive ? "yes" : "no")
-        Debugger: \(status.isDebugged)
-        Executable memory: \(status.hasExecutableMemory)
+        JIT on: \(status.isActive ? "yes" : "no")
+        Debugger attached: \(status.isDebugged)
+        Executable memory writable: \(status.hasExecutableMemory)
         get-task-allow: \(status.signing.getTaskAllow.label)
         Profile: \(status.signing.profileSummary)
         Core: \(coreInstalled ? "loaded" : "not loaded")

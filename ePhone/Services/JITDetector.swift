@@ -17,40 +17,40 @@ struct JITStatus: Equatable {
     let summary: String
     let signing: SigningInfo
 
-    /// Short badge shown in the library and the HUD.
-    /// The probe checks executable memory, not a user switch. Say "ready"
-    /// because the shipped core is an interpreter and does not use JIT.
+    /// Short badge shown in the library and the HUD. JIT is "on" only when a
+    /// debugger is attached and executable memory is writable. The shipped
+    /// core is an interpreter, so JIT OFF is the normal and correct state.
     var badgeText: String {
-        isActive ? "JIT READY" : "JIT OFF"
+        isActive ? "JIT ON" : "JIT OFF"
     }
 
     /// Plain heading used by the JIT sheet.
     var titleText: String {
-        isActive ? "JIT is available" : "JIT is off"
+        isActive ? "JIT is on" : "JIT is off"
     }
 
     var subtitleText: String {
         if isActive {
-            return "Executable memory is open. This core is an interpreter."
+            return "Debugger attached. Executable memory is open."
         }
         if isDebugged {
-            return "Debugger attached — JIT still off"
+            return "Debugger attached — W^X still enforced"
         }
-        return "No JIT — slower interpreter mode"
+        return "JIT off — no debugger attached."
     }
 
     /// Longer explanation shown in the info panel.
     var detailText: String {
         if isActive {
-            return "The process can allocate executable memory. This can come from LiveContainer or StikDebug. The shipped QEMU core is an interpreter, so it does not use JIT."
+            return "A debugger is attached and executable memory is writable. The shipped QEMU core is an interpreter build, so ePhone still does not use JIT."
         }
         if isDebugged {
-            return "A debugger is attached, but W^X is still enforced. In StikDebug, turn on JIT for ePhone, then tap Check again. Without JIT, use an interpreter core."
+            return "A debugger is attached, but W^X is still enforced. In StikDebug, turn on JIT for ePhone, then tap Check again. The shipped core is an interpreter and does not need JIT."
         }
-        if signing.isDevelopmentSigned {
-            return "The app is signed for development, but no debugger is attached. StikDebug can attach and turn JIT on."
+        if hasExecutableMemory {
+            return "The executable-memory test passed, but no debugger is attached, so JIT is off. This test alone does not mean JIT is on. The shipped QEMU core is an interpreter and does not use JIT."
         }
-        return "The system blocks executable memory. ePhone can only load an interpreter core, if one is installed. To use JIT, install the app with a development certificate and attach StikDebug."
+        return "No debugger is attached and the system blocks executable memory. The shipped QEMU core is an interpreter, so it runs without JIT."
     }
 }
 
@@ -61,10 +61,14 @@ enum JITDetector {
         let summaryPointer = ephone_jit_summary()
         let summary = String(cString: summaryPointer)
 
+        // JIT needs both a debugger and executable memory. The bridge already
+        // applies this rule; repeat it here so an older core cannot show JIT ON.
+        let debugged = raw.cs_debugged != 0
+        let executable = raw.executable_memory != 0
         return JITStatus(
-            isActive: raw.jit_active != 0,
-            isDebugged: raw.cs_debugged != 0,
-            hasExecutableMemory: raw.executable_memory != 0,
+            isActive: raw.jit_active != 0 && debugged && executable,
+            isDebugged: debugged,
+            hasExecutableMemory: executable,
             secureKernelEnabled: raw.secure_kernel != 0,
             summary: summary,
             signing: SigningInfo.current()

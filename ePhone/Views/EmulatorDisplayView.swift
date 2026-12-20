@@ -59,44 +59,52 @@ struct EmulatorDisplayView: View {
                         message: "Tap Boot. A compatible QEMU core must be installed.",
                         symbol: "power")
         case .preparing, .booting:
-            VStack(spacing: 14) {
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    .scaleEffect(1.2)
-                Text(engine.state.label + "…")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.9))
-                Text(engine.jitStatus.badgeText)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.55))
+            if engine.instance.brand == .quantumOS {
+                compuxterBootScreen
+            } else {
+                VStack(spacing: 14) {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                        .scaleEffect(1.2)
+                    Text(engine.state.label + "…")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white.opacity(0.9))
+                    Text(engine.jitStatus.badgeText)
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.55))
+                }
+                .padding(22)
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(Color.black.opacity(0.65))
+                )
             }
-            .padding(22)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color.black.opacity(0.65))
-            )
         case .running:
             if !engine.hasFramebuffer {
                 statusPanel(title: "No framebuffer provider",
                             message: "The core runs, but it does not export ephone_qemu_framebuffer. Link a qemu-ios fork that provides the display hook.",
                             symbol: "display.trianglebadge.exclamationmark")
             } else if engine.currentFrame() == nil {
-                VStack(spacing: 10) {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: BrandTheme.accent(engine.instance.brand)))
-                    Text("Waiting for the guest display")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.8))
-                    Text("The phone has not turned on its screen yet. QEMU's own placeholder is ignored. First boot is slow on the interpreter.")
-                        .font(.system(size: 9, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.5))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: 230)
+                if engine.instance.brand == .quantumOS {
+                    compuxterBootScreen
+                } else {
+                    VStack(spacing: 10) {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: BrandTheme.accent(engine.instance.brand)))
+                        Text("Waiting for the guest display")
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .foregroundColor(.white.opacity(0.8))
+                        Text("The phone has not turned on its screen yet. QEMU's own placeholder is ignored. First boot is slow on the interpreter.")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.white.opacity(0.5))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 230)
+                    }
+                    .padding(18)
+                    .background(Color.black.opacity(0.62))
+                    .cornerRadius(14)
                 }
-                .padding(18)
-                .background(Color.black.opacity(0.62))
-                .cornerRadius(14)
             }
         case .failed(let message):
             statusPanel(title: "Boot stopped", message: message, symbol: "exclamationmark.triangle")
@@ -107,6 +115,50 @@ struct EmulatorDisplayView: View {
                         message: "Tap Boot to start again. Boot needs a compatible core.",
                         symbol: "power")
         }
+    }
+
+    /// Compuxter's own boot screen. QuantumOS starts its own kernel directly,
+    /// so there is no UEFI or Tianocore screen. ePhone keeps this Compuxter
+    /// card until the QuantumOS shell draws its first real frame.
+    private var compuxterBootScreen: some View {
+        VStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(LinearGradient(colors: [Color(hex: "8B5CF6"), Color(hex: "3B1D8F")],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 74, height: 74)
+                    .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                Image(systemName: "atom")
+                    .font(.system(size: 34, weight: .semibold))
+                    .foregroundColor(.white)
+            }
+            Text("Compuxter")
+                .font(.system(size: 24, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+            Text("QuantumOS 1.0")
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .tracking(1.6)
+                .foregroundColor(Color(hex: "B9A5FF"))
+            ProgressView()
+                .progressViewStyle(CircularProgressViewStyle(tint: .white))
+            Text(engine.state == .running
+                 ? "QuantumOS is drawing its first screen…"
+                 : "Starting the QuantumOS kernel…")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundColor(.white.opacity(0.85))
+            Text("No UEFI firmware. Compuxter boots its own kernel and shell. The first boot is slow on the interpreter.")
+                .font(.system(size: 9, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.5))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 240)
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            LinearGradient(colors: [Color(hex: "140B3A"), Color(hex: "03020A")],
+                           startPoint: .top, endPoint: .bottom)
+        )
     }
 
     private func statusPanel(title: String, message: String, symbol: String) -> some View {

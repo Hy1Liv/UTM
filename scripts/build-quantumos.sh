@@ -301,11 +301,10 @@ Files in this ZIP:
   initrd.img   BusyBox initramfs with virtio, evdev and ext4 modules
   system.img   512 MB ext4 root disk with /sbin/quantum-init, BusyBox and quantum-shell
 
-The ePhone app installs these files into the device folder and boots them
-with the bundled edk2-aarch64-code.fd UEFI firmware:
+The ePhone app installs these files into the device folder and boots the
+kernel directly: no UEFI or other boot firmware is used.
 
   qemu-system-aarch64 -M virt -cpu cortex-a57 -m 1024 -smp 2 \\
-    -bios edk2-aarch64-code.fd \\
     -kernel Image -initrd initrd.img \\
     -append "root=/dev/vda rw console=ttyAMA0 loglevel=3" \\
     -drive file=system.img,format=raw,if=none,id=primary \\
@@ -314,7 +313,7 @@ with the bundled edk2-aarch64-code.fd UEFI firmware:
     -device virtio-tablet -device virtio-keyboard \\
     -device virtio-rng-pci -nic none
 
-With ePhone: tap Create ePhone, pick QuantumOS, then tap Create ePhone.
+With ePhone: tap Create ePhone, pick Compuxter (QuantumOS), then tap Create ePhone.
 The first boot takes a while because the ePhone core runs the interpreter.
 
 QuantumOS is free software (GPL-3.0-or-later). Linux is GPL-2.0 and BusyBox

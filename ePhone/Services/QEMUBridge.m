@@ -109,15 +109,19 @@ EPhoneJITStatus ephone_check_jit(void) {
     }
 
     status.executable_memory = ephoneCanMakeExecutableMemory();
-    status.jit_active = status.executable_memory ? 1 : 0;
+    /* JIT is on only when a debugger is attached AND an executable page could
+       be created. The memory test alone is not JIT: a development-signed app
+       often passes it without any debugger, and the shipped core is an
+       interpreter anyway. */
+    status.jit_active = (status.cs_debugged && status.executable_memory) ? 1 : 0;
 
-    const char *debuggerText = status.cs_debugged ? "CS_DEBUGGED set" : "CS_DEBUGGED clear";
-    const char *memoryText = status.executable_memory ? "W^X lifted" : "W^X enforced";
+    const char *debuggerText = status.cs_debugged ? "debugger attached" : "no debugger";
+    const char *memoryText = status.executable_memory ? "executable memory writable" : "W^X enforced";
     const char *kernelText = secureKernel == 0 ? "secure_kernel off" : "secure_kernel on";
 
     pthread_mutex_lock(&gLock);
     snprintf(gJITSummary, sizeof(gJITSummary), "%s, %s, %s",
-             status.jit_active ? "JIT active" : "No JIT",
+             status.jit_active ? "JIT on" : "JIT off",
              debuggerText, memoryText);
     pthread_mutex_unlock(&gLock);
 
