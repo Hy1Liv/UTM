@@ -134,6 +134,11 @@ struct GuestResources: Equatable {
     /// Cap for QuantumOS 1.0.
     static let quantumMaxMemoryMB = 2048
 
+    /// CPU cores on this iPhone. Guest cores are never set higher than this.
+    static var hostCPUCores: Int {
+        max(1, ProcessInfo.processInfo.processorCount)
+    }
+
     /// Memory the app may still allocate, in MB, minus room for QEMU, the
     /// framebuffer and the app. Rounded down to 256 MB.
     static func headroomAvailableMB(overheadMB: Int = gsiOverheadMB) -> Int {
@@ -239,7 +244,8 @@ struct GuestResources: Equatable {
         } else {
             cores = instance.brand.architecture == .aarch64 ? 4 : 1
         }
-        return GuestResources(ramMB: ram, cpuCount: cores, gsiAttached: gsiAttached)
+        // Never give the guest more CPU cores than this iPhone has.
+        return GuestResources(ramMB: ram, cpuCount: min(cores, hostCPUCores), gsiAttached: gsiAttached)
     }
 }
 

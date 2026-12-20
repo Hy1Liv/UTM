@@ -1,0 +1,250 @@
+//
+//  DeviceOptimizerSheet.swift
+//  ePhone
+//
+//  Shows this iPhone's model, CPU and memory, and sets recommended guest RAM
+//  for every phone in the library.
+//
+
+import SwiftUI
+
+struct DeviceOptimizerSheet: View {
+    @ObservedObject var store: LibraryStore
+    @Environment(\.presentationMode) private var presentationMode
+
+    @State private var profile = DeviceProfile.current()
+    @State private var resultMessage: String?
+
+    private let accent = BrandTheme.accent(.android)
+
+    private struct Recommendation: Identifiable {
+        let id: String
+        let name: String
+        let detail: String
+        let brand: PhoneBrand
+        let presetID: String?
+        let gsiAttached: Bool
+        let presetCores: Int
+    }
+
+    private let recommendations: [Recommendation] = [
+        Recommendation(id: "quantumos", name: "Compuxter · QuantumOS", detail: "Own kernel, 2 cores",
+                       brand: .quantumOS, presetID: FirmwareCatalog.quantumOS.id, gsiAttached: false, presetCores: 2),
+        Recommendation(id: "lineage", name: "Pixel · LineageOS 24", detail: "Android VM, 2 cores",
+                       brand: .android, presetID: FirmwareCatalog.androidLineageVM.id, gsiAttached: false, presetCores: 2),
+        Recommendation(id: "gsi", name: "Vendor GSI", detail: "HyperOS, One UI, OxygenOS · up to 8 cores",
+                       brand: .android, presetID: nil, gsiAttached: true, presetCores: GuestResources.gsiCPUCount),
+        Recommendation(id: "openharmony", name: "Huawei · OpenHarmony 7.0", detail: "Upstream QEMU image, 4 cores",
+                       brand: .huawei, presetID: FirmwareCatalog.openHarmonyID, gsiAttached: false, presetCores: 4),
+        Recommendation(id: "linux", name: "Linux · Debian 12 + Phosh", detail: "ePhone Linux Phone 1.0, 2 cores",
+                       brand: .linux, presetID: FirmwareCatalog.linuxPhoneID, gsiAttached: false, presetCores: 2),
+        Recommendation(id: "windows-x86", name: "Windows Phone · x86", detail: "Windows 10 Mobile 14393, 2 cores",
+                       brand: .windowsPhone, presetID: FirmwareCatalog.windowsPhoneX86ID, gsiAttached: false, presetCores: 2),
+        Recommendation(id: "windows-arm32", name: "Windows Phone · ARM32", detail: "Your own VHD, 2 cores",
+                       brand: .windowsPhone, presetID: FirmwareCatalog.windowsPhoneVHD.id, gsiAttached: false, presetCores: 2)
+    ]
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                Color(hex: "07090C").ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        header
+                        factsCard
+                        recommendationsCard
+                        applyCard
+                        Text("The recommendation comes from the memory iOS reports and the phone's tested defaults. It lowers the risk of a low-memory stop, but it cannot promise that iOS will never stop the app. Close other apps before a boot to free the most memory.")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.white.opacity(0.35))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(18)
+                }
+            }
+            .navigationTitle("My iPhone")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") { presentationMode.wrappedValue.dismiss() }
+                        .font(.system(size: 15, weight: .bold))
+                }
+            }
+        }
+        .navigationViewStyle(StackNavigationViewStyle())
+        .preferredColorScheme(.dark)
+        .onAppear { profile = DeviceProfile.current() }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(profile.modelName)
+                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Text([profile.chipName, "iOS \(profile.systemVersion)"].compactMap { $0 }.joined(separator: " · "))
+                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.5))
+            Text("ePhone reads this iPhone each time you open this page.")
+                .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.35))
+        }
+    }
+
+    private var factsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("THIS IPHONE")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(1.6)
+                .foregroundColor(.white.opacity(0.4))
+            factRow("Model", profile.modelName)
+            factRow("Identifier", profile.modelIdentifier)
+            factRow("Chip", profile.chipName ?? "Not in ePhone's list")
+            factRow("CPU", "\(profile.cpuCores) cores")
+            factRow("iPhone memory", SystemMetrics.memoryText(profile.deviceMemoryMB))
+            factRow("Free for ePhone now", profile.availableToAppMB > 0 ? SystemMetrics.memoryText(profile.availableToAppMB) : "Not reported by iOS")
+            factRow("Safe guest memory now", "\(max(0, profile.safeGuestHeadroomMB)) MB")
+            factRow("iOS version", profile.systemVersion)
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white.opacity(0.045))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                )
+        )
+    }
+
+    private var recommendationsCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("RECOMMENDED FOR THIS IPHONE")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(1.6)
+                .foregroundColor(.white.opacity(0.4))
+            ForEach(recommendations) { item in
+                recommendationRow(item)
+                if item.id != recommendations.last?.id {
+                    Divider().background(Color.white.opacity(0.06))
+                }
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white.opacity(0.045))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                )
+        )
+    }
+
+    private func recommendationRow(_ item: Recommendation) -> some View {
+        let limits = GuestResources.ramLimits(brand: item.brand,
+                                              presetID: item.presetID,
+                                              gsiAttached: item.gsiAttached)
+        let ram = profile.recommendedRAM(for: limits)
+        let cores = profile.recommendedCores(item.presetCores)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(item.name)
+                .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.9))
+            Text("\(ramText(ram)) RAM · \(cores) core\(cores == 1 ? "" : "s") · range \(ramText(limits.minimumMB)) to \(ramText(limits.maximumMB))")
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .foregroundColor(accent)
+            Text(item.detail)
+                .font(.system(size: 9, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.4))
+        }
+    }
+
+    private var applyCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if store.instances.isEmpty {
+                Text("No phones yet. Each new phone starts at the recommended RAM for this iPhone.")
+                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.55))
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Button(action: applyToAll) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "wand.and.stars")
+                            .font(.system(size: 12, weight: .bold))
+                        Text("Optimise all phones (\(store.instances.count))")
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                    }
+                    .foregroundColor(.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Capsule().fill(accent))
+                }
+                .buttonStyle(PlainButtonStyle())
+                Text("Sets the recommended RAM on every QEMU phone in your library. Plain-files phones are skipped because they do not start QEMU.")
+                    .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.45))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let resultMessage = resultMessage {
+                Label(resultMessage, systemImage: "checkmark.circle")
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundColor(.green.opacity(0.9))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white.opacity(0.045))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                )
+        )
+    }
+
+    private func applyToAll() {
+        profile = DeviceProfile.current()
+        let summary = store.optimiseRAM(using: profile)
+        var parts: [String] = []
+        if summary.updated > 0 {
+            parts.append("updated \(summary.updated) phone\(summary.updated == 1 ? "" : "s")")
+        }
+        if summary.unchanged > 0 {
+            parts.append("\(summary.unchanged) already at the recommended RAM")
+        }
+        if summary.skipped > 0 {
+            parts.append("skipped \(summary.skipped) plain-files phone\(summary.skipped == 1 ? "" : "s")")
+        }
+        if summary.failed > 0 {
+            parts.append("\(summary.failed) could not be saved")
+        }
+        var text = parts.isEmpty ? "No changes." : parts.joined(separator: ", ") + "."
+        if summary.failed > 0, let error = store.lastError {
+            text += " \(error)"
+        }
+        resultMessage = text
+    }
+
+    private func factRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(title)
+                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                .foregroundColor(.white.opacity(0.6))
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.9))
+                .multilineTextAlignment(.trailing)
+        }
+    }
+
+    private func ramText(_ mb: Int) -> String {
+        if mb >= 1024 {
+            let gb = Double(mb) / 1024.0
+            return gb == gb.rounded() ? String(format: "%.0f GB", gb) : String(format: "%.1f GB", gb)
+        }
+        return "\(mb) MB"
+    }
+}

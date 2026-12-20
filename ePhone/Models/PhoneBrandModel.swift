@@ -487,6 +487,9 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
     /// gets, including the GSI boost when a GSI is attached.
     var resourceSummary: String {
         let manifest = DeviceManifest.load(from: directoryURL)
+        if manifest?.guestProfile == "ubuntutouch" || manifest?.guestProfile == "plainfiles" {
+            return "plain files · no guest RAM"
+        }
         let effective = GuestResources.resolve(for: self, manifest: manifest).ramMB
         let ram: String
         if effective >= 1024 {
@@ -504,8 +507,6 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
             storage = "fixed VHD"
         } else if manifest?.gsiDisk != nil {
             storage = "base VM + GSI"
-        } else if manifest?.guestProfile == "ubuntutouch" || manifest?.guestProfile == "plainfiles" {
-            storage = "plain files"
         } else {
             storage = "\(storageGB) GB"
         }

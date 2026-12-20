@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 2.2.1 build 49. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the ePhone Linux Phone 1.0 (Debian 12 + Phosh) and QuantumOS tiles and ePhone's original ARMv6 + Thumb platform test.">
+  <meta name="description" content="Download ePhone 2.2.2 build 50. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the ePhone Linux Phone 1.0 (Debian 12 + Phosh) and QuantumOS tiles and ePhone's original ARMv6 + Thumb platform test.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Download ePhone 2.2.1 · ePhone Docs">
+  <meta property="og:title" content="Download ePhone 2.2.2 · ePhone Docs">
   <meta property="og:description" content="The IPA has both QEMU cores, pcbios ROMs, both UEFI firmware files and the original ARMv6 + Thumb platform test inside. iOS 15.0 or later.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/download.html">
@@ -57,7 +57,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.1 · build 49<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.2 · build 50<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -69,13 +69,13 @@
     <div class="download-card">
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
-        <h3>ePhone 2.2.1</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 49.</p>
-        <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>15.4 MB</span><span>·</span><span>arm64</span></div>
-        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">45d0160216150f6f160a589beab1c30a96ece30d7cc0455dc62957c2b96ce8c7</code><button type="button" data-copy="#sha-value">copy</button></div>
+        <h3>ePhone 2.2.2</h3>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 50.</p>
+        <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>@@IPA_MB@@ MB</span><span>·</span><span>arm64</span></div>
+        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">@@IPA_SHA@@</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
       <div class="dl-actions">
-        <a class="btn primary" href="download/ePhone-2.2.1-adhoc.ipa" download="ePhone-2.2.1-adhoc.ipa">Download IPA</a>
+        <a class="btn primary" href="download/ePhone-2.2.2-adhoc.ipa" download="ePhone-2.2.2-adhoc.ipa">Download IPA</a>
         <a class="btn ghost small" href="download/SHA256.txt" download>SHA file</a>
       </div>
     </div>
@@ -89,7 +89,8 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>2.2.1</code> (build 49)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with both QEMU cores, the <code>pcbios</code> ROMs and both UEFI firmware files inside.</td></tr>
+          <tr><td>App version</td><td><code>2.2.2</code> (build 50)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with both QEMU cores, the <code>pcbios</code> ROMs and both UEFI firmware files inside.</td></tr>
+          <tr><td>Changes in build 50</td><td>My iPhone detection and one tap RAM optimisation</td><td><strong>ePhone now checks the iPhone it runs on.</strong> A new <strong>My iPhone</strong> banner in the library shows the iPhone model, chip, CPU cores, total memory, the memory iOS lets ePhone use now, and a recommended guest RAM and CPU core count for each preset. <strong>Optimise all phones</strong> sets the recommended RAM on every QEMU phone in one tap; plain-files phones are skipped. New phones start at the recommended RAM for this iPhone, and the RAM sheet has a <strong>Use recommended</strong> button. When a preset would take the whole safe headroom, the recommendation keeps 512 MB more free for iOS; otherwise it uses the preset's tested default. Guest CPU cores are never more than the iPhone has (up to 8 for a GSI). QEMU gets the saved RAM as its <code>-m</code> argument at boot. Build 50 keeps every build 49 change and every earlier tile and preset.</td></tr>
           <tr><td>Changes in build 49</td><td>Plain-files RAM controls, single-owner RAM ranges, Pixel 2 GB floor, docs cleanup</td><td><strong>RAM controls now match what each preset can do.</strong> Create ePhone no longer shows RAM and disk sliders for plain-files presets (Ubuntu Touch, webOS, Firefox OS, BlackBerry 10); it shows the plain-file folder instead. The RAM sheet on a plain-files phone explains that QEMU is not started and disables Save. Every slider range for a QEMU preset now comes from the same <code>GuestResources.ramLimits</code> limits as the saved value, and the plain Pixel LineageOS VM keeps its 2 GB minimum (GSI presets and an attached GSI keep the 1 GB floor). Docs: the image cache lists the 606 MB ePhone Linux Phone 1.0 ZIP, the data page file tree is fixed, and build and download details are updated. Build 49 keeps every build 48 change: ePhone Linux Phone 1.0, the per-phone RAM editor and the delete fix.</td></tr>
           <tr><td>Changes in build 48</td><td>ePhone Linux Phone 1.0 (Debian 12 + Phosh) one tap, per-phone RAM editor, delete fix</td><td><strong>The Linux tile boots in one tap again.</strong> The new default preset downloads <code>ePhone-Linux-Phone-1.0.zip</code> (606 MB, SHA-256 <code>a2ee2569…ed616</code>) from the <code>linux-phone-v1</code> release, unpacks the 6 GB Debian 12 ARM64 + Phosh root disk, arm64 kernel and initramfs, creates a 4–64 GB data disk and boots the kernel directly on QEMU virt with no UEFI and no GRUB. A PC QEMU (TCG) test on 20 December 2026 reached the Phosh app grid at 720 × 1440 in about 200 seconds; no iPhone boot has been seen yet. Guest RAM is now configurable for every phone: Create ePhone has a slider for every preset (including GSI, OpenHarmony and the Linux phone), and every phone card has a <strong>RAM</strong> button and a <strong>Change RAM</strong> menu item that open a RAM sheet and save the value to the phone. Delete is fixed from menus: every card has a direct trash button, and the menu and long-press Delete items wait 0.35 seconds for the menu to close before the single confirmation alert opens. Build 48 keeps the Ubuntu Touch plain-files preset as a second Linux option and keeps every tile and preset from build 47.</td></tr>
           <tr><td>Changes in build 47</td><td>RAM cap for GSI and OpenHarmony, JIT label cleanup, delete error alert, Linux docs</td><td><strong>Closes the last RAM crash path and cleans up the leftover JIT wording.</strong> Android GSI and OpenHarmony phones now also get guest RAM only from the real iPhone memory headroom (up to 4 GB), with no 2 GB floor above it, and every RAM slider, QEMU argument and card uses the same cap. Core Setup now says JIT ON or JIT OFF (the last "JIT is READY" text is gone). If deleting a phone fails, the error alert now appears after the confirm alert closes. The Linux tile docs are rewritten for the Ubuntu Touch plain-files preset (no boot in ePhone yet), the stale "ten tiles" counts say 16, and the library header says 16 brand tiles, 14 download in one tap.</td></tr>
@@ -126,14 +127,14 @@
           <tr><td>QEMU core (x86)</td><td><code>libqemu-system-x86_64.dylib</code></td><td>28,049,536 bytes. UTM QEMU 10.0.12, arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile 14393 preset.</td></tr>
           <tr><td>x86 ROMs</td><td><code>pcbios/</code></td><td><code>bios-256k.bin</code>, <code>vgabios-stdvga.bin</code>, <code>pxe-e1000.rom</code> and <code>efi-e1000.rom</code> from the QEMU source tree.</td></tr>
           <tr><td>UEFI firmware</td><td><code>edk2-aarch64-code.fd</code><br><code>edk2-arm-code.fd</code></td><td>67,108,864 bytes each. AArch64 AAVMF firmware and 32-bit ARM AAVMF firmware.</td></tr>
-          <tr><td>IPA size</td><td>16,161,305 bytes</td><td>15.4 MB compressed; about 190 MB installed.</td></tr>
+          <tr><td>IPA size</td><td>@@IPA_SIZE@@ bytes</td><td>@@IPA_MB@@ MB compressed; about 190 MB installed.</td></tr>
           <tr><td>Signature</td><td>Ad-hoc</td><td>Contains <code>get-task-allow</code>. Re-sign before install.</td></tr>
         </tbody>
       </table>
     </div>
     <div class="callout note">
-      <strong>Build 49 is the current download.</strong>
-      <p>Build 49 fixes the RAM controls for plain-files presets: Create ePhone hides the RAM and disk sliders for Ubuntu Touch, webOS, Firefox OS and BlackBerry 10, and the RAM sheet explains that QEMU is not started and disables Save. Every QEMU preset slider now reads the same <code>GuestResources</code> limits as the saved value, and the plain LineageOS VM keeps its 2 GB minimum. Build 49 keeps every build 48 change: <strong>ePhone Linux Phone 1.0</strong>, the Linux tile's default one-tap preset (Debian 12 ARM64 + Phosh, direct kernel boot on QEMU virt with no UEFI and no GRUB, a 720 × 1440 display, a 4–64 GB data disk and a PC QEMU test that reached the Phosh app grid), Ubuntu Touch by UBports as a second plain-files preset, the <strong>RAM</strong> button and <strong>Change RAM</strong> menu item on every phone card, and Delete from the card's trash button, the menu and the long-press menu. It keeps all 16 brand tiles, including Compuxter (QuantumOS), LineageOS 24 on the Pixel tile, the HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, OpenHarmony 7.0, Windows 10 Mobile 14393 and the iPhone platform test. No boot on a real iPhone has been confirmed for any tile; all tiles stay experimental.</p>
+      <strong>Build 50 is the current download.</strong>
+      <p>Build 50 adds <strong>My iPhone</strong>: ePhone reads the iPhone model, chip, CPU cores and memory, shows how much memory iOS lets ePhone use now, and recommends guest RAM and CPU cores for every preset. A new banner in the library opens this page, and <strong>Optimise all phones</strong> sets the recommended RAM on every QEMU phone in one tap (plain-files phones are skipped). When a preset would take the whole safe headroom, the recommendation keeps 512 MB more free for iOS; otherwise it uses the preset's tested default. Guest CPU cores are never set higher than the iPhone has. Every phone card still has a <strong>RAM</strong> slider with a <strong>Use recommended</strong> button, and QEMU gets the saved value as its <code>-m</code> argument at boot. Build 50 keeps every build 49 change: honest RAM controls for plain-files presets, one source for RAM ranges, and the 2 GB minimum for the plain LineageOS VM; and every build 48 change: <strong>ePhone Linux Phone 1.0</strong> (Debian 12 ARM64 + Phosh, direct kernel boot on QEMU virt with no UEFI and no GRUB, a PC QEMU test that reached the Phosh app grid), Ubuntu Touch by UBports as a second plain-files preset, the per-phone RAM editor and the Delete fix. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
     </div>
 
     <h2 id="install">Install in three steps</h2>
@@ -176,23 +177,23 @@
     <h2 id="verify">Verify the file</h2>
     <p>Check the SHA-256 before you sign it. The value is also in <a href="download/SHA256.txt">SHA256.txt</a>.</p>
     <pre><code><span class="c"># macOS / Linux</span>
-shasum -a 256 ePhone-2.2.1-adhoc.ipa
+shasum -a 256 ePhone-2.2.2-adhoc.ipa
 
 <span class="c"># expected</span>
-45d0160216150f6f160a589beab1c30a96ece30d7cc0455dc62957c2b96ce8c7</code></pre>
+@@IPA_SHA@@</code></pre>
 
     <h2 id="record">Build record</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Field</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>ePhone 2.2.1 (49)</td></tr>
+          <tr><td>App</td><td>ePhone 2.2.2 (50)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0 (ARM and x86 libraries)</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
-          <tr><td>IPA build</td><td>Build 49. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/50677233990">Actions run 50677233990</a></td></tr>
+          <tr><td>IPA build</td><td>Build 50. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/@@RUN_ID@@">Actions run @@RUN_ID@@</a></td></tr>
           <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/50520055788">Actions run 50520055788</a></td></tr>
         </tbody>
       </table>

@@ -18,6 +18,14 @@ enum LibraryStoreError: LocalizedError {
     }
 }
 
+/// Counts from one tap RAM optimisation across the library.
+struct RAMOptimisationSummary {
+    var updated = 0
+    var unchanged = 0
+    var skipped = 0
+    var failed = 0
+}
+
 final class LibraryStore: ObservableObject {
     @Published private(set) var instances: [VirtualPhoneInstance] = []
     @Published private(set) var lastError: String?
@@ -141,6 +149,34 @@ final class LibraryStore: ObservableObject {
         updated.ramMB = max(256, ramMB)
         save(updated)
         return lastError == nil
+    }
+
+    /// Sets every QEMU phone to the RAM recommended for this iPhone. Plain
+    /// files presets are skipped because they do not start QEMU.
+    @discardableResult
+    func optimiseRAM(using profile: DeviceProfile) -> RAMOptimisationSummary {
+        var summary = RAMOptimisationSummary()
+        for instance in instances {
+            let manifest = DeviceManifest.load(from: instance.directoryURL)
+            if manifest?.guestProfile == "ubuntutouch" || manifest?.guestProfile == "plainfiles" {
+                summary.skipped += 1
+                continue
+            }
+            let limits = GuestResources.ramLimits(brand: instance.brand,
+                                                  manifest: manifest,
+                                                  gsiAttached: GSIImporter.hasImage(in: instance))
+            let target = profile.recommendedRAM(for: limits)
+            if target == instance.ramMB {
+                summary.unchanged += 1
+                continue
+            }
+            if setRAM(target, for: instance) {
+                summary.updated += 1
+            } else {
+                summary.failed += 1
+            }
+        }
+        return summary
     }
 
     /// A name that does not collide with an existing device.

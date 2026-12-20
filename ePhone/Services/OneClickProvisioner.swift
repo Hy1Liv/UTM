@@ -484,7 +484,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 let gsiNotes = [
                     "The guest system is \(systemName), an unofficial community GSI port. ePhone links to it and does not host it. The vendor's firmware terms apply and no open licence is granted.",
                     "The base is the free LineageOS 24 VM, which supplies the kernel, the two disks and the boot menu. The \(systemName) image is attached as the third disk (vdc).",
-                    "Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. With a GSI attached, the VM uses 8 cores. Its RAM comes from the phone's Guest RAM setting (up to 4 GB), capped by the memory headroom iOS reports for the app. Change it from the phone card.",
+                    "Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. With a GSI attached, the VM uses up to 8 cores, never more than the iPhone has. Its RAM comes from the phone's Guest RAM setting (up to 4 GB), capped by the memory headroom iOS reports for the app. Change it from the phone card.",
                     "No \(systemName) boot in ePhone has been seen. The ePhone core is an interpreter, not JIT, so it can be very slow or stop. This preset is experimental and unproven."
                 ]
                 manifest.notes.insert(contentsOf: gsiNotes, at: 0)

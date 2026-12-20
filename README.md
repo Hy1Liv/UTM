@@ -110,6 +110,14 @@ toolchain used by xtool.
   arguments and the library card all use the same limits, so a large value
   cannot make iOS stop the app when a phone boots. A lower value leaves more
   memory for iOS.
+- **My iPhone** banner in the library: ePhone reads the iPhone model, chip,
+  CPU cores and memory, shows how much memory iOS lets ePhone use now, and
+  lists the recommended RAM and CPU cores for every preset. **Optimise all
+  phones** sets the recommended RAM on every QEMU phone in one tap; plain-files
+  phones are skipped. New phones start at the recommended RAM and the RAM sheet
+  has a **Use recommended** button. When a preset would take the whole safe
+  headroom, the recommendation keeps 512 MB more free for iOS. Guest CPU cores
+  are never set higher than the iPhone has.
 - Core Setup: lists the exact core names and folders, imports a `.dylib`,
   tests it with `dlopen` and checks for the framebuffer hook. See
   [QEMU core](#qemu-core).
@@ -367,7 +375,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 ## Documentation
 
 The docs are in `docs/` and publish to GitHub Pages with
-`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.1, build 49. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.2, build 50. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -432,7 +440,7 @@ space before each file.
 Android-family phones accept a raw ARM64 GSI in the phone menu (**Add System
 Image (GSI)**). QEMU attaches it as the third disk (`vdc`). In the LineageOS boot
 menu, set SELinux to **Permissive** and choose **Boot GSI from /dev/block/vdc**.
-With a GSI attached the VM uses 8 cores; RAM comes from the phone's Guest RAM
+With a GSI attached the VM uses up to 8 cores, never more than the iPhone has; RAM comes from the phone's Guest RAM
 setting (1 to 4 GB), capped by the memory headroom iOS reports for the app, and
 can be changed from the phone card. The phone menu has buttons that open the HyperOS 3 GSI page and the One UI GSI
 page, and **Add System Image from URL** downloads a GSI from a direct `.img`,

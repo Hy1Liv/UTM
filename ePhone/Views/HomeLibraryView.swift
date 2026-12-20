@@ -35,6 +35,7 @@ struct HomeLibraryView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         header
                         jitBanner
+                        deviceBanner
                         if !coreInstalled {
                             coreBanner
                         }
@@ -72,7 +73,7 @@ struct HomeLibraryView: View {
                             }
                         }
 
-                        Text("The IPA includes the ARM64 QEMU core, the x86 QEMU core and the UEFI firmware that some guests need. Every tile is marked experimental until an iPhone boot is confirmed. Compuxter is the first tile and runs QuantumOS, the project's own free phone system: one tap downloads its image, with its own custom kernel, shell, apps and store, and it boots its kernel directly with no UEFI firmware. CI boots and touch-tests it in QEMU. The Pixel tile runs the free LineageOS 24 build. The Redmi, Galaxy and OnePlus tiles have one-tap presets for HyperOS 2, One UI 8 and OxygenOS 16 GSIs (unofficial ports attached to the LineageOS VM as the third disk), and the Mate tile has the OpenHarmony 7.0 one-tap preset; no boot of these systems in ePhone has been seen. The Linux tile's default one-tap preset is ePhone Linux Phone 1.0 (Debian 12 + Phosh): it boots its own kernel directly on QEMU virt with no UEFI, and a PC QEMU test reached the Phosh app grid, but no iPhone boot has been seen yet. A second Linux preset offers Ubuntu Touch by UBports as plain files. The Fire tile shows Fire OS as not available yet with no stand-in. Every phone card has a RAM button, so you can change guest RAM after setup, capped by the iPhone memory headroom. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, linked from the Internet Archive, and an ARM32 preset that takes your own VHD. The x86 path is very slow on iPhone and no iPhone boot has been seen. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
+                        Text("The IPA includes the ARM64 QEMU core, the x86 QEMU core and the UEFI firmware that some guests need. Every tile is marked experimental until an iPhone boot is confirmed. Compuxter is the first tile and runs QuantumOS, the project's own free phone system: one tap downloads its image, with its own custom kernel, shell, apps and store, and it boots its kernel directly with no UEFI firmware. CI boots and touch-tests it in QEMU. The Pixel tile runs the free LineageOS 24 build. The Redmi, Galaxy and OnePlus tiles have one-tap presets for HyperOS 2, One UI 8 and OxygenOS 16 GSIs (unofficial ports attached to the LineageOS VM as the third disk), and the Mate tile has the OpenHarmony 7.0 one-tap preset; no boot of these systems in ePhone has been seen. The Linux tile's default one-tap preset is ePhone Linux Phone 1.0 (Debian 12 + Phosh): it boots its own kernel directly on QEMU virt with no UEFI, and a PC QEMU test reached the Phosh app grid, but no iPhone boot has been seen yet. A second Linux preset offers Ubuntu Touch by UBports as plain files. The Fire tile shows Fire OS as not available yet with no stand-in. Every phone card has a RAM button, so you can change guest RAM after setup, capped by the iPhone memory headroom. The iPhone banner shows this iPhone's model, CPU cores and RAM, and sets safe RAM for every phone in one tap. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, linked from the Internet Archive, and an ARM32 preset that takes your own VHD. The x86 path is very slow on iPhone and no iPhone boot has been seen. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.28))
                             .padding(.top, 8)
@@ -97,6 +98,8 @@ struct HomeLibraryView: View {
                 }
             case .ram(let instance):
                 PhoneResourcesSheet(instance: instance, store: store)
+            case .device:
+                DeviceOptimizerSheet(store: store)
             }
         }
         .fullScreenCover(item: $bootTarget, onDismiss: { store.reload(); refreshRuntimeState() }) { instance in
@@ -256,6 +259,51 @@ struct HomeLibraryView: View {
         .buttonStyle(PlainButtonStyle())
     }
 
+    private var deviceProfile: DeviceProfile {
+        DeviceProfile.current()
+    }
+
+    private var deviceBanner: some View {
+        Button(action: { activeSheet = .device }) {
+            HStack(spacing: 10) {
+                ZStack {
+                    Circle()
+                        .fill(BrandTheme.accent(.android).opacity(0.15))
+                        .frame(width: 30, height: 30)
+                    Image(systemName: "iphone")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(BrandTheme.accent(.android))
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(deviceProfile.modelName)
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundColor(.white.opacity(0.9))
+                        .lineLimit(1)
+                    Text("\(deviceProfile.cpuCores) CPU cores · \(SystemMetrics.memoryText(deviceProfile.deviceMemoryMB)) RAM · tap to optimise every phone")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.4))
+                        .lineLimit(1)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(.white.opacity(0.25))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.white.opacity(0.045))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(Color.white.opacity(0.07), lineWidth: 0.7)
+                    )
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel("My iPhone and optimise settings")
+    }
+
     private var emptyState: some View {
         VStack(spacing: 16) {
             ZStack {
@@ -370,6 +418,7 @@ private enum LibrarySheet: Identifiable {
     case jit
     case core
     case ram(VirtualPhoneInstance)
+    case device
 
     var id: String {
         switch self {
@@ -377,6 +426,7 @@ private enum LibrarySheet: Identifiable {
         case .jit: return "jit"
         case .core: return "core"
         case .ram(let instance): return "ram-\(instance.id.uuidString)"
+        case .device: return "device"
         }
     }
 }
@@ -653,6 +703,14 @@ struct PhoneResourcesSheet: View {
         manifest?.guestProfile == "ubuntutouch" || manifest?.guestProfile == "plainfiles"
     }
 
+    private var recommendedRAM: Int {
+        DeviceProfile.current().recommendedRAM(for: limits)
+    }
+
+    private var deviceProfile: DeviceProfile {
+        DeviceProfile.current()
+    }
+
     var body: some View {
         NavigationView {
             ZStack {
@@ -685,7 +743,7 @@ struct PhoneResourcesSheet: View {
                                    step: 256)
                                 .accentColor(accent)
                                 .disabled(limits.minimumMB >= limits.maximumMB || isPlainFiles)
-                            Text("The guest uses this memory only while it runs. Lower values leave more memory for iOS and other apps. iOS gives ePhone up to \(max(512, GuestResources.headroomAvailableMB())) MB of memory headroom now; a value above the headroom is not used.")
+                            Text("The guest uses this memory only while it runs. Lower values leave more memory for iOS and other apps. Recommended for this iPhone: \(ramText(recommendedRAM)). iOS gives ePhone up to \(max(512, GuestResources.headroomAvailableMB())) MB of memory headroom now; a value above the headroom is not used.")
                                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
                                 .foregroundColor(.white.opacity(0.5))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -697,6 +755,24 @@ struct PhoneResourcesSheet: View {
                                 Text("\(limits.maximumMB) MB")
                                     .font(.system(size: 8, weight: .semibold, design: .rounded))
                                     .foregroundColor(.white.opacity(0.35))
+                            }
+                            if !isPlainFiles {
+                                Button(action: { ramMB = recommendedRAM }) {
+                                    HStack(spacing: 5) {
+                                        Image(systemName: "wand.and.stars")
+                                            .font(.system(size: 10, weight: .bold))
+                                        Text(clampedRAM == recommendedRAM
+                                             ? "Recommended value is set"
+                                             : "Use recommended: \(ramText(recommendedRAM))")
+                                            .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                                    }
+                                    .foregroundColor(accent)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 7)
+                                    .background(Capsule().fill(accent.opacity(0.12)))
+                                }
+                                .buttonStyle(PlainButtonStyle())
+                                .disabled(clampedRAM == recommendedRAM)
                             }
                         }
                         .padding(14)
@@ -716,8 +792,10 @@ struct PhoneResourcesSheet: View {
                             } else {
                                 factRow("QEMU will receive", "\(previewResources.ramMB) MB RAM · \(previewResources.cpuCount) cores")
                                 factRow("Stored setting", "\(instance.ramMB) MB")
+                                factRow("Recommended for this iPhone", "\(recommendedRAM) MB")
                                 factRow("Allowed range", "\(limits.minimumMB) to \(limits.maximumMB) MB")
                             }
+                            factRow("This iPhone", "\(deviceProfile.modelName) · \(deviceProfile.cpuCores) cores · \(SystemMetrics.memoryText(deviceProfile.deviceMemoryMB)) RAM")
                             factRow("Architecture", instance.brand.architecture.displayName)
                         }
                         .padding(14)
@@ -739,7 +817,7 @@ struct PhoneResourcesSheet: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
-                        Text("Memory is set per phone. The value you save is stored in instance.json and used at the next boot. RAM above the iPhone headroom can make iOS stop the app, so the range is capped at the headroom.")
+                        Text("Memory is set per phone. The value you save is stored in instance.json, and at the next boot QEMU gets it as its -m argument. RAM above the iPhone headroom can make iOS stop the app, so the range is capped at the headroom.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.35))
                             .fixedSize(horizontal: false, vertical: true)

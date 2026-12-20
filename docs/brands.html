@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.1 · build 49<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.2 · build 50<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -186,7 +186,7 @@
     <div class="callout warn">
       <strong>A vendor GSI can stop.</strong>
       <p>A vendor GSI expects a phone vendor. The LineageOS vendor is generic. The SamuraiArtem project shows the HyperOS 3 GSI booting in QEMU. No One UI QEMU boot is documented. ePhone does not host the file and does not promise a vendor system. The image stays on your device.</p>
-      <p>When a GSI is attached, ePhone gives the VM 8 cores and 2 GB of RAM by default. The Guest RAM slider in Create ePhone, and the <strong>RAM</strong> button on the phone card later, set it from 1 to 4 GB. Every value is capped by the memory headroom iOS reports for this app, minus room for QEMU and the app: it reaches 4 GB only when iOS reports enough headroom, and never asks for more than iOS reports. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. ePhone's core is an interpreter, not JIT, so this GSI can still be slow or stop.</p>
+      <p>When a GSI is attached, ePhone gives the VM up to 8 cores, never more than the iPhone has, and RAM recommended for this iPhone (up to 4 GB, with 512 MB kept free for iOS when the preset would take the whole headroom). The Guest RAM slider in Create ePhone, the <strong>RAM</strong> button on the phone card, and the <strong>My iPhone</strong> optimiser set it. Every value is capped by the memory headroom iOS reports for this app, minus room for QEMU and the app: it reaches 4 GB only when iOS reports enough headroom, and never asks for more than iOS reports. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. ePhone's core is an interpreter, not JIT, so this GSI can still be slow or stop.</p>
       <p>OpenHarmony now has an experimental one-tap preset on the Mate tile (see the Huawei section). It uses the upstream image and TCG boot recipe; upstream warns TCG can be too slow for a reliable standard-system boot, and ePhone's core is a slower interpreter. No phone boot is claimed yet. Other vendor paths are not one-tap; the Redmi HyperOS preset is one tap for setup only, and its boot menu steps are still manual. A Fire OS <code>.bin</code> update is a block patch for one Fire tablet, not a bootable disk. A Lumia <code>.ffu</code> is signed for Lumia hardware. Converting either file does not add the kernel, vendor files and drivers the generic VM needs. One UI needs Samsung's signed framework, which kernel flags cannot bypass.</p>
     </div>
 

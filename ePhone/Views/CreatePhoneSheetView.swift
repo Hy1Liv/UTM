@@ -467,7 +467,7 @@ struct CreatePhoneSheetView: View {
                 if preset.id == FirmwareCatalog.quantumOS.id {
                     VStack(spacing: 14) {
                         sliderRow(title: "Guest RAM",
-                                  value: "\(ramMB) MB",
+                                  value: ramText(ramMB),
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
                                   range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
@@ -491,7 +491,7 @@ struct CreatePhoneSheetView: View {
                                   range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
-                            resourceFact(title: "CPU", value: "4 cores")
+                            resourceFact(title: "CPU", value: "\(min(4, GuestResources.hostCPUCores)) cores")
                             resourceFact(title: "Disks", value: "6 fixed raw images")
                         }
                         ramHeadroomNote
@@ -528,12 +528,12 @@ struct CreatePhoneSheetView: View {
                                   range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
-                            resourceFact(title: "CPU", value: "8 cores (interpreter)")
+                            resourceFact(title: "CPU", value: "\(min(GuestResources.gsiCPUCount, GuestResources.hostCPUCores)) cores (interpreter)")
                             resourceFact(title: "Disks", value: "LineageOS base + \(preset.guestSystem ?? "GSI") (vdc)")
                         }
                         ramHeadroomNote
                     }
-                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the \(preset.guestSystem ?? "GSI") image as the third disk. It needs about \((preset.sizeMB + (preset.expandedSizeMB ?? 2800) + 1023) / 1024) GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. Guest RAM starts at the highest value the iPhone headroom allows (up to 4 GB) and can be lowered. The GSI is an outside community copy, not from ePhone. No open licence is granted, the preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
+                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the \(preset.guestSystem ?? "GSI") image as the third disk. It needs about \((preset.sizeMB + (preset.expandedSizeMB ?? 2800) + 1023) / 1024) GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The RAM slider starts at the value recommended for this iPhone (up to 4 GB, with 512 MB kept free for iOS when the preset would take the whole headroom) and can be lowered. The GSI is an outside community copy, not from ePhone. No open licence is granted, the preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
@@ -596,7 +596,7 @@ struct CreatePhoneSheetView: View {
                     ramHeadroomNote
 
                     if preset.shipsOwnDisks {
-                        Label("The image carries its own disks. The Guest RAM slider still applies, capped by the iPhone headroom. A GSI added later uses 8 cores. The storage slider does not resize the disks.",
+                        Label("The image carries its own disks. The Guest RAM slider still applies, capped by the iPhone headroom. A GSI added later uses up to 8 cores, never more than this iPhone has. The storage slider does not resize the disks.",
                               systemImage: "shippingbox")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.45))
@@ -754,9 +754,18 @@ struct CreatePhoneSheetView: View {
     /// RAM slider range for the selected brand and preset. GuestResources owns
     /// the limits and the iPhone headroom cap, so the slider, the default and
     /// the saved value agree.
+    private func ramLimits(brand: PhoneBrand, preset: FirmwareCatalogItem?) -> GuestRAMLimits {
+        GuestResources.ramLimits(brand: brand, presetID: preset?.id)
+    }
+
     private func ramRange(brand: PhoneBrand, preset: FirmwareCatalogItem?) -> ClosedRange<Double> {
-        let limits = GuestResources.ramLimits(brand: brand, presetID: preset?.id)
+        let limits = ramLimits(brand: brand, preset: preset)
         return Double(limits.minimumMB)...Double(limits.maximumMB)
+    }
+
+    /// Guest RAM that fits this iPhone with the selected preset.
+    private var recommendedRAMForSelection: Int {
+        DeviceProfile.current().recommendedRAM(for: ramLimits(brand: selectedBrand, preset: preset))
     }
 
     /// Guest RAM text for the sliders.
@@ -765,7 +774,7 @@ struct CreatePhoneSheetView: View {
     }
 
     private var ramHeadroomNote: some View {
-        Label("Guest RAM is limited to the memory headroom iOS gives ePhone (up to \(maxGuestRAMMB) MB now). A bigger guest can make iOS stop the app when a phone boots.", systemImage: "memorychip")
+        Label("Recommended for this iPhone: \(ramText(recommendedRAMForSelection)). Guest RAM is limited to the memory headroom iOS gives ePhone (up to \(maxGuestRAMMB) MB now). A bigger guest can make iOS stop the app when a phone boots.", systemImage: "memorychip")
             .font(.system(size: 9, weight: .medium, design: .rounded))
             .foregroundColor(.white.opacity(0.5))
             .fixedSize(horizontal: false, vertical: true)
@@ -971,7 +980,7 @@ struct CreatePhoneSheetView: View {
         didPrepare = true
         selectedBrand = .quantumOS
         selectedPresetID = FirmwareCatalog.quantumOS.id
-        ramMB = PhoneBrand.quantumOS.defaultRAMMB
+        ramMB = defaultRAM(for: .quantumOS, preset: FirmwareCatalog.quantumOS)
         storageGB = PhoneBrand.quantumOS.defaultStorageGB
         deviceName = store.uniqueName(for: "Compuxter 1")
         coreInstalled = QEMUCoreSupport.report(for: selectedBrand, architecture: presetArchitecture).isFileFound
@@ -1002,7 +1011,8 @@ struct CreatePhoneSheetView: View {
     }
 
     private func defaultRAM(for brand: PhoneBrand, preset: FirmwareCatalogItem?) -> Int {
-        GuestResources.ramLimits(brand: brand, presetID: preset?.id).preferredMB
+        let limits = GuestResources.ramLimits(brand: brand, presetID: preset?.id)
+        return DeviceProfile.current().recommendedRAM(for: limits)
     }
 
     private func startCreation() {
