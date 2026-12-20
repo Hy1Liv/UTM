@@ -131,9 +131,9 @@
 
     <h2 id="black">Black screen</h2>
     <ol>
-      <li><strong>Wait.</strong> The kernel and Phosh can take several minutes to draw anything on the interpreter. A first Linux boot is slow, not instant.</li>
+      <li><strong>Wait.</strong> A first QEMU boot can take several minutes on the interpreter. The GSI presets and Ubuntu Touch have no proven boot in ePhone yet.</li>
       <li><strong>Check the log.</strong> The app log should say the core loaded and QEMU started. The guest's serial output is in <code>serial.log</code>.</li>
-      <li><strong>Check the boot files.</strong> The Phosh image needs <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>edk2-aarch64-code.fd</code> in its folder. The firmware loads the EFI-stub kernel; the disk itself has no boot loader. If a file is missing, create the phone again with the full IPA installed.</li>
+      <li><strong>Check the boot files.</strong> A Linux phone needs the plain files under <code>ubuntutouch/system</code> and <code>ubuntutouch/partitions</code>. An Android-family phone needs its base disks and, for a GSI preset, the attached system image. If a file is missing, create the phone again with the full IPA installed.</li>
       <li><strong>Check the display device.</strong> The engine adds <code>virtio-gpu-pci</code>. A manifest with a different display device may never produce a frame.</li>
     </ol>
     <div class="callout note">
@@ -141,8 +141,8 @@
       <p>The app only draws frames that arrive from QEMU. If the guest has not produced a surface, the screen stays black. Windows 10 Mobile 14393 shows a blue Windows logo on black first, then the status bar and tiles. That is different from a placeholder phone, which this app does not draw.</p>
     </div>
 
-    <h2 id="login">Linux does not reach Phosh</h2>
-    <p>The Phosh image logs in the <code>ephone</code> user automatically. A text login prompt can appear on the serial console while GDM starts, especially on the first boot. Wait several minutes. A prompt that never changes means you picked the older <strong>Debian 12 ARM64 (server)</strong> preset, not <strong>ePhone Linux Phone (Phosh)</strong>. If the screen stays black after that, read <code>serial.log</code> for a GDM or Phosh error. Do not reinstall the IPA for a slow first boot.</p>
+    <h2 id="login">Why does the Linux tile not boot yet?</h2>
+    <p>The Linux tile is an Ubuntu Touch (UBports) files preset, experimental and unproven in ePhone. The PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board, so a QEMU boot in ePhone is not proven. The files are plain and editable under <code>ubuntutouch/</code>.</p>
 
     <h2 id="download">The Linux phone download fails</h2>
     <ul>
@@ -153,9 +153,9 @@
     </ul>
 
     <h2 id="slow">It is very slow</h2>
-    <p>The shipped cores are TCG interpreters. They are slower than a JIT, by design, because they need no executable memory and no debugger. A first Debian boot can take several minutes, and Windows 10 Mobile 14393 is much slower under the interpreter than in the PC QEMU test. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
+    <p>The shipped cores are TCG interpreters. They are slower than a JIT, by design, because they need no executable memory and no debugger. A first boot can take several minutes, and Windows 10 Mobile 14393 is much slower under the interpreter than in the PC QEMU test. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
     <p>If the device boot has not been tested yet, start with the <a href="linux.html#boot">Linux boot stages</a> and keep the app log open. The engine can report a start even when the guest has not produced a frame.</p>
-    <p>Things that help a little: close other apps, keep the phone on power, use 2048 MB of guest RAM (Phosh needs it), and avoid interacting during the first boot. A JIT core would be faster, but this IPA does not contain one.</p>
+    <p>Things that help a little: close other apps, keep the phone on power, use 2048 MB of guest RAM, and avoid interacting during the first boot. A JIT core would be faster, but this IPA does not contain one.</p>
 
     <h2 id="snapshot">Snapshots do not work</h2>
     <p>The core does not export an HMP hook. <code>savevm</code> and <code>loadvm</code> return an error, and the app says the core did not accept the command. Snapshots are not a setting you can turn on; they need a different core build. Back up the phone folder instead: <a href="data.html#backup">data and backup</a>.</p>

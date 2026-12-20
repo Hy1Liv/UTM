@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Getting started · ePhone Docs</title>
-  <meta name="description" content="Install ePhone, create a Debian 12 ARM64 Linux phone, and start it with the real QEMU core.">
+  <meta name="description" content="Install ePhone, create a QuantumOS, Ubuntu Touch or GSI phone, and start it with the real QEMU core.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -63,11 +63,11 @@
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Getting started</span></nav>
     <h1>Getting started</h1>
-    <p class="lead">This guide takes you from the IPA to the first Linux boot. It takes about ten minutes, plus the time Debian needs to start.</p>
+    <p class="lead">This guide takes you from the IPA to the first Linux boot. It takes about ten minutes, plus the time the image downloads need.</p>
 
     <div class="callout note">
       <strong>Three one-tap QEMU paths.</strong>
-      <p><strong>QuantumOS</strong>, the project's own free phone, is the first tile and downloads a 16 MB image that CI boots in QEMU and taps through app by app. <strong>Linux</strong> is Ubuntu Touch by UBports and has the longest test record. The the Pixel LineageOS tile and the GSI presets (Pixel, Samsung, Xiaomi, Huawei and Amazon) download one ready LineageOS 24 image in one tap, but no device boot has been seen yet. The iPhone tile opens an original ARMv6 + Thumb platform test and a kernel loader; it does not finish an iPhone OS boot. Windows Phone has an experimental one-tap x86 preset for Windows 10 Mobile 14393 (PC QEMU test reached the Start screen; no iPhone boot seen yet) and still accepts a prepared 32-bit ARM VHD. See <a href="brands.html">supported brands</a> and the <a href="images.html">image policy</a>.</p>
+      <p><strong>QuantumOS</strong>, the project's own free phone, is the first tile and downloads a 16 MB image that CI boots in QEMU and taps through app by app. Every other tile shows its real system, marked experimental: <strong>Pixel</strong> keeps LineageOS 24; <strong>Xiaomi</strong>, <strong>Samsung</strong> and <strong>OnePlus</strong> have one-tap GSI presets (HyperOS 2, One UI 8, OxygenOS 16) attached to the free LineageOS 24 base disk; <strong>Huawei</strong> has OpenHarmony 7.0; <strong>Linux</strong> offers Ubuntu Touch by UBports as plain files; <strong>Amazon</strong> shows Fire OS as not available yet; <strong>Windows Phone</strong> has the x86 Windows 10 Mobile 14393 preset. No boot on a real iPhone has been confirmed for any tile. The iPhone tile opens an original ARMv6 + Thumb platform test and is labelled not real iOS.</p>
     </div>
 
     <h2 id="before">Before you start</h2>
@@ -75,7 +75,7 @@
       <li>An iPhone or iPad with <strong>iOS or iPadOS 15.0 or later</strong>.</li>
       <li>A sideload tool and its setup: <strong>AltStore</strong> or <strong>Sideloadly</strong> on a computer, or <strong>SideStore</strong> on the iPhone.</li>
       <li>An Apple ID certificate. A free certificate is enough, but it expires after 7 days.</li>
-      <li><strong>Free space:</strong> QuantumOS needs under 1 GB (about 16 MB download and a 512 MB disk). The Linux phone needs about 15 GB free (606 MB ZIP, 6 GB system disk, 8 GB data disk). The Windows 10 Mobile 14393 x86 preset needs about 5.5 GB free (2.2 GB ZIP and 2.9 GB unpacked VHD).</li>
+      <li><strong>Free space:</strong> QuantumOS needs under 1 GB (about 16 MB download and a 512 MB disk). The Linux tile (Ubuntu Touch, plain files) needs about 1 GB free (about 392 MB of downloads and about 1.5 GB unpacked). The Three GSI presets need about 9.5–18 GB free. The Windows 10 Mobile 14393 x86 preset needs about 5.5 GB free (2.2 GB ZIP and 2.9 GB unpacked VHD).</li>
       <li>A Wi-Fi connection for the first image download.</li>
     </ul>
 
@@ -95,15 +95,15 @@
       </li>
       <li>
         <h3>Create a phone</h3>
-        <p>Tap <strong>+</strong> in the library. <strong>QuantumOS</strong> is the first tile and selected by default: keep the preset, pick RAM (512–2048 MB, default 1024 MB) and tap <strong>Create</strong>. For the Debian phone, choose <strong>Linux</strong>, then <strong>ePhone Linux Phone (Phosh)</strong>; the defaults are 2048 MB RAM and 8 GB of data.</p>
+        <p>Tap <strong>+</strong> in the library. <strong>QuantumOS</strong> is the first tile and selected by default: keep the preset, pick RAM (512–2048 MB, default 1024 MB) and tap <strong>Create</strong>. For the Linux tile, choose <strong>Linux</strong>, then <strong>PinePhone / Ubuntu Touch (files only)</strong>; it downloads the UBports rootfs, device package and keyring and unpacks them to plain files. The Fire tile is marked not available yet.</p>
       </li>
       <li>
         <h3>Wait for the download</h3>
-        <p>QuantumOS downloads about 16 MB from the <code>quantumos-v1</code> release and unpacks its kernel, initramfs and 512 MB disk. The Linux phone downloads 606 MB, creates the 8 GB data disk and writes the manifest. Five steps are shown. Do not close the app.</p>
+        <p>QuantumOS downloads about 16 MB from the <code>quantumos-v1</code> release and unpacks its kernel, initramfs and 512 MB disk. The Linux tile downloads the Ubuntu Touch rootfs, device package and keyring from UBports (about 392 MB), checks each SHA-256 and unpacks them to plain files under ubuntutouch/. Do not close the app.</p>
       </li>
       <li>
         <h3>Boot</h3>
-        <p>Open the new phone and tap <strong>Boot</strong>. For QuantumOS, the bundled UEFI firmware loads the Linux 6.1 EFI-stub kernel, the BusyBox initramfs mounts the 512 MB disk and <code>quantum-shell</code> draws the Home screen. For Linux, GDM logs in the <code>ephone</code> user and Phosh draws the phone shell. The first boot can be slow under the interpreter. Read the <a href="quantumos.html">QuantumOS page</a> or <a href="linux.html">Linux page</a> before you judge a black screen.</p>
+        <p>Open the new phone and tap <strong>Boot</strong>. For QuantumOS, the bundled UEFI firmware loads the Linux 6.1 EFI-stub kernel, the BusyBox initramfs mounts the 512 MB disk and <code>quantum-shell</code> draws the Home screen. The GSI presets and Ubuntu Touch have no proven boot in ePhone yet; the <a href="quantumos.html">QuantumOS page</a> covers the boot that is tested.</p>
       </li>
     </ol>
 
@@ -122,11 +122,11 @@
     <p>Pick <strong>Windows Phone</strong> in Create ePhone. The first preset, <strong>Windows 10 Mobile 14393 (x86, very slow)</strong>, downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD and boots it on the x86 core with 1536 MB RAM by default and 2 cores. Keep about 5.5 GB free at setup. The VHD is dynamic and grows as Windows writes (10 GB virtual size), so keep free space for it. The saved ZIP is reused for the next Windows x86 phone. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the bezel with black bars. No iPhone boot has been seen yet, and the interpreter core is much slower. The second preset, <strong>Windows disk (bring an ARM32 VHD)</strong>, boots a prepared 32-bit ARM Windows VHD with the aarch64 core and the bundled ARM32 UEFI firmware. No Windows image is bundled, and a Lumia firmware file is not a QEMU disk. The <a href="brands.html#windows">Windows Phone section</a> explains both paths.</p>
 
     <h2 id="first-boot">What the first boot looks like</h2>
-    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.9.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads Debian's EFI-stub kernel and initramfs, then systemd, then GDM logs in the <code>ephone</code> user, then Phosh starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
-    <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>Linux kernel</span><span>·</span><span>GDM</span><span>·</span><span>Phosh</span></div>
+    <p>This is the chain the build sets up. No physical-device boot is recorded for 1.9.0 yet. QEMU starts the bundled UEFI firmware, the firmware loads the guest kernel, then the system starts. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
+    <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>Linux kernel</span><span>·</span><span>systemd</span><span>·</span><span>phone shell (QuantumOS proven; others experimental)</span></div>
     <div class="callout warn">
       <strong>A phone shell, but slow.</strong>
-      <p>Phosh is a touch phone interface, not a desktop. Build 41 adds a QEMU user-mode network card to the Linux path, but network setup inside the hosted image is not verified until it is rebuilt, and audio is still off. The interpreter makes the first boot slow. This is a known limit, not a fake boot. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
+      <p>The Linux tile now offers Ubuntu Touch by UBports as plain files, and it is experimental and unproven in ePhone: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Every other brand tile shows its real system name and stays experimental until a boot on a real iPhone is confirmed. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
     </div>
 
     <h2 id="check">Check that the core is real</h2>

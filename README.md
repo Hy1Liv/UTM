@@ -257,10 +257,7 @@ tile in ePhone installs it in one tap. No network, audio or iPhone boot yet.
 
 ## Linux and Windows
 
-The Linux phone is Debian 12 ARM64 with Phosh. `scripts/build-linux-phone.sh`
-builds the image reproducibly. The app downloads the ZIP, keeps the kernel and
-initramfs, and boots `system.img` as `/dev/vda` with 2 GB of RAM and 8 GB of
-data. GDM logs in the `ephone` user and starts Phosh. The app adds a QEMU
+The Linux tile now offers Ubuntu Touch by UBports (PinePhone arm64) as plain files: the UBports rootfs, device package and keyring are downloaded, SHA-256 checked and unpacked under `ubuntutouch/`. It is experimental and unproven in ePhone; the older Debian 12 + Phosh and Debian ARM64 server options are removed. The app adds a QEMU
 user-mode network card (`-netdev user,id=net0`, guest 10.0.2.15); the image
 build also writes a NetworkManager keyfile, but network setup inside the
 hosted v1 image is not verified yet.
@@ -360,9 +357,12 @@ and the app links to its GitHub release. After the first verified download the
 app keeps the archive in `Documents/FirmwareCache` and hard-links it into the
 next phone folder, so only one 1 GB download is needed. The cache keeps one
 archive (LineageOS 1.12 GB or the Windows 10 Mobile ZIP 2.2 GB); a new image
-replaces it. The guest is LineageOS 24 on all five bodies:
-One UI, HyperOS, HarmonyOS and Fire OS are proprietary and do not ship. The
-vendor entries that used to point at dead or misleading pages are removed.
+replaces it. Only the Pixel tile ships the LineageOS 24 VM as its guest. The
+Xiaomi, Samsung and OnePlus tiles use the same free VM only as the hidden base
+disk under their own GSI preset (HyperOS 2, One UI 8, OxygenOS 16). The Huawei
+tile shows OpenHarmony 7.0, Linux shows Ubuntu Touch (UBports) as plain files,
+Amazon shows Fire OS as not available yet, and every tile is experimental.
+The vendor entries that used to point at dead or misleading pages are removed.
 Microsoft's Windows 10 Mobile 14393 emulator disk is x86, so it uses the x86
 core and a one-tap preset that downloads a community Internet Archive ZIP.
 The Xiaomi tile's HyperOS preset downloads a community Internet Archive raw
@@ -451,7 +451,7 @@ HyperOS, HarmonyOS or Fire OS system itself.
 - The current engine has no audio and no HMP snapshots. Linux, the
   Android-family VM and the OpenHarmony preset get a QEMU user-mode network
   card; QuantumOS v1 stays offline. The app has no host on-screen keyboard;
-  Phosh and QuantumOS Notes have their own on-screen keyboards.
+  Ubuntu Touch includes its own on-screen keyboard and the OpenStore, and QuantumOS Notes has its own on-screen keyboard.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts
   W^X). Without it the app must use the TCG interpreter core. JIT also needs a
   development signature with `get-task-allow`.

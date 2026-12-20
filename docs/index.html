@@ -86,7 +86,7 @@
           <div class="screen">
             <div class="screen-top"><span>ePhone</span><span class="live">● core ready</span></div>
             <div class="home">
-              <div class="home-status"><span>9:41</span><span>Phosh · ARM64</span></div>
+              <div class="home-status"><span>9:41</span><span>Ubuntu Touch · ARM64</span></div>
               <div class="home-grid">
                 <span class="home-app">Phone</span>
                 <span class="home-app">Messages</span>
@@ -97,7 +97,7 @@
               </div>
               <div class="home-dock"><span></span><span></span><span></span></div>
             </div>
-            <div class="screen-foot"><span>Debian 12 · Phosh</span><span class="badge">real</span></div>
+            <div class="screen-foot"><span>Ubuntu Touch (UBports)</span><span class="badge">experimental</span></div>
           </div>
         </div>
         <span class="hero-caption">Engine card · values from the build</span>
@@ -191,7 +191,7 @@
           <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The ARM QEMU engine. arm64 iOS, minimum iOS 15.0. Runs ARM64 and 32-bit ARM guests.</td></tr>
           <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>26.7 MB</td><td>The x86 QEMU engine. arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
           <tr><td><code>pcbios/</code></td><td>small</td><td>SeaBIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 option ROMs for the x86 preset.</td></tr>
-          <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware that loads Debian's EFI-stub kernel for the Linux phone. No GRUB or disk boot menu.</td></tr>
+          <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware for the QuantumOS and Android-family guests. The Ubuntu Touch files preset has no boot in ePhone yet, so it uses no firmware step.</td></tr>
           <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the ARM32 Windows Phone <code>virt</code> machine.</td></tr>
           <tr><td>Original ARMv6 + Thumb engine</td><td>in app</td><td>ePhone's own CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer, platform test and iPhone OS kernel loader. <a href="engine.html">Engine notes</a>.</td></tr>
           <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the original engine.</td></tr>
@@ -207,7 +207,7 @@
 
     <div class="callout warn">
       <strong>Known limits: speed and audio.</strong>
-      <p>The Linux phone reaches Phosh and a QEMU user-mode network card was added in build 41, but network setup inside the hosted image is not verified until it is rebuilt. QuantumOS boots in QEMU and stays offline in v1. The TCG interpreter makes the x86 Windows preset and both ARM guests slow. Audio is off, and a physical-device boot is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
+      <p>The Linux tile is now an Ubuntu Touch (UBports) files preset, experimental and with no boot in ePhone yet. QuantumOS boots in QEMU and stays offline in v1. The TCG interpreter makes the x86 Windows preset and both ARM guests slow. Audio is off, and a boot on a real iPhone is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
     </div>
 
     <h2 id="next">Where to go next</h2>

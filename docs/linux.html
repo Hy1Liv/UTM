@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Linux phone · ePhone Docs</title>
-  <meta name="description" content="The Debian 12 ARM64 boot path in ePhone: setup, expected first boot, serial log and current limits.">
+  <meta name="description" content="The Ubuntu Touch (UBports) files preset in ePhone: setup, plain files, checksums and current limits.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Linux phone · ePhone Docs">
-  <meta property="og:description" content="Debian 12 ARM64 on a real QEMU virt machine.">
+  <meta property="og:description" content="Ubuntu Touch (UBports) for the PinePhone as plain, editable files.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/linux.html">
   <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/linux.html">
@@ -63,7 +63,7 @@
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Linux phone</span></nav>
     <h1>Linux phone</h1>
-    <p class="lead">A Debian 12 ARM64 phone with Phosh. The bundled UEFI firmware starts Debian's EFI-stub kernel on QEMU's <code>virt</code> machine, and the guest goes to a touch phone shell, not a text console.</p>
+    <p class="lead">Ubuntu Touch by UBports for the PinePhone, as plain files. This preset is experimental and unproven in ePhone: the PinePhone kernel targets the Allwinner A64 hardware, not the QEMU <code>virt</code> board, so no boot in ePhone is proven yet. Nothing is locked behind a wrapper: the rootfs and partition images are ordinary files you can edit, and Ubuntu Touch includes the OpenStore for apps.</p>
 
     <div class="callout warn">
       <strong>Device test pending.</strong>
@@ -75,7 +75,7 @@
       <table>
         <thead><tr><th>Setting</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>Distribution</td><td>Debian 12 (bookworm) ARM64 with Phosh 0.24</td></tr>
+          <tr><td>System</td><td>Ubuntu Touch 16.04 (arm64) for the PinePhone, from UBports</td></tr>
           <tr><td>Download</td><td>362 MB rootfs + 30 MB device package + keyring; one tap from UBports' own server</td></tr>
           <tr><td>Machine</td><td><code>virt</code>, cortex-a57 CPU, 2 vCPU</td></tr>
           <tr><td>Display</td><td>720 × 1280, phone layout</td></tr>
@@ -97,7 +97,7 @@
       </li>
       <li>
         <h3>Set memory and storage</h3>
-        <p>The defaults are 2048 MB RAM and 8 GB of data. Keep at least 15 GB free for the download and the disks. A smaller data disk is possible; Phosh itself needs the 2 GB of RAM.</p>
+        <p>One tap downloads the UBports PinePhone arm64 rootfs (362 MB), the device package (30 MB) and the keyring from UBports' own server. Each SHA-256 is checked. Keep about 1 GB free for the downloads and the unpacked files.</p>
       </li>
       <li>
         <h3>Create and wait</h3>
@@ -105,18 +105,18 @@
       </li>
       <li>
         <h3>Boot</h3>
-        <p>Open the phone and tap <strong>Boot</strong>. The bundled UEFI firmware loads the kernel, GDM logs in the <code>ephone</code> user (password <code>ephone</code> if asked), and Phosh draws the phone shell. A first boot takes several minutes.</p>
+        <p>There is no proven boot for this preset yet. ePhone sets up no firmware step for it because the PinePhone kernel does not run on QEMU virt. Treat it as experimental and unproven until a boot is shown.</p>
       </li>
     </ol>
 
     <h2 id="boot">What happens during boot</h2>
-    <div class="status-line"><span class="ok">1</span><span>Linux kernel</span><span>→</span><span>2</span><span>systemd</span><span>→</span><span>3</span><span>GDM autologin</span><span>→</span><span>4</span><span>Phosh</span></div>
+    <div class="status-line"><span class="warn">?</span><span>Plain files</span><span>→</span><span>No boot proven in ePhone</span></div>
     <p>QEMU starts the bundled <code>edk2-aarch64-code.fd</code> firmware. The firmware loads <code>kernel</code> (Debian's EFI-stub kernel) and <code>initrd.img</code> from the phone folder. The small initramfs finds the ext4 disk by trying both virtio block names, mounts it, and switches to systemd. The data disk is named by its QEMU serial and is mounted at <code>/home</code>. No GRUB and no disk boot menu sit in this path.</p>
     <p>All of this runs under QEMU's TCG interpreter. It is correct, but slow. A first boot can take several minutes. The app streams engine messages to its own console; the guest's kernel output goes to <code>serial.log</code>.</p>
 
     <div class="callout">
-      <strong>The keyboard is inside Phosh.</strong>
-      <p>Phosh includes Squeekboard, its on-screen keyboard. Tap a text field and the keyboard should rise from the bottom. Taps reach the guest as an absolute pointer through <code>virtio-tablet</code>; the shell owns the keyboard.</p>
+      <strong>Plain files and the OpenStore.</strong>
+      <p>The rootfs and partition images are plain files under <code>ubuntutouch/</code>, so you can change the kernel, disk and system files yourself. Ubuntu Touch ships the OpenStore for installing apps, and ePhone does not wrap or lock the image.</p>
     </div>
 
     <h2 id="limits">Current limits</h2>

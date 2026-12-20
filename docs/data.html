@@ -86,7 +86,7 @@
 ├── uefi.fd             <span class="c"># ARM32 Windows Phone firmware, if found</span>
 ├── edk2-arm-code.fd    <span class="c"># bundled ARM32 Windows Phone firmware</span>
 └── snapshot.png        <span class="c"># library thumbnail, when saved</span></code></pre>
-    <p>Only the files for that brand exist. The Phosh Linux phone has <code>system.img</code>, <code>kernel</code> and <code>initrd.img</code>. The older Debian server image has <code>system.qcow2</code> and a UEFI firmware file. An Android phone has <code>boot.img</code> when the archive supplies one. A one-tap LineageOS phone has <code>vda.qcow2</code>, <code>vdb.qcow2</code>, <code>efi_vars.fd</code> and the copied <code>edk2-aarch64-code.fd</code>; it has no kernel or ramdisk file, because the kernel is inside the disk.</p>
+    <p>Only the files for that brand exist. A Linux phone has plain files under <code>ubuntutouch/</code>: <code>system/</code> (Ubuntu Touch rootfs) and <code>partitions/</code> (boot, recovery, loader, scr and persist images), all editable. An Android phone has <code>boot.img</code> when the archive supplies one. A LineageOS or GSI phone has <code>vda.qcow2</code>, <code>vdb.qcow2</code>, <code>efi_vars.fd</code>, the copies of the base disks and, for a GSI preset, the attached system image. The Amazon tile has no disk files because Fire OS is not available yet.</p>
     <p>The original ARMv6 + Thumb engine does not need an Apple firmware folder. Its 128 MB machine, 64 KB test ROM and NAND test image exist in memory and reset when the engine screen opens. Files from an older iPhone build, such as <code>nand.img</code> or <code>restore-plan.json</code>, may remain in a device folder but the current platform test does not use them.</p>
 
     <div class="table-wrap">
@@ -98,8 +98,7 @@
           <tr><td><code>system.img</code></td><td>The Ubuntu Touch (UBports) base disk.</td><td>Only by deleting the phone.</td></tr>
           <tr><td><code>kernel</code></td><td>The ARM64 Linux kernel.</td><td>No; the phone cannot boot without it.</td></tr>
           <tr><td><code>initrd.img</code></td><td>The initramfs with virtio drivers.</td><td>No; the phone cannot boot without it.</td></tr>
-          <tr><td><code>system.qcow2</code></td><td>The older Debian server base disk.</td><td>Only by deleting the phone.</td></tr>
-          <tr><td><code>userdata.qcow2</code></td><td>The Linux data disk.</td><td>This is your data. Back it up first.</td></tr>
+                    <tr><td><code>userdata.qcow2</code></td><td>The Linux data disk.</td><td>This is your data. Back it up first.</td></tr>
           <tr><td><code>serial.log</code></td><td>Guest console output.</td><td>Yes; it is a log, not state.</td></tr>
           <tr><td><code>snapshot.png</code></td><td>The library thumbnail.</td><td>Yes; it is only a picture.</td></tr>
         </tbody>
