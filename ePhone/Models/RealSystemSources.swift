@@ -164,8 +164,8 @@ enum RealSystemsCatalog {
         ),
         RealSystemBrandNote(
             brand: .linux,
-            headline: "Ubuntu Touch is free and unpacked as plain files.",
-            note: "The Linux tile no longer offers Debian or Phosh. Its only preset is Ubuntu Touch by UBports for the PinePhone (16.04, arm64): one tap downloads the rootfs (362 MB), the device package (30 MB) and the keyring from UBports' own server, checks all three SHA-256 values and unpacks them to plain files under ubuntutouch/. Kernel, disks and system files are normal files you can change, and Ubuntu Touch includes the OpenStore for apps. No boot in ePhone yet: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Experimental and unproven."
+            headline: "Debian 12 + Phosh boots on QEMU virt from one tap.",
+            note: "The Linux tile has two presets. The default one-tap preset is ePhone Linux Phone 1.0, a real Debian 12 ARM64 + Phosh image built in this repository and hosted on its own GitHub release: it downloads a 606 MB ZIP (SHA-256 checked), unpacks a 6 GB root disk, the kernel and the initramfs, creates a data disk for /home, and boots its kernel directly on QEMU virt with no UEFI and no GRUB (login ephone / ephone). A PC QEMU test on 20 December 2026 reached the Phosh app grid at 720 × 1440; an iPhone boot has not been seen yet, and the interpreter is slow. The second preset is Ubuntu Touch by UBports for the PinePhone as plain files: rootfs (362 MB), device package (30 MB) and keyring, each SHA-256 checked, unpacked under ubuntutouch/ with the OpenStore for apps. It does not boot: the PinePhone kernel targets Allwinner A64, not the QEMU virt board. Experimental and unproven."
         ),
         RealSystemBrandNote(
             brand: .windowsPhone,
@@ -312,6 +312,16 @@ enum RealSystemsCatalog {
             license: "Samsung firmware port, no open licence",
             status: .gsi,
             detail: "One UI 8 (Android 16, ARM64) ported from Samsung Galaxy Z Flip 6 (F741B) firmware by Mystic GSI. SourceForge shows a browser check to scripts here, so the preset links to a community Internet Archive copy of the same MysticGSI ZIP (4.5 GB, MD5 checked). The Samsung / One UI 8 GSI preset downloads the free LineageOS 24 VM as the base and attaches this image as the third disk. No One UI boot in ePhone has been seen. ePhone does not host the file."
+        ),
+        RealSystemSource(
+            id: "linux-phone-phosh-arm64",
+            brand: .linux,
+            system: "Debian 12 + Phosh (one tap preset)",
+            sourceName: "ePhone Linux Phone 1.0 release",
+            urlString: "https://github.com/RunContainer-7/ePhone/releases/tag/linux-phone-v1",
+            license: "Free software (Debian, Phosh and other free licences)",
+            status: .qemuPreset,
+            detail: "Debian 12 ARM64 with Phosh and GDM autologin, built in this repository and hosted on the ePhone release page. The Linux tile downloads the 606 MB ZIP in one tap, checks its SHA-256, unpacks the 6 GB root disk, kernel and initramfs, creates the /home data disk and boots the kernel directly on QEMU virt with no UEFI and no GRUB. A PC QEMU test on 20 December 2026 reached the Phosh app grid at 720 × 1440. An iPhone boot has not been seen yet; the interpreter is slow. Experimental and unproven."
         ),
         RealSystemSource(
             id: "linux-ubuntutouch-pinephone",

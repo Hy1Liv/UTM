@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.0 · build 48<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -135,15 +135,16 @@ open ePhone.xcodeproj</code></pre>
     </div>
 
     <h2 id="linux-image">Build the Linux phone image</h2>
-    <p><code>scripts/build-linux-phone.sh</code> is a legacy helper for the removed Debian 12 + Phosh preset: it builds a Debian 12 ARM64 root filesystem, installs Phosh and GDM, sets autologin, writes an ext4 system disk, and packages the kernel, initramfs and disk into one ZIP. The Linux tile no longer uses it; it now offers Ubuntu Touch by UBports as plain files.</p>
+    <p><code>scripts/build-linux-phone.sh</code> builds the Linux tile's default preset, <strong>ePhone Linux Phone 1.0</strong>: it builds a Debian 12 ARM64 root filesystem, installs Phosh and GDM, sets autologin, writes a 6 GB ext4 system disk, copies the arm64 kernel and initramfs and packages them into one ZIP. The app boots that kernel directly on QEMU virt with no UEFI and no GRUB. The published <code>linux-phone-v1</code> asset is frozen, so its pinned SHA-256 does not change. The second Linux preset, Ubuntu Touch by UBports, is plain files and does not use this script.</p>
     <pre><code>bash scripts/build-linux-phone.sh all</code></pre>
     <p>The stages are <code>bootstrap</code>, <code>packages</code>, <code>configure</code>, <code>image</code> and <code>zip</code>. Output:</p>
     <pre><code>/root/ephone-linux/ePhone-Linux-Phone-1.0.zip
 ├── Image          <span class="c"># ARM64 kernel</span>
 ├── initrd.img     <span class="c"># initramfs with virtio drivers</span>
 └── linux-phone.img <span class="c"># 6 GB ext4 system disk</span></code></pre>
-    <p>Test it on the build host with the QEMU script. It boots the ZIP with VNC as a headless display, takes QMP screenshots and writes a serial log:</p>
+    <p>Test it on the build host with the QEMU script. It boots the ZIP the way the app does (direct kernel boot, no <code>-bios</code>, two <code>virtio-blk-pci</code> disks with serials, 720 × 1440 display) with VNC as a headless display, takes QMP screenshots and writes a serial log:</p>
     <pre><code>bash scripts/test-linux-phone.sh</code></pre>
+    <p>The released ZIP's <code>README.txt</code> was written before the direct-boot change and still shows the old UEFI command line. The app ignores that file and boots directly. <code>scripts/test-linux-uefi.sh</code> keeps the older UEFI test for reference.</p>
     <p>The app's catalogue points at the release asset, not at the build host, so upload the ZIP to a GitHub release before you change the download URL.</p>
 
     <h2 id="ipa">Package an IPA by hand</h2>

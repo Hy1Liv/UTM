@@ -25,7 +25,6 @@ qemu-system-aarch64 \
     -name ePhone-Linux-Raw \
     -M virt -cpu cortex-a57 -m 2048 -smp 2 \
     -accel tcg,thread=multi \
-    -bios /usr/share/AAVMF/AAVMF_CODE.fd \
     -kernel "$KERNEL" \
     -initrd "$INITRD" \
     -append "root=/dev/vda rw console=ttyAMA0 console=tty0" \
@@ -33,7 +32,7 @@ qemu-system-aarch64 \
     -device virtio-blk-pci,drive=primary,serial=ephone-root \
     -drive "file=$DATA,format=qcow2,if=none,id=userdata" \
     -device virtio-blk-pci,drive=userdata,serial=ephone-data \
-    -device virtio-gpu-pci,xres=720,yres=1280 \
+    -device virtio-gpu-pci,xres=720,yres=1440 \
     -device virtio-tablet \
     -device virtio-keyboard \
     -device virtio-rng-pci \

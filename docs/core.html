@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.0 · build 48<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -154,7 +154,7 @@ libqemu-system-x86_64.dylib</code></pre>
 -device virtio-keyboard
 -device virtio-rng-pci
 -nic none</code></pre>
-    <p>The OpenHarmony preset and the LineageOS Android VM get a QEMU user-mode network card, so outbound internet goes through the host with no inbound port. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. Compuxter / QuantumOS boots its own kernel directly with no UEFI firmware at all; ePhone passes <code>-kernel</code> and <code>-initrd</code> and shows its own Compuxter boot screen until the shell draws. The Android-family guests use the bundled UEFI firmware; there is no GRUB or disk boot menu. The Linux tile is plain Ubuntu Touch files and has no boot in ePhone yet. The kernel, initramfs and disk serials come from the device manifest.</p>
+    <p>The OpenHarmony preset and the LineageOS Android VM get a QEMU user-mode network card, so outbound internet goes through the host with no inbound port. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. Compuxter / QuantumOS boots its own kernel directly with no UEFI firmware at all; ePhone passes <code>-kernel</code> and <code>-initrd</code> and shows its own Compuxter boot screen until the shell draws. The Android-family guests use the bundled UEFI firmware; there is no GRUB or disk boot menu. The Linux tile's default preset (ePhone Linux Phone 1.0) boots its Debian 12 + Phosh kernel directly like QuantumOS, with no UEFI, and keeps PCI virtio disks. Its Ubuntu Touch preset is plain files and has no boot in ePhone yet. The kernel, initramfs and disk serials come from the device manifest.</p>
     <p>The Windows 10 Mobile 14393 preset uses the x86 library with q35, Core 2 Duo, an IDE VHD, std VGA, USB input and an e1000 NIC:</p>
     <pre><code>-name ePhone-windows-x86
 -M q35 -cpu core2duo -m 1536 -smp 2
@@ -190,12 +190,12 @@ libqemu-system-x86_64.dylib</code></pre>
       <li><strong>No audio.</strong> <code>-audiodev none</code> is always present.</li>
       <li><strong>No GPU acceleration.</strong> The guest uses <code>virtio-gpu-pci</code>; the app copies the surface on the CPU.</li>
       <li><strong>32-bit ARM and x86 use two libraries.</strong> The aarch64 library runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code> for the ARM32 Windows Phone preset and the bundled <code>edk2-arm-code.fd</code>. The x86_64 library runs the Windows 10 Mobile 14393 preset with <code>-M q35 -cpu core2duo</code>, an IDE disk and the bundled <code>pcbios</code> ROMs. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 + Thumb engine, which runs a platform test and can load an iPhone OS kernelcache. See <a href="engine.html">original engine</a>.</li>
-      <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. Ubuntu Touch includes its own on-screen keyboard; other guests do not.</li>
+      <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. ePhone Linux Phone 1.0 (Phosh) and Ubuntu Touch include their own on-screen keyboards; other guests do not.</li>
     </ul>
 
     <h2 id="verify">Verify the library</h2>
     <p>From a Mac, after downloading the IPA:</p>
-    <pre><code>unzip -q ePhone-2.1.0-adhoc.ipa -d ephone-ipa
+    <pre><code>unzip -q ePhone-2.2.0-adhoc.ipa -d ephone-ipa
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib
 ls ephone-ipa/Payload/ePhone.app/pcbios

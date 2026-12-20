@@ -188,14 +188,14 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             try AppPaths.ensureDirectory(directory)
             try checkCancelled()
 
-            // A ready VM has a fixed memory size. Store the value the guest
-            // really gets, so the library card does not show a larger one.
-            let storedRAM = preset.shipsOwnDisks ? min(ramMB, 2048) : ramMB
+            // Every profile now reads the guest RAM from the instance through
+            // GuestResources, capped by the iPhone headroom, so the library
+            // card, the RAM editor and the QEMU arguments all agree.
             var instance = VirtualPhoneInstance(id: id,
                                                 name: name,
                                                 brand: brand,
                                                 presetName: preset.title,
-                                                ramMB: storedRAM,
+                                                ramMB: ramMB,
                                                 storageGB: storageGB,
                                                 diskImagePath: AppPaths.relativePath(for: directory.appendingPathComponent("system.img")),
                                                 snapshotPath: AppPaths.relativePath(for: directory.appendingPathComponent("userdata.qcow2")),
@@ -484,7 +484,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 let gsiNotes = [
                     "The guest system is \(systemName), an unofficial community GSI port. ePhone links to it and does not host it. The vendor's firmware terms apply and no open licence is granted.",
                     "The base is the free LineageOS 24 VM, which supplies the kernel, the two disks and the boot menu. The \(systemName) image is attached as the third disk (vdc).",
-                    "Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. With a GSI attached, the VM gets up to 4 GB of RAM and 8 cores from the memory headroom iOS reports for the app.",
+                    "Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. With a GSI attached, the VM uses 8 cores. Its RAM comes from the phone's Guest RAM setting (up to 4 GB), capped by the memory headroom iOS reports for the app. Change it from the phone card.",
                     "No \(systemName) boot in ePhone has been seen. The ePhone core is an interpreter, not JIT, so it can be very slow or stop. This preset is experimental and unproven."
                 ]
                 manifest.notes.insert(contentsOf: gsiNotes, at: 0)

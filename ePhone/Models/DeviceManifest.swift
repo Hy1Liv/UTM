@@ -107,8 +107,18 @@ struct DeviceManifest: Codable {
     }
 }
 
+/// Guest RAM limits for one phone, in MB. The upper limit is always capped
+/// by the memory headroom iOS gives ePhone, so a large value cannot make iOS
+/// stop the app when a phone boots.
+struct GuestRAMLimits: Equatable {
+    let minimumMB: Int
+    let maximumMB: Int
+    let preferredMB: Int
+}
+
 /// The VM memory and core count that QEMU really receives. One resolver serves
-/// the argument builder, the emulator bottom bar and the library card.
+/// the argument builder, the emulator bottom bar, the library card and the
+/// RAM editor.
 struct GuestResources: Equatable {
     let ramMB: Int
     let cpuCount: Int
@@ -119,14 +129,10 @@ struct GuestResources: Equatable {
     /// Room for QEMU itself, the framebuffer and the app.
     static let gsiOverheadMB = 512
     static let gsiCPUCount = 8
-
-    /// Guest RAM for a GSI boot. The value comes from the memory headroom
-    /// iOS reports for this app, minus overhead, rounded down to 256 MB.
-    /// It reaches 4 GB only when iOS reports at least 4.5 GB of headroom.
-    /// iOS can still stop the app if the guest uses too much memory.
-    static func gsiMemoryMB() -> Int {
-        headroomMemoryMB()
-    }
+    /// Cap for the x86 Windows 10 Mobile disk, tested at 1536 MB.
+    static let windowsX86MaxMemoryMB = 2048
+    /// Cap for QuantumOS 1.0.
+    static let quantumMaxMemoryMB = 2048
 
     /// Memory the app may still allocate, in MB, minus room for QEMU, the
     /// framebuffer and the app. Rounded down to 256 MB.
@@ -143,12 +149,60 @@ struct GuestResources: Equatable {
         return (usable / 256) * 256
     }
 
-    /// Guest RAM sized from the memory headroom iOS reports for this app,
-    /// up to 4 GB and never more than the headroom. Shared by the GSI path
-    /// and OpenHarmony. A guest sized above the headroom can make iOS stop
-    /// the app as soon as Boot starts.
-    static func headroomMemoryMB() -> Int {
-        max(256, min(gsiMaxMemoryMB, headroomAvailableMB()))
+    /// RAM limits for one profile before and after the headroom cap. Every
+    /// RAM slider, the RAM editor, the QEMU arguments and the library card
+    /// read the same limits. `presetID` is passed when a new phone is being
+    /// created; existing phones use the manifest profile and brand.
+    static func ramLimits(brand: PhoneBrand,
+                          presetID: String? = nil,
+                          manifest: DeviceManifest? = nil,
+                          gsiAttached: Bool = false) -> GuestRAMLimits {
+        let profile = manifest?.guestProfile
+        let preset = presetID.flatMap { FirmwareCatalog.item(withID: $0) }
+        let isGSIPreset = preset?.basePresetID != nil
+        let rawMin: Int
+        let rawMax: Int
+        var preferred: Int?
+        if brand == .quantumOS || profile == "quantumos" || preset?.id == FirmwareCatalog.quantumOS.id {
+            rawMin = 512
+            rawMax = quantumMaxMemoryMB
+        } else if profile == "windows-x86" || preset?.guestArchitecture == .x86 {
+            rawMin = 1024
+            rawMax = windowsX86MaxMemoryMB
+            preferred = 1536
+        } else if profile == "openharmony" || preset?.id == FirmwareCatalog.openHarmonyID {
+            rawMin = 1024
+            rawMax = gsiMaxMemoryMB
+            preferred = gsiMaxMemoryMB
+        } else if brand == .linux {
+            if preset?.id == FirmwareCatalog.ubuntuTouchID {
+                rawMin = 256
+                rawMax = 1024
+            } else {
+                rawMin = 1024
+                rawMax = gsiMaxMemoryMB
+            }
+        } else if brand.isAndroidFamily {
+            rawMin = 1024
+            rawMax = gsiMaxMemoryMB
+            if isGSIPreset || gsiAttached {
+                // GSI boots ask for 4 GB. Default to the highest value the
+                // headroom allows; the slider can lower it.
+                preferred = gsiMaxMemoryMB
+            }
+        } else if brand == .windowsPhone {
+            rawMin = 1024
+            rawMax = gsiMaxMemoryMB
+        } else {
+            rawMin = 512
+            rawMax = gsiMaxMemoryMB
+        }
+        let cap = max(256, min(rawMax, headroomAvailableMB()))
+        let minimum = min(rawMin, cap)
+        let wanted = preferred ?? brand.defaultRAMMB
+        return GuestRAMLimits(minimumMB: minimum,
+                              maximumMB: cap,
+                              preferredMB: min(max(wanted, minimum), cap))
     }
 
     /// Clamps a guest RAM request to the headroom iOS gives this app. A guest
@@ -159,52 +213,36 @@ struct GuestResources: Equatable {
         return min(max(requested, lower), cap)
     }
 
-    /// Resolves the memory and cores for one phone from its manifest.
+    /// Resolves the memory and cores for one phone from its manifest. The
+    /// Guest RAM value stored on the phone is respected for every profile,
+    /// clamped to the profile limits and the iOS headroom.
     static func resolve(for instance: VirtualPhoneInstance,
                         manifest loaded: DeviceManifest? = nil) -> GuestResources {
         let manifest = loaded ?? DeviceManifest.load(from: instance.directoryURL)
-        // OpenHarmony's upstream profile asks for 4 GB of RAM and 4 cores.
-        // Use the same iOS headroom rule as a GSI: 4 GB when headroom allows,
-        // never more than iOS reports, so iOS will not stop the app.
-        if manifest?.guestProfile == "openharmony" {
-            return GuestResources(ramMB: headroomMemoryMB(), cpuCount: 4, gsiAttached: false)
-        }
-        // QuantumOS uses a fixed 2-core profile and 512 MB to 2 GB of RAM,
-        // capped by the memory headroom iOS gives the app.
-        if instance.brand == .quantumOS || manifest?.guestProfile == "quantumos" {
-            return GuestResources(ramMB: safeMemoryMB(requested: min(max(instance.ramMB, 512), 2048), minimum: 512),
-                                  cpuCount: 2, gsiAttached: false)
-        }
-        // The x86 Windows 10 Mobile disk was tested with 1536 MB and 2 cores.
-        // Keep it at 1 to 2 GB, capped by the iOS headroom.
-        if manifest?.guestProfile == "windows-x86" {
-            return GuestResources(ramMB: safeMemoryMB(requested: min(max(instance.ramMB, 1024), 2048), minimum: 512),
-                                  cpuCount: 2, gsiAttached: false)
-        }
+        let profile = manifest?.guestProfile
         let usesAndroidVM = instance.brand.isAndroidFamily && manifest?.firmwareVars != nil
         let gsiURL = manifest.flatMap { $0.url(for: $0.gsiDisk, directory: instance.directoryURL) }
         let gsiAttached = usesAndroidVM && (gsiURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false)
-        if usesAndroidVM {
-            if gsiAttached {
-                return GuestResources(ramMB: gsiMemoryMB(),
-                                      cpuCount: gsiCPUCount,
-                                      gsiAttached: true)
-            }
-            // The LineageOS VM alone expects 2 GB and iOS limits app memory.
-            return GuestResources(ramMB: safeMemoryMB(requested: 2048, minimum: 1024),
-                                  cpuCount: 2, gsiAttached: false)
-        }
-        // Every other QEMU guest is capped by the memory headroom too, so a
-        // large RAM setting cannot make iOS stop the app when Boot starts.
-        let requested = instance.brand == .windowsPhone ? min(instance.ramMB, 4096) : instance.ramMB
+        let limits = ramLimits(brand: instance.brand,
+                               manifest: manifest,
+                               gsiAttached: gsiAttached)
+        let requested = min(max(instance.ramMB, limits.minimumMB), limits.maximumMB)
         let ram = safeMemoryMB(requested: requested, minimum: 512)
         let cores: Int
-        if instance.brand == .windowsPhone || instance.brand == .linux || instance.brand == .quantumOS {
+        if instance.brand == .quantumOS || profile == "quantumos" {
+            cores = 2
+        } else if profile == "openharmony" {
+            cores = 4
+        } else if profile == "windows-x86" {
+            cores = 2
+        } else if usesAndroidVM {
+            cores = gsiAttached ? gsiCPUCount : 2
+        } else if instance.brand == .windowsPhone || instance.brand == .linux {
             cores = 2
         } else {
             cores = instance.brand.architecture == .aarch64 ? 4 : 1
         }
-        return GuestResources(ramMB: ram, cpuCount: cores, gsiAttached: false)
+        return GuestResources(ramMB: ram, cpuCount: cores, gsiAttached: gsiAttached)
     }
 }
 

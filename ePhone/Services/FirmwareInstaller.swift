@@ -623,27 +623,24 @@ struct FirmwareInstaller {
             kernelName = "kernel"
             ramdiskName = "initrd.img"
             bootArguments = "root=/dev/vda rw console=ttyAMA0 console=tty0"
-            // Debian's arm64 vmlinuz is an EFI-stub application. The bundled
-            // AAVMF firmware loads it through QEMU's fw_cfg, so the app needs
-            // both the BIOS file and the kernel file. No GRUB or disk boot
-            // loader sits in this path.
-            if let firmware = Bundle.main.url(forResource: "edk2-aarch64-code", withExtension: "fd") {
-                let destination = directory.appendingPathComponent("edk2-aarch64-code.fd")
-                if !FileManager.default.fileExists(atPath: destination.path) {
-                    try FileManager.default.copyItem(at: firmware, to: destination)
-                }
-                guard FileManager.default.fileExists(atPath: destination.path) else {
-                    throw InstallerError.noPayloadFound("The UEFI firmware copy failed. Reinstall the app with the QEMU core.")
-                }
-                biosName = "edk2-aarch64-code.fd"
-                notes.append("The EFI-stub kernel is loaded by the bundled UEFI firmware. No GRUB or boot menu is used.")
-                notes.append("The app adds a QEMU user-mode network card (guest 10.0.2.15, host 10.0.2.2). Network setup inside the hosted image is not verified until it is rebuilt with the NetworkManager keyfile.")
-                log("Attached the Linux kernel, initramfs and UEFI firmware.")
-            } else {
-                throw InstallerError.noPayloadFound("The UEFI firmware is missing. Reinstall the app with the QEMU core.")
+            // The Linux Phone Image boots directly on QEMU virt: the kernel
+            // is an arm64 Linux Image and the initramfs carries the
+            // virtio-pci storage driver. No UEFI firmware, EFI stub or GRUB
+            // is used. The disk and data disk are PCI virtio disks with
+            // fixed serials so Linux finds them as /dev/vda and /dev/vdb.
+            biosName = nil
+            notes.append("The Linux kernel (kernel) and initramfs (initrd.img) boot directly on QEMU virt. No UEFI firmware and no GRUB are used.")
+            if catalogItem?.id == FirmwareCatalog.linuxPhoneID {
+                notes.append("Debian 12 ARM64 with Phosh. GDM logs in as ephone (password ephone) and starts Phosh. /home is the data disk, which is created on first boot.")
+                notes.append("The disk, kernel and initramfs are normal files in the device folder. Nothing is locked and the kernel is not signed.")
+                notes.append("A PC QEMU test on 20 December 2026 reached the Phosh app grid at 720 × 1440. An iPhone boot has not been seen yet, and the interpreter is slow.")
             }
+            notes.append("The app adds a QEMU user-mode network card (guest 10.0.2.15, host 10.0.2.2), a virtio tablet and a virtio keyboard, so Phosh can be used with touch and has no network setup step.")
+            notes.append("The guest uses 2 cores. RAM comes from the phone's Guest RAM setting, capped by the memory headroom iOS gives ePhone. Change it from the phone card at any time.")
+            log("Attached the Linux kernel and initramfs for direct boot (no UEFI).")
         } else {
-            // UEFI firmware ships inside the app, next to the QEMU core.
+            // A user-supplied Linux disk without a kernel boots through the
+            // UEFI firmware that ships inside the app, next to the QEMU core.
             if let firmware = Bundle.main.url(forResource: "edk2-aarch64-code", withExtension: "fd") {
                 let destination = directory.appendingPathComponent("edk2-aarch64-code.fd")
                 if !FileManager.default.fileExists(atPath: destination.path) {
@@ -651,7 +648,7 @@ struct FirmwareInstaller {
                 }
                 if FileManager.default.fileExists(atPath: destination.path) {
                     biosName = "edk2-aarch64-code.fd"
-                    notes.append("Debian boots through UEFI. The first boot can take several minutes with the interpreter core.")
+                    notes.append("This Linux disk boots through UEFI. The first boot can take several minutes with the interpreter core.")
                     log("Attached the UEFI firmware.")
                 } else {
                     throw InstallerError.noPayloadFound("The UEFI firmware copy failed. Reinstall the app with the QEMU core.")
@@ -677,7 +674,7 @@ struct FirmwareInstaller {
                               cpu: instance.brand.architecture.defaultCPU,
                               extraQEMUArgs: catalogItem?.qemuArgs ?? [],
                               displayWidth: 720,
-                              displayHeight: 1280,
+                              displayHeight: 1440,
                               notes: notes,
                               installedAt: Date())
     }

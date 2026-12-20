@@ -2,8 +2,8 @@
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
 realistic hardware bezels. It supports 16 phone brands and platforms. The source tree includes
-the QEMU cores (ARM64/ARM32 and x86), its own free phone system QuantumOS, a ready Ubuntu Touch (UBports)
-Linux phone image, one ready LineageOS 24 VM for the the Pixel LineageOS tile and the GSI presets, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
+the QEMU cores (ARM64/ARM32 and x86), its own free phone system QuantumOS, a ready Debian 12 + Phosh
+Linux phone image (ePhone Linux Phone 1.0) with an Ubuntu Touch files preset, one ready LineageOS 24 VM for the Pixel LineageOS tile and the GSI presets, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
 iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, and still accepts
 a prepared Windows 10 ARM32 VHD:
 
@@ -12,7 +12,7 @@ a prepared Windows 10 ARM32 VHD:
 | Compuxter | QuantumOS 1.0 (custom kernel and shell, apps and local store) | ARM64 | `.zip` image (16 MB), no UEFI |
 | iPhone | ePhone platform test + kernel loader | ARMv6 + Thumb (built-in engine) | built-in test ROM, or a kernelcache you supply |
 | Android | LineageOS 24 (Pixel body) | ARM64 | `.zip` QEMU VM |
-| Linux | Ubuntu Touch 16.04 (UBports, PinePhone) | ARM64 | `.tar.xz` rootfs + device package (plain files) |
+| Linux | Debian 12 + Phosh (ePhone Linux Phone 1.0, one tap); Ubuntu Touch files preset | ARM64 | `.zip` image (direct kernel boot); `.tar.xz` plain files |
 | Xiaomi | HyperOS 2.0.3.0 GSI (one-tap preset) | ARM64 | `.img` GSI over the base VM |
 | Samsung | One UI 8 GSI (one-tap preset) | ARM64 | `.zip` GSI over the base VM |
 | Huawei | OpenHarmony 7.0 (one-tap preset) | ARM64 | `.tar.gz` preset |
@@ -28,13 +28,23 @@ a prepared Windows 10 ARM32 VHD:
 
 > **One tap creates a phone.** The IPA embeds `libqemu-system-aarch64.dylib`,
 > `libqemu-system-x86_64.dylib`, the `pcbios` ROMs and both UEFI firmware files,
-> so it can boot x86 Windows 10 Mobile and 32-bit ARM Windows Phone. The ready
-> Ubuntu Touch (UBports) phone image, one ready LineageOS 24 VM and the Windows 10
-> Mobile 14393 x86 disk download on first use. The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles all use that same
-> LineageOS image, so they run LineageOS 24, not One UI, HyperOS, HarmonyOS or
-> Fire OS. The app saves one verified archive and links it into the next phone,
-> so only the first Android-family setup downloads 1 GB, and a second Windows x86 phone reuses the saved 2.2 GB ZIP. The Xiaomi tile also has an experimental one-tap HyperOS 2 GSI preset: it downloads the free LineageOS VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the archive MD5 and attaches it as the third disk. The boot menu steps are still manual and no HyperOS boot in ePhone has been seen. The Compuxter tile runs QuantumOS, the project's own free phone system, and downloads its 16 MB image, which CI boots in QEMU and taps through app by app. QuantumOS boots its own kernel directly with no UEFI firmware; ePhone shows a Compuxter boot screen while it starts. The bundled UEFI
-> firmware loads the EFI-stub kernel of the other guests that need it, with no GRUB or disk boot menu. The
+> so it can boot x86 Windows 10 Mobile and 32-bit ARM Windows Phone. Ready
+> images download on first use: Compuxter (QuantumOS, 16 MB), ePhone Linux Phone
+> 1.0 (Debian 12 + Phosh, 606 MB), the LineageOS 24 VM (1.12 GB) for the Pixel
+> tile and as the hidden base disk under the HyperOS 2, One UI 8, OxygenOS 16,
+> ColorOS 16, HiOS 15 and XOS 14 GSI presets, OpenHarmony 7.0 (1.06 GB) and the
+> Windows 10 Mobile 14393 x86 disk (2.2 GB). The app saves one verified archive
+> and links it into the next phone, so only the first Android-family setup
+> downloads 1 GB, and a second Windows x86 phone reuses the saved 2.2 GB ZIP.
+> The boot menu steps for the GSI presets are still manual and no vendor GSI
+> boot in ePhone has been seen. The Compuxter tile runs QuantumOS, the project's
+> own free phone system, and downloads its 16 MB image, which CI boots in QEMU
+> and taps through app by app. QuantumOS boots its own kernel directly with no
+> UEFI firmware; ePhone shows a Compuxter boot screen while it starts. The Linux
+> tile's default preset boots Debian 12 + Phosh directly with no UEFI, and a PC
+> QEMU test reached the Phosh app grid; its second preset unpacks Ubuntu Touch
+> by UBports as plain files. The bundled UEFI firmware loads the guests that
+> need it, with no GRUB or disk boot menu. The
 > iPhone tile runs the original ARMv6 + Thumb engine compiled into the app and
 > does not need the QEMU core. Its platform test does not boot iPhone OS; its
 > Kernelcache button loads an Apple kernel image into RAM and starts it. See
@@ -47,7 +57,7 @@ toolchain used by xtool.
 
 ## What works
 
-- Device library with brand badges, boot, clone and delete. Delete works: one alert handles Delete and Clone, removes the whole folder and shows the reason if the folder cannot be removed.
+- Device library with brand badges, boot, RAM editor, clone and delete. Every card has a **RAM** button and a **Change RAM** menu item: the RAM sheet sets guest RAM for that phone (capped by the iPhone headroom) and saves it to `instance.json`. Delete works: the card has a direct trash button, and the menu and long-press Delete items open one confirmation alert after the menu closes, remove the whole folder and show the reason if the folder cannot be removed. Clone uses the same alert.
 - One-click creation pipeline with five live steps:
   1. isolated folder under `Documents/ePhones/<UUID>/`
   2. firmware download with percentage, transferred bytes and MB/s
@@ -58,10 +68,10 @@ toolchain used by xtool.
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip`, `.xz` or `.tar.gz` files. A streaming tar.gz extractor unpacks the OpenHarmony package without holding it in memory.
 - Compuxter / QuantumOS 1.0 on the first tile: a real 16 MB image with its own custom kernel, initramfs and a 512 MB root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. It boots its kernel directly with no UEFI or Tianocore firmware, and ePhone shows a Compuxter boot screen until the shell draws Home. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v1` asset is frozen so its pinned SHA-256 does not change.
 - Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
-- Experimental HyperOS 2 GSI preset on the Xiaomi tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image from a community Internet Archive item (unofficial port by beyondgsi; ePhone links to it and does not host it; no open licence). The app checks the archive MD5, converts a sparse image if needed and attaches the GSI as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. With a GSI attached the VM gets up to 4 GB of RAM and 8 cores from iOS headroom. No HyperOS boot in ePhone has been seen.
+- Experimental HyperOS 2 GSI preset on the Xiaomi tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image from a community Internet Archive item (unofficial port by beyondgsi; ePhone links to it and does not host it; no open licence). The app checks the archive MD5, converts a sparse image if needed and attaches the GSI as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. With a GSI attached the VM uses 8 cores; RAM comes from the preset's Guest RAM slider (1 to 4 GB), capped by iOS headroom. No HyperOS boot in ePhone has been seen.
 - Experimental One UI 8 GSI preset on the Samsung tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a 4.5 GB One UI 8 (Android 16, ARM64) GSI ZIP from a community Internet Archive copy of the MysticGSI build `Oneui-b6q-16-F741BXXU2CYD7-AB-20250415-MysticGSI.zip` (port from Galaxy Z Flip 6 F741B firmware; ePhone links to it, does not host it, no open licence). The app checks the MD5, unpacks the largest system image and attaches it as the third disk (vdc). Setup needs about 14 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No One UI boot in ePhone has been seen.
 - Experimental OxygenOS 16 GSI preset on the new OnePlus tile: one tap downloads the free LineageOS 24 VM as the base and the 5.0 GB `Oxygenos-OP595DL1-16-1763388908922-AB-20260104-MysticGSI.zip` from Mystic GSI on SourceForge (SHA-256 `6f346e32…b3210`, port from OnePlus OP595DL1 firmware), unpacks its 9.5 GB `system.img` and attaches it as the third disk. Setup needs about 18 GB free. No OxygenOS boot in ePhone has been seen. SourceForge can show a browser check to scripts; if the in-app download is refused, the Mystic GSI channel has a MysticCloud link.
-- Experimental Ubuntu Touch (UBports) files preset on the Linux tile: one tap downloads the PinePhone 16.04 arm64 rootfs (362 MB), device package (30 MB) and keyring from UBports' own server, checks all three SHA-256 values and unpacks them to plain files under `ubuntutouch/` (`system/` and `partitions/`). Nothing is wrapped and Ubuntu Touch includes the OpenStore. No boot in ePhone yet: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. The Debian 12 + Phosh and Debian ARM64 server options are removed.
+- Experimental ePhone Linux Phone 1.0 preset on the Linux tile (default): one tap downloads the 606 MB ZIP (SHA-256 `a2ee2569…ed616`) from the `linux-phone-v1` release, unpacks the 6 GB root disk, arm64 kernel and initramfs, creates an 8 GB data disk and boots the kernel directly on QEMU virt with no UEFI and no GRUB. It runs Debian 12 ARM64 with GDM autologin and Phosh (user `ephone`, password `ephone`), a user-mode network card, virtio tablet and keyboard. A PC QEMU test on 20 December 2026 reached the Phosh app grid at 720 × 1440; an iPhone boot has not been seen yet, and the interpreter is slow. A second preset, **PinePhone / Ubuntu Touch (files only, experimental)**, downloads the UBports rootfs (362 MB), device package (30 MB) and keyring, checks all three SHA-256 values and unpacks plain files under `ubuntutouch/`; it does not boot because the PinePhone kernel targets Allwinner A64, not QEMU virt.
 - Experimental ColorOS 16 GSI preset on the new OPPO tile: one tap downloads the free LineageOS 24 VM as the base and the 4.5 GB `Coloros-OP64DDL1-16-1769698117230-AB-20260315-MysticGSI.zip` from Mystic GSI on SourceForge (MD5 `4b77c93824bc1200d3ad1c11d60522d6`, contains one 8.3 GB `system.img`), checked and attached as the third disk. Real file downloaded and MD5 matched on this PC. No ColorOS boot seen.
 - Experimental HiOS 15 GSI preset on the new Tecno tile: one tap downloads the free LineageOS 24 VM as the base and the 6.7 GB `Hios-TECNO-CM5-15-112074-AB-20261211-NOPSGSI.zip` from the free NOPSGSI project on SourceForge (MD5 `d8b98590b9da7bfb3fa34acd9e1c6995`). The app checks the MD5 and attaches the HiOS image as the third disk. The SourceForge download was too slow for this PC (about 0.4 MB/s), so the file was not downloaded here; no HiOS boot seen.
 - Experimental XOS 14 GSI preset on the new Infinix tile: one tap downloads the free LineageOS 24 VM as the base and the 5.4 GB `xos-Infinix-X6882-14-260116V1721-AB-20261129-nopsgsi.zip` from NOPSGSI on SourceForge (MD5 `5e2451501fb0d3b7128f8b13b12bc797`). The app checks the MD5 and attaches the XOS image as the third disk. The SourceForge download was too slow for this PC, so the file was not downloaded here; no XOS boot seen.
@@ -91,10 +101,14 @@ toolchain used by xtool.
   `get-task-allow` from the installed provisioning profile.
 - A JIT & Signing panel with plain **JIT ON** / **JIT OFF** status and a note
   that the shipped core is an interpreter, StikDebug steps and a re-check button.
-- Guest RAM is capped by the memory headroom iOS reports for the app, minus
-  room for QEMU and the app. The RAM slider, the QEMU arguments and the library
-  card all use the capped value, so a large RAM setting cannot make iOS stop the
-  app when a phone boots.
+- Guest RAM is configurable for every phone: pick it in Create ePhone (every
+  preset has a slider, including GSI and OpenHarmony) and change it later from
+  the phone card's **RAM** button (or **Change RAM** in the menu and long-press
+  menu). The value is capped by the memory headroom iOS reports for the app,
+  minus room for QEMU and the app. The slider, the RAM editor, the QEMU
+  arguments and the library card all use the same limits, so a large value
+  cannot make iOS stop the app when a phone boots. A lower value leaves more
+  memory for iOS.
 - Core Setup: lists the exact core names and folders, imports a `.dylib`,
   tests it with `dlopen` and checks for the framebuffer hook. See
   [QEMU core](#qemu-core).
@@ -279,7 +293,7 @@ capped by iPhone memory headroom. No network, audio or iPhone boot yet.
 
 ## Linux and Windows
 
-The Linux tile offers Ubuntu Touch by UBports (PinePhone arm64) as plain files: the UBports rootfs, device package and keyring are downloaded, SHA-256 checked and unpacked under `ubuntutouch/`. It is experimental and unproven in ePhone; the older Debian 12 + Phosh and Debian ARM64 server options are removed. ePhone does not start QEMU for this preset: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU `virt` board, so there is no boot, network or audio step for it yet.
+The Linux tile's default preset is **ePhone Linux Phone 1.0**, a 606 MB ZIP from the `linux-phone-v1` release. One tap downloads it, checks the SHA-256, unpacks the 6 GB Debian 12 ARM64 + Phosh root disk, the arm64 `Image` and `initrd.img`, and creates an 8 GB data disk. ePhone boots the kernel directly on QEMU `virt` with no UEFI and no GRUB: `-kernel Image -initrd initrd.img`, `root=/dev/vda rw console=ttyAMA0 console=tty0`, `virtio-blk-pci` disks with serials `ephone-root` and `ephone-data`, 2 cores, 2 GB RAM by default (adjustable from 1 to 4 GB, capped by iPhone headroom) and a 720 × 1440 display. GDM logs in as `ephone` (password `ephone`) and starts Phosh with Squeekboard. A PC QEMU (TCG) test on 20 December 2026 reached the Phosh app grid in about 200 seconds; an iPhone boot has not been seen yet. The second preset, **PinePhone / Ubuntu Touch (files only)**, downloads the UBports rootfs, device package and keyring, checks their SHA-256 values and unpacks them under `ubuntutouch/` as plain files. It is experimental and does not boot: the PinePhone kernel targets Allwinner A64, not QEMU `virt`, so ePhone starts no QEMU machine for it.
 
 Windows Phone has two experimental paths. The first is a one-tap x86 preset for
 Windows 10 Mobile build 14393. The app downloads a 2.2 GB community Internet
@@ -352,8 +366,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 ## Documentation
 
 The docs are in `docs/` and publish to GitHub Pages with
-`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 2.1.0, build 47. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.0, build 48. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -372,16 +385,18 @@ Windows Phone. It opens the source page for each and gives the status: a
 one-tap preset, a PC installer, a device-only package, a GSI or no image. See
 `docs/images.html`.
 
-One free LineageOS 24 image serves the Pixel, Galaxy, Redmi, Mate and Fire
-tiles. It is a third-party build from the jqssun/android-lineage-qemu project,
-and the app links to its GitHub release. After the first verified download the
-app keeps the archive in `Documents/FirmwareCache` and hard-links it into the
-next phone folder, so only one 1 GB download is needed. The cache keeps one
-archive (LineageOS 1.12 GB or the Windows 10 Mobile ZIP 2.2 GB); a new image
+One free LineageOS 24 image serves the Pixel tile and the hidden base disk of
+the GSI presets. It is a third-party build from the jqssun/android-lineage-qemu
+project, and the app links to its GitHub release. After the first verified
+download the app keeps the archive in `Documents/FirmwareCache` and hard-links it
+into the next phone folder, so only one 1 GB download is needed. The cache keeps
+one archive (LineageOS 1.12 GB or the Windows 10 Mobile ZIP 2.2 GB); a new image
 replaces it. Only the Pixel tile ships the LineageOS 24 VM as its guest. The
-Xiaomi, Samsung and OnePlus tiles use the same free VM only as the hidden base
-disk under their own GSI preset (HyperOS 2, One UI 8, OxygenOS 16). The Huawei
-tile shows OpenHarmony 7.0, Linux shows Ubuntu Touch (UBports) as plain files,
+Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles use the same free VM only
+as the hidden base disk under their own GSI preset (HyperOS 2, One UI 8,
+OxygenOS 16, ColorOS 16, HiOS 15, XOS 14). The Huawei
+tile shows OpenHarmony 7.0, the Linux tile defaults to ePhone Linux Phone 1.0
+(Debian 12 + Phosh) and also offers Ubuntu Touch (UBports) as plain files,
 Amazon shows Fire OS as not available yet, and every tile is experimental.
 The vendor entries that used to point at dead or misleading pages are removed.
 Microsoft's Windows 10 Mobile 14393 emulator disk is x86, so it uses the x86
@@ -405,7 +420,7 @@ the upstream kernel command line, a virtio user-mode network card and PCI
 tablet and keyboard. The upstream project warns that TCG can be too slow for a
 reliable standard-system boot, and ePhone's core is an interpreter; no phone
 boot is claimed yet. The app uses 4 cores and sizes RAM from the iPhone's
-memory headroom: up to 4 GB, never more than iOS reports. The archive expands
+memory headroom: up to 4 GB, never more than iOS reports, and the Guest RAM slider sets it from 1 to 4 GB. The same RAM value can be changed later from the phone card. The archive expands
 to several gigabytes.
 
 XZ archives are decompressed in memory and limited to 1.5 GB compressed. ZIP
@@ -416,8 +431,9 @@ space before each file.
 Android-family phones accept a raw ARM64 GSI in the phone menu (**Add System
 Image (GSI)**). QEMU attaches it as the third disk (`vdc`). In the LineageOS boot
 menu, set SELinux to **Permissive** and choose **Boot GSI from /dev/block/vdc**.
-With a GSI attached the VM gets up to 4 GB of RAM and 8 cores, sized from the
-memory headroom iOS reports for the app (floor 2 GB). The phone menu has buttons that open the HyperOS 3 GSI page and the One UI GSI
+With a GSI attached the VM uses 8 cores; RAM comes from the phone's Guest RAM
+setting (1 to 4 GB), capped by the memory headroom iOS reports for the app, and
+can be changed from the phone card. The phone menu has buttons that open the HyperOS 3 GSI page and the One UI GSI
 page, and **Add System Image from URL** downloads a GSI from a direct `.img`,
 `.img.xz` or `.zip` link. The file stays on the device. No vendor image is
 hosted.
@@ -451,18 +467,19 @@ project.yml                XcodeGen spec
   The release IPA in `docs/download/` embeds both QEMU cores, the `pcbios` ROMs
   and the UEFI firmware. A local build without them can create a phone but
   cannot boot it.
-- Compuxter (QuantumOS) and the Linux phone are tested in QEMU. The Windows 10 Mobile 14393
+- Compuxter (QuantumOS) is tested in QEMU with app taps. The Linux phone reached
+  the Phosh app grid in a PC QEMU test; network setup inside the image is not
+  verified until it is rebuilt, and no iPhone boot has been seen. The Windows 10 Mobile 14393
   x86 path reached the Start screen in a PC QEMU test, but no iPhone boot has
   been seen. The ARM32 Windows Phone path is built but not device-tested. An
-  iPhone boot of any guest is not observed yet, and
-network setup inside the hosted Linux image is not verified until it is rebuilt. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
+  iPhone boot of any guest is not observed yet. The iPhone tile opens the original ARMv6 + Thumb platform test; it does not
 boot iPhone OS, and the normal IPSW provisioner cannot make a bootable iPhone.
 No Windows image ships: the x86 preset links to a community archive copy of
 Microsoft's Windows 10 Mobile 14393 disk, and the ARM32 path needs a prepared
 32-bit ARM Windows VHD from you.
-The Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download one ready
-LineageOS 24 VM, so they run LineageOS, not the vendor system. A device boot is
-not recorded yet. The Huawei Mate tile also offers the experimental OpenHarmony
+The Pixel tile downloads one ready LineageOS 24 VM. The GSI presets use the same
+VM as a hidden base disk and attach their own system image as a third disk; no
+vendor GSI boot is recorded yet. The Huawei Mate tile also offers the experimental OpenHarmony
 7.0 preset. It is one-tap download and setup, but no phone boot has been seen;
 upstream warns TCG is slow and the ePhone core is a slower interpreter. A raw
 ARM64 GSI can be attached as the third disk of any
@@ -472,7 +489,7 @@ HyperOS, HarmonyOS or Fire OS system itself.
 - The current engine has no audio and no HMP snapshots. Linux, the
   Android-family VM and the OpenHarmony preset get a QEMU user-mode network
   card; QuantumOS v1 stays offline. The app has no host on-screen keyboard;
-  Ubuntu Touch includes its own on-screen keyboard and the OpenStore, and QuantumOS Notes has its own on-screen keyboard.
+  ePhone Linux Phone 1.0 (Phosh) and Ubuntu Touch include their own on-screen keyboards, and QuantumOS Notes has its own on-screen keyboard.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts
   W^X). Without it the app must use the TCG interpreter core. JIT also needs a
   development signature with `get-task-allow`.

@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.0 · build 48<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -70,12 +70,13 @@
     <pre><code>Documents/ePhones/&lt;UUID&gt;/
 ├── instance.json       <span class="c"># name, brand, RAM, storage, paths</span>
 ├── manifest.json       <span class="c"># disks, kernel, firmware, QEMU args</span>
-├── system.qcow2        <span class="c"># Linux base disk</span>
-├── userdata.qcow2      <span class="c"># Linux data disk</span>
+├── kernel              <span class="c"># Linux kernel (copied from Image)</span>
+├── initrd.img          <span class="c"># Linux initramfs with virtio drivers</span>
+├── system.img          <span class="c"># ePhone Linux Phone 1.0 6 GB root disk, or Android GSI</span>
+├── userdata.qcow2      <span class="c"># Linux data disk (qcow2)</span>
 ├── serial.log          <span class="c"># guest serial output</span>
 ├── nand.img            <span class="c"># iPhone path, not bootable</span>
 ├── restore-plan.json   <span class="c"># iPhone path, IPSW plan</span>
-├── system.img          <span class="c"># Android GSI path</span>
 ├── vda.qcow2           <span class="c"># one-tap LineageOS system disk</span>
 ├── vdb.qcow2           <span class="c"># one-tap LineageOS data disk</span>
 ├── efi_vars.fd         <span class="c"># one-tap LineageOS UEFI variables</span>
@@ -86,7 +87,7 @@
 ├── uefi.fd             <span class="c"># ARM32 Windows Phone firmware, if found</span>
 ├── edk2-arm-code.fd    <span class="c"># bundled ARM32 Windows Phone firmware</span>
 └── snapshot.png        <span class="c"># library thumbnail, when saved</span></code></pre>
-    <p>Only the files for that brand exist. A Linux phone has plain files under <code>ubuntutouch/</code>: <code>system/</code> (Ubuntu Touch rootfs) and <code>partitions/</code> (boot, recovery, loader, scr and persist images), all editable. An Android phone has <code>boot.img</code> when the archive supplies one. A LineageOS or GSI phone has <code>vda.qcow2</code>, <code>vdb.qcow2</code>, <code>efi_vars.fd</code>, the copies of the base disks and, for a GSI preset, the attached system image. The Amazon tile has no disk files because Fire OS is not available yet.</p>
+    <p>Only the files for that brand exist. A Linux phone made from the default ePhone Linux Phone 1.0 preset has <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> (the 6 GB Debian 12 + Phosh root disk) and <code>userdata.qcow2</code> (the data disk), all plain files you can copy or replace. A Linux phone made from the Ubuntu Touch preset has plain files under <code>ubuntutouch/</code>: <code>system/</code> (Ubuntu Touch rootfs) and <code>partitions/</code> (boot, recovery, loader, scr and persist images), all editable. An Android phone has <code>boot.img</code> when the archive supplies one. A LineageOS or GSI phone has <code>vda.qcow2</code>, <code>vdb.qcow2</code>, <code>efi_vars.fd</code>, the copies of the base disks and, for a GSI preset, the attached system image. The Amazon tile has no disk files because Fire OS is not available yet.</p>
     <p>The original ARMv6 + Thumb engine does not need an Apple firmware folder. Its 128 MB machine, 64 KB test ROM and NAND test image exist in memory and reset when the engine screen opens. Files from an older iPhone build, such as <code>nand.img</code> or <code>restore-plan.json</code>, may remain in a device folder but the current platform test does not use them.</p>
 
     <div class="table-wrap">
@@ -95,10 +96,10 @@
         <tbody>
           <tr><td><code>instance.json</code></td><td>The phone's identity and settings.</td><td>No. The library needs it.</td></tr>
           <tr><td><code>manifest.json</code></td><td>The boot recipe written by the installer.</td><td>No.</td></tr>
-          <tr><td><code>system.img</code></td><td>The Ubuntu Touch (UBports) base disk.</td><td>Only by deleting the phone.</td></tr>
-          <tr><td><code>kernel</code></td><td>The ARM64 Linux kernel.</td><td>No; the phone cannot boot without it.</td></tr>
+          <tr><td><code>system.img</code></td><td>The ePhone Linux Phone 1.0 root disk (6 GB, Debian 12 + Phosh), or an attached Android GSI on a GSI phone.</td><td>Only by deleting the phone (or removing the GSI).</td></tr>
+          <tr><td><code>kernel</code></td><td>The ARM64 Linux kernel (ePhone Linux Phone 1.0 copies <code>Image</code> here).</td><td>No; the phone cannot boot without it.</td></tr>
           <tr><td><code>initrd.img</code></td><td>The initramfs with virtio drivers.</td><td>No; the phone cannot boot without it.</td></tr>
-                    <tr><td><code>userdata.qcow2</code></td><td>The Linux data disk.</td><td>This is your data. Back it up first.</td></tr>
+                    <tr><td><code>userdata.qcow2</code></td><td>The Linux data disk (4–64 GB qcow2; 8 GB by default).</td><td>This is your data. Back it up first.</td></tr>
           <tr><td><code>serial.log</code></td><td>Guest console output.</td><td>Yes; it is a log, not state.</td></tr>
           <tr><td><code>snapshot.png</code></td><td>The library thumbnail.</td><td>Yes; it is only a picture.</td></tr>
         </tbody>
@@ -142,10 +143,10 @@
       <strong>Delete is permanent.</strong>
       <p>The app removes the entire UUID folder, including <code>instance.json</code> and every disk. There is no trash and no undo. Copy the folder first if you may want the phone again.</p>
     </div>
-    <p>If the folder cannot be removed, the app shows the reason; build 46 fixed the confirmation alert that blocked Delete in earlier builds. Deleting a phone does not delete the IPA, the core, or the files in another phone's folder. It also does not delete the saved image in <code>Documents/FirmwareCache</code>, so the next Android-family phone or Windows x86 phone still skips the download. See <a href="#cache">the image cache</a>.</p>
+    <p>If the folder cannot be removed, the app shows the reason. Build 46 fixed the confirmation alert that blocked Delete in earlier builds, and build 48 makes Delete reliable from menus too: every card has a direct trash button, and the menu and long-press Delete items wait for the menu to close before the single confirmation alert opens. Deleting a phone does not delete the IPA, the core, or the files in another phone's folder. It also does not delete the saved image in <code>Documents/FirmwareCache</code>, so the next Android-family phone or Windows x86 phone still skips the download. See <a href="#cache">the image cache</a>.</p>
 
     <h2 id="cache">The saved image cache</h2>
-    <p>One LineageOS 24 image is 1.12 GB, and the Pixel, Galaxy, Redmi, Mate and Fire tiles all use it. The Windows 10 Mobile 14393 ZIP is 2.2 GB. The app keeps one verified archive in <code>Documents/FirmwareCache</code>.</p>
+    <p>One LineageOS 24 image is 1.12 GB, used by the Pixel tile and as the hidden base disk of the HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15 and XOS 14 GSI presets. The Windows 10 Mobile 14393 ZIP is 2.2 GB. The app keeps one verified archive in <code>Documents/FirmwareCache</code>.</p>
     <pre><code>Documents/FirmwareCache/
 └── &lt;sha256&gt;.zip    <span class="c"># newest verified image only</span></code></pre>
     <ul>
@@ -157,7 +158,7 @@
     <p>The cache is not a phone. It cannot be booted, cloned or opened. It only saves the next download.</p>
 
     <h2 id="space">Disk space</h2>
-    <p>The Linux tile (Ubuntu Touch, plain files) downloads about 392 MB and unpacks about 1.5 GB under <code>ubuntutouch/</code>; keep about 2 GB free for it. A one-tap Android-family phone uses the disks inside the 1.12 GB LineageOS image, about 2.2 GB unpacked, plus the saved archive. Keep about 6 GB free for an Android-family phone.</p>
+    <p>The Linux tile's default preset (ePhone Linux Phone 1.0) downloads a 606 MB ZIP and unpacks a 6 GB root disk, kernel and initramfs; it also creates a qcow2 data disk from 4 to 64 GB (8 GB by default, grows as used). Keep about 8 GB free during setup. The Ubuntu Touch second preset downloads about 392 MB and unpacks about 1.5 GB under <code>ubuntutouch/</code>; keep about 2 GB free for it. A one-tap Android-family phone uses the disks inside the 1.12 GB LineageOS image, about 2.2 GB unpacked, plus the saved archive. Keep about 6 GB free for an Android-family phone.</p>
     <p>The Windows 10 Mobile 14393 x86 preset downloads a 2.2 GB ZIP and unpacks a 2.9 GB VHD beside it, so keep about 5.5 GB free during setup. The ZIP is kept in <code>FirmwareCache</code> (up to 2.2 GB) and the device's link to it is removed at the end, leaving the VHD; a second Windows x86 phone reuses the saved ZIP without a new download. The VHD is dynamic: its virtual size is 10 GB, and Windows writes grow it toward that size on the first boot and later use, so keep free space for it. The storage slider does not resize it.</p>
     <p>Check free space in <strong>iOS Settings → General → iPhone Storage</strong> before you create a phone. If the download or disk creation fails, free space is the first thing to check.</p>
 

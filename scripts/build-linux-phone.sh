@@ -3,8 +3,8 @@
 #
 # This runs on a Debian/Ubuntu x86_64 host with qemu-user-static. It creates a
 # Debian 12 ARM64 root filesystem with Phosh, turns it into a single ext4 disk,
-# and packages the disk with its EFI-stub kernel, initramfs and data-disk
-# contract for the app's UEFI boot.
+# and packages the disk with its arm64 kernel, initramfs and data-disk contract
+# for the app's direct kernel boot on QEMU virt (no UEFI, no GRUB).
 #
 # Usage:
 #   sudo bash scripts/build-linux-phone.sh stage2
@@ -242,20 +242,19 @@ ePhone Linux Phone
 
 Debian 12 ARM64 with Phosh.
 
-Create the data disk, then boot with the app's edk2-aarch64-code.fd
-firmware and the EFI-stub kernel in this ZIP:
+Create the data disk, then boot the kernel directly on QEMU virt (no UEFI,
+no GRUB):
   qemu-img create -f qcow2 userdata.qcow2 8G
   qemu-system-aarch64 -M virt -cpu cortex-a57 -m 2048 -smp 2 \
-    -bios edk2-aarch64-code.fd \
     -kernel Image -initrd initrd.img \
-    -append "root=/dev/vda rw console=ttyAMA0 console=tty0" \
+    -append "console=ttyAMA0 root=/dev/vda rw" \
     -drive file=linux-phone.img,format=raw,if=none,id=primary \
     -device virtio-blk-pci,drive=primary,serial=ephone-root \
     -drive file=userdata.qcow2,format=qcow2,if=none,id=userdata \
     -device virtio-blk-pci,drive=userdata,serial=ephone-data \
     -netdev user,id=net0 \
     -device virtio-net-pci,netdev=net0 \
-    -device virtio-gpu-pci,xres=720,yres=1280 \
+    -device virtio-gpu-pci,xres=720,yres=1440 \
     -device virtio-tablet -device virtio-keyboard \
     -device virtio-rng-pci
 

@@ -4,6 +4,8 @@
 # Run inside WSL/Linux after scripts/build-linux-phone.sh image:
 #   bash scripts/test-linux-phone.sh
 #
+# It boots the released image the way the app does: direct kernel boot on
+# QEMU virt with no UEFI and no GRUB, virtio-blk-pci disks with serials.
 # It starts QEMU with VNC as a headless display, uses QMP screendump, and
 # leaves /root/ephone-linux/screen.png plus the serial log for inspection.
 
@@ -29,7 +31,6 @@ qemu-system-aarch64 \
     -name ePhone-Linux-Test \
     -M virt -cpu cortex-a57 -m 2048 -smp 2 \
     -accel tcg,thread=multi \
-    -bios /usr/share/AAVMF/AAVMF_CODE.fd \
     -kernel "$PKG/Image" \
     -initrd "$PKG/initrd.img" \
     -append "root=/dev/vda rw console=ttyAMA0 console=tty0" \
@@ -37,7 +38,7 @@ qemu-system-aarch64 \
     -device virtio-blk-pci,drive=primary,serial=ephone-root \
     -drive "file=$DATA,format=qcow2,if=none,id=userdata" \
     -device virtio-blk-pci,drive=userdata,serial=ephone-data \
-    -device virtio-gpu-pci,xres=720,yres=1280 \
+    -device virtio-gpu-pci,xres=720,yres=1440 \
     -device virtio-tablet \
     -device virtio-keyboard \
     -device virtio-rng-pci \

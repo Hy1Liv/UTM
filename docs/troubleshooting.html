@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.0 · build 48<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -132,13 +132,13 @@
     <p>That text is QEMU's placeholder surface, drawn before the guest produces a real frame. Build 41 and newer ignore placeholder surfaces in the ePhone core: the placeholder is never copied to the app, and the app keeps its own Compuxter boot screen (or its waiting overlay for other guests) until the guest draws. If the wait is long, the guest is still booting under the interpreter; check <code>serial.log</code> in the phone folder. Update to build 41 or newer from the <a href="download.html">download page</a>.</p>
 
     <h2 id="delete">A phone will not delete</h2>
-    <p>Update to build 46. Earlier builds put two alerts on the same view, so the Delete confirmation could not open. In build 46, tap the <strong>…</strong> menu on the phone card, choose <strong>Delete</strong> and confirm. Stop the phone first if it is running. If iOS still cannot remove the folder, ePhone shows the reason (for example a busy file) instead of failing silently. You can also remove the phone's folder in the Files app while ePhone is closed.</p>
+    <p>Update to build 48. Earlier builds put two alerts on the same view, so the Delete confirmation could not open (fixed in build 46), and menu Delete could be dropped while the menu was closing (fixed in build 48). Every phone card now has a direct <strong>trash</strong> button; the <strong>…</strong> menu and long-press <strong>Delete</strong> items wait 0.35 seconds for the menu to close, then open one confirmation alert. Tap the trash button or choose <strong>Delete</strong>, then confirm. Stop the phone first if it is running. If iOS still cannot remove the folder, ePhone shows the reason (for example a busy file) instead of failing silently. You can also remove the phone's folder in the Files app while ePhone is closed.</p>
 
     <h2 id="black">Black screen</h2>
     <ol>
-      <li><strong>Wait.</strong> A first QEMU boot can take several minutes on the interpreter. The GSI presets and Ubuntu Touch have no proven boot in ePhone yet.</li>
+      <li><strong>Wait.</strong> A first QEMU boot can take several minutes on the interpreter. The GSI presets and the Ubuntu Touch files preset have no proven boot in ePhone yet.</li>
       <li><strong>Check the log.</strong> The app log should say the core loaded and QEMU started. The guest's serial output is in <code>serial.log</code>.</li>
-      <li><strong>Check the boot files.</strong> A Linux phone needs the plain files under <code>ubuntutouch/system</code> and <code>ubuntutouch/partitions</code>. An Android-family phone needs its base disks and, for a GSI preset, the attached system image. If a file is missing, create the phone again with the full IPA installed.</li>
+      <li><strong>Check the boot files.</strong> The default Linux phone (ePhone Linux Phone 1.0) needs <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>userdata.qcow2</code> in its folder. The Ubuntu Touch preset needs the plain files under <code>ubuntutouch/system</code> and <code>ubuntutouch/partitions</code>. An Android-family phone needs its base disks and, for a GSI preset, the attached system image. If a file is missing, create the phone again with the full IPA installed.</li>
       <li><strong>Check the display device.</strong> The engine adds <code>virtio-gpu-pci</code>. A manifest with a different display device may never produce a frame.</li>
     </ol>
     <div class="callout note">
@@ -146,13 +146,13 @@
       <p>The app only draws frames that arrive from QEMU. If the guest has not produced a surface, the screen stays black. Windows 10 Mobile 14393 shows a blue Windows logo on black first, then the status bar and tiles. That is different from a placeholder phone, which this app does not draw.</p>
     </div>
 
-    <h2 id="login">Why does the Linux tile not boot yet?</h2>
-    <p>The Linux tile is an Ubuntu Touch (UBports) files preset, experimental and unproven in ePhone. The PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board, so a QEMU boot in ePhone is not proven. The files are plain and editable under <code>ubuntutouch/</code>.</p>
+    <h2 id="login">Why does the Linux phone stay on the waiting screen?</h2>
+    <p>The default Linux preset (ePhone Linux Phone 1.0, Debian 12 + Phosh) boots with direct kernel boot and no UEFI. A PC QEMU test reached the Phosh app grid in about 200 seconds; on the interpreter in a phone it can take much longer, so wait and read <code>serial.log</code>. If it stops, check that <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>userdata.qcow2</code> exist in the phone folder. The second preset, Ubuntu Touch by UBports, does not boot yet: the PinePhone kernel targets Allwinner A64, not the QEMU virt board; its files are plain under <code>ubuntutouch/</code>.</p>
 
     <h2 id="download">The Linux phone download fails</h2>
     <ul>
-      <li><strong>Free space:</strong> keep at least 2 GB free. The download is about 392 MB, and the unpacked files take about 1.5 GB.</li>
-      <li><strong>Connection:</strong> the download comes from UBports' own server. A captive portal or a VPN can interrupt it. Use Wi-Fi and try again.</li>
+      <li><strong>Free space:</strong> the default ePhone Linux Phone 1.0 preset needs about 8 GB free (606 MB download plus the 6 GB root disk and the data disk). The Ubuntu Touch files preset needs at least 2 GB free (about 392 MB download, about 1.5 GB unpacked).</li>
+      <li><strong>Connection:</strong> the default preset downloads from the project's GitHub release; Ubuntu Touch downloads from UBports' own server. A captive portal or a VPN can interrupt either one. Use Wi-Fi and try again.</li>
       <li><strong>Keep the app open:</strong> iOS can suspend a background app and stop the transfer. Do not lock the screen for the whole download if you can avoid it.</li>
       <li><strong>Start clean:</strong> a failed one-click run removes its partial phone folder. Create the phone again rather than editing a half-written folder.</li>
     </ul>
@@ -160,7 +160,7 @@
     <h2 id="slow">It is very slow</h2>
     <p>The shipped cores are TCG interpreters. They are slower than a JIT, by design, because they need no executable memory and no debugger. A first boot can take several minutes, and Windows 10 Mobile 14393 is much slower under the interpreter than in the PC QEMU test. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
     <p>If the device boot has not been tested yet, start with the <a href="linux.html#boot">Linux boot stages</a> and keep the app log open. The engine can report a start even when the guest has not produced a frame.</p>
-    <p>Things that help a little: close other apps, keep the phone on power, use 2048 MB of guest RAM, and avoid interacting during the first boot. A JIT core would be faster, but this IPA does not contain one.</p>
+    <p>Things that help a little: close other apps, keep the phone on power, pick a lower guest RAM value from the phone card's <strong>RAM</strong> button (for example 1024 or 2048 MB) so iOS has more headroom, and avoid interacting during the first boot. A JIT core would be faster, but this IPA does not contain one.</p>
 
     <h2 id="snapshot">Snapshots do not work</h2>
     <p>The core does not export an HMP hook. <code>savevm</code> and <code>loadvm</code> return an error, and the app says the core did not accept the command. Snapshots are not a setting you can turn on; they need a different core build. Back up the phone folder instead: <a href="data.html#backup">data and backup</a>.</p>

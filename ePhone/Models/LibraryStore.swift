@@ -132,6 +132,17 @@ final class LibraryStore: ObservableObject {
         save(updated)
     }
 
+    /// Changes the guest RAM of an existing phone and writes instance.json.
+    /// Returns true when the new value was saved. The value is clamped to the
+    /// profile limits and the iOS headroom by GuestResources at boot time.
+    @discardableResult
+    func setRAM(_ ramMB: Int, for instance: VirtualPhoneInstance) -> Bool {
+        var updated = instance
+        updated.ramMB = max(256, ramMB)
+        save(updated)
+        return lastError == nil
+    }
+
     /// A name that does not collide with an existing device.
     func uniqueName(for base: String) -> String {
         let existing = Set(instances.map { $0.name })

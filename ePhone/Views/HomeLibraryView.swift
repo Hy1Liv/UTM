@@ -65,13 +65,14 @@ struct HomeLibraryView: View {
                                 ForEach(store.instances) { instance in
                                     DeviceLibraryCard(instance: instance,
                                                       onBoot: { bootTarget = instance },
+                                                      onRAM: { activeSheet = .ram(instance) },
                                                       onClone: { clone(instance) },
-                                                      onDelete: { activeAlert = .delete(instance) })
+                                                      onDelete: { requestDelete(instance) })
                                 }
                             }
                         }
 
-                        Text("The IPA includes the ARM64 QEMU core, the x86 QEMU core and the UEFI firmware that some guests need. Every tile is marked experimental until an iPhone boot is confirmed. Compuxter is the first tile and runs QuantumOS, the project's own free phone system: one tap downloads its image, with its own custom kernel, shell, apps and store, and it boots its kernel directly with no UEFI firmware. CI boots and touch-tests it in QEMU. The Pixel tile runs the free LineageOS 24 build. The Redmi, Galaxy and OnePlus tiles have one-tap presets for HyperOS 2, One UI 8 and OxygenOS 16 GSIs (unofficial ports attached to the LineageOS VM as the third disk), and the Mate tile has the OpenHarmony 7.0 one-tap preset; no boot of these systems in ePhone has been seen. The Linux tile offers Ubuntu Touch from UBports as plain files, and the Fire tile shows Fire OS as not available yet with no stand-in. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, linked from the Internet Archive, and an ARM32 preset that takes your own VHD. The x86 path is very slow on iPhone and no iPhone boot has been seen. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
+                        Text("The IPA includes the ARM64 QEMU core, the x86 QEMU core and the UEFI firmware that some guests need. Every tile is marked experimental until an iPhone boot is confirmed. Compuxter is the first tile and runs QuantumOS, the project's own free phone system: one tap downloads its image, with its own custom kernel, shell, apps and store, and it boots its kernel directly with no UEFI firmware. CI boots and touch-tests it in QEMU. The Pixel tile runs the free LineageOS 24 build. The Redmi, Galaxy and OnePlus tiles have one-tap presets for HyperOS 2, One UI 8 and OxygenOS 16 GSIs (unofficial ports attached to the LineageOS VM as the third disk), and the Mate tile has the OpenHarmony 7.0 one-tap preset; no boot of these systems in ePhone has been seen. The Linux tile's default one-tap preset is ePhone Linux Phone 1.0 (Debian 12 + Phosh): it boots its own kernel directly on QEMU virt with no UEFI, and a PC QEMU test reached the Phosh app grid, but no iPhone boot has been seen yet. A second Linux preset offers Ubuntu Touch by UBports as plain files. The Fire tile shows Fire OS as not available yet with no stand-in. Every phone card has a RAM button, so you can change guest RAM after setup, capped by the iPhone memory headroom. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, linked from the Internet Archive, and an ARM32 preset that takes your own VHD. The x86 path is very slow on iPhone and no iPhone boot has been seen. The iPhone tile runs the original engine and does not finish an iPhone OS boot.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.28))
                             .padding(.top, 8)
@@ -94,6 +95,8 @@ struct HomeLibraryView: View {
                 CoreSetupSheet(brand: coreSetupBrand, architecture: coreSetupArchitecture) {
                     refreshRuntimeState()
                 }
+            case .ram(let instance):
+                PhoneResourcesSheet(instance: instance, store: store)
             }
         }
         .fullScreenCover(item: $bootTarget, onDismiss: { store.reload(); refreshRuntimeState() }) { instance in
@@ -273,7 +276,7 @@ struct HomeLibraryView: View {
                 Text("No ePhones yet")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
-                Text("Create a phone in one tap.\nCompuxter (QuantumOS), Linux, Pixel, Galaxy, Redmi, Mate and Fire download a ready image. Windows Phone can download a very slow x86 disk, or take your own VHD.")
+                Text("Create a phone in one tap.\nCompuxter (QuantumOS), Linux, Pixel, Galaxy, Redmi and Mate download a ready image. Fire OS is not available yet. Windows Phone can download a very slow x86 disk, or take your own VHD.")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
                     .multilineTextAlignment(.center)
@@ -324,6 +327,15 @@ struct HomeLibraryView: View {
         }
     }
 
+    /// Opens the delete confirmation after the tapped menu or context menu has
+    /// closed. Presenting an alert in the same frame as a menu action can drop
+    /// it, which made Delete do nothing. The card also has a direct trash button.
+    private func requestDelete(_ instance: VirtualPhoneInstance) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            activeAlert = .delete(instance)
+        }
+    }
+
     private func delete(_ instance: VirtualPhoneInstance) {
         if store.delete(instance) { return }
         let detail = store.lastError ?? "The device folder could not be removed."
@@ -353,12 +365,20 @@ enum LibraryAlert: Identifiable {
     }
 }
 
-private enum LibrarySheet: String, Identifiable {
+private enum LibrarySheet: Identifiable {
     case create
     case jit
     case core
+    case ram(VirtualPhoneInstance)
 
-    var id: String { rawValue }
+    var id: String {
+        switch self {
+        case .create: return "create"
+        case .jit: return "jit"
+        case .core: return "core"
+        case .ram(let instance): return "ram-\(instance.id.uuidString)"
+        }
+    }
 }
 
 // MARK: - Device card
@@ -366,6 +386,7 @@ private enum LibrarySheet: String, Identifiable {
 struct DeviceLibraryCard: View {
     let instance: VirtualPhoneInstance
     let onBoot: () -> Void
+    let onRAM: () -> Void
     let onClone: () -> Void
     let onDelete: () -> Void
 
@@ -373,10 +394,12 @@ struct DeviceLibraryCard: View {
 
     init(instance: VirtualPhoneInstance,
          onBoot: @escaping () -> Void,
+         onRAM: @escaping () -> Void,
          onClone: @escaping () -> Void,
          onDelete: @escaping () -> Void) {
         self.instance = instance
         self.onBoot = onBoot
+        self.onRAM = onRAM
         self.onClone = onClone
         self.onDelete = onDelete
     }
@@ -395,22 +418,36 @@ struct DeviceLibraryCard: View {
                 HStack(alignment: .top) {
                     brandBadge
                     Spacer()
-                    Menu {
-                        Button(action: onBoot) {
-                            Label("Boot", systemImage: "play.fill")
+                    HStack(spacing: 6) {
+                        Button(action: onDelete) {
+                            Image(systemName: "trash")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundColor(Color.red.opacity(0.9))
+                                .frame(width: 24, height: 24)
+                                .background(Circle().fill(Color.black.opacity(0.35)))
                         }
-                        Button(action: onClone) {
-                            Label("Clone", systemImage: "plus.square.on.square")
+                        .buttonStyle(PlainButtonStyle())
+                        .accessibilityLabel("Delete \(instance.name)")
+                        Menu {
+                            Button(action: onBoot) {
+                                Label("Boot", systemImage: "play.fill")
+                            }
+                            Button(action: onRAM) {
+                                Label("Change RAM", systemImage: "memorychip")
+                            }
+                            Button(action: onClone) {
+                                Label("Clone", systemImage: "plus.square.on.square")
+                            }
+                            Button(role: .destructive, action: onDelete) {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(.white.opacity(0.75))
+                                .frame(width: 24, height: 24)
+                                .background(Circle().fill(Color.black.opacity(0.35)))
                         }
-                        Button(role: .destructive, action: onDelete) {
-                            Label("Delete", systemImage: "trash")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(.white.opacity(0.75))
-                            .frame(width: 24, height: 24)
-                            .background(Circle().fill(Color.black.opacity(0.35)))
                     }
                 }
                 .padding(8)
@@ -447,19 +484,36 @@ struct DeviceLibraryCard: View {
                     .lineLimit(1)
             }
 
-            Button(action: onBoot) {
-                HStack(spacing: 5) {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 9, weight: .heavy))
-                    Text("Boot")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+            HStack(spacing: 6) {
+                Button(action: onRAM) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "memorychip")
+                            .font(.system(size: 9, weight: .bold))
+                        Text("RAM")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                    }
+                    .foregroundColor(.white.opacity(0.85))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(Color.white.opacity(0.10)))
                 }
-                .foregroundColor(.black)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(Capsule().fill(BrandTheme.accent(brand)))
+                .buttonStyle(PlainButtonStyle())
+                .accessibilityLabel("Change RAM for \(instance.name)")
+
+                Button(action: onBoot) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 9, weight: .heavy))
+                        Text("Boot")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                    }
+                    .foregroundColor(.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(BrandTheme.accent(brand)))
+                }
+                .buttonStyle(PlainButtonStyle())
             }
-            .buttonStyle(PlainButtonStyle())
         }
         .padding(9)
         .background(
@@ -471,6 +525,9 @@ struct DeviceLibraryCard: View {
                 )
         )
         .contextMenu {
+            Button(action: onRAM) {
+                Label("Change RAM", systemImage: "memorychip")
+            }
             Button(action: onClone) {
                 Label("Clone", systemImage: "plus.square.on.square")
             }
@@ -551,5 +608,182 @@ private struct MiniDevicePreview: View {
             .frame(width: geometry.size.width, height: height)
         }
         .frame(height: 140)
+    }
+}
+
+// MARK: - RAM editor
+
+/// Changes the guest RAM of an existing phone. Every profile reads the stored
+/// value through GuestResources, so the change applies to the next boot.
+struct PhoneResourcesSheet: View {
+    let instance: VirtualPhoneInstance
+    @ObservedObject var store: LibraryStore
+    @Environment(\.presentationMode) private var presentationMode
+
+    @State private var ramMB: Int
+    @State private var saveError: String?
+    private let limits: GuestRAMLimits
+    private let manifest: DeviceManifest?
+    private let accent: Color
+
+    init(instance: VirtualPhoneInstance, store: LibraryStore) {
+        self.instance = instance
+        _store = ObservedObject(wrappedValue: store)
+        let loaded = DeviceManifest.load(from: instance.directoryURL)
+        let limits = GuestResources.ramLimits(brand: instance.brand,
+                                              manifest: loaded,
+                                              gsiAttached: GSIImporter.hasImage(in: instance))
+        self.manifest = loaded
+        self.limits = limits
+        self.accent = BrandTheme.accent(instance.brand)
+        _ramMB = State(initialValue: min(max(instance.ramMB, limits.minimumMB), limits.maximumMB))
+    }
+
+    private var clampedRAM: Int {
+        min(max(ramMB, limits.minimumMB), limits.maximumMB)
+    }
+
+    private var previewResources: GuestResources {
+        var preview = instance
+        preview.ramMB = clampedRAM
+        return GuestResources.resolve(for: preview, manifest: manifest)
+    }
+
+    private var isPlainFiles: Bool {
+        manifest?.guestProfile == "ubuntutouch" || manifest?.guestProfile == "plainfiles"
+    }
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                Color(hex: "07090C").ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(instance.name)
+                                .font(.system(size: 20, weight: .heavy, design: .rounded))
+                                .foregroundColor(.white)
+                            Text(instance.presetName)
+                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                .foregroundColor(.white.opacity(0.45))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack {
+                                Text("Guest RAM")
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .foregroundColor(.white.opacity(0.85))
+                                Spacer()
+                                Text(ramText(clampedRAM))
+                                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                    .foregroundColor(accent)
+                            }
+                            Slider(value: Binding<Double>(get: { Double(clampedRAM) },
+                                                          set: { ramMB = Int($0) }),
+                                   in: Double(limits.minimumMB)...Double(limits.maximumMB),
+                                   step: 256)
+                                .accentColor(accent)
+                                .disabled(limits.minimumMB >= limits.maximumMB)
+                            Text("The guest uses this memory only while it runs. Lower values leave more memory for iOS and other apps. iOS gives ePhone up to \(max(512, GuestResources.headroomAvailableMB())) MB of memory headroom now; a value above the headroom is not used.")
+                                .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                                .foregroundColor(.white.opacity(0.5))
+                                .fixedSize(horizontal: false, vertical: true)
+                            HStack(spacing: 8) {
+                                Text("\(limits.minimumMB) MB")
+                                    .font(.system(size: 8, weight: .semibold, design: .rounded))
+                                    .foregroundColor(.white.opacity(0.35))
+                                Spacer()
+                                Text("\(limits.maximumMB) MB")
+                                    .font(.system(size: 8, weight: .semibold, design: .rounded))
+                                    .foregroundColor(.white.opacity(0.35))
+                            }
+                        }
+                        .padding(14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(Color.white.opacity(0.045))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                                )
+                        )
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            factRow("QEMU will receive", "\(previewResources.ramMB) MB RAM · \(previewResources.cpuCount) cores")
+                            factRow("Stored setting", "\(instance.ramMB) MB")
+                            factRow("Allowed range", "\(limits.minimumMB) to \(limits.maximumMB) MB")
+                            factRow("Architecture", instance.brand.architecture.displayName)
+                        }
+                        .padding(14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(Color.white.opacity(0.035))
+                        )
+
+                        if isPlainFiles {
+                            Label("This preset is plain files and does not start QEMU. A RAM change has no effect on it.", systemImage: "info.circle")
+                                .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                                .foregroundColor(.orange.opacity(0.85))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let saveError = saveError {
+                            Label(saveError, systemImage: "exclamationmark.triangle")
+                                .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                                .foregroundColor(.red.opacity(0.9))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        Text("Memory is set per phone. The value you save is stored in instance.json and used at the next boot. RAM above the iPhone headroom can make iOS stop the app, so the range is capped at the headroom.")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundColor(.white.opacity(0.35))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(18)
+                }
+            }
+            .navigationTitle("RAM and resources")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Cancel") { presentationMode.wrappedValue.dismiss() }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Save") { save() }
+                        .font(.system(size: 15, weight: .bold))
+                }
+            }
+        }
+        .navigationViewStyle(StackNavigationViewStyle())
+        .preferredColorScheme(.dark)
+    }
+
+    private func save() {
+        if store.setRAM(clampedRAM, for: instance) {
+            presentationMode.wrappedValue.dismiss()
+        } else {
+            saveError = store.lastError ?? "The RAM setting could not be saved."
+        }
+    }
+
+    private func ramText(_ mb: Int) -> String {
+        if mb >= 1024 {
+            let gb = Double(mb) / 1024.0
+            return gb == gb.rounded() ? String(format: "%.0f GB", gb) : String(format: "%.1f GB", gb)
+        }
+        return "\(mb) MB"
+    }
+
+    private func factRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(title)
+                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                .foregroundColor(.white.opacity(0.6))
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.9))
+                .multilineTextAlignment(.trailing)
+        }
     }
 }

@@ -469,7 +469,7 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: "\(ramMB) MB",
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: 512.0...Double(max(512, min(2048, maxGuestRAMMB))),
+                                  range: sliderRange(min: 512, max: GuestResources.quantumMaxMemoryMB),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
                             resourceFact(title: "CPU", value: "2 cores")
@@ -484,12 +484,19 @@ struct CreatePhoneSheetView: View {
                         .foregroundColor(.white.opacity(0.55))
                         .fixedSize(horizontal: false, vertical: true)
                 } else if preset.id == FirmwareCatalog.openHarmonyID {
-                    VStack(alignment: .leading, spacing: 6) {
-                        resourceFact(title: "Guest RAM", value: "2 to 4 GB from iPhone headroom")
-                        resourceFact(title: "CPU", value: "4 cores")
-                        resourceFact(title: "Disks", value: "6 fixed raw images")
+                    VStack(spacing: 14) {
+                        sliderRow(title: "Guest RAM",
+                                  value: ramText(ramMB),
+                                  binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
+                                  range: gsiRAMRange,
+                                  step: 256)
+                        VStack(alignment: .leading, spacing: 6) {
+                            resourceFact(title: "CPU", value: "4 cores")
+                            resourceFact(title: "Disks", value: "6 fixed raw images")
+                        }
+                        ramHeadroomNote
                     }
-                    Label("OpenHarmony gets up to 4 GB of RAM from the memory headroom iOS reports for ePhone, never more. The package fixes the six disks, so the resource sliders do not apply. The archive is 1.06 GB and expands to several GB. Upstream warns TCG can be too slow and ePhone uses an interpreter; no phone boot has been seen yet.",
+                    Label("OpenHarmony uses the Guest RAM slider, up to 4 GB and never more than the memory headroom iOS reports for ePhone. The package fixes the six disks, so the disk slider does not apply. The archive is 1.06 GB and expands to several GB. Upstream warns TCG can be too slow and ePhone uses an interpreter; no phone boot has been seen yet.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
@@ -499,7 +506,7 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: "\(ramMB) MB",
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: 1024.0...Double(max(1024, min(2048, maxGuestRAMMB))),
+                                  range: sliderRange(min: 1024, max: GuestResources.windowsX86MaxMemoryMB),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
                             resourceFact(title: "CPU", value: "2 cores (software emulation)")
@@ -514,15 +521,46 @@ struct CreatePhoneSheetView: View {
                         .foregroundColor(.orange.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 } else if preset.basePresetID != nil {
-                    VStack(alignment: .leading, spacing: 6) {
-                        resourceFact(title: "Guest RAM", value: "2 to 4 GB from iPhone headroom")
-                        resourceFact(title: "CPU", value: "8 cores (interpreter)")
-                        resourceFact(title: "Disks", value: "LineageOS base + \(preset.guestSystem ?? "GSI") (vdc)")
+                    VStack(spacing: 14) {
+                        sliderRow(title: "Guest RAM",
+                                  value: ramText(ramMB),
+                                  binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
+                                  range: gsiRAMRange,
+                                  step: 256)
+                        VStack(alignment: .leading, spacing: 6) {
+                            resourceFact(title: "CPU", value: "8 cores (interpreter)")
+                            resourceFact(title: "Disks", value: "LineageOS base + \(preset.guestSystem ?? "GSI") (vdc)")
+                        }
+                        ramHeadroomNote
                     }
-                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the \(preset.guestSystem ?? "GSI") image as the third disk. It needs about \((preset.sizeMB + (preset.expandedSizeMB ?? 2800) + 1023) / 1024) GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The GSI is an outside community copy, not from ePhone. No open licence is granted, the preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
+                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the \(preset.guestSystem ?? "GSI") image as the third disk. It needs about \((preset.sizeMB + (preset.expandedSizeMB ?? 2800) + 1023) / 1024) GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. Guest RAM starts at the highest value the iPhone headroom allows (up to 4 GB) and can be lowered. The GSI is an outside community copy, not from ePhone. No open licence is granted, the preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if preset.id == FirmwareCatalog.linuxPhoneID {
+                    VStack(spacing: 14) {
+                        sliderRow(title: "Guest RAM",
+                                  value: ramText(ramMB),
+                                  binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
+                                  range: linuxRAMRange,
+                                  step: 256)
+                        sliderRow(title: "Data disk (/home)",
+                                  value: "\(storageGB) GB",
+                                  binding: Binding<Double>(get: { Double(storageGB) }, set: { storageGB = Int($0) }),
+                                  range: 4.0...64.0,
+                                  step: 2)
+                        VStack(alignment: .leading, spacing: 6) {
+                            resourceFact(title: "CPU", value: "2 cores")
+                            resourceFact(title: "Root disk", value: "6 GB (fixed)")
+                            resourceFact(title: "Display", value: "720 × 1440")
+                        }
+                        ramHeadroomNote
+                    }
+                    Label("ePhone Linux Phone 1.0: Debian 12 ARM64 with Phosh and GDM autologin. One tap downloads the 606 MB ZIP from the ePhone GitHub release, checks the SHA-256, unpacks the 6 GB root disk, kernel and initramfs and creates the data disk. It boots its own kernel directly on QEMU virt with no UEFI and no GRUB. Login is ephone / ephone (also the sudo password). A PC QEMU test reached the Phosh app grid at 720 × 1440; an iPhone boot has not been seen yet, and the interpreter is slow. The files are plain and editable. Experimental and unproven.",
+                          systemImage: "shippingbox")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.55))
                         .fixedSize(horizontal: false, vertical: true)
                 } else if preset.id == FirmwareCatalog.ubuntuTouchID {
                     VStack(alignment: .leading, spacing: 6) {
@@ -549,7 +587,7 @@ struct CreatePhoneSheetView: View {
                     ramHeadroomNote
 
                     if preset.shipsOwnDisks {
-                        Label("The image carries its own disks and needs at least 2 GB of RAM. A GSI added later gets up to 4 GB and 8 cores. The storage slider does not resize it.",
+                        Label("The image carries its own disks. The Guest RAM slider still applies, capped by the iPhone headroom. A GSI added later uses 8 cores. The storage slider does not resize the disks.",
                               systemImage: "shippingbox")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.white.opacity(0.45))
@@ -704,22 +742,47 @@ struct CreatePhoneSheetView: View {
         max(512, GuestResources.headroomAvailableMB())
     }
 
-    /// LineageOS stops below 2 GB, so the slider starts there for Android.
-    /// The top of every slider is capped by the iPhone memory headroom, so a
-    /// large setting cannot make iOS stop the app when a phone boots.
+    /// A RAM slider range with the top capped by the iPhone memory headroom.
+    private func sliderRange(min rawMin: Int, max rawMax: Int) -> ClosedRange<Double> {
+        let upper = max(512, min(rawMax, maxGuestRAMMB))
+        let lower = min(rawMin, upper)
+        return Double(lower)...Double(upper)
+    }
+
+    /// GSI presets and OpenHarmony get up to 4 GB, capped by the headroom.
+    private var gsiRAMRange: ClosedRange<Double> {
+        sliderRange(min: 1024, max: GuestResources.gsiMaxMemoryMB)
+    }
+
+    /// The Linux phone image gets 1 to 4 GB, capped by the headroom.
+    private var linuxRAMRange: ClosedRange<Double> {
+        sliderRange(min: 1024, max: GuestResources.gsiMaxMemoryMB)
+    }
+
+    /// Slider range for the generic resource panel. The top of every slider is
+    /// capped by the iPhone memory headroom, so a large setting cannot make iOS
+    /// stop the app when a phone boots.
     private var ramSliderRange: ClosedRange<Double> {
         if selectedBrand == .quantumOS {
-            return 512.0...Double(max(512, min(2048, maxGuestRAMMB)))
+            return sliderRange(min: 512, max: GuestResources.quantumMaxMemoryMB)
         }
         if selectedBrand == .windowsPhone {
             return presetArchitecture == .x86
-                ? 1024.0...Double(max(1024, min(2048, maxGuestRAMMB)))
-                : 1024.0...Double(max(1024, min(4096, maxGuestRAMMB)))
+                ? sliderRange(min: 1024, max: GuestResources.windowsX86MaxMemoryMB)
+                : sliderRange(min: 1024, max: GuestResources.gsiMaxMemoryMB)
         }
         if selectedBrand.isAndroidFamily {
-            return 2048.0...Double(max(2048, min(8192, maxGuestRAMMB)))
+            return sliderRange(min: 1024, max: GuestResources.gsiMaxMemoryMB)
         }
-        return 256.0...Double(max(256, min(8192, maxGuestRAMMB)))
+        if selectedBrand == .linux {
+            return linuxRAMRange
+        }
+        return sliderRange(min: 512, max: GuestResources.gsiMaxMemoryMB)
+    }
+
+    /// Guest RAM text for the sliders.
+    private func ramText(_ mb: Int) -> String {
+        mb % 1024 == 0 ? "\(mb / 1024) GB" : "\(mb) MB"
     }
 
     private var ramHeadroomNote: some View {
@@ -960,31 +1023,7 @@ struct CreatePhoneSheetView: View {
     }
 
     private func defaultRAM(for brand: PhoneBrand, preset: FirmwareCatalogItem?) -> Int {
-        let preferred: Int
-        if preset?.guestArchitecture == .x86 {
-            preferred = 1536
-        } else {
-            preferred = brand.defaultRAMMB
-        }
-        let lower: Int
-        let upper: Int
-        if preset?.guestArchitecture == .x86 {
-            lower = 1024
-            upper = max(1024, min(2048, maxGuestRAMMB))
-        } else if brand == .quantumOS {
-            lower = 512
-            upper = max(512, min(2048, maxGuestRAMMB))
-        } else if brand == .windowsPhone {
-            lower = 1024
-            upper = max(1024, min(4096, maxGuestRAMMB))
-        } else if brand.isAndroidFamily {
-            lower = 2048
-            upper = max(2048, min(8192, maxGuestRAMMB))
-        } else {
-            lower = 256
-            upper = max(256, min(8192, maxGuestRAMMB))
-        }
-        return min(max(preferred, lower), upper)
+        GuestResources.ramLimits(brand: brand, presetID: preset?.id).preferredMB
     }
 
     private func startCreation() {

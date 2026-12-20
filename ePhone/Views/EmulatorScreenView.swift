@@ -465,7 +465,7 @@ struct EmulatorScreenView: View {
     }
 
     private var gsiReadyMessage: String {
-        "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. This boot uses \(GuestResources.gsiMemoryMB()) MB of RAM and \(GuestResources.gsiCPUCount) cores. ePhone uses an interpreter, not JIT, so it can be slow or stop."
+        "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. This boot uses \(GuestResources.resolve(for: engine.instance).ramMB) MB of RAM and \(GuestResources.gsiCPUCount) cores. You can change the RAM from the phone card. ePhone uses an interpreter, not JIT, so it can be slow or stop."
     }
 }
 

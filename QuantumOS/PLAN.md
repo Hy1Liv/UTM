@@ -384,8 +384,10 @@ assistant itself is deliberately last.
 | `system.img` | raw ext4 root disk (64 MB release target) with `/init`, `/usr/bin/quantum-shell`, `/usr/lib/quantum-store`, `/usr/share/quantum` |
 | `VERSION` | plain text `1.0` plus build date |
 
-ePhone's existing Linux installer path already copies the kernel, initramfs
-and disk, creates the qcow2 data disk and writes the manifest. The tile needs
+ePhone's Linux installer path (`installLinux`) already copies the kernel,
+initramfs and disk, creates the qcow2 data disk and writes the manifest. For
+kernel + initrd images it now boots directly on QEMU virt with no UEFI firmware
+and no GRUB (the same path ePhone Linux Phone 1.0 uses). The tile needs
 a catalogue entry and a brand row, not a new installer.
 
 ## ePhone tile and one-tap install

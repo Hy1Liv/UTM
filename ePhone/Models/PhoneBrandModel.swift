@@ -151,7 +151,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .quantumOS: return "QuantumOS 1.0 · experimental"
         case .iphone: return "Platform test · not real iOS"
-        case .linux: return "Ubuntu Touch · experimental"
+        case .linux: return "Debian 12 + Phosh · experimental"
         // Every brand tile shows the real system name, marked experimental.
         // It stays experimental until a boot on a real iPhone is confirmed.
         case .xiaomi: return "HyperOS 2 GSI · experimental"
@@ -231,7 +231,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .quantumOS: return "Compuxter / QuantumOS 1.0 (Built-in, experimental)"
         case .iphone: return "ePhone Engine platform test (not real iOS)"
         case .android: return "Pixel / LineageOS 24 (QEMU VM, experimental)"
-        case .linux: return "PinePhone / Ubuntu Touch (files, experimental)"
+        case .linux: return "Debian / Phosh Linux Phone (one tap, experimental)"
         case .xiaomi: return "Redmi / HyperOS 2 GSI (one tap setup)"
         case .samsung: return "Galaxy / One UI 8 GSI (one tap setup)"
         case .huawei: return "Mate / OpenHarmony 7.0 (QEMU phone)"
@@ -372,7 +372,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .quantumOS: return CGSize(width: 480, height: 1040)
         case .iphone: return CGSize(width: 320, height: 480)
-        case .linux: return CGSize(width: 720, height: 1280)
+        case .linux: return CGSize(width: 720, height: 1440)
         case .android, .xiaomi, .samsung, .huawei, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return CGSize(width: 1080, height: 2340)
         case .amazon: return CGSize(width: 1080, height: 2280)
         case .windowsPhone: return CGSize(width: 720, height: 1280)
@@ -691,6 +691,33 @@ enum FirmwareCatalog {
         availability: .freeHosted,
         availabilityNote: "Compuxter's own free phone system, built in the ePhone repository with a custom kernel and the Quantum shell. GPL-3.0-or-later. QuantumOS boots its own kernel directly with no UEFI firmware. CI boots it in QEMU and taps through the built-in apps; an iPhone boot is not observed yet. Offline v1: no network or audio.",
         shipsOwnDisks: true
+    )
+
+    // ePhone Linux Phone 1.0 is a real Debian 12 ARM64 + Phosh phone image
+    // built in this repository and hosted on the ePhone release page. The ZIP
+    // holds the arm64 kernel (Image), the initramfs and a 6 GB ext4 root disk.
+    // QEMU boots the kernel directly on the virt machine with no UEFI and no
+    // GRUB; the app creates a data disk for /home. GDM logs in as ephone
+    // (password ephone) and starts Phosh. A PC QEMU test on 20 December 2026
+    // reached the Phosh app grid at 720 x 1440; an iPhone boot is not observed
+    // yet and the interpreter is slow. The release asset SHA-256 is pinned.
+    static let linuxPhoneID = "linux-phone-phosh-arm64"
+    static let linuxPhoneURL = "https://github.com/RunContainer-7/ePhone/releases/download/linux-phone-v1/ePhone-Linux-Phone-1.0.zip"
+    static let linuxPhoneSHA256 = "a2ee2569dc5e9e816210275f8700ef040afabaeeae828628a97eeae39dfed616"
+
+    static let linuxPhone = FirmwareCatalogItem(
+        id: linuxPhoneID,
+        brand: .linux,
+        title: "Debian / Phosh Linux Phone (one tap, experimental)",
+        version: "Debian 12 · Phosh · ARM64 · experimental",
+        downloadURL: linuxPhoneURL,
+        archiveType: .zip,
+        sizeMB: 606,
+        qemuArgs: [],
+        sha256: linuxPhoneSHA256,
+        availability: .freeHosted,
+        availabilityNote: "ePhone Linux Phone 1.0: Debian 12 ARM64 with Phosh and GDM autologin, built in this repository. One tap downloads the 606 MB ZIP (SHA-256 checked), unpacks the 6 GB root disk, the kernel and the initramfs, and creates a data disk for /home. It boots its own kernel directly on QEMU virt with no UEFI and no GRUB. Login is ephone / ephone. The image is free software and every file is editable. A PC QEMU test reached the Phosh app grid at 720 × 1440; an iPhone boot has not been seen yet, and the interpreter is slow. Experimental and unproven.",
+        expandedSizeMB: 6144
     )
 
     // Ubuntu Touch (UBports) for the PinePhone is free software. UBports
@@ -1107,6 +1134,7 @@ enum FirmwareCatalog {
         alcatelFirefoxOS,
         blackberry10Simulator,
         androidGSI,
+        linuxPhone,
         linuxUbuntuTouch,
         windowsPhoneX86,
         windowsPhoneVHD

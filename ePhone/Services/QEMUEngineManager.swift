@@ -361,12 +361,12 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-append", bootArguments]
         }
 
-        // UEFI guests use a PCI virtio disk. Linux uses UEFI only to launch
-        // its EFI-stub kernel, but the PCI disk also exposes the serial that
-        // names the root and data filesystems. Android keeps the MMIO disk.
-        // QuantumOS boots directly with no firmware and uses the PCI disk too:
-        // its initramfs carries the virtio-pci modules, not virtio-mmio.
-        let diskDevice = (manifest.bios == nil && !isQuantumOS) ? "virtio-blk-device" : "virtio-blk-pci"
+        // UEFI guests use a PCI virtio disk. The Linux phone boots directly
+        // with no firmware and also uses the PCI disk: its initramfs carries
+        // virtio-pci, not virtio-mmio. Android keeps the MMIO disk. QuantumOS
+        // boots directly with no firmware and uses the PCI disk too: its
+        // initramfs carries the virtio-pci modules, not virtio-mmio.
+        let diskDevice = (manifest.bios == nil && !isQuantumOS && instance.brand != .linux) ? "virtio-blk-device" : "virtio-blk-pci"
         // Linux identifies its two disks by serial, not by vda/vdb order.
         // The serial belongs on the virtio device, not on the raw drive.
         let primarySerial: String
