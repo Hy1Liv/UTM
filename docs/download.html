@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 2.1.0 build 46. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the QuantumOS tile and ePhone's original ARMv6 + Thumb platform test.">
+  <meta name="description" content="Download ePhone 2.1.0 build 47. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the QuantumOS tile and ePhone's original ARMv6 + Thumb platform test.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -57,7 +57,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -70,7 +70,7 @@
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
         <h3>ePhone 2.1.0</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 46.</p>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 47.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>15.4 MB</span><span>·</span><span>arm64</span></div>
         <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">d5bb996d2ad1a237e2cd1c82209f0527bb8a5eac157114957fc999efc9a931cb</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
@@ -89,7 +89,8 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>2.1.0</code> (build 46)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with both QEMU cores, the <code>pcbios</code> ROMs and both UEFI firmware files inside.</td></tr>
+          <tr><td>App version</td><td><code>2.1.0</code> (build 47)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with both QEMU cores, the <code>pcbios</code> ROMs and both UEFI firmware files inside.</td></tr>
+          <tr><td>Changes in build 47</td><td>RAM cap for GSI and OpenHarmony, JIT label cleanup, delete error alert, Linux docs</td><td><strong>Closes the last RAM crash path and cleans up the leftover JIT wording.</strong> Android GSI and OpenHarmony phones now also get guest RAM only from the real iPhone memory headroom (up to 4 GB), with no 2 GB floor above it, and every RAM slider, QEMU argument and card uses the same cap. Core Setup now says JIT ON or JIT OFF (the last "JIT is READY" text is gone). If deleting a phone fails, the error alert now appears after the confirm alert closes. The Linux tile docs are rewritten for the Ubuntu Touch plain-files preset (no boot in ePhone yet), the stale "ten tiles" counts say 16, and the library header says 16 brand tiles, 14 download in one tap.</td></tr>
           <tr><td>Changes in build 46</td><td>Compuxter brand, QuantumOS direct boot, honest JIT badge, RAM cap, delete fix</td><td><strong>Compuxter is the new name of the first tile; the system is still QuantumOS, with the same atom logo.</strong> QuantumOS boots its own kernel directly with no UEFI or Tianocore screen, and ePhone shows a Compuxter boot screen (atom logo, purple gradient) until the shell draws Home. The JIT badge says JIT ON only when a debugger is attached and executable memory is writable; otherwise it says JIT OFF and explains that the shipped core is an interpreter. Guest RAM is capped by the memory headroom iOS reports for the app (slider, QEMU arguments and cards all use the same cap), so a large RAM setting cannot make iOS stop the app when a phone boots. Deleting a phone works again: one alert now serves both Delete and Clone, Delete removes the folder and an error alert shows the reason if it cannot. Docs rewritten: no Linux or Debian talk on the QuantumOS shell; it is a custom kernel and a custom shell. Build 46 keeps every earlier tile and preset.</td></tr>
           <tr><td>Changes in build 45</td><td>Six more tiles: Palm (webOS), OPPO (ColorOS), Tecno (HiOS), Infinix (XOS), Alcatel (Firefox OS), BlackBerry (BlackBerry 10)</td><td><strong>Six new experimental tiles, each with a one-tap download and a checksum check.</strong> OPPO, Tecno and Infinix get GSI presets (ColorOS 16, HiOS 15, XOS 14) attached to the free LineageOS 24 VM as the third disk, with MD5 checks. Palm gets LuneOS (webOS) for the PinePhone as a plain file under <code>webos/</code> (SHA-256). Alcatel One Touch Fire gets real Firefox OS 1.3 stock firmware unpacked to plain files under <code>firefoxos/</code> (MD5). BlackBerry gets BlackBerry's own BlackBerry 10 Device Simulator kept as a plain file under <code>blackberry/</code> (MD5). All six are experimental and unproven; no QEMU boot in ePhone has been seen for them. Build 45 also keeps every earlier tile and preset.</td></tr>
           <tr><td>Changes in build 42</td><td>Windows 10 Mobile 14393 x86 preset and x86 QEMU core</td><td><strong>Windows Phone gets an experimental one-tap x86 preset.</strong> It downloads Microsoft's Windows 10 Mobile 14393 emulator disk as a 2.2 GB community Internet Archive ZIP (outside source; ePhone does not host it), checks the ZIP's SHA-256 (<code>e0e10ffd…</code>), unpacks a 2.9 GB dynamic VHD (10 GB virtual size, grows as Windows writes) and boots it on a new x86 QEMU core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default and an IDE disk. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the bezel with black bars, and no iPhone boot has been seen yet. The IPA now embeds <code>libqemu-system-x86_64.dylib</code> and the <code>pcbios</code> ROMs (SeaBIOS, std VGA, e1000). Older alternatives were checked: Windows Phone 8.1 x86 stopped at the loading spinner in a PC test, Windows Phone 7 uses an XDE ROM (<code>.bin</code>), and leaked older Windows 10 Mobile builds are 7z, RAR or MSI packages, not direct VHDs. So no faster or older usable Windows Phone image was found. The ARM32 bring-your-own VHD preset stays.</td></tr>
@@ -129,8 +130,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>Build 46 is the current download.</strong>
-      <p>Build 46 renames the first tile to Compuxter (the system stays QuantumOS), makes QuantumOS boot its own kernel directly with a Compuxter boot screen instead of a UEFI/Tianocore screen, fixes the JIT badge (JIT ON only with a debugger and executable memory; JIT OFF is normal), caps guest RAM by iPhone memory headroom so phones no longer crash on open, and fixes phone deletion. It keeps every build 45 tile: Palm, OPPO, Tecno, Infinix, Alcatel, BlackBerry, the HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, OpenHarmony 7.0, Ubuntu Touch as plain files, LineageOS 24 on the Pixel tile only, Windows 10 Mobile 14393 and the iPhone platform test. No boot on a real iPhone has been confirmed for any tile; all tiles stay experimental.</p>
+      <strong>Build 47 is the current download.</strong>
+      <p>Build 47 keeps every build 46 change: Compuxter is the first tile (the system stays QuantumOS), QuantumOS boots its own kernel directly with a Compuxter boot screen and no UEFI, the JIT badge says JIT ON only with a debugger and executable memory, guest RAM is capped by iPhone memory headroom, and Delete works. Build 47 also caps GSI and OpenHarmony RAM at the real iPhone headroom, replaces the last JIT READY text in Core Setup, shows delete errors after the confirm alert, and rewrites the Linux tile docs for the plain-files preset. It keeps all 16 brand tiles, including the HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, OpenHarmony 7.0, Ubuntu Touch plain files, LineageOS 24 on the Pixel tile only, Windows 10 Mobile 14393 and the iPhone platform test. No boot on a real iPhone has been confirmed for any tile; all tiles stay experimental.</p>
     </div>
 
     <h2 id="install">Install in three steps</h2>
@@ -183,7 +184,7 @@ d5bb996d2ad1a237e2cd1c82209f0527bb8a5eac157114957fc999efc9a931cb</code></pre>
       <table>
         <thead><tr><th>Field</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>ePhone 2.1.0 (46)</td></tr>
+          <tr><td>App</td><td>ePhone 2.1.0 (47)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0 (ARM and x86 libraries)</td></tr>

@@ -142,7 +142,7 @@ struct HomeLibraryView: View {
                     .foregroundStyle(LinearGradient(colors: [.white, Color(hex: "9CC4F0")],
                                                     startPoint: .topLeading,
                                                     endPoint: .bottomTrailing))
-                Text("Nine platforms. Eight download in one tap.")
+                Text("16 brand tiles. 14 download in one tap.")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.45))
             }
@@ -327,8 +327,12 @@ struct HomeLibraryView: View {
     private func delete(_ instance: VirtualPhoneInstance) {
         if store.delete(instance) { return }
         let detail = store.lastError ?? "The device folder could not be removed."
-        activeAlert = .message(title: "Could not delete \(instance.name)",
-                               message: "\(detail)\n\nMake sure no phone is running, then try again.")
+        // The alert binding is cleared while the confirmation alert dismisses,
+        // so present the error after that alert has closed.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            activeAlert = .message(title: "Could not delete \(instance.name)",
+                                   message: "\(detail)\n\nMake sure no phone is running, then try again.")
+        }
     }
 }
 

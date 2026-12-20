@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -102,7 +102,7 @@
     <h2 id="livecontainer">ePhone in LiveContainer</h2>
     <p>LiveContainer runs ePhone inside its own process. The QEMU library must be signed with LiveContainer's certificate before iOS will load it. Build 16 shows the real core state; older builds could say the app had no QEMU even when the library was present.</p>
     <ol>
-      <li>Install build 46 from the <a href="download.html">download page</a>.</li>
+      <li>Install build 47 from the <a href="download.html">download page</a>.</li>
       <li>Stop ePhone if it is running. Open the ePhone app settings in LiveContainer. Tap <strong>Force Sign</strong> and wait for it to finish.</li>
       <li>If <strong>Don't Sign New Apps</strong> is on, turn it off. Install ePhone again, then repeat Force Sign.</li>
       <li>Launch ePhone and open <strong>Emulator Core</strong>. <strong>Core in app bundle</strong> means the file is present; tap <strong>Test the core</strong>. Only <strong>Core loaded</strong> means the library is usable.</li>
@@ -122,7 +122,7 @@
           <tr><td>“QEMU did not start (code …)”</td><td>Read the detail after the code. A bad <code>-bios</code> path or an unsupported argument is the usual cause. Reinstall the IPA if you did not edit the manifest.</td></tr>
           <tr><td>“The QEMU core stopped during boot”</td><td>The engine started and exited. Open the app log, then check <code>serial.log</code> in the phone folder for the guest's last lines.</td></tr>
           <tr><td>Stuck on Preparing</td><td>Loading a 33 MB dylib takes a moment. If it stays there, force-quit the app and try again; a failed load leaves an error in the log.</td></tr>
-          <tr><td>Compuxter / QuantumOS stays on the Compuxter boot screen</td><td>This is not a UEFI screen: the app draws it while the QuantumOS kernel and shell start. The first boot is slow under the interpreter. Wait up to two minutes, then read <code>serial.log</code> in the phone folder. A Tianocore screen means the phone came from an old build or an old image; delete it and create it again with build 46. QuantumOS always boots its kernel directly and ignores any leftover UEFI firmware file.</td></tr>
+          <tr><td>Compuxter / QuantumOS stays on the Compuxter boot screen</td><td>This is not a UEFI screen: the app draws it while the QuantumOS kernel and shell start. The first boot is slow under the interpreter. Wait up to two minutes, then read <code>serial.log</code> in the phone folder. A Tianocore screen means the app is an older build (before 46): update to build 46, then boot the same phone again. Build 46 and later boot every QuantumOS phone directly and ignores any leftover UEFI firmware file, so the phone does not need to be re-created.</td></tr>
         </tbody>
       </table>
     </div>
@@ -151,8 +151,8 @@
 
     <h2 id="download">The Linux phone download fails</h2>
     <ul>
-      <li><strong>Free space:</strong> keep at least 15 GB free. The download is 606 MB, the system disk is 6 GB, and the data disk is 8 GB by default.</li>
-      <li><strong>Connection:</strong> the download comes from the project's GitHub release. A captive portal or a VPN can interrupt it. Use Wi-Fi and try again.</li>
+      <li><strong>Free space:</strong> keep at least 2 GB free. The download is about 392 MB, and the unpacked files take about 1.5 GB.</li>
+      <li><strong>Connection:</strong> the download comes from UBports' own server. A captive portal or a VPN can interrupt it. Use Wi-Fi and try again.</li>
       <li><strong>Keep the app open:</strong> iOS can suspend a background app and stop the transfer. Do not lock the screen for the whole download if you can avoid it.</li>
       <li><strong>Start clean:</strong> a failed one-click run removes its partial phone folder. Create the phone again rather than editing a half-written folder.</li>
     </ul>

@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -134,31 +134,27 @@ libqemu-system-x86_64.dylib</code></pre>
 
     <h2 id="display">How a guest frame reaches the screen</h2>
     <p>The adapter registers a <code>DisplayChangeListener</code> on QEMU's first graphics console. When the guest updates its surface, QEMU calls the listener, and the adapter copies the pixels into a tightly packed 32-bit buffer with a known stride. The app reads that buffer and uploads it to a Metal texture. The pixel format is BGRA or RGBA, depending on the surface QEMU reports.</p>
-    <p>There is no <code>qemu-system</code> window, no SDL, and no GPU passthrough. <code>-display none</code> is deliberate: the app is the display. The same path carries the Linux kernel, Phosh, Windows UEFI and any other guest surface.</p>
+    <p>There is no <code>qemu-system</code> window, no SDL, and no GPU passthrough. <code>-display none</code> is deliberate: the app is the display. The same path carries every guest surface: Compuxter / QuantumOS, the Android-family guests, Windows and the original engine.</p>
 
     <h2 id="args">The guest command lines</h2>
-    <p>The manifest drives the arguments. For the ready Ubuntu Touch (UBports) phone, the engine builds approximately this:</p>
-    <pre><code>-name ePhone-linux
--M virt -cpu cortex-a57 -m 2048 -smp 2
+    <p>The manifest drives the arguments. For Compuxter / QuantumOS, the engine builds approximately this (direct kernel boot, no UEFI firmware):</p>
+    <pre><code>-name ePhone-Compuxter 1
+-M virt -cpu cortex-a57 -m 1024 -smp 2
 -accel tcg,thread=single
 -display none -rtc base=utc
 -audiodev none,id=audio0
 -serial file:.../serial.log
--bios .../edk2-aarch64-code.fd
 -kernel .../kernel
 -initrd .../initrd.img
--append "root=/dev/vda rw console=ttyAMA0 console=tty0"
+-append "root=/dev/vda rw console=ttyAMA0 loglevel=3"
 -drive file:.../system.img,format=raw,if=none,id=primary,media=disk
--device virtio-blk-pci,drive=primary,bootindex=0,serial=ephone-root
--drive file:.../userdata.qcow2,format=qcow2,if=none,id=userdata,media=disk
--device virtio-blk-pci,drive=userdata,bootindex=1,serial=ephone-data
--device virtio-rng-pci
--netdev user,id=net0
--device virtio-net-pci,netdev=net0
--device virtio-gpu-pci,xres=720,yres=1280
+-device virtio-blk-pci,drive=primary,bootindex=0
+-device virtio-gpu-pci,xres=480,yres=1040
 -device virtio-tablet
--device virtio-keyboard</code></pre>
-    <p>The Linux phone and the OpenHarmony preset get a QEMU user-mode network card, and the LineageOS Android VM gets one too, so outbound internet goes through the host with no inbound port. Network setup inside the hosted Linux image is not verified until the image is rebuilt with the NetworkManager keyfile. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. Compuxter / QuantumOS boots its own kernel directly with no UEFI firmware at all; ePhone passes <code>-kernel</code> and <code>-initrd</code> and shows its own Compuxter boot screen until the shell draws. The Linux (Phosh) image loads its EFI-stub kernel through the bundled UEFI firmware; there is no GRUB or disk boot menu. The kernel, initramfs and disk serials come from the device manifest.</p>
+-device virtio-keyboard
+-device virtio-rng-pci
+-nic none</code></pre>
+    <p>The OpenHarmony preset and the LineageOS Android VM get a QEMU user-mode network card, so outbound internet goes through the host with no inbound port. QuantumOS v1 has no NIC (<code>-nic none</code>). The argument builder removes <code>-netdev</code> from catalogue extras and adds its own device arguments. Audio is disabled. The core ignores QEMU's placeholder surface (“Display output is not active.”), so a placeholder frame never reaches the app and the waiting overlay stays until the guest draws. The serial log is a file, not a window, because the app has no serial console UI. Compuxter / QuantumOS boots its own kernel directly with no UEFI firmware at all; ePhone passes <code>-kernel</code> and <code>-initrd</code> and shows its own Compuxter boot screen until the shell draws. The Android-family guests use the bundled UEFI firmware; there is no GRUB or disk boot menu. The Linux tile is plain Ubuntu Touch files and has no boot in ePhone yet. The kernel, initramfs and disk serials come from the device manifest.</p>
     <p>The Windows 10 Mobile 14393 preset uses the x86 library with q35, Core 2 Duo, an IDE VHD, std VGA, USB input and an e1000 NIC:</p>
     <pre><code>-name ePhone-windows-x86
 -M q35 -cpu core2duo -m 1536 -smp 2
@@ -190,11 +186,11 @@ libqemu-system-x86_64.dylib</code></pre>
     <h2 id="limits">What the core does not do</h2>
     <ul>
       <li><strong>No snapshots.</strong> No HMP hook is exported, so <code>savevm</code> and <code>loadvm</code> are unavailable.</li>
-      <li><strong>Guest networking.</strong> The Linux phone, the OpenHarmony preset and the LineageOS Android VM get QEMU user-mode networking through the host. No port is forwarded to a guest. QuantumOS v1 stays offline.</li>
+      <li><strong>Guest networking.</strong> The OpenHarmony preset and the LineageOS Android VM get QEMU user-mode networking through the host. No port is forwarded to a guest. QuantumOS v1 stays offline.</li>
       <li><strong>No audio.</strong> <code>-audiodev none</code> is always present.</li>
       <li><strong>No GPU acceleration.</strong> The guest uses <code>virtio-gpu-pci</code>; the app copies the surface on the CPU.</li>
       <li><strong>32-bit ARM and x86 use two libraries.</strong> The aarch64 library runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code> for the ARM32 Windows Phone preset and the bundled <code>edk2-arm-code.fd</code>. The x86_64 library runs the Windows 10 Mobile 14393 preset with <code>-M q35 -cpu core2duo</code>, an IDE disk and the bundled <code>pcbios</code> ROMs. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 + Thumb engine, which runs a platform test and can load an iPhone OS kernelcache. See <a href="engine.html">original engine</a>.</li>
-      <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. Phosh has its own on-screen keyboard inside the guest; other guests do not.</li>
+      <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. Ubuntu Touch includes its own on-screen keyboard; other guests do not.</li>
     </ul>
 
     <h2 id="verify">Verify the library</h2>

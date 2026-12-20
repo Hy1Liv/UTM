@@ -188,7 +188,7 @@ struct CoreSetupSheet: View {
             ForEach(Array(report.expectedFileNames.indices), id: \.self) { index in
                 expectedFileRow(name: report.expectedFileNames[index], index: index)
             }
-            Text("The \(brand.displayName) build uses \(report.binaryName). JIT is \(report.jitEnabled ? "READY" : "OFF") right now.")
+            Text("The \(brand.displayName) build uses \(report.binaryName). JIT is \(report.jitEnabled ? "ON" : "OFF") right now. The shipped core is an interpreter and needs no JIT.")
                 .font(.system(size: 9, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.35))
                 .fixedSize(horizontal: false, vertical: true)

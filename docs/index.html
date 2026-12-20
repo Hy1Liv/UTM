@@ -65,7 +65,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -145,9 +145,9 @@
           </tr>
           <tr>
             <td><strong>Linux</strong></td>
-            <td>Ubuntu Touch (UBports)</td>
-            <td><span class="pill info">Tested in QEMU</span></td>
-            <td>A real touch phone shell. The ready-to-run image is tested in QEMU; a physical-device boot is still the test to run. Build 41 adds a QEMU user-mode network card, but network setup inside the hosted image is not verified yet. No audio.</td>
+            <td>Ubuntu Touch (UBports), plain files</td>
+            <td><span class="pill warn">Experimental · unproven · no boot seen yet</span></td>
+            <td>Ubuntu Touch 16.04 by UBports for the PinePhone, offered as plain files: the rootfs, device package and keyring are downloaded from UBports' own server, each SHA-256 is checked and the files are unpacked under <code>ubuntutouch/</code>. The PinePhone kernel targets Allwinner A64, not the QEMU <code>virt</code> board, so ePhone has not booted it. <a href="linux.html">Linux notes</a>.</td>
           </tr>
           <tr>
             <td><strong>iPhone 3G</strong></td>
@@ -165,7 +165,7 @@
             <td><strong>Huawei Mate</strong></td>
             <td>OpenHarmony 7.0 preset</td>
             <td><span class="pill warn">One tap · experimental</span></td>
-            <td>The Mate tile has a second preset that downloads the free OpenHarmony 7.0 arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks it and sets up its kernel, ramdisk and six raw disks with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and the phone core is an interpreter, so no phone boot is claimed. ePhone uses 4 cores and sizes RAM from iPhone headroom: 4 GB when possible, with a 2 GB floor.</td>
+            <td>The Mate tile has a second preset that downloads the free OpenHarmony 7.0 arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks it and sets up its kernel, ramdisk and six raw disks with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and the phone core is an interpreter, so no phone boot is claimed. ePhone uses 4 cores and sizes RAM from the iPhone memory headroom, up to 4 GB, never more than iOS reports.</td>
           </tr>
           <tr>
             <td><strong>Windows Phone</strong></td>
@@ -177,8 +177,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 46 (version 2.1.0).</strong>
-      <p><strong>Compuxter</strong> is the new name of the first tile; its system is still <strong>QuantumOS</strong>, with the same atom logo. QuantumOS now boots its own custom kernel directly, with no UEFI or Tianocore screen: ePhone shows a Compuxter boot screen until the shell draws Home. The JIT badge is now honest: <strong>JIT ON</strong> only when a debugger is attached, otherwise <strong>JIT OFF</strong> with a plain note that the shipped core is an interpreter. Guest RAM is capped by the iPhone memory headroom, so a large RAM setting cannot make iOS stop the app when a phone boots. Deleting a phone now works every time and shows the reason if the folder cannot be removed. Build 46 also keeps every earlier tile and preset: the six new tiles (Palm, OPPO, Tecno, Infinix, Alcatel, BlackBerry), the GSI presets, OpenHarmony 7.0, Linux (Ubuntu Touch plain files), Windows 10 Mobile 14393 x86, LineageOS 24 on the Pixel tile, the ARMv6 + Thumb engine and the iPhone OS kernel loader. No boot on a real iPhone has been confirmed for any tile; every tile stays experimental.</p>
+      <strong>The download is build 47 (version 2.1.0).</strong>
+      <p><strong>Compuxter</strong> is the new name of the first tile; its system is still <strong>QuantumOS</strong>, with the same atom logo. QuantumOS now boots its own custom kernel directly, with no UEFI or Tianocore screen: ePhone shows a Compuxter boot screen until the shell draws Home. The JIT badge is now honest: <strong>JIT ON</strong> only when a debugger is attached, otherwise <strong>JIT OFF</strong> with a plain note that the shipped core is an interpreter. Guest RAM is capped by the iPhone memory headroom, so a large RAM setting cannot make iOS stop the app when a phone boots. Deleting a phone now works every time and shows the reason if the folder cannot be removed. Build 47 caps GSI and OpenHarmony RAM at the real iPhone headroom too, changes the last JIT READY text in Core Setup to JIT ON/JIT OFF, shows the delete error alert after the confirmation closes, and rewrites the Linux tile page for the Ubuntu Touch plain-files preset. Build 47 also keeps every earlier tile and preset: the six new tiles (Palm, OPPO, Tecno, Infinix, Alcatel, BlackBerry), the GSI presets, OpenHarmony 7.0, Linux (Ubuntu Touch plain files), Windows 10 Mobile 14393 x86, LineageOS 24 on the Pixel tile, the ARMv6 + Thumb engine and the iPhone OS kernel loader. No boot on a real iPhone has been confirmed for any tile; every tile stays experimental.</p>
     </div>
     <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. Compuxter (QuantumOS) is tested in QEMU. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
 
@@ -215,7 +215,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 2.1.0, build 46. SHA-256 and install notes on one page.</p>
+        <p>Version 2.1.0, build 47. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">

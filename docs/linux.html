@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -66,8 +66,8 @@
     <p class="lead">Ubuntu Touch by UBports for the PinePhone, as plain files. This preset is experimental and unproven in ePhone: the PinePhone kernel targets the Allwinner A64 hardware, not the QEMU <code>virt</code> board, so no boot in ePhone is proven yet. Nothing is locked behind a wrapper: the rootfs and partition images are ordinary files you can edit, and Ubuntu Touch includes the OpenStore for apps.</p>
 
     <div class="callout warn">
-      <strong>Device test pending.</strong>
-      <p>The image boots in QEMU on a computer. A boot on a physical iPhone is still the test to run. The app builds the same kernel, disk and boot arguments on the device.</p>
+      <strong>No boot in ePhone yet.</strong>
+      <p>This preset downloads and unpacks real Ubuntu Touch files. ePhone does not start QEMU for it: the PinePhone kernel targets the Allwinner A64 hardware, not the QEMU <code>virt</code> board. No QEMU boot and no iPhone boot is claimed.</p>
     </div>
 
     <h2 id="what">What the app sets up</h2>
@@ -77,14 +77,10 @@
         <tbody>
           <tr><td>System</td><td>Ubuntu Touch 16.04 (arm64) for the PinePhone, from UBports</td></tr>
           <tr><td>Download</td><td>362 MB rootfs + 30 MB device package + keyring; one tap from UBports' own server</td></tr>
-          <tr><td>Machine</td><td><code>virt</code>, cortex-a57 CPU, 2 vCPU</td></tr>
-          <tr><td>Display</td><td>720 × 1280, phone layout</td></tr>
-          <tr><td>Memory</td><td>2048 MB by default; adjustable</td></tr>
-          <tr><td>Storage layout</td><td>Plain files under <code>ubuntutouch/</code>: <code>system/</code> (rootfs) and <code>partitions/</code> (boot.img, recovery.img, loader.img, scr.img, persist.img). Nothing is wrapped; edit any file.</td></tr>
+          <tr><td>Checks</td><td>Each file's SHA-256 is checked before unpacking</td></tr>
+          <tr><td>Storage layout</td><td>Plain files under <code>ubuntutouch/</code>: <code>system/</code> (root filesystem) and <code>partitions/</code> (boot.img, recovery.img, loader.img, scr.img, persist.img). Nothing is wrapped; edit any file.</td></tr>
           <tr><td>Boot</td><td><span class="pill warn">No boot in ePhone yet</span> The PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Experimental and unproven.</td></tr>
-          <tr><td>Storage layout</td><td><code>system.img</code> (Debian base, raw ext4) + <code>userdata.qcow2</code> (mounted at <code>/home</code>, named by QEMU serial)</td></tr>
-          <tr><td>Console</td><td>Serial log written to <code>serial.log</code> in the phone folder</td></tr>
-          <tr><td>Network</td><td>QEMU user-mode card (10.0.2.15, host 10.0.2.2) added by the app in build 41. Network setup inside the hosted v1 image is not verified yet; the next image build writes a NetworkManager keyfile.</td></tr>
+          <tr><td>Network</td><td>Not used. ePhone does not start QEMU for this preset.</td></tr>
         </tbody>
       </table>
     </div>
@@ -93,26 +89,26 @@
     <ol class="steps">
       <li>
         <h3>Add a phone</h3>
-        <p>In the library, tap <strong>+</strong>. Pick <strong>Linux</strong> and <strong>PinePhone / Ubuntu Touch (files only)</strong>.</p>
+        <p>In the library, tap <strong>+</strong>. Pick <strong>Linux</strong> and <strong>PinePhone / Ubuntu Touch (files only, experimental)</strong>.</p>
       </li>
       <li>
-        <h3>Set memory and storage</h3>
-        <p>One tap downloads the UBports PinePhone arm64 rootfs (362 MB), the device package (30 MB) and the keyring from UBports' own server. Each SHA-256 is checked. Keep about 1 GB free for the downloads and the unpacked files.</p>
+        <h3>Download and check</h3>
+        <p>One tap downloads the UBports PinePhone arm64 rootfs (362 MB), the device package (30 MB) and the keyring from UBports' own server (about 392 MB in total). Each SHA-256 is checked. Keep about 2 GB free for the downloads and the unpacked files.</p>
       </li>
       <li>
         <h3>Create and wait</h3>
-        <p>The installer downloads the phone image, checks the response, unpacks the kernel, initramfs and disk, moves the disk into the phone folder, and creates the data disk. Keep the app open until all five steps finish.</p>
+        <p>The installer downloads the files, checks each SHA-256 and unpacks them to plain files under <code>ubuntutouch/</code>. Keep the app open until all five steps finish.</p>
       </li>
       <li>
-        <h3>Boot</h3>
-        <p>There is no proven boot for this preset yet. ePhone sets up no firmware step for it because the PinePhone kernel does not run on QEMU virt. Treat it as experimental and unproven until a boot is shown.</p>
+        <h3>Open the files</h3>
+        <p>Use the Files app or the phone menu to open the phone folder. There is no boot step yet: ePhone does not start QEMU for this preset and does not draw a fake screen.</p>
       </li>
     </ol>
 
     <h2 id="boot">What happens during boot</h2>
-    <div class="status-line"><span class="warn">?</span><span>Plain files</span><span>→</span><span>No boot proven in ePhone</span></div>
-    <p>QEMU starts the bundled <code>edk2-aarch64-code.fd</code> firmware. The firmware loads <code>kernel</code> (Debian's EFI-stub kernel) and <code>initrd.img</code> from the phone folder. The small initramfs finds the ext4 disk by trying both virtio block names, mounts it, and switches to systemd. The data disk is named by its QEMU serial and is mounted at <code>/home</code>. No GRUB and no disk boot menu sit in this path.</p>
-    <p>All of this runs under QEMU's TCG interpreter. It is correct, but slow. A first boot can take several minutes. The app streams engine messages to its own console; the guest's kernel output goes to <code>serial.log</code>.</p>
+    <div class="status-line"><span class="warn">?</span><span>Plain files</span><span>→</span><span>No boot in ePhone yet</span></div>
+    <p>There is no boot in ePhone for this preset. ePhone sets up no firmware step, kernel or disk for it because the PinePhone kernel targets the Allwinner A64 hardware, not the QEMU <code>virt</code> board. The app downloads and unpacks the files only. It never draws a pretend screen for them.</p>
+    <p>The files are the real Ubuntu Touch build output for the PinePhone. They stay plain so you can read and edit them, on a computer or in the Files app.</p>
 
     <div class="callout">
       <strong>Plain files and the OpenStore.</strong>
@@ -121,28 +117,24 @@
 
     <h2 id="limits">Current limits</h2>
     <ul>
-      <li><strong>Network is new and unverified.</strong> Build 41 adds a QEMU user-mode network card to this path, so outbound traffic can use the host internet. The hosted v1 image was built before the NetworkManager keyfile was added, so network setup inside the image is not verified yet. Rebuild it with <code>scripts/build-linux-phone.sh</code> to include the keyfile.</li>
-      <li><strong>No audio device.</strong> Sound is silent.</li>
-      <li><strong>Interpreter speed.</strong> The core uses TCG, not JIT. Expect slow boot and low guest performance.</li>
-      <li><strong>No snapshots.</strong> The shipped core does not export the HMP hook that snapshots need.</li>
-      <li><strong>No suspend.</strong> Stopping the phone stops the guest. The data disk keeps its state.</li>
-      <li><strong>Device test pending.</strong> The image is tested in QEMU, not yet on a physical iPhone.</li>
+      <li><strong>No boot in ePhone yet.</strong> ePhone does not start QEMU for this preset. The PinePhone kernel targets Allwinner A64, not the QEMU virt board.</li>
+      <li><strong>No QEMU step.</strong> ePhone downloads, checks and unpacks the files only. It adds no firmware, disks or boot arguments for this preset.</li>
+      <li><strong>No audio, network or snapshots.</strong> The preset does not start, so none of these apply.</li>
+      <li><strong>Experimental and unproven.</strong> No boot in ePhone has been seen.</li>
     </ul>
 
     <h2 id="data">Where the Linux files live</h2>
-    <p>Each phone has its own folder under the app's Documents directory. The Debian base disk is separate from your data disk, so you can keep the base and replace only your data if you need a clean start.</p>
+    <p>Each phone has its own folder under the app's Documents directory. Inside it, <code>ubuntutouch/</code> holds the plain Ubuntu Touch files:</p>
     <pre><code>Documents/ePhones/&lt;UUID&gt;/
 ├── instance.json      <span class="c"># brand, image, display, memory</span>
 ├── manifest.json      <span class="c"># installed files and their sizes</span>
-├── system.img         <span class="c"># Ubuntu Touch (UBports) base disk</span>
-├── userdata.qcow2     <span class="c"># your changes</span>
-├── kernel             <span class="c"># ARM64 Linux kernel</span>
-├── initrd.img         <span class="c"># initramfs with virtio drivers</span>
-└── serial.log         <span class="c"># guest kernel output</span></code></pre>
+└── ubuntutouch/
+    ├── system/        <span class="c"># root filesystem</span>
+    └── partitions/    <span class="c"># boot.img, recovery.img, loader.img, scr.img, persist.img</span></code></pre>
     <p>The <a href="data.html">data and backup page</a> covers deleting, cloning and copying a phone.</p>
 
     <h2 id="next-steps">What is still missing</h2>
-    <p>The phone shell is real and the app now gives it a user-mode network card. Network setup inside the hosted image, audio and a JIT core for speed are the next pieces. The <a href="core.html#jit">core notes</a> explain why JIT is hard on iOS and why this build does not wait for it.</p>
+    <p>A bootable Linux phone image for QEMU <code>virt</code>. The PinePhone kernel does not run on this machine, so a Linux boot path needs a kernel and boot recipe built for it. For a phone system that boots in QEMU today, use <a href="quantumos.html">Compuxter / QuantumOS</a>, which boots its own kernel directly. The <a href="core.html#jit">core notes</a> explain why JIT is hard on iOS and why this build does not wait for it.</p>
 
     <div class="pager">
       <a href="getting-started.html"><span class="pager-label">Previous</span><span class="pager-title">← Getting started</span></a>

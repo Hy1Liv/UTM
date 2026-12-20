@@ -1,7 +1,7 @@
 # ePhone
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
-realistic hardware bezels. It supports nine platforms. The source tree includes
+realistic hardware bezels. It supports 16 phone brands and platforms. The source tree includes
 the QEMU cores (ARM64/ARM32 and x86), its own free phone system QuantumOS, a ready Ubuntu Touch (UBports)
 Linux phone image, one ready LineageOS 24 VM for the the Pixel LineageOS tile and the GSI presets, an experimental one-tap OpenHarmony 7.0 QEMU phone preset on the Huawei Mate tile, and ePhone's own ARMv6 + Thumb engine. The iPhone tile runs the S5L8900 platform test and can load an
 iPhone OS kernelcache; it does not finish an iPhone OS boot yet. Windows Phone has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk, and still accepts
@@ -279,10 +279,7 @@ capped by iPhone memory headroom. No network, audio or iPhone boot yet.
 
 ## Linux and Windows
 
-The Linux tile now offers Ubuntu Touch by UBports (PinePhone arm64) as plain files: the UBports rootfs, device package and keyring are downloaded, SHA-256 checked and unpacked under `ubuntutouch/`. It is experimental and unproven in ePhone; the older Debian 12 + Phosh and Debian ARM64 server options are removed. The app adds a QEMU
-user-mode network card (`-netdev user,id=net0`, guest 10.0.2.15); the image
-build also writes a NetworkManager keyfile, but network setup inside the
-hosted v1 image is not verified yet.
+The Linux tile offers Ubuntu Touch by UBports (PinePhone arm64) as plain files: the UBports rootfs, device package and keyring are downloaded, SHA-256 checked and unpacked under `ubuntutouch/`. It is experimental and unproven in ePhone; the older Debian 12 + Phosh and Debian ARM64 server options are removed. ePhone does not start QEMU for this preset: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU `virt` board, so there is no boot, network or audio step for it yet.
 
 Windows Phone has two experimental paths. The first is a one-tap x86 preset for
 Windows 10 Mobile build 14393. The app downloads a 2.2 GB community Internet
@@ -356,7 +353,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 
 The docs are in `docs/` and publish to GitHub Pages with
 `.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The
-current app version is 2.1.0, build 46. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+current app version is 2.1.0, build 47. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -408,8 +405,8 @@ the upstream kernel command line, a virtio user-mode network card and PCI
 tablet and keyboard. The upstream project warns that TCG can be too slow for a
 reliable standard-system boot, and ePhone's core is an interpreter; no phone
 boot is claimed yet. The app uses 4 cores and sizes RAM from the iPhone's
-memory headroom: 4 GB when possible, with a 2 GB floor. The archive expands to
-several gigabytes.
+memory headroom: up to 4 GB, never more than iOS reports. The archive expands
+to several gigabytes.
 
 XZ archives are decompressed in memory and limited to 1.5 GB compressed. ZIP
 extraction streams to disk and supports ZIP64. TAR.GZ extraction streams to

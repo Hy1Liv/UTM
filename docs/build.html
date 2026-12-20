@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -135,7 +135,7 @@ open ePhone.xcodeproj</code></pre>
     </div>
 
     <h2 id="linux-image">Build the Linux phone image</h2>
-    <p><code>scripts/build-linux-phone.sh</code> builds a Debian 12 ARM64 root filesystem, installs Phosh and GDM, sets autologin, writes an ext4 system disk, and packages the kernel, initramfs and disk into one ZIP.</p>
+    <p><code>scripts/build-linux-phone.sh</code> is a legacy helper for the removed Debian 12 + Phosh preset: it builds a Debian 12 ARM64 root filesystem, installs Phosh and GDM, sets autologin, writes an ext4 system disk, and packages the kernel, initramfs and disk into one ZIP. The Linux tile no longer uses it; it now offers Ubuntu Touch by UBports as plain files.</p>
     <pre><code>bash scripts/build-linux-phone.sh all</code></pre>
     <p>The stages are <code>bootstrap</code>, <code>packages</code>, <code>configure</code>, <code>image</code> and <code>zip</code>. Output:</p>
     <pre><code>/root/ephone-linux/ePhone-Linux-Phone-1.0.zip

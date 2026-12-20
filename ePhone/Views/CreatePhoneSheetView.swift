@@ -489,7 +489,7 @@ struct CreatePhoneSheetView: View {
                         resourceFact(title: "CPU", value: "4 cores")
                         resourceFact(title: "Disks", value: "6 fixed raw images")
                     }
-                    Label("OpenHarmony uses 4 GB of RAM when iOS reports enough headroom, with a 2 GB floor. The package fixes the six disks, so the resource sliders do not apply. The archive is 1.06 GB and expands to several GB. Upstream warns TCG can be too slow and ePhone uses an interpreter; no phone boot has been seen yet.",
+                    Label("OpenHarmony gets up to 4 GB of RAM from the memory headroom iOS reports for ePhone, never more. The package fixes the six disks, so the resource sliders do not apply. The archive is 1.06 GB and expands to several GB. Upstream warns TCG can be too slow and ePhone uses an interpreter; no phone boot has been seen yet.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))

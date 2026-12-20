@@ -116,7 +116,6 @@ struct GuestResources: Equatable {
 
     /// The published HyperOS 3 GSI boot used 4 GB of RAM and 8 cores.
     static let gsiMaxMemoryMB = 4096
-    static let gsiMinMemoryMB = 2048
     /// Room for QEMU itself, the framebuffer and the app.
     static let gsiOverheadMB = 512
     static let gsiCPUCount = 8
@@ -145,16 +144,19 @@ struct GuestResources: Equatable {
     }
 
     /// Guest RAM sized from the memory headroom iOS reports for this app,
-    /// between 2 GB and 4 GB. Shared by the GSI path and OpenHarmony.
+    /// up to 4 GB and never more than the headroom. Shared by the GSI path
+    /// and OpenHarmony. A guest sized above the headroom can make iOS stop
+    /// the app as soon as Boot starts.
     static func headroomMemoryMB() -> Int {
-        min(gsiMaxMemoryMB, max(gsiMinMemoryMB, headroomAvailableMB()))
+        max(256, min(gsiMaxMemoryMB, headroomAvailableMB()))
     }
 
     /// Clamps a guest RAM request to the headroom iOS gives this app. A guest
     /// sized above it can make iOS stop the app as soon as Boot starts.
     static func safeMemoryMB(requested: Int, minimum: Int = 512) -> Int {
-        let cap = max(minimum, headroomAvailableMB())
-        return min(max(requested, minimum), cap)
+        let cap = max(256, headroomAvailableMB())
+        let lower = min(max(minimum, 256), cap)
+        return min(max(requested, lower), cap)
     }
 
     /// Resolves the memory and cores for one phone from its manifest.
@@ -163,7 +165,7 @@ struct GuestResources: Equatable {
         let manifest = loaded ?? DeviceManifest.load(from: instance.directoryURL)
         // OpenHarmony's upstream profile asks for 4 GB of RAM and 4 cores.
         // Use the same iOS headroom rule as a GSI: 4 GB when headroom allows,
-        // with a 2 GB floor, so iOS is less likely to stop the app.
+        // never more than iOS reports, so iOS will not stop the app.
         if manifest?.guestProfile == "openharmony" {
             return GuestResources(ramMB: headroomMemoryMB(), cpuCount: 4, gsiAttached: false)
         }

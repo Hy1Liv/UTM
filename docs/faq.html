@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -82,7 +82,7 @@
     <p>No for the interpreter core. A free Apple ID certificate can install and run it with AltStore, SideStore, Sideloadly, Scarlet or LiveContainer. The trade-off is the 7-day expiry and the need to refresh. A paid Apple Developer account gives a development certificate that lasts a year and works with every signing tool here, including Feather. TrollStore needs no certificate at all on the iOS versions it supports.</p>
 
     <h2 id="iphone">Can it boot an iPhone?</h2>
-    <p>Not a finished boot, no. The <strong>iPhone</strong> tile opens ePhone's own ARMv6 + Thumb engine. It runs an S5L8900 platform test, and its <strong>Kernelcache</strong> button loads a real iPhone OS kernel: IMG3, LZSS and the ARM Mach-O segments go into RAM, the loader writes XNU boot arguments and a minimal device tree, and the CPU starts at the kernel entry. Build 41 added this loader and build 46 keeps it. The S5L8900 drivers are not built yet, so the kernel can stop early and the status line shows where the engine stopped. No Apple firmware ships in the app, and the screen never draws a pretend iPhone. See the <a href="engine.html#kernel">kernel loader</a> and <a href="brands.html#iphone">iPhone status</a>.</p>
+    <p>Not a finished boot, no. The <strong>iPhone</strong> tile opens ePhone's own ARMv6 + Thumb engine. It runs an S5L8900 platform test, and its <strong>Kernelcache</strong> button loads a real iPhone OS kernel: IMG3, LZSS and the ARM Mach-O segments go into RAM, the loader writes XNU boot arguments and a minimal device tree, and the CPU starts at the kernel entry. Build 41 added this loader and build 47 keeps it. The S5L8900 drivers are not built yet, so the kernel can stop early and the status line shows where the engine stopped. No Apple firmware ships in the app, and the screen never draws a pretend iPhone. See the <a href="engine.html#kernel">kernel loader</a> and <a href="brands.html#iphone">iPhone status</a>.</p>
 
     <h2 id="quantumos">Is QuantumOS a real phone system?</h2>
     <p>Yes, in QEMU. QuantumOS 1.0 is the 16 MB phone system from <strong>Compuxter</strong>: its own custom kernel and shell on a 512 MB disk. Its shell draws Home, Store, Notes, Calculator, Files, Clock, Gallery and Settings, and the local Store installs the Orbit and Focus add-ons. CI boots its kernel directly with QEMU TCG (no UEFI firmware), takes screenshots and taps through the apps. It is fully offline and silent in v1. An iPhone boot is not yet observed. See the <a href="quantumos.html">QuantumOS page</a>.</p>

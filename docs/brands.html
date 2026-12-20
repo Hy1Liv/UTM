@@ -56,14 +56,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Supported brands</span></nav>
     <h1>Supported brands</h1>
-    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. ePhone has ten tiles. Every tile is marked <strong>experimental</strong> until a boot on a real iPhone is confirmed. <strong>Compuxter</strong> is the brand behind <strong>QuantumOS</strong>, the project's own free phone: one tap downloads a 16 MB image that boots its own custom kernel and shell directly with no UEFI firmware; CI boots it in QEMU and taps through, though an iPhone boot is not yet observed. The <strong>Pixel</strong> tile runs the free LineageOS 24 image. The <strong>Redmi</strong>, <strong>Galaxy</strong> and <strong>OnePlus</strong> tiles have one-tap presets for HyperOS 2, One UI 8 and OxygenOS 16 GSIs: unofficial ports that are downloaded with the free LineageOS 24 VM as the base disk and attached as the third disk. The <strong>Mate</strong> tile has an experimental, unproven OpenHarmony 7.0 one-tap preset. The <strong>Linux</strong> tile offers Ubuntu Touch by UBports as plain files, experimental and unproven. The <strong>Fire</strong> tile shows Fire OS as not available yet and offers no LineageOS stand-in. The <strong>Windows Phone</strong> tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393 and still accepts a prepared 32-bit ARM VHD from you. The <strong>iPhone</strong> tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only and is not real iOS. This page gives the real state of each one.</p>
+    <p class="lead">“Supported” means the app has a bezel, a catalogue entry and a boot recipe for the brand. ePhone has 16 brand tiles. Every tile is marked <strong>experimental</strong> until a boot on a real iPhone is confirmed. <strong>Compuxter</strong> is the brand behind <strong>QuantumOS</strong>, the project's own free phone: one tap downloads a 16 MB image that boots its own custom kernel and shell directly with no UEFI firmware; CI boots it in QEMU and taps through, though an iPhone boot is not yet observed. The <strong>Pixel</strong> tile runs the free LineageOS 24 image. The <strong>Redmi</strong>, <strong>Galaxy</strong> and <strong>OnePlus</strong> tiles have one-tap presets for HyperOS 2, One UI 8 and OxygenOS 16 GSIs: unofficial ports that are downloaded with the free LineageOS 24 VM as the base disk and attached as the third disk. The <strong>Mate</strong> tile has an experimental, unproven OpenHarmony 7.0 one-tap preset. The <strong>Linux</strong> tile offers Ubuntu Touch by UBports as plain files, experimental and unproven. The <strong>Fire</strong> tile shows Fire OS as not available yet and offers no LineageOS stand-in. The <strong>Windows Phone</strong> tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393 and still accepts a prepared 32-bit ARM VHD from you. The <strong>iPhone</strong> tile opens ePhone's original ARMv6 + Thumb engine, which runs an S5L8900 platform test only and is not real iOS. This page gives the real state of each one.</p>
 
     <h2 id="matrix">The honest matrix</h2>
     <div class="table-wrap">
@@ -100,7 +100,7 @@
       </li>
       <li>
         <h3>Open Create ePhone</h3>
-        <p>Tap <strong>+</strong> in the library. The create sheet shows the nine brand tiles, the preset list and the import button.</p>
+        <p>Tap <strong>+</strong> in the library. The create sheet shows the 16 brand tiles, the preset list and the import button.</p>
       </li>
       <li>
         <h3>Pick the brand</h3>
@@ -186,7 +186,7 @@
     <div class="callout warn">
       <strong>A vendor GSI can stop.</strong>
       <p>A vendor GSI expects a phone vendor. The LineageOS vendor is generic. The SamuraiArtem project shows the HyperOS 3 GSI booting in QEMU. No One UI QEMU boot is documented. ePhone does not host the file and does not promise a vendor system. The image stays on your device.</p>
-      <p>When a GSI is attached, ePhone gives the VM up to 4 GB of RAM and 8 cores. The guest memory comes from the memory headroom iOS reports for this app, minus 512 MB for QEMU, rounded down to 256 MB, with a floor of 2 GB. It reaches 4 GB only when iOS reports at least 4.5 GB of headroom. iOS can still stop the app if the guest uses too much memory. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. ePhone's core is an interpreter, not JIT, so this GSI can still be slow or stop.</p>
+      <p>When a GSI is attached, ePhone gives the VM up to 4 GB of RAM and 8 cores. The guest memory comes from the memory headroom iOS reports for this app, minus 512 MB for QEMU, rounded down to 256 MB. It reaches 4 GB only when iOS reports at least 4.5 GB of headroom; on a phone with less headroom the guest gets less, never more than iOS reports. The published HyperOS 3 boot used 4 GB and 8 cores with hardware acceleration. ePhone's core is an interpreter, not JIT, so this GSI can still be slow or stop.</p>
       <p>OpenHarmony now has an experimental one-tap preset on the Mate tile (see the Huawei section). It uses the upstream image and TCG boot recipe; upstream warns TCG can be too slow for a reliable standard-system boot, and ePhone's core is a slower interpreter. No phone boot is claimed yet. Other vendor paths are not one-tap; the Redmi HyperOS preset is one tap for setup only, and its boot menu steps are still manual. A Fire OS <code>.bin</code> update is a block patch for one Fire tablet, not a bootable disk. A Lumia <code>.ffu</code> is signed for Lumia hardware. Converting either file does not add the kernel, vendor files and drivers the generic VM needs. One UI needs Samsung's signed framework, which kernel flags cannot bypass.</p>
     </div>
 
@@ -242,7 +242,7 @@
     <p><span class="pill warn">Experimental · unproven · no boot seen yet</span></p>
     <p>The Mate tile no longer offers LineageOS. Its only preset is <strong>Mate / OpenHarmony 7.0 (QEMU phone)</strong>.</p>
     <p>OpenHarmony is the free, open-source base of HarmonyOS, and the harmony-contrib project publishes a ready arm64 phone package for QEMU. Pick Mate, open the <strong>Preset</strong> menu and choose OpenHarmony 7.0, then tap <strong>Create ePhone</strong>. The app downloads the 1.06 GB <code>.tar.gz</code> from the harmony-contrib release, checks its SHA-256, unpacks it and sets up the kernel, ramdisk and six raw disks. This preset is experimental and unproven.</p>
-    <p><span class="pill warn">Not yet seen booting on a phone</span> The upstream project warns that TCG can be too slow for a reliable standard-system boot, and ePhone's core is an interpreter, which is slower than TCG. The app uses 4 cores and sizes RAM from iPhone headroom: 4 GB when possible, with a 2 GB floor. The archive expands to several gigabytes, so keep free space. No OpenHarmony boot has been seen in ePhone yet, and ePhone does not mirror the package. The package needs several GB free during setup.</p>
+    <p><span class="pill warn">Not yet seen booting on a phone</span> The upstream project warns that TCG can be too slow for a reliable standard-system boot, and ePhone's core is an interpreter, which is slower than TCG. The app uses 4 cores and sizes RAM from the iPhone memory headroom, up to 4 GB, never more than iOS reports. The archive expands to several gigabytes, so keep free space. No OpenHarmony boot has been seen in ePhone yet, and ePhone does not mirror the package. The package needs several GB free during setup.</p>
     <p>HarmonyOS itself is proprietary, so it does not ship and there is no free QEMU image of it. A local OpenHarmony <code>.tar.gz</code> package can also be imported with the down-arrow button.</p>
 
     <h2 id="amazon">Amazon · Fire body · Fire OS (not available yet)</h2>

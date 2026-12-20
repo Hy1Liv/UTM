@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.1.0 · build 46<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.1.0 · build 47<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -157,7 +157,7 @@
     <p>The cache is not a phone. It cannot be booted, cloned or opened. It only saves the next download.</p>
 
     <h2 id="space">Disk space</h2>
-    <p>The Linux phone ZIP is 606 MB, its system disk is 6 GB and its data disk starts at 8 GB. The data disk is mounted at <code>/home</code> and is named by its QEMU serial, not by a fixed vda/vdb order. A one-tap Android-family phone uses the disks inside the 1.12 GB LineageOS image, about 2.2 GB unpacked, plus the saved archive. Keep at least 15 GB free before creating a Linux phone, and about 6 GB free for an Android-family phone.</p>
+    <p>The Linux tile (Ubuntu Touch, plain files) downloads about 392 MB and unpacks about 1.5 GB under <code>ubuntutouch/</code>; keep about 2 GB free for it. A one-tap Android-family phone uses the disks inside the 1.12 GB LineageOS image, about 2.2 GB unpacked, plus the saved archive. Keep about 6 GB free for an Android-family phone.</p>
     <p>The Windows 10 Mobile 14393 x86 preset downloads a 2.2 GB ZIP and unpacks a 2.9 GB VHD beside it, so keep about 5.5 GB free during setup. The ZIP is kept in <code>FirmwareCache</code> (up to 2.2 GB) and the device's link to it is removed at the end, leaving the VHD; a second Windows x86 phone reuses the saved ZIP without a new download. The VHD is dynamic: its virtual size is 10 GB, and Windows writes grow it toward that size on the first boot and later use, so keep free space for it. The storage slider does not resize it.</p>
     <p>Check free space in <strong>iOS Settings → General → iPhone Storage</strong> before you create a phone. If the download or disk creation fails, free space is the first thing to check.</p>
 
