@@ -124,6 +124,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .quantumOS: return "QuantumOS"
         case .iphone: return "iPhone"
         case .android: return "Android"
+        case .oneplus: return "OnePlus"
         case .linux: return "Linux"
         case .xiaomi: return "Xiaomi"
         case .samsung: return "Samsung"
@@ -138,7 +139,6 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .quantumOS: return "QuantumOS 1.0 · experimental"
         case .iphone: return "Platform test · not real iOS"
-        case .android: return "Pixel / LineageOS · experimental"
         case .linux: return "Ubuntu Touch · experimental"
         // Every brand tile shows the real system name, marked experimental.
         // It stays experimental until a boot on a real iPhone is confirmed.
