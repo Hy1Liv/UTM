@@ -700,6 +700,8 @@ enum FirmwareCatalog {
     static let oneUIGSIURL = "https://archive.org/download/oneui-b-6q-16-f-741-bxxu-2-cyd-7-ab-20250415-mystic-gsi/Oneui-b6q-16-F741BXXU2CYD7-AB-20250415-MysticGSI.zip"
     static let oneUIGSIMD5 = "ba608ca92c6614691566591cec3843b4"
     static let oneUIGSISizeMB = 4285
+    /// The ZIP holds one 7.7 GB raw system.img, plus the 2.8 GB base VM.
+    static let oneUIGSIExpandedMB = 7918
 
     static let samsungOneUIGSI = FirmwareCatalogItem(
         id: oneUIGSIID,
@@ -711,9 +713,9 @@ enum FirmwareCatalog {
         sizeMB: oneUIGSISizeMB,
         qemuArgs: [],
         availability: .outsideDownload,
-        availabilityNote: "An unofficial One UI 8 GSI port from Samsung Galaxy Z Flip 6 (F741B) firmware by Mystic GSI, from a community Internet Archive copy of the MysticGSI ZIP. ePhone links to it and does not host it; Samsung's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the One UI image as the third disk. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No One UI boot in ePhone has been seen.",
+        availabilityNote: "An unofficial One UI 8 GSI port from Samsung Galaxy Z Flip 6 (F741B) firmware by Mystic GSI, from a community Internet Archive copy of the MysticGSI ZIP. ePhone links to it and does not host it; Samsung's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the One UI image as the third disk. Setup needs about 14 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No One UI boot in ePhone has been seen.",
         shipsOwnDisks: true,
-        expandedSizeMB: hyperOSGSIBaseMB,
+        expandedSizeMB: oneUIGSIExpandedMB,
         md5: oneUIGSIMD5,
         basePresetID: "android-lineage-qemu-arm64",
         guestSystem: "One UI 8"
