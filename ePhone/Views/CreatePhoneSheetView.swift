@@ -469,7 +469,7 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: "\(ramMB) MB",
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: sliderRange(min: 512, max: GuestResources.quantumMaxMemoryMB),
+                                  range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
                             resourceFact(title: "CPU", value: "2 cores")
@@ -488,7 +488,7 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: ramText(ramMB),
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: gsiRAMRange,
+                                  range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
                             resourceFact(title: "CPU", value: "4 cores")
@@ -506,7 +506,7 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: "\(ramMB) MB",
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: sliderRange(min: 1024, max: GuestResources.windowsX86MaxMemoryMB),
+                                  range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
                             resourceFact(title: "CPU", value: "2 cores (software emulation)")
@@ -525,7 +525,7 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: ramText(ramMB),
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: gsiRAMRange,
+                                  range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
                             resourceFact(title: "CPU", value: "8 cores (interpreter)")
@@ -543,7 +543,7 @@ struct CreatePhoneSheetView: View {
                         sliderRow(title: "Guest RAM",
                                   value: ramText(ramMB),
                                   binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                                  range: linuxRAMRange,
+                                  range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
                         sliderRow(title: "Data disk (/home)",
                                   value: "\(storageGB) GB",
@@ -573,11 +573,20 @@ struct CreatePhoneSheetView: View {
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
+                } else if !preset.plainFolder.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        resourceFact(title: "Format", value: "Plain files (\(preset.plainFolder)/)")
+                        resourceFact(title: "Guest RAM", value: "Not used (no QEMU boot yet)")
+                    }
+                    Label("This preset downloads real files and unpacks them under \(preset.plainFolder)/ in the phone folder. ePhone does not start QEMU for it, so there is no RAM or disk setting.", systemImage: "info.circle")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.orange.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     sliderRow(title: "Guest RAM",
-                              value: ramMB % 1024 == 0 ? "\(ramMB / 1024) GB" : "\(ramMB) MB",
+                              value: ramText(ramMB),
                               binding: Binding<Double>(get: { Double(ramMB) }, set: { ramMB = Int($0) }),
-                              range: ramSliderRange,
+                              range: ramRange(brand: selectedBrand, preset: preset),
                               step: 256)
                     sliderRow(title: "Data disk",
                               value: "\(storageGB) GB",
@@ -742,42 +751,12 @@ struct CreatePhoneSheetView: View {
         max(512, GuestResources.headroomAvailableMB())
     }
 
-    /// A RAM slider range with the top capped by the iPhone memory headroom.
-    private func sliderRange(min rawMin: Int, max rawMax: Int) -> ClosedRange<Double> {
-        let upper = max(512, min(rawMax, maxGuestRAMMB))
-        let lower = min(rawMin, upper)
-        return Double(lower)...Double(upper)
-    }
-
-    /// GSI presets and OpenHarmony get up to 4 GB, capped by the headroom.
-    private var gsiRAMRange: ClosedRange<Double> {
-        sliderRange(min: 1024, max: GuestResources.gsiMaxMemoryMB)
-    }
-
-    /// The Linux phone image gets 1 to 4 GB, capped by the headroom.
-    private var linuxRAMRange: ClosedRange<Double> {
-        sliderRange(min: 1024, max: GuestResources.gsiMaxMemoryMB)
-    }
-
-    /// Slider range for the generic resource panel. The top of every slider is
-    /// capped by the iPhone memory headroom, so a large setting cannot make iOS
-    /// stop the app when a phone boots.
-    private var ramSliderRange: ClosedRange<Double> {
-        if selectedBrand == .quantumOS {
-            return sliderRange(min: 512, max: GuestResources.quantumMaxMemoryMB)
-        }
-        if selectedBrand == .windowsPhone {
-            return presetArchitecture == .x86
-                ? sliderRange(min: 1024, max: GuestResources.windowsX86MaxMemoryMB)
-                : sliderRange(min: 1024, max: GuestResources.gsiMaxMemoryMB)
-        }
-        if selectedBrand.isAndroidFamily {
-            return sliderRange(min: 1024, max: GuestResources.gsiMaxMemoryMB)
-        }
-        if selectedBrand == .linux {
-            return linuxRAMRange
-        }
-        return sliderRange(min: 512, max: GuestResources.gsiMaxMemoryMB)
+    /// RAM slider range for the selected brand and preset. GuestResources owns
+    /// the limits and the iPhone headroom cap, so the slider, the default and
+    /// the saved value agree.
+    private func ramRange(brand: PhoneBrand, preset: FirmwareCatalogItem?) -> ClosedRange<Double> {
+        let limits = GuestResources.ramLimits(brand: brand, presetID: preset?.id)
+        return Double(limits.minimumMB)...Double(limits.maximumMB)
     }
 
     /// Guest RAM text for the sliders.

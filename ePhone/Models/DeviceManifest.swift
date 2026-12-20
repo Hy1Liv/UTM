@@ -175,15 +175,12 @@ struct GuestResources: Equatable {
             rawMax = gsiMaxMemoryMB
             preferred = gsiMaxMemoryMB
         } else if brand == .linux {
-            if preset?.id == FirmwareCatalog.ubuntuTouchID {
-                rawMin = 256
-                rawMax = 1024
-            } else {
-                rawMin = 1024
-                rawMax = gsiMaxMemoryMB
-            }
-        } else if brand.isAndroidFamily {
             rawMin = 1024
+            rawMax = gsiMaxMemoryMB
+        } else if brand.isAndroidFamily {
+            // The plain LineageOS VM stops below 2 GB; GSI presets and an
+            // attached GSI take 1 GB as the new floor.
+            rawMin = (isGSIPreset || gsiAttached) ? 1024 : 2048
             rawMax = gsiMaxMemoryMB
             if isGSIPreset || gsiAttached {
                 // GSI boots ask for 4 GB. Default to the highest value the

@@ -684,7 +684,7 @@ struct PhoneResourcesSheet: View {
                                    in: Double(limits.minimumMB)...Double(limits.maximumMB),
                                    step: 256)
                                 .accentColor(accent)
-                                .disabled(limits.minimumMB >= limits.maximumMB)
+                                .disabled(limits.minimumMB >= limits.maximumMB || isPlainFiles)
                             Text("The guest uses this memory only while it runs. Lower values leave more memory for iOS and other apps. iOS gives ePhone up to \(max(512, GuestResources.headroomAvailableMB())) MB of memory headroom now; a value above the headroom is not used.")
                                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
                                 .foregroundColor(.white.opacity(0.5))
@@ -710,9 +710,14 @@ struct PhoneResourcesSheet: View {
                         )
 
                         VStack(alignment: .leading, spacing: 8) {
-                            factRow("QEMU will receive", "\(previewResources.ramMB) MB RAM · \(previewResources.cpuCount) cores")
-                            factRow("Stored setting", "\(instance.ramMB) MB")
-                            factRow("Allowed range", "\(limits.minimumMB) to \(limits.maximumMB) MB")
+                            if isPlainFiles {
+                                factRow("QEMU", "Not started for this preset (plain files)")
+                                factRow("Guest RAM", "Not used")
+                            } else {
+                                factRow("QEMU will receive", "\(previewResources.ramMB) MB RAM · \(previewResources.cpuCount) cores")
+                                factRow("Stored setting", "\(instance.ramMB) MB")
+                                factRow("Allowed range", "\(limits.minimumMB) to \(limits.maximumMB) MB")
+                            }
                             factRow("Architecture", instance.brand.architecture.displayName)
                         }
                         .padding(14)
@@ -751,6 +756,7 @@ struct PhoneResourcesSheet: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") { save() }
                         .font(.system(size: 15, weight: .bold))
+                        .disabled(isPlainFiles)
                 }
             }
         }

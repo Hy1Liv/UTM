@@ -89,9 +89,9 @@ toolchain used by xtool.
   device tree in low RAM, then a start at the kernel entry with `r0` set. A
   full boot still needs more S5L8900 devices, so the kernel can stop early.
 - One saved image cache: after a verified download, the app keeps the archive
-  (LineageOS 24, 1.12 GB, or the Windows 10 Mobile ZIP, 2.2 GB) in
-  `Documents/FirmwareCache` and hard-links it into the next setup. One archive
-  only, so the cache stays at or below about 2.2 GB.
+  (LineageOS 24, 1.12 GB; the Windows 10 Mobile ZIP, 2.2 GB; or ePhone Linux
+  Phone 1.0, 606 MB) in `Documents/FirmwareCache` and hard-links it into the
+  next setup. One archive only, so the cache stays at or below about 2.2 GB.
 - Image rules sheet: free images, owner downloads and user-supplied files are
   labelled separately. No proprietary image is bundled.
 - JIT probe (`csops` CS_DEBUGGED plus a W^X executable-memory test) with an
@@ -101,10 +101,11 @@ toolchain used by xtool.
   `get-task-allow` from the installed provisioning profile.
 - A JIT & Signing panel with plain **JIT ON** / **JIT OFF** status and a note
   that the shipped core is an interpreter, StikDebug steps and a re-check button.
-- Guest RAM is configurable for every phone: pick it in Create ePhone (every
-  preset has a slider, including GSI and OpenHarmony) and change it later from
-  the phone card's **RAM** button (or **Change RAM** in the menu and long-press
-  menu). The value is capped by the memory headroom iOS reports for the app,
+- Guest RAM is configurable for every QEMU phone: pick it in Create ePhone
+  (every QEMU preset has a slider, including GSI, OpenHarmony and the Linux
+  phone; plain-files presets do not start QEMU and have no RAM slider) and
+  change it later from the phone card's **RAM** button (or **Change RAM** in the
+  menu and long-press menu). The value is capped by the memory headroom iOS reports for the app,
   minus room for QEMU and the app. The slider, the RAM editor, the QEMU
   arguments and the library card all use the same limits, so a large value
   cannot make iOS stop the app when a phone boots. A lower value leaves more
@@ -366,7 +367,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 ## Documentation
 
 The docs are in `docs/` and publish to GitHub Pages with
-`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.0, build 48. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.1, build 49. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -390,8 +391,8 @@ the GSI presets. It is a third-party build from the jqssun/android-lineage-qemu
 project, and the app links to its GitHub release. After the first verified
 download the app keeps the archive in `Documents/FirmwareCache` and hard-links it
 into the next phone folder, so only one 1 GB download is needed. The cache keeps
-one archive (LineageOS 1.12 GB or the Windows 10 Mobile ZIP 2.2 GB); a new image
-replaces it. Only the Pixel tile ships the LineageOS 24 VM as its guest. The
+one archive (LineageOS 1.12 GB, the Windows 10 Mobile ZIP 2.2 GB or the
+ePhone Linux Phone 1.0 ZIP 606 MB); a new image replaces it. Only the Pixel tile ships the LineageOS 24 VM as its guest. The
 Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles use the same free VM only
 as the hidden base disk under their own GSI preset (HyperOS 2, One UI 8,
 OxygenOS 16, ColorOS 16, HiOS 15, XOS 14). The Huawei
