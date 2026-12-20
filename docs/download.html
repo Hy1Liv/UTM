@@ -81,7 +81,7 @@
     </div>
     <div class="callout warn">
       <strong>This is not a one-tap install from a browser.</strong>
-      <p>Apple does not allow an ad-hoc IPA to install by itself. Re-sign it with AltStore, SideStore or Sideloadly, using a <strong>development certificate</strong>. Keep the <code>Frameworks</code> folder: the QEMU core is inside it. A free Apple ID certificate expires after 7 days. A distribution certificate removes <code>get-task-allow</code>, so the JIT panel stays off, and sideload tools expect a development certificate. The shipped core does not need JIT. If you use LiveContainer, tap <strong>Force Sign</strong> in the ePhone app settings before the first launch. This needs a working certificate. <a href="troubleshooting.html#livecontainer">LiveContainer steps</a>.</p>
+      <p>Apple does not allow an ad-hoc IPA to install by itself. Re-sign it with AltStore, SideStore, Sideloadly, Feather, Scarlet or Xcode, using a <strong>development certificate</strong> (free Apple ID: 7 days; paid Apple Developer account: 1 year). Or install it directly with TrollStore on a supported iOS version, or with LiveContainer after <strong>Force Sign</strong>. Keep the <code>Frameworks</code> folder: the QEMU core is inside it. A distribution certificate removes <code>get-task-allow</code>, so the JIT panel stays off, and sideload tools expect a development certificate. The shipped core does not need JIT. If you use LiveContainer, tap <strong>Force Sign</strong> in the ePhone app settings before the first launch; this needs a working certificate. <a href="troubleshooting.html#livecontainer">LiveContainer steps</a>. The full tool list is on the <a href="installation.html#tools">installation page</a>.</p>
     </div>
 
     <h2 id="inside">What is in this build</h2>
@@ -140,7 +140,7 @@
       </li>
       <li>
         <h3>Sign it with your certificate</h3>
-        <p>Add the IPA to AltStore, SideStore or Sideloadly. Use your Apple ID or a paid development certificate. Keep the <code>get-task-allow</code> entitlement. Detailed steps are on the <a href="installation.html">installation page</a>.</p>
+        <p>Add the IPA to AltStore, SideStore, Sideloadly, Feather, Scarlet or LiveContainer, or open it in TrollStore on a supported iOS version. Use a free Apple ID (7 days), your paid Apple Developer certificate (1 year) or your own development certificate. Keep the <code>get-task-allow</code> entitlement. Detailed steps are on the <a href="installation.html">installation page</a>.</p>
       </li>
       <li>
         <h3>Open ePhone</h3>

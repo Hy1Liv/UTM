@@ -153,8 +153,9 @@ path, an unsafe `..` path and a truncated gzip stream.
 dispatch. A Linux job runs the CPU, bus and engine tests with ASan and UBSan
 first. Only then does the macOS job archive the app, ad-hoc sign it with
 `get-task-allow`, verify the entitlement, and upload `ePhone-adhoc-ipa`. A developer-signed `.ipa`
-cannot be produced without your certificate, so re-sign the download with
-AltStore, SideStore, Sideloadly or Xcode before installing. Use a **development
+cannot be produced without your certificate, so before installing, re-sign the
+download with AltStore, SideStore, Sideloadly, Feather, Scarlet or Xcode, or
+install it with TrollStore or LiveContainer. Use a **development
 certificate**: StikDebug needs the `get-task-allow` entitlement, and
 distribution or enterprise certificates do not include it.
 
@@ -319,14 +320,15 @@ the debugger and W^X rows separately.
 
 The app declares `get-task-allow` in `project.yml`, and the CI build ad-hoc
 signs the app with it. The entitlement only reaches the device when your
-signing tool keeps it. AltStore, SideStore and Sideloadly sign with a
-development certificate and keep it; distribution certificates do not.
+signing tool keeps it. AltStore, SideStore, Sideloadly, Feather and Scarlet (with
+your own development certificate) and Xcode sign with a development certificate
+and keep it; distribution and enterprise certificates do not.
 
 To enable JIT with [StikDebug](https://github.com/StikDebug/StikDebug):
 
-1. Install ePhone with AltStore, SideStore or Sideloadly and a development
-   certificate. Open **JIT & Signing** and confirm `get-task-allow` shows
-   **Present**.
+1. Install ePhone with AltStore, SideStore, Sideloadly, Feather, Scarlet or
+   Xcode and a development certificate. Open **JIT & Signing** and confirm
+   `get-task-allow` shows **Present**.
 2. Install StikDebug and its pairing file, and turn on LocalDevVPN.
 3. In StikDebug, choose ePhone and attach the debugger. Keep StikDebug running.
 4. Return to ePhone and tap **Check again**. The badge turns to

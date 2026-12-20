@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Installation · ePhone Docs</title>
-  <meta name="description" content="Sign and install the ePhone IPA with AltStore, SideStore, Sideloadly or Xcode. Keep the get-task-allow entitlement.">
+  <meta name="description" content="Install the ePhone IPA with AltStore, SideStore, Sideloadly, Feather, Scarlet, LiveContainer, TrollStore or Xcode. Keep the get-task-allow entitlement.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -63,13 +63,14 @@
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Installation</span></nav>
     <h1>Installation</h1>
-    <p class="lead">iOS will not install an ad-hoc IPA as it is. Re-sign it with your own certificate, then install the signed app.</p>
+    <p class="lead">iOS will not install an ad-hoc IPA as it is. Re-sign it with your own certificate, or install it directly with TrollStore on a supported iOS version, then open ePhone.</p>
 
     <h2 id="requirements">Requirements</h2>
     <ul>
       <li>iPhone or iPad on <strong>iOS 15.0 or later</strong>.</li>
-      <li>A Mac or Windows PC for AltStore or Sideloadly. SideStore runs on the iPhone, but its first setup can still need a computer.</li>
-      <li>An Apple ID. A free account works, but its certificate expires after 7 days.</li>
+      <li>A Mac for Xcode, or a Mac or Windows PC for AltStore or Sideloadly. SideStore, Feather, Scarlet and LiveContainer run on the iPhone; SideStore and LiveContainer can still need a computer for the first setup.</li>
+      <li>An Apple ID, or a paid Apple Developer account. A free Apple ID certificate works but expires after 7 days. A paid development certificate lasts a year.</li>
+      <li>Or TrollStore: no computer and no certificate, but it only works on the iOS versions it supports.</li>
       <li>The IPA from the <a href="download.html">download page</a>.</li>
     </ul>
 
@@ -78,13 +79,18 @@
       <table>
         <thead><tr><th>Tool</th><th>Host</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td><strong>AltStore</strong></td><td>Mac, Windows</td><td>Uses your Apple ID. Refreshes apps over Wi-Fi. The usual choice for a free certificate.</td></tr>
-          <tr><td><strong>SideStore</strong></td><td>iOS</td><td>A separate AltStore-compatible tool. Refreshes on the device. More setup, no computer after install.</td></tr>
-          <tr><td><strong>Sideloadly</strong></td><td>Mac, Windows</td><td>Drag the IPA in, sign and install. Simple for a one-off install.</td></tr>
+          <tr><td><strong><a href="https://altstore.io/">AltStore</a></strong></td><td>Mac, Windows</td><td>Uses your Apple ID. Refreshes apps over Wi-Fi. The usual choice for a free certificate.</td></tr>
+          <tr><td><strong><a href="https://sidestore.io/">SideStore</a></strong></td><td>iOS</td><td>A separate AltStore-compatible tool. Refreshes on the device. More setup, no computer after install.</td></tr>
+          <tr><td><strong><a href="https://sideloadly.io/">Sideloadly</a></strong></td><td>Mac, Windows</td><td>Drag the IPA in, sign and install. Simple for a one-off install.</td></tr>
+          <tr><td><strong><a href="https://github.com/claration/Feather">Feather</a></strong></td><td>iOS 16+</td><td>Free, open-source on-device signer. Import the IPA, sign it with your own certificate (<code>.p12</code> and <code>.mobileprovision</code>) and install it. It does not supply a certificate.</td></tr>
+          <tr><td><strong><a href="https://usescarlet.com/">Scarlet</a></strong></td><td>iOS</td><td>On-device installer. Signs with its own certificate by default, which Apple can revoke at any time, or with your own certificate or Apple Developer login when you add one.</td></tr>
+          <tr><td><strong><a href="https://github.com/LiveContainer/LiveContainer">LiveContainer</a></strong></td><td>iOS</td><td>Runs ePhone inside LiveContainer. Needs a working certificate and <strong>Force Sign</strong> before the first launch. <a href="troubleshooting.html#livecontainer">LiveContainer steps</a>.</td></tr>
+          <tr><td><strong><a href="https://github.com/opa334/TrollStore">TrollStore</a></strong></td><td>iOS (supported versions)</td><td>Installs the ad-hoc IPA as it is. No certificate and no 7-day expiry. Check the TrollStore list for your iOS build.</td></tr>
           <tr><td><strong>Xcode</strong></td><td>Mac</td><td>Build from source, or use Devices and Simulators to install a signed build.</td></tr>
         </tbody>
       </table>
     </div>
+    <p>A paid Apple Developer account works with every signing tool here: its development certificate lasts a year. A free Apple ID certificate works for 7 days and must be refreshed. TrollStore needs no certificate at all on the iOS versions it supports.</p>
 
     <h2 id="certificate">The certificate rule</h2>
     <p>This project ships an <strong>ad-hoc signed</strong> IPA because it cannot ship with your certificate. When you re-sign it, use a <strong>development certificate</strong>. That certificate keeps the <code>get-task-allow</code> entitlement.</p>
@@ -93,9 +99,10 @@
         <thead><tr><th>Certificate</th><th>Lifetime</th><th>JIT panel</th><th>Use it?</th></tr></thead>
         <tbody>
           <tr><td>Free Apple ID (development)</td><td>7 days</td><td>Works</td><td>Yes, for testing.</td></tr>
-          <tr><td>Paid Apple Developer (development)</td><td>1 year</td><td>Works</td><td>Yes, the best option.</td></tr>
+          <tr><td>Paid Apple Developer (development)</td><td>1 year</td><td>Works</td><td>Yes, the best option. Works with every signing tool here.</td></tr>
           <tr><td>Distribution</td><td>1 year</td><td>Off</td><td>Not the normal sideload path.</td></tr>
-          <tr><td>TrollStore</td><td>Depends on iOS</td><td>System-dependent</td><td>Not covered here. Use the tools above.</td></tr>
+          <tr><td>Enterprise (for example Scarlet's own certificate)</td><td>Varies; Apple can revoke it</td><td>Usually off</td><td>Only for a quick test. Import your own development certificate for a lasting install.</td></tr>
+          <tr><td>TrollStore (no certificate)</td><td>No expiry; lasts until you delete the app</td><td>Works with TrollStore 2.0.12 or later</td><td>Yes, on iOS versions TrollStore supports.</td></tr>
         </tbody>
       </table>
     </div>
@@ -108,7 +115,7 @@
     <ol class="steps">
       <li>
         <h3>Install the tool</h3>
-        <p>Set up AltStore or Sideloadly on your computer and connect the iPhone with a cable. SideStore is set up on the iPhone. Trust the computer on the iPhone if asked.</p>
+        <p>Set up AltStore or Sideloadly on your computer, or SideStore, Feather or Scarlet on the iPhone. Trust the computer or the developer profile on the iPhone if asked. For TrollStore, open the IPA in TrollStore and install it: the ad-hoc signature is enough, so you can skip the signing steps.</p>
       </li>
       <li>
         <h3>Add the IPA</h3>
@@ -116,7 +123,7 @@
       </li>
       <li>
         <h3>Sign with your Apple ID</h3>
-        <p>Enter your Apple ID when the tool asks. The tool creates a development certificate and provisioning profile. Do not use a distribution profile for a first install.</p>
+        <p>Sign with your Apple ID or import your own development certificate (<code>.p12</code> and <code>.mobileprovision</code>), as the tool asks. A free Apple ID gives a 7-day development certificate; a paid Apple Developer account gives a 1-year certificate. Feather needs a certificate file you already have. Scarlet can sign with its own certificate, but Apple can revoke that at any time. Do not use a distribution profile for a first install.</p>
       </li>
       <li>
         <h3>Install and trust</h3>
@@ -139,6 +146,7 @@
           <tr><td>“Unable to Install”</td><td>The certificate or profile does not match the bundle ID.</td><td>Re-sign with a development certificate. Do not edit the bundle ID.</td></tr>
           <tr><td>“App integrity could not be verified”</td><td>The app was not trusted yet.</td><td>Trust the developer in Settings, then open the app again.</td></tr>
           <tr><td>App closes on launch</td><td>Missing <code>get-task-allow</code>, or an expired certificate.</td><td>Re-sign with a development certificate and refresh the profile.</td></tr>
+          <tr><td>App stops opening after some time</td><td>The certificate expired (7 days for a free Apple ID), or Apple revoked the certificate the tool used (common with shared enterprise certificates).</td><td>Re-sign with your own development certificate and install again over the old app. A paid Apple Developer certificate lasts a year and works with every tool here.</td></tr>
           <tr><td>“No QEMU core found” or “The QEMU core file is present, but it did not load”</td><td>iOS could not load the bundled core. The current IPA has it; a re-sign tool may have skipped the nested dylib.</td><td>Reinstall build 45 from <a href="download.html">download</a> and sign the whole app, including <code>Frameworks</code>. The app now shows the loader's own error.</td></tr>
         </tbody>
       </table>

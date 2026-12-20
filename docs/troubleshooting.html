@@ -74,6 +74,7 @@
           <tr><td>“App integrity could not be verified”</td><td>iOS has not trusted the developer certificate.</td><td>Settings → General → VPN &amp; Device Management → your Apple ID → Trust.</td></tr>
           <tr><td>The app closes immediately</td><td>Expired certificate, or a profile without <code>get-task-allow</code>.</td><td>Re-sign and refresh the profile. Use a development certificate.</td></tr>
           <tr><td>The tool rejects the file</td><td>A partial download, or the file was unzipped.</td><td>Download the IPA again. Keep the <code>.ipa</code> extension.</td></tr>
+          <tr><td>The app stops opening after some time</td><td>The certificate expired (7 days for a free Apple ID), or Apple revoked the certificate the tool used (common with shared enterprise certificates, for example Scarlet's own certificate).</td><td>Re-sign with your own development certificate and install again over the old app. A paid Apple Developer certificate lasts a year.</td></tr>
         </tbody>
       </table>
     </div>
@@ -107,7 +108,7 @@
       <li>Launch ePhone and open <strong>Emulator Core</strong>. <strong>Core in app bundle</strong> means the file is present; tap <strong>Test the core</strong>. Only <strong>Core loaded</strong> means the library is usable.</li>
     </ol>
     <p>Force Sign needs a working certificate in LiveContainer. Without a certificate or password, it can report success without signing the QEMU library.</p>
-    <p>LiveContainer's signer walks every Mach-O file in the bundle, including <code>Frameworks/libqemu-system-aarch64.dylib</code> and <code>Frameworks/libqemu-system-x86_64.dylib</code>. Force Sign is the step that applies it. If the core still does not load, send the exact Boot line. It now comes from iOS and names the cause. A normal install with SideStore or AltStore avoids this extra step.</p>
+    <p>LiveContainer's signer walks every Mach-O file in the bundle, including <code>Frameworks/libqemu-system-aarch64.dylib</code> and <code>Frameworks/libqemu-system-x86_64.dylib</code>. Force Sign is the step that applies it. If the core still does not load, send the exact Boot line. It now comes from iOS and names the cause. A normal install with SideStore, AltStore, Sideloadly, Feather or Scarlet, or an install with TrollStore, avoids this extra step.</p>
 
     <h2 id="framebuffer">“Core loaded, but it has no framebuffer hook”</h2>
     <p>The library is a QEMU build, but it was not built with the ePhone adapter. The app unloads it and refuses to boot, because it will not fake a screen. Use the core from the IPA or rebuild with <code>Core/ephone-adapter.c</code>. See the <a href="core.html#loader">loader contract</a>.</p>
