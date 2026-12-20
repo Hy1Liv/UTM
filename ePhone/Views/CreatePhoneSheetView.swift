@@ -401,7 +401,7 @@ struct CreatePhoneSheetView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if preset.basePresetID != nil && pendingImportURL == nil && customURL.isEmpty {
-                        Label("One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and the \(preset.sizeText) \(preset.guestSystem ?? "GSI") image. Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI, no licence is granted, this preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
+                        Label("One tap downloads the free LineageOS 24 VM (1.07 GB) as the base and the \(preset.sizeText) \(preset.guestSystem ?? "GSI") image. Setup needs about \((preset.sizeMB + (preset.expandedSizeMB ?? 2800) + 1023) / 1024) GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI, no licence is granted, this preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
                               systemImage: "exclamationmark.triangle")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.orange.opacity(0.85))
@@ -517,7 +517,7 @@ struct CreatePhoneSheetView: View {
                         resourceFact(title: "CPU", value: "8 cores (interpreter)")
                         resourceFact(title: "Disks", value: "LineageOS base + \(preset.guestSystem ?? "GSI") (vdc)")
                     }
-                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the \(preset.guestSystem ?? "GSI") image as the third disk. It needs about 9.5 GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The GSI is an outside community copy, not from ePhone. No open licence is granted, the preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
+                    Label("The setup downloads the free LineageOS 24 VM as the base and attaches the \(preset.guestSystem ?? "GSI") image as the third disk. It needs about \((preset.sizeMB + (preset.expandedSizeMB ?? 2800) + 1023) / 1024) GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The GSI is an outside community copy, not from ePhone. No open licence is granted, the preset is experimental and unproven, and no \(preset.guestSystem ?? "GSI") boot in ePhone has been seen.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))

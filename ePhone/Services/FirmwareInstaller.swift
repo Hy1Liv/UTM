@@ -89,7 +89,12 @@ struct FirmwareInstaller {
                                       directory: directory,
                                       files: allFiles,
                                       log: log)
-        case .android, .xiaomi, .samsung, .amazon, .oneplus:
+        case .palm, .alcatel, .blackberry:
+            return try installPlainFiles(instance: instance,
+                                         catalogItem: catalogItem,
+                                         directory: directory,
+                                         log: log)
+        case .android, .xiaomi, .samsung, .amazon, .oneplus, .oppo, .tecno, .infinix:
             return try installAndroid(instance: instance,
                                       catalogItem: catalogItem,
                                       directory: directory,
@@ -367,7 +372,7 @@ struct FirmwareInstaller {
             "The image's own data disk is used; the storage setting does not resize it."
         ]
         switch instance.brand {
-        case .samsung, .xiaomi, .huawei, .amazon, .oneplus:
+        case .samsung, .xiaomi, .huawei, .amazon, .oneplus, .oppo, .tecno, .infinix:
             notes.insert("This free LineageOS image is the Pixel preset's image. The \(instance.brand.displayName) tile does not offer it as a preset.", at: 0)
         default:
             break
@@ -507,6 +512,48 @@ struct FirmwareInstaller {
                               ramdisk: nil,
                               bios: nil,
                               guestProfile: "ubuntutouch",
+                              bootArguments: nil,
+                              machine: "virt",
+                              cpu: "cortex-a57",
+                              extraQEMUArgs: catalogItem?.qemuArgs ?? [],
+                              displayWidth: 720,
+                              displayHeight: 1440,
+                              notes: notes,
+                              installedAt: Date())
+    }
+
+    // MARK: - Plain files (LuneOS, Firefox OS, BlackBerry 10)
+
+    /// Installs a preset whose download is a real image unpacked to plain,
+    /// editable files (webos/, firefoxos/, blackberry/). No boot is claimed:
+    /// the image targets phone or simulator hardware, not QEMU virt.
+    private static func installPlainFiles(instance: VirtualPhoneInstance,
+                                          catalogItem: FirmwareCatalogItem?,
+                                          directory: URL,
+                                          log: (String) -> Void) throws -> DeviceManifest {
+        let folder = catalogItem?.plainFolder ?? ""
+        let root = folder.isEmpty ? directory : directory.appendingPathComponent(folder)
+        guard FileManager.default.fileExists(atPath: root.path) else {
+            throw InstallerError.noPayloadFound("The download was not unpacked. Expected plain files under \(folder.isEmpty ? "the device folder" : folder)/.")
+        }
+        let plain = ArchiveExtractor.files(in: root)
+        guard !plain.isEmpty else {
+            throw InstallerError.noPayloadFound("The \(folder)/ folder has no files after unpacking.")
+        }
+        log("\(instance.brand.displayName): \(plain.count) plain file(s) under \(folder)/.")
+        let systemName = catalogItem?.guestSystem ?? instance.brand.platformLine
+        let notes = [
+            "\(systemName) from \(catalogItem?.title ?? instance.brand.displayName). ePhone checks the download checksum before unpacking it.",
+            "Everything is a plain file you can change: \(folder)/ holds the unpacked system files. There is no locked wrapper.",
+            "No boot in ePhone yet. This image targets its phone hardware (or a VMware-style simulator), not the QEMU virt board, so ePhone has not booted it. Experimental and unproven."
+        ]
+        return DeviceManifest(primaryDisk: "\(folder)/\(plain.first?.lastPathComponent ?? "")",
+                              userDataDisk: nil,
+                              snapshotDisk: nil,
+                              kernel: nil,
+                              ramdisk: nil,
+                              bios: nil,
+                              guestProfile: "plainfiles",
                               bootArguments: nil,
                               machine: "virt",
                               cpu: "cortex-a57",

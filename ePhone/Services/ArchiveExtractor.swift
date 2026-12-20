@@ -43,6 +43,7 @@ enum ArchiveKind: String {
     case xz
     case tarGz
     case tarXz
+    case gz
     case raw
 }
 
@@ -63,6 +64,9 @@ struct ArchiveExtractor {
         }
         if lowerName.hasSuffix(".tar.gz") || extensionName == "tgz" {
             return .tarGz
+        }
+        if extensionName == "gz" {
+            return .gz
         }
 
         if let handle = try? FileHandle(forReadingFrom: url) {
@@ -112,6 +116,8 @@ struct ArchiveExtractor {
             return try untarGz(archive: archive, to: directory, progress: progress)
         case .tarXz:
             return try untarXz(archive: archive, to: directory, progress: progress)
+        case .gz:
+            return try gunzip(archive: archive, to: directory, progress: progress)
         }
     }
 
@@ -453,6 +459,40 @@ struct ArchiveExtractor {
         progress(1.0)
         let archiveURL = archive.standardizedFileURL
         return files(in: directory).filter { $0.standardizedFileURL != archiveURL }
+    }
+
+    // MARK: - GZIP (single file)
+
+    /// Decompresses a single gzip file such as a LuneOS .wic.gz disk image and
+    /// writes the plain uncompressed file beside it.
+    private static func gunzip(archive: URL,
+                               to directory: URL,
+                               progress: @escaping (Double) -> Void) throws -> [URL] {
+        progress(0.05)
+        let compressed: Data
+        do {
+            compressed = try Data(contentsOf: archive, options: .mappedIfSafe)
+        } catch {
+            throw ArchiveError.unreadableArchive(error.localizedDescription)
+        }
+        let unpacked: Data
+        do {
+            unpacked = try GzipArchive.unarchive(archive: compressed)
+        } catch {
+            throw ArchiveError.decompressionFailed("The gzip file could not be unpacked: \(error.localizedDescription)")
+        }
+        progress(0.9)
+        let name = archive.lastPathComponent.lowercased().hasSuffix(".gz")
+            ? String(archive.lastPathComponent.dropLast(3))
+            : archive.lastPathComponent + ".out"
+        let destination = directory.appendingPathComponent(name)
+        do {
+            try unpacked.write(to: destination, options: .atomic)
+        } catch {
+            throw ArchiveError.decompressionFailed(error.localizedDescription)
+        }
+        progress(1.0)
+        return [destination]
     }
 
     // MARK: - TAR.XZ

@@ -93,7 +93,7 @@ enum RealSystemsCatalog {
 
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {
-        let covered: [PhoneBrand] = [.samsung, .xiaomi, .huawei, .amazon, .oneplus, .linux, .windowsPhone]
+        let covered: [PhoneBrand] = [.samsung, .xiaomi, .huawei, .amazon, .oneplus, .oppo, .tecno, .infinix, .palm, .alcatel, .blackberry, .linux, .windowsPhone]
         guard covered.contains(selected) else { return covered }
         return [selected] + covered.filter { $0 != selected }
     }
@@ -131,6 +131,36 @@ enum RealSystemsCatalog {
             brand: .oneplus,
             headline: "OxygenOS 16 has an experimental one-tap GSI preset.",
             note: "OnePlus ships OxygenOS only for OnePlus phones. The OnePlus tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 5.0 GB OxygenOS 16 GSI (an unofficial Mystic GSI port from OnePlus OP595DL1 firmware, from the project's SourceForge folder), checks the SHA-256 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image, no licence is granted, and no OxygenOS boot in ePhone has been seen."
+        ),
+        RealSystemBrandNote(
+            brand: .oppo,
+            headline: "ColorOS has an experimental one-tap GSI preset.",
+            note: "OPPO ships ColorOS only for its phones. The OPPO tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 4.5 GB ColorOS 16 GSI (an unofficial Mystic GSI port from OPPO/OnePlus ColorOS firmware, build OP64DDL1, from the project's SourceForge folder), checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image, no licence is granted, and no ColorOS boot in ePhone has been seen."
+        ),
+        RealSystemBrandNote(
+            brand: .tecno,
+            headline: "HiOS has an experimental one-tap GSI preset.",
+            note: "TECNO ships HiOS only for its phones. The Tecno tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and the 6.7 GB HiOS 15 GSI for TECNO CM5 (build 112074, December 2026) from the free community NOPSGSI project on SourceForge, checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image, no licence is granted, and no HiOS boot in ePhone has been seen."
+        ),
+        RealSystemBrandNote(
+            brand: .infinix,
+            headline: "XOS has an experimental one-tap GSI preset.",
+            note: "Infinix ships XOS only for its phones. The Infinix tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and the 5.4 GB XOS 14 GSI for Infinix X6882 (build 260116V1721, November 2026) from the free community NOPSGSI project on SourceForge, checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image, no licence is granted, and no XOS boot in ePhone has been seen."
+        ),
+        RealSystemBrandNote(
+            brand: .palm,
+            headline: "webOS continues as LuneOS, unpacked as plain files.",
+            note: "Palm webOS lives on as LuneOS from the webOS-ports community. The Palm tile has one preset: it downloads the LuneOS PinePhone arm64 image (December 2026 wrynose build, a 1.6 GB .wic.gz) from the webOS-ports GitHub release, checks the SHA-256 and unpacks the disk to a plain file under webos/ in the device folder. Nothing is locked and every system file stays editable. The x86-64 LuneOS emulator package uses an x86 disk layout that ePhone's x86 path does not boot, so the PinePhone image is used. No webOS boot in ePhone yet: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Experimental and unproven."
+        ),
+        RealSystemBrandNote(
+            brand: .alcatel,
+            headline: "Firefox OS stock firmware, unpacked as plain files.",
+            note: "Firefox OS (Boot2Gecko) is discontinued, but real builds survive. The Alcatel One Touch Fire tile has one preset: it downloads the real Firefox OS 1.3 stock firmware for the Alcatel One Touch Fire (hamachi, 2015 Venezuela ROM, 114 MB tar.xz) from a community Internet Archive copy, checks the MD5 and unpacks it to plain files under firefoxos/ in the device folder. Nothing is wrapped. No Firefox OS boot in ePhone yet: the build targets the phone's ARM hardware, not the QEMU virt board. Mozilla discontinued Firefox OS and the vendor's firmware terms apply. Experimental and unproven."
+        ),
+        RealSystemBrandNote(
+            brand: .blackberry,
+            headline: "BlackBerry 10 Simulator, kept as a plain file.",
+            note: "BlackBerry 10 is discontinued, but BlackBerry's own BlackBerry 10 Device Simulator for Linux (BB10 10.3.1 build 2576, 2015) is the real OS image the company released for app testing. The BlackBerry tile has one preset: it downloads that 1.1 GB simulator installer from a community Internet Archive copy, checks the MD5 and keeps it as a plain file under blackberry/ in the device folder. No BlackBerry 10 boot in ePhone yet: the simulator is a VMware-style VM, not a QEMU virt image. The vendor's terms apply. Experimental and unproven."
         ),
         RealSystemBrandNote(
             brand: .linux,
@@ -344,6 +374,54 @@ enum RealSystemsCatalog {
             license: "Microsoft proprietary (bring your VHD)",
             status: .pcGuide,
             detail: "Long-running community thread with the original QEMU/ARM32 steps and driver notes for build 15035. It is a manual PC recipe, not a one-tap image. Use a VHD you are licensed to run."
+        )        ,
+        RealSystemSource(
+            id: "oppo-coloros-gsi", brand: .oppo, system: "ColorOS 16",
+            sourceName: "Mystic GSI folder on SourceForge",
+            urlString: "https://sourceforge.net/projects/mystic-gsi-updates/files/ColorOS/",
+            license: "Proprietary port (no open licence; ePhone does not host it)",
+            status: .qemuPreset,
+            detail: "Unofficial ColorOS 16 GSI port by Mystic GSI (OP64DDL1, March 2026, 4.5 GB ZIP, MD5 4b77c93824bc1200d3ad1c11d60522d6). The OPPO tile preset downloads it with the free LineageOS 24 VM as the base and attaches it as the third disk. No boot in ePhone has been seen yet."
+        ),
+        RealSystemSource(
+            id: "tecno-hios-gsi", brand: .tecno, system: "HiOS 15",
+            sourceName: "NOPSGSI folder on SourceForge",
+            urlString: "https://sourceforge.net/projects/nopsgsi/files/",
+            license: "Proprietary port (no open licence; ePhone does not host it)",
+            status: .qemuPreset,
+            detail: "Unofficial HiOS 15 GSI port for TECNO CM5 (build 112074, December 2026, 6.7 GB ZIP, MD5 d8b98590b9da7bfb3fa34acd9e1c6995) from the free community NOPSGSI project. The Tecno tile preset downloads it with the free LineageOS 24 VM as the base. No boot in ePhone has been seen yet."
+        ),
+        RealSystemSource(
+            id: "infinix-xos-gsi", brand: .infinix, system: "XOS 14",
+            sourceName: "NOPSGSI folder on SourceForge",
+            urlString: "https://sourceforge.net/projects/nopsgsi/files/",
+            license: "Proprietary port (no open licence; ePhone does not host it)",
+            status: .qemuPreset,
+            detail: "Unofficial XOS 14 GSI port for Infinix X6882 (build 260116V1721, November 2026, 5.4 GB ZIP, MD5 5e2451501fb0d3b7128f8b13b12bc797) from the free community NOPSGSI project. The Infinix tile preset downloads it with the free LineageOS 24 VM as the base. No boot in ePhone has been seen yet."
+        ),
+        RealSystemSource(
+            id: "palm-luneos", brand: .palm, system: "webOS (LuneOS)",
+            sourceName: "webOS-ports LuneOS testing release",
+            urlString: "https://github.com/webOS-ports/luneos-testing/releases",
+            license: "Free software (LuneOS / webOS-ports)",
+            status: .qemuPreset,
+            detail: "LuneOS PinePhone arm64 wrynose build (December 2026, 1.6 GB .wic.gz, SHA-256 880cc10b4e402fc35d040c2ab773e279dbd5e34f11ada083bf99a5b89eb10f3e). The Palm tile preset checks the SHA-256 and unpacks it to a plain file under webos/. The x86-64 emulator package uses an x86 disk layout ePhone does not boot. No boot in ePhone yet."
+        ),
+        RealSystemSource(
+            id: "alcatel-firefoxos", brand: .alcatel, system: "Firefox OS",
+            sourceName: "Alcatel One Touch Fire stock firmware (Internet Archive)",
+            urlString: "https://archive.org/details/images-hamachi-1.3.0.0-venezuela",
+            license: "Proprietary firmware (community upload; ePhone does not host it)",
+            status: .qemuPreset,
+            detail: "Real Firefox OS 1.3 stock firmware for the Alcatel One Touch Fire (hamachi), 114 MB tar.xz, MD5 c53131c02c7b02911ccb58a294e4c744. The Alcatel tile preset checks the MD5 and unpacks plain files under firefoxos/. No boot in ePhone yet."
+        ),
+        RealSystemSource(
+            id: "blackberry-10-simulator", brand: .blackberry, system: "BlackBerry 10",
+            sourceName: "BlackBerry 10 Device Simulator (Internet Archive)",
+            urlString: "https://archive.org/details/blackberry10-device-simulator",
+            license: "Proprietary (BlackBerry; community upload; ePhone does not host it)",
+            status: .qemuPreset,
+            detail: "BlackBerry 10 Device Simulator for Linux, BB10 10.3.1 build 2576 (2015), 1.1 GB, MD5 656be03a81498b498aeb759cc95e05d6. The BlackBerry tile preset checks the MD5 and keeps the plain file under blackberry/. The simulator is a VMware-style VM, not a QEMU virt image. No boot in ePhone yet."
         )
     ]
 }

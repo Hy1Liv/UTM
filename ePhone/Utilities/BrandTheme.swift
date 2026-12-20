@@ -99,6 +99,12 @@ enum BrandTheme {
         case .huawei: return "h.circle.fill"
         case .amazon: return "a.circle.fill"
         case .oneplus: return "plus.circle.fill"
+        case .palm: return "hand.raised.fill"
+        case .oppo: return "circle.lefthalf.filled"
+        case .tecno: return "camera.fill"
+        case .infinix: return "bolt.fill"
+        case .alcatel: return "flame.fill"
+        case .blackberry: return "circle.grid.cross.fill"
         case .windowsPhone: return "square.grid.2x2.fill"
         }
     }

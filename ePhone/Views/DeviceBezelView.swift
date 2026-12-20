@@ -174,6 +174,18 @@ struct DeviceBezelView<Screen: View>: View {
                 Circle()
                     .fill(Color.black)
                     .frame(width: 7, height: 7)
+            case .oppo:
+                Circle()
+                    .fill(Color.black)
+                    .frame(width: 8, height: 8)
+            case .tecno:
+                Circle()
+                    .fill(Color.black)
+                    .frame(width: 6, height: 6)
+            case .infinix:
+                Circle()
+                    .fill(Color.black)
+                    .frame(width: 6, height: 6)
             default:
                 EmptyView()
             }

@@ -103,7 +103,7 @@ enum FirmwareFormat: String, Codable, CaseIterable {
 
 // MARK: - Brand
 
-/// The nine supported smartphone platforms.
+/// The supported smartphone platforms.
 enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     case quantumOS
     case iphone
@@ -114,6 +114,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     case huawei
     case amazon
     case oneplus
+    case palm
+    case oppo
+    case tecno
+    case infinix
+    case alcatel
+    case blackberry
     case windowsPhone
 
     var id: String { rawValue }
@@ -125,6 +131,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return "iPhone"
         case .android: return "Android"
         case .oneplus: return "OnePlus"
+        case .palm: return "Palm"
+        case .oppo: return "OPPO"
+        case .tecno: return "Tecno"
+        case .infinix: return "Infinix"
+        case .alcatel: return "Alcatel"
+        case .blackberry: return "BlackBerry"
         case .linux: return "Linux"
         case .xiaomi: return "Xiaomi"
         case .samsung: return "Samsung"
@@ -147,6 +159,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .huawei: return "OpenHarmony 7.0 · experimental"
         case .amazon: return "Fire OS · not available yet"
         case .oneplus: return "OxygenOS 16 GSI · experimental"
+        case .palm: return "webOS (experimental)"
+        case .oppo: return "ColorOS (experimental)"
+        case .tecno: return "HiOS (experimental)"
+        case .infinix: return "XOS (experimental)"
+        case .alcatel: return "Firefox OS (experimental)"
+        case .blackberry: return "BlackBerry 10 (experimental)"
         case .android: return "Pixel / LineageOS 24 · experimental"
         case .windowsPhone: return "Windows 10 Mobile · experimental"
         }
@@ -160,7 +178,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var architecture: PhoneArchitecture {
         switch self {
         case .iphone: return .armQemuIOS
-        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return .aarch64
+        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return .aarch64
         case .windowsPhone: return .arm32
         }
     }
@@ -181,8 +199,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// True for the brands that use an Android boot path.
     var isAndroidFamily: Bool {
         switch self {
-        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return true
-        case .iphone, .linux, .quantumOS, .windowsPhone: return false
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .oppo, .tecno, .infinix: return true
+        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry: return false
         }
     }
 
@@ -203,7 +221,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var firmwareFormat: FirmwareFormat {
         switch self {
         case .iphone: return .ipsw
-        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return .img
+        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return .img
         case .windowsPhone: return .vhd
         }
     }
@@ -219,6 +237,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .huawei: return "Mate / OpenHarmony 7.0 (QEMU phone)"
         case .amazon: return "Fire / Fire OS (not available yet)"
         case .oneplus: return "OnePlus / OxygenOS 16 GSI (one tap setup)"
+        case .palm: return "Palm / LuneOS (webOS, files only, experimental)"
+        case .oppo: return "OPPO / ColorOS GSI (one tap setup)"
+        case .tecno: return "Tecno / HiOS GSI (one tap setup)"
+        case .infinix: return "Infinix / XOS GSI (one tap setup)"
+        case .alcatel: return "Alcatel One Touch Fire / Firefox OS (files only, experimental)"
+        case .blackberry: return "BlackBerry 10 Simulator (files only, experimental)"
         case .windowsPhone: return "Windows 10 Mobile 14393 (x86, experimental)"
         }
     }
@@ -235,6 +259,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .huawei: return "globe"
         case .amazon: return "cart.fill"
         case .oneplus: return "plus.circle.fill"
+        case .palm: return "hand.raised.fill"
+        case .oppo: return "circle.lefthalf.filled"
+        case .tecno: return "camera.fill"
+        case .infinix: return "bolt.fill"
+        case .alcatel: return "flame.fill"
+        case .blackberry: return "circle.grid.cross.fill"
         case .windowsPhone: return "rectangle.on.rectangle"
         }
     }
@@ -251,6 +281,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .huawei: return "E63946"
         case .amazon: return "FF9900"
         case .oneplus: return "EB0028"
+        case .palm: return "00A8E8"
+        case .oppo: return "1E9E4A"
+        case .tecno: return "0072CE"
+        case .infinix: return "00A651"
+        case .alcatel: return "FF6611"
+        case .blackberry: return "2A4B8D"
         case .windowsPhone: return "00A4EF"
         }
     }
@@ -267,6 +303,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .huawei: return "2A0A0E"
         case .amazon: return "2A1B00"
         case .oneplus: return "2A070D"
+        case .palm: return "06202E"
+        case .oppo: return "072A14"
+        case .tecno: return "051A33"
+        case .infinix: return "04240F"
+        case .alcatel: return "331505"
+        case .blackberry: return "0A1428"
         case .windowsPhone: return "00243D"
         }
     }
@@ -282,6 +324,12 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .huawei: return "120306"
         case .amazon: return "120B00"
         case .oneplus: return "0D0204"
+        case .palm: return "01070C"
+        case .oppo: return "020D06"
+        case .tecno: return "020912"
+        case .infinix: return "010C05"
+        case .alcatel: return "120702"
+        case .blackberry: return "03060D"
         case .windowsPhone: return "000B14"
         }
     }
@@ -291,7 +339,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .quantumOS: return 480.0 / 1040.0
         case .iphone: return 2.0 / 3.0
-        case .android, .linux, .xiaomi, .samsung, .huawei, .oneplus: return 9.0 / 19.5
+        case .android, .linux, .xiaomi, .samsung, .huawei, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return 9.0 / 19.5
         case .amazon: return 9.0 / 19.0
         case .windowsPhone: return 9.0 / 16.0
         }
@@ -304,7 +352,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return 64
         case .linux: return 2048
         case .windowsPhone: return 4096
-        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return 2048
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return 2048
         }
     }
 
@@ -315,7 +363,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return 8
         case .linux: return 8
         case .windowsPhone: return 16
-        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return 32
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return 32
         }
     }
 
@@ -325,7 +373,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .quantumOS: return CGSize(width: 480, height: 1040)
         case .iphone: return CGSize(width: 320, height: 480)
         case .linux: return CGSize(width: 720, height: 1280)
-        case .android, .xiaomi, .samsung, .huawei, .oneplus: return CGSize(width: 1080, height: 2340)
+        case .android, .xiaomi, .samsung, .huawei, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return CGSize(width: 1080, height: 2340)
         case .amazon: return CGSize(width: 1080, height: 2280)
         case .windowsPhone: return CGSize(width: 720, height: 1280)
         }
@@ -334,8 +382,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// True for the Android-family launchers that show a navigation bar.
     var usesAndroidNavigationBar: Bool {
         switch self {
-        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus: return true
-        case .iphone, .linux, .quantumOS, .windowsPhone: return false
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .oppo, .tecno, .infinix: return true
+        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry: return false
         }
     }
 
@@ -456,7 +504,7 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
             storage = "fixed VHD"
         } else if manifest?.gsiDisk != nil {
             storage = "base VM + GSI"
-        } else if manifest?.guestProfile == "ubuntutouch" {
+        } else if manifest?.guestProfile == "ubuntutouch" || manifest?.guestProfile == "plainfiles" {
             storage = "plain files"
         } else {
             storage = "\(storageGB) GB"
@@ -472,6 +520,7 @@ enum FirmwareArchiveType: String, Codable, CaseIterable {
     case zip
     case xz
     case tarGz
+    case gz
     case raw
 
     var displayName: String {
@@ -479,6 +528,7 @@ enum FirmwareArchiveType: String, Codable, CaseIterable {
         case .zip: return "ZIP"
         case .xz: return "XZ"
         case .tarGz: return "TAR.GZ"
+        case .gz: return "GZ"
         case .raw: return "RAW"
         }
     }
@@ -583,6 +633,10 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     /// True for a tile whose real system has no working image yet. The tile
     /// stays visible with a clear "not available yet" message and no stand-in.
     var notAvailableYet: Bool = false
+    /// Sub-folder under the device folder that receives an unpacked plain-file
+    /// payload (Ubuntu Touch, LuneOS, Firefox OS, BlackBerry 10). Empty means
+    /// the device folder itself.
+    var plainFolder: String = ""
 
     /// Note to show, falling back to the policy for this class.
     var resolvedAvailabilityNote: String {
@@ -664,7 +718,8 @@ enum FirmwareCatalog {
         extraFiles: [
             FirmwareExtraFile(url: ubuntuTouchDeviceURL, sizeMB: 30, sha256: ubuntuTouchDeviceSHA256, fileName: "ubports-device.tar.xz", folder: "ubuntutouch"),
             FirmwareExtraFile(url: ubuntuTouchKeyringURL, sizeMB: 1, sha256: ubuntuTouchKeyringSHA256, fileName: "ubports-keyring.tar.xz", folder: "ubuntutouch")
-        ]
+        ],
+        plainFolder: "ubuntutouch"
     )
     /// A ready LineageOS image for the QEMU virt machine. It brings its own
     /// kernel, both disks and a UEFI variable store, so the tile sets up with
@@ -780,6 +835,161 @@ enum FirmwareCatalog {
         guestSystem: "HyperOS 2.0.3.0"
     )
 
+    // ColorOS 16 (Android 16, ARM64) is a free community GSI port by Mystic
+    // GSI from OPPO/OnePlus ColorOS firmware (OP64DDL1). The SourceForge page
+    // is behind a browser check for scripts, and the file name below is the
+    // official Mystic GSI download link. The preset also downloads the free
+    // LineageOS 24 VM as the base and attaches ColorOS as the third disk.
+    static let oppoColorOSID = "oppo-coloros-gsi"
+    static let oppoColorOSURL = "https://sourceforge.net/projects/mystic-gsi-updates/files/ColorOS/Coloros-OP64DDL1-16-1769698117230-AB-20260315-MysticGSI.zip/download"
+    static let oppoColorOSMD5 = "4b77c93824bc1200d3ad1c11d60522d6"
+    static let oppoColorOSSizeMB = 4318
+    /// The ZIP holds one 8.3 GB raw system.img, plus the 2.8 GB base VM.
+    static let oppoColorOSExpandedMB = 11300
+
+    static let oppoColorOSGSI = FirmwareCatalogItem(
+        id: oppoColorOSID,
+        brand: .oppo,
+        title: "OPPO / ColorOS GSI (one tap setup)",
+        version: "ColorOS 16 · Android 16 · ARM64 · experimental · unproven",
+        downloadURL: oppoColorOSURL,
+        archiveType: .zip,
+        sizeMB: oppoColorOSSizeMB,
+        qemuArgs: [],
+        availability: .outsideDownload,
+        availabilityNote: "An unofficial ColorOS 16 GSI port from OPPO/OnePlus ColorOS firmware (OP64DDL1) by Mystic GSI, from the project's free SourceForge folder. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the ColorOS image as the third disk. Setup needs about 15 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No ColorOS boot in ePhone has been seen.",
+        shipsOwnDisks: true,
+        expandedSizeMB: oppoColorOSExpandedMB,
+        md5: oppoColorOSMD5,
+        basePresetID: "android-lineage-qemu-arm64",
+        guestSystem: "ColorOS 16"
+    )
+
+    // HiOS 15 (Android 15, ARM64) for TECNO phones is a free community GSI
+    // port from the NOPSGSI project (TECNO CM5 build, December 2026).
+    static let tecnoHiOSID = "tecno-hios-gsi"
+    static let tecnoHiOSURL = "https://sourceforge.net/projects/nopsgsi/files/Hios-TECNO-CM5-15-112074-AB-20261211-NOPSGSI.zip/download"
+    static let tecnoHiOSMD5 = "d8b98590b9da7bfb3fa34acd9e1c6995"
+    static let tecnoHiOSSizeMB = 6371
+    static let tecnoHiOSExpandedMB = 13500
+
+    static let tecnoHiOSGSI = FirmwareCatalogItem(
+        id: tecnoHiOSID,
+        brand: .tecno,
+        title: "Tecno / HiOS GSI (one tap setup)",
+        version: "HiOS 15 · Android 15 · ARM64 · experimental · unproven",
+        downloadURL: tecnoHiOSURL,
+        archiveType: .zip,
+        sizeMB: tecnoHiOSSizeMB,
+        qemuArgs: [],
+        availability: .outsideDownload,
+        availabilityNote: "An unofficial HiOS 15 GSI port for TECNO phones (CM5, build 112074, December 2026) from the free community NOPSGSI project on SourceForge. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the HiOS image as the third disk. Setup needs about 20 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No HiOS boot in ePhone has been seen.",
+        shipsOwnDisks: true,
+        expandedSizeMB: tecnoHiOSExpandedMB,
+        md5: tecnoHiOSMD5,
+        basePresetID: "android-lineage-qemu-arm64",
+        guestSystem: "HiOS 15"
+    )
+
+    // XOS 14 (Android 14) for Infinix phones is a free community GSI port
+    // from the NOPSGSI project (Infinix X6882 build, November 2026).
+    static let infinixXOSID = "infinix-xos-gsi"
+    static let infinixXOSURL = "https://sourceforge.net/projects/nopsgsi/files/xos-Infinix-X6882-14-260116V1721-AB-20261129-nopsgsi.zip/download"
+    static let infinixXOSMD5 = "5e2451501fb0d3b7128f8b13b12bc797"
+    static let infinixXOSSizeMB = 5163
+    static let infinixXOSExpandedMB = 12000
+
+    static let infinixXOSGSI = FirmwareCatalogItem(
+        id: infinixXOSID,
+        brand: .infinix,
+        title: "Infinix / XOS GSI (one tap setup)",
+        version: "XOS 14 · Android 14 · ARM64 · experimental · unproven",
+        downloadURL: infinixXOSURL,
+        archiveType: .zip,
+        sizeMB: infinixXOSSizeMB,
+        qemuArgs: [],
+        availability: .outsideDownload,
+        availabilityNote: "An unofficial XOS 14 GSI port for Infinix phones (X6882, build 260116V1721, November 2026) from the free community NOPSGSI project on SourceForge. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the XOS image as the third disk. Setup needs about 17 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No XOS boot in ePhone has been seen.",
+        shipsOwnDisks: true,
+        expandedSizeMB: infinixXOSExpandedMB,
+        md5: infinixXOSMD5,
+        basePresetID: "android-lineage-qemu-arm64",
+        guestSystem: "XOS 14"
+    )
+
+    // LuneOS is the community webOS build from webOS-ports. The PinePhone
+    // wic.gz image is arm64. The x86-64 LuneOS emulator package needs a VMware
+    // style x86 disk layout that ePhone's x86 path (VHD only) does not boot,
+    // so the PinePhone image is offered as plain files instead.
+    static let palmLuneOSID = "palm-luneos-pinephone"
+    static let palmLuneOSURL = "https://github.com/webOS-ports/luneos-testing/releases/download/20260911-LuneOS-Testing-Builds/luneos-dev-image-pinephone.rootfs-wrynose-20260924170559.wic.gz"
+    static let palmLuneOSSHA256 = "880cc10b4e402fc35d040c2ab773e279dbd5e34f11ada083bf99a5b89eb10f3e"
+    static let palmLuneOSSizeMB = 1565
+
+    static let palmLuneOS = FirmwareCatalogItem(
+        id: palmLuneOSID,
+        brand: .palm,
+        title: "Palm / LuneOS (webOS, files only, experimental)",
+        version: "webOS (LuneOS wrynose) · ARM64 · PinePhone · experimental · unproven",
+        downloadURL: palmLuneOSURL,
+        archiveType: .gz,
+        sizeMB: palmLuneOSSizeMB,
+        qemuArgs: [],
+        sha256: palmLuneOSSHA256,
+        availability: .outsideDownload,
+        availabilityNote: "LuneOS (the community webOS build from webOS-ports) for the PinePhone, from the project's GitHub release. ePhone checks the SHA-256 and unpacks the .wic disk image to a plain file under webos/ in the device folder. Nothing is locked and every system file stays editable. The x86-64 LuneOS emulator package uses an x86 disk layout that ePhone's x86 path does not boot, so the PinePhone arm64 image is used. No webOS boot in ePhone has been seen; the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Experimental and unproven.",
+        expandedSizeMB: 4096,
+        plainFolder: "webos"
+    )
+
+    // Alcatel One Touch Fire: the real Firefox OS 1.3 stock firmware for the
+    // Alcatel One Touch Fire (hamachi) from a community Internet Archive copy.
+    static let alcatelFirefoxOSID = "alcatel-firefoxos-stock"
+    static let alcatelFirefoxOSURL = "https://archive.org/download/images-hamachi-1.3.0.0-venezuela/images-hamachi-20150201-1.3.0.0-stock-venezuela.tar.xz"
+    static let alcatelFirefoxOSMD5 = "c53131c02c7b02911ccb58a294e4c744"
+    static let alcatelFirefoxOSSizeMB = 114
+
+    static let alcatelFirefoxOS = FirmwareCatalogItem(
+        id: alcatelFirefoxOSID,
+        brand: .alcatel,
+        title: "Alcatel One Touch Fire / Firefox OS (files only, experimental)",
+        version: "Firefox OS 1.3 · ARM · stock firmware (hamachi) · experimental · unproven",
+        downloadURL: alcatelFirefoxOSURL,
+        archiveType: .tarXz,
+        sizeMB: alcatelFirefoxOSSizeMB,
+        qemuArgs: [],
+        availability: .outsideDownload,
+        availabilityNote: "The real Firefox OS 1.3 stock firmware for the Alcatel One Touch Fire (hamachi), from a community Internet Archive copy of the 2015 Venezuela stock ROM. ePhone checks the archive MD5 and unpacks it to plain files under firefoxos/ in the device folder. Nothing is wrapped: the system images and files stay editable. No Firefox OS boot in ePhone has been seen: the build targets the phone's ARM hardware, not the QEMU virt board. Experimental and unproven. Mozilla discontinued Firefox OS and the vendor's firmware terms apply.",
+        expandedSizeMB: 512,
+        md5: alcatelFirefoxOSMD5,
+        plainFolder: "firefoxos"
+    )
+
+    // BlackBerry 10: BlackBerry's own BlackBerry 10 Device Simulator for Linux
+    // (BB10 10.3.1) from a community Internet Archive copy. It is the real
+    // BlackBerry 10 OS image released for app testing, not a phone autoloader.
+    // The installer is kept as a plain file the user can inspect and change.
+    static let blackberry10ID = "blackberry-10-simulator"
+    static let blackberry10URL = "https://archive.org/download/blackberry10-device-simulator/BlackBerry10Simulator-Installer-BB10_3_1-2576-Linux-201503090030.bin"
+    static let blackberry10MD5 = "656be03a81498b498aeb759cc95e05d6"
+    static let blackberry10SizeMB = 1108
+
+    static let blackberry10Simulator = FirmwareCatalogItem(
+        id: blackberry10ID,
+        brand: .blackberry,
+        title: "BlackBerry / BlackBerry 10 Simulator (files only, experimental)",
+        version: "BlackBerry 10.3.1 · simulator image · experimental · unproven",
+        downloadURL: blackberry10URL,
+        archiveType: .raw,
+        sizeMB: blackberry10SizeMB,
+        qemuArgs: [],
+        availability: .outsideDownload,
+        availabilityNote: "BlackBerry's own BlackBerry 10 Device Simulator for Linux (BB10 10.3.1 build 2576, 2015), the real BlackBerry 10 OS image that BlackBerry released for app testing, from a community Internet Archive copy. ePhone checks the MD5 and keeps the installer as a plain file under blackberry/ in the device folder so the user can inspect and change it. BlackBerry 10 is discontinued and the vendor's terms apply. No BlackBerry 10 boot in ePhone has been seen: the simulator is a VMware-style VM, not a QEMU virt image. Experimental and unproven.",
+        expandedSizeMB: 2500,
+        md5: blackberry10MD5,
+        plainFolder: "blackberry"
+    )
+
     // OpenHarmony is the free base of HarmonyOS. The harmony-contrib project
     // publishes a ready arm64 QEMU phone package built from OpenHarmony 7.0.
     // ePhone links to that GitHub release, checks its SHA-256, unpacks the
@@ -887,6 +1097,12 @@ enum FirmwareCatalog {
         huaweiOpenHarmony,
         amazonFireOS,
         oneplusOxygenOSGSI,
+        oppoColorOSGSI,
+        tecnoHiOSGSI,
+        infinixXOSGSI,
+        palmLuneOS,
+        alcatelFirefoxOS,
+        blackberry10Simulator,
         androidGSI,
         linuxUbuntuTouch,
         windowsPhoneX86,

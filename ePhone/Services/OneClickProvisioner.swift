@@ -383,14 +383,27 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             }
             let payloadExtractStart = hasBase ? 0.68 : 0.58
             let payloadExtractSpan = hasBase ? 0.10 : 0.16
-            // Ubuntu Touch keeps everything under ubuntutouch/ as plain files.
-            let payloadDir = preset.extraFiles.isEmpty ? directory : directory.appendingPathComponent("ubuntutouch")
+            // Plain-file presets (Ubuntu Touch, LuneOS, Firefox OS, BlackBerry 10)
+            // keep everything under their own sub-folder as editable files.
+            let payloadDir = preset.plainFolder.isEmpty ? directory : directory.appendingPathComponent(preset.plainFolder)
             setPhase(.extracting, progress: payloadExtractStart,
                      status: "Extracting \(firmwareURL.lastPathComponent)",
                      detail: "Reading the archive with a streaming decoder")
             appendLog("Extracting firmware archive...")
             if ArchiveExtractor.kind(for: firmwareURL) == .raw {
-                extracted += [firmwareURL]
+                if preset.plainFolder.isEmpty {
+                    extracted += [firmwareURL]
+                } else {
+                    try AppPaths.ensureDirectory(payloadDir)
+                    let moved = payloadDir.appendingPathComponent(firmwareURL.lastPathComponent)
+                    if firmwareURL.standardizedFileURL != moved.standardizedFileURL {
+                        if FileManager.default.fileExists(atPath: moved.path) {
+                            try FileManager.default.removeItem(at: moved)
+                        }
+                        try FileManager.default.moveItem(at: firmwareURL, to: moved)
+                    }
+                    extracted += [moved]
+                }
                 appendLog("Kept the raw image \(firmwareURL.lastPathComponent).")
             } else {
                 let payloadFiles = try ArchiveExtractor.extract(archive: firmwareURL, to: payloadDir) { [weak self] fraction in
@@ -633,6 +646,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             return "xz"
         case .tarGz:
             return "tar.gz"
+        case .gz:
+            return "gz"
         case .raw:
             return preset.brand.firmwareFormat.rawValue
         }
