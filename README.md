@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/icon.png" alt="ePhone app icon" width="180" height="180">
+</p>
+
 # ePhone
 
 ePhone is a SwiftUI iPhone app that creates and boots virtual smartphones inside
