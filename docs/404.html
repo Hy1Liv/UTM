@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/ePhone/">
   <title>Page not found · ePhone Docs</title>
-  <meta name="description" content="This ePhone docs page does not exist. Search the docs or start from the overview.">
+  <meta name="description" content="The page you asked for is not here. Go back to the ePhone docs overview, download the app or search the docs.">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Page not found · ePhone Docs">
+  <meta name="twitter:description" content="The page you asked for is not here. Go back to the ePhone docs overview, download the app or search the docs.">
   <script src="assets/site.js" defer></script>
 </head>
 <body>
@@ -21,27 +24,39 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
   </nav>
 </header>
 
 <main class="content not-found" id="content">
-  <p class="eyebrow"><span class="dot"></span> 404</p>
-  <h1>This page is not here.</h1>
-  <p class="lead">The link may be old, or the page moved. The IPA and the engine notes are still where they should be.</p>
-  <div class="hero-actions">
-    <a class="btn primary" href="index.html">Go to the overview</a>
-    <button class="btn ghost" type="button" data-search-open>Search the docs</button>
-  </div>
-  <div class="card-grid" style="margin-top:28px">
-    <a class="card" href="download.html"><span class="card-kicker">Most wanted</span><h3>Download the IPA</h3><p>Version 2.2.6, build 56, with interpreter and JIT QEMU cores, their spare copies, firmware and original engine inside.</p><span class="card-go">Download →</span></a>
-    <a class="card" href="linux.html"><span class="card-kicker">Start here</span><h3>Boot the Linux phone</h3><p>The Debian 12 + Phosh one-tap preset, Ubuntu Touch plain files and current limits.</p><span class="card-go">Linux guide →</span></a>
-    <a class="card" href="engine.html"><span class="card-kicker">Engine</span><h3>Original ARMv6 + Thumb engine</h3><p>The platform test, the CPU core and why iPhone OS is not supported yet.</p><span class="card-go">Engine notes →</span></a>
-    <a class="card" href="images.html"><span class="card-kicker">Use ePhone</span><h3>Image policy</h3><p>What ePhone hosts, what it downloads from the owner, and what you supply.</p><span class="card-go">Image policy →</span></a>
-    <a class="card" href="troubleshooting.html"><span class="card-kicker">Stuck?</span><h3>Troubleshooting</h3><p>Signing, core, black screen and slow boot messages.</p><span class="card-go">Fix it →</span></a>
-  </div>
-  <p class="small" style="margin-top:26px">If you followed a link from inside the docs, <a href="https://github.com/RunContainer-7/ePhone/issues">open an issue</a> and say which page.</p>
-</main>
+<p class="eyebrow"><span class="dot"></span> 404</p>
+    <h1>This page is not here.</h1>
+    <p class="lead">The link may be old, or the page moved. Go back to the overview, download the app, or search the docs.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="index.html">Go to the overview</a>
+      <button class="btn ghost" type="button" data-search-open>Search the docs</button>
+    </div>
+    <div class="card-grid" style="margin-top:28px">
+      <a class="card" href="download.html">
+        <span class="card-kicker">Most wanted</span>
+        <h3>Download ePhone</h3>
+        <p>Version 2.2.6, build 56. The IPA, its SHA-256 and install steps are on one page.</p>
+        <span class="card-go">Download →</span>
+      </a>
+      <a class="card" href="getting-started.html">
+        <span class="card-kicker">New here?</span>
+        <h3>Getting started</h3>
+        <p>Install ePhone, create your first virtual phone and boot it in simple steps.</p>
+        <span class="card-go">Getting started →</span>
+      </a>
+      <a class="card" href="troubleshooting.html">
+        <span class="card-kicker">Help</span>
+        <h3>Troubleshooting</h3>
+        <p>Simple fixes for install errors, slow boots, black screens and downloads.</p>
+        <span class="card-go">Troubleshooting →</span>
+      </a>
+    </div>
+  </main>
 </body>
 </html>

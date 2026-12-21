@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Image policy · ePhone Docs</title>
-  <meta name="description" content="Which phone images ePhone hosts, which it downloads from the owner, and which you must supply. No proprietary image is bundled.">
+  <title>Images and downloads · ePhone Docs</title>
+  <meta name="description" content="Which phone images ePhone can download, where they come from, which ones you must supply yourself, and the four simple rules behind it.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Image policy · ePhone Docs">
-  <meta property="og:description" content="Free images can be hosted. Owner images stay with the owner. Your images stay yours.">
+  <meta property="og:title" content="Images and downloads · ePhone Docs">
+  <meta property="og:description" content="Which phone images ePhone can download, where they come from, which ones you must supply yourself, and the four simple rules behind it.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/images.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Images and downloads · ePhone Docs">
+  <meta name="twitter:description" content="Which phone images ePhone can download, where they come from, which ones you must supply yourself, and the four simple rules behind it.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/images.html">
   <script src="assets/site.js" defer></script>
 </head>
@@ -28,7 +31,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -39,138 +42,128 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Image policy</span></nav>
-    <h1>Image policy</h1>
-    <p class="lead">ePhone cannot put every phone image in one app. The app follows four rules so it stays legal and your files stay private.</p>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Images and downloads</span></nav>
+    <h1>Images and downloads</h1>
+    <p class="lead">ePhone cannot include every phone system in one app. This page explains which images the app downloads, where they come from, and what you need to supply yourself.</p>
 
-    <div class="card-grid">
-      <div class="card">
-        <span class="card-kicker">Rule 1</span>
+    <h2 id="rules">Four simple rules</h2>
+    <ol class="steps">
+      <li>
         <h3>Free images can be hosted</h3>
-        <p>If the image and the software needed to run it are free, ePhone can host a copy. Compuxter / QuantumOS is this kind of image. Ubuntu Touch by UBports is free software too and is downloaded from UBports' own server.</p>
-      </div>
-      <div class="card">
-        <span class="card-kicker">Rule 2</span>
+        <p>If the image and the software behind it are free, ePhone can offer a copy. Compuxter / QuantumOS and ePhone Linux Phone 1.0 are built by this project. Ubuntu Touch is free software and comes from UBports' own server.</p>
+      </li>
+      <li>
         <h3>Owner images stay with the owner</h3>
-        <p>Apple and vendor images are downloaded from the owner's server or opened on the owner's page. ePhone does not mirror the file.</p>
-      </div>
-      <div class="card">
-        <span class="card-kicker">Rule 3</span>
+        <p>Apple and vendor images are downloaded from the owner's server or opened on the owner's page. ePhone does not copy or mirror them.</p>
+      </li>
+      <li>
         <h3>Outside copies are linked, not hosted</h3>
-        <p>Some files live on a community archive, not on the owner's server. The Windows 10 Mobile 14393 x86 disk and the HyperOS 2 GSI copy are two. The app downloads them from the Internet Archive and does not mirror them. Microsoft's or Xiaomi's terms still apply.</p>
-      </div>
-      <div class="card">
-        <span class="card-kicker">Rule 4</span>
+        <p>Some files live on a community archive instead of the owner's server, such as the Windows 10 Mobile ZIP and the HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15 and XOS 14 images. The app downloads them from the listed source and does not mirror them. The owner's terms still apply.</p>
+      </li>
+      <li>
         <h3>Your images stay yours</h3>
-        <p>A Windows VHD must be a file you are licensed to use. It stays in the app's storage and is never uploaded.</p>
-      </div>
-    </div>
+        <p>A VHD (a virtual hard disk file) or system image that you supply must be a file you are allowed to use. It stays in the app's storage and is never uploaded.</p>
+      </li>
+    </ol>
 
-    <h2 id="catalogue">Current catalogue</h2>
+    <h2 id="catalogue">What you can download</h2>
+    <p>GSI means a system image that runs on top of the LineageOS base.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Image</th><th>Rule</th><th>How ePhone gets it</th></tr></thead>
+        <thead><tr><th>Image</th><th>Source</th><th>How ePhone gets it</th></tr></thead>
         <tbody>
-          <tr><td><strong>Compuxter / QuantumOS 1.0 (Free phone)</strong></td><td><span class="pill info">Free image</span></td><td>Built by this project in CI: its own custom kernel and the Quantum shell. Boots its kernel directly with no UEFI firmware. Hosted on the <code>quantumos-v2</code> GitHub release as a 16 MB ZIP. One tap on the first tile; fully offline in v1.</td></tr>
-          <tr><td><strong>ePhone Linux Phone 1.0 (Debian 12 + Phosh)</strong></td><td><span class="pill info">Free image</span></td><td>Built by this project: a 606 MB ZIP on the <code>linux-phone-v1</code> GitHub release with a 6 GB Debian 12 ARM64 + Phosh root disk, arm64 kernel and initramfs. One tap on the Linux tile; boots the kernel directly on QEMU virt with no UEFI and no GRUB. A PC QEMU test reached the Phosh app grid; no iPhone boot seen yet. Experimental.</td></tr>
-          <tr><td><strong>Ubuntu Touch (UBports, PinePhone)</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from UBports' own server by the Linux tile's second preset: rootfs (362 MB), device package (30 MB) and keyring, each SHA-256 checked, unpacked to plain files under <code>ubuntutouch/</code>. ePhone does not host it. Experimental, no boot yet.</td></tr>
-          <tr><td><strong>LineageOS 24 QEMU VM</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the jqssun/android-lineage-qemu GitHub release. One image serves the Pixel tile and the base disk under the HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15 and XOS 14 GSI presets, and the app saves one verified copy for all of them. ePhone does not mirror it.</td></tr>
-          <tr><td><strong>Google AOSP ARM64 GSI</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from Google's Android developer server. It is a system image. The LineageOS VM can attach it as the third disk.</td></tr>
-          <tr><td><strong>OpenHarmony 7.0 QEMU phone (arm64)</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the harmony-contrib/ohos-qemu GitHub release for the Mate tile's OpenHarmony preset. The 1.06 GB tar.gz is verified with its SHA-256 and unpacked on the device. ePhone does not mirror it. ePhone uses up to 4 cores, never more than the iPhone has; the Guest RAM slider sets 1 to 4 GB, capped by iPhone headroom, and the phone card's RAM button changes it later. Upstream warns TCG can be slow; no phone boot has been seen yet.</td></tr>
-          <tr><td><strong>HyperOS 2 GSI (Internet Archive copy)</strong></td><td><span class="pill warn">Outside source</span></td><td>Downloaded by the Xiaomi tile's one-tap HyperOS preset from a community Internet Archive item (<code>Hyperos-unicorn-15-OS2.0.3.0.VLECNXM-AB-20261113-BeyondGSI.img</code>, 6.1 GB raw). The preset also downloads the free LineageOS 24 VM as the base, checks the archive MD5 and attaches the GSI as the third disk. Setup needs about 9.5 GB free. The image is an unofficial port from Xiaomi firmware by <code>beyondgsi</code>; ePhone does not host or mirror it, Xiaomi's terms apply, and no open licence is granted. No boot of this copy in ePhone has been seen.</td></tr>
-          <tr><td><strong>HyperOS 3 GSI</strong></td><td><span class="pill info">Bring your own</span></td><td>A third-party ARM64 system image from Mystic GSI. Attach it to a LineageOS VM as the third disk. The SamuraiArtem project shows it booting in QEMU. ePhone does not mirror it.</td></tr>
-          <tr><td><strong>One UI 8 GSI (Internet Archive copy)</strong></td><td><span class="pill warn">Outside source</span></td><td>Downloaded by the Samsung tile's one-tap One UI 8 preset from a community Internet Archive copy of the MysticGSI ZIP (<code>Oneui-b6q-16-F741BXXU2CYD7-AB-20250415-MysticGSI.zip</code>, 4.5 GB, Galaxy Z Flip 6 F741B port, MD5 checked). The preset also downloads the free LineageOS 24 VM as the base and attaches One UI as the third disk. ePhone does not host it.</td></tr>
-          <tr><td><strong>OxygenOS 16 GSI (Mystic GSI, SourceForge)</strong></td><td><span class="pill warn">Outside source</span></td><td>Downloaded by the OnePlus tile's one-tap OxygenOS 16 preset from the Mystic GSI SourceForge folder (<code>Oxygenos-OP595DL1-16-1763388908922-AB-20260104-MysticGSI.zip</code>, 5.0 GB, one 9.5 GB <code>system.img</code>, SHA-256 checked). The preset also downloads the free LineageOS 24 VM as the base. ePhone does not host it.</td></tr>
-          <tr><td><strong>ColorOS 16 GSI (Mystic GSI, SourceForge)</strong></td><td><span class="pill warn">Outside source</span></td><td>Downloaded by the OPPO tile's one-tap preset from Mystic GSI on SourceForge (<code>Coloros-OP64DDL1-16-1769698117230-AB-20260315-MysticGSI.zip</code>, 4.5 GB, one 8.3 GB <code>system.img</code>, MD5 checked). Real file downloaded and MD5 matched on this PC. No boot proven.</td></tr>
-          <tr><td><strong>HiOS 15 GSI (NOPSGSI, SourceForge)</strong></td><td><span class="pill warn">Outside source</span></td><td>Downloaded by the Tecno tile's one-tap preset (<code>Hios-TECNO-CM5-15-112074-AB-20261211-NOPSGSI.zip</code>, 6.7 GB, MD5 checked by the app). No boot proven.</td></tr>
-          <tr><td><strong>XOS 14 GSI (NOPSGSI, SourceForge)</strong></td><td><span class="pill warn">Outside source</span></td><td>Downloaded by the Infinix tile's one-tap preset (<code>xos-Infinix-X6882-14-260116V1721-AB-20261129-nopsgsi.zip</code>, 5.4 GB, MD5 checked by the app). No boot proven.</td></tr>
-          <tr><td><strong>LuneOS webOS (webOS-ports GitHub release)</strong></td><td><span class="pill info">Free image</span></td><td>PinePhone arm64 .wic.gz from December 2026, 1.6 GB, SHA-256 checked, unpacked to a plain file under <code>webos/</code>. Real file downloaded and SHA-256 matched on this PC. No boot proven.</td></tr>
-          <tr><td><strong>Firefox OS 1.3 stock firmware (Alcatel One Touch Fire)</strong></td><td><span class="pill warn">Outside source</span></td><td>114 MB tar.xz from a community Internet Archive copy, MD5 checked, unpacked to plain files under <code>firefoxos/</code>. Real file downloaded and MD5 matched on this PC. No boot proven.</td></tr>
-          <tr><td><strong>BlackBerry 10 Device Simulator (Internet Archive)</strong></td><td><span class="pill warn">Outside source</span></td><td>BlackBerry's Linux simulator installer (BB10 10.3.1, 1.16 GB, MD5 checked), kept as a plain file under <code>blackberry/</code>. No boot proven.</td></tr>
-          <tr><td><strong>Other One UI GSIs</strong></td><td><span class="pill info">Bring your own</span></td><td>A third-party ARM64 system image. The same third-disk path may start it. No One UI boot in QEMU is documented. ePhone does not mirror it.</td></tr>
-          <tr><td><strong>Windows 10 Mobile 14393 x86 emulator disk</strong></td><td><span class="pill warn">Outside source</span></td><td>Downloaded from a community Internet Archive ZIP (<code>Windows10MobileBuild14393.zip</code>, 2.2 GB) for the Windows Phone x86 preset. The ZIP holds one 2.9 GB dynamic VHD with a 10 GB virtual size; keep free space for its growth. ePhone checks the ZIP's SHA-256, unpacks the VHD and keeps the ZIP in its one-file cache for the next Windows x86 phone. ePhone does not host or mirror the file; Microsoft's licence applies. A PC QEMU test reached the Start screen at 1024 × 768; no iPhone boot has been seen yet.</td></tr>
-          <tr><td><strong>Windows 10 ARM32 VHD</strong></td><td><span class="pill info">Bring your own</span></td><td>You supply a licensed, prepared 32-bit ARM VHD for the second Windows Phone preset. The app reads the local file and never uploads it. A Lumia firmware file is not a QEMU disk.</td></tr>
-          <tr><td><strong>iPhone 3G firmware</strong></td><td><span class="pill warn">Owner only</span></td><td>Not used by the current original engine and not bundled. Apple firmware is outside this build's boot path.</td></tr>
+          <tr><td>Compuxter / QuantumOS 1.0</td><td>This project</td><td>A 16 MB ZIP on the <code>quantumos-v2</code> release. One tap on the first tile. Offline in v1. <a href="quantumos.html">Guide</a>.</td></tr>
+          <tr><td>ePhone Linux Phone 1.0 (Debian 12 + Phosh)</td><td>This project</td><td>A 606 MB ZIP on the <code>linux-phone-v1</code> release, SHA-256 checked. One tap on the Linux tile. <a href="linux.html">Guide</a>.</td></tr>
+          <tr><td>Ubuntu Touch (UBports, PinePhone)</td><td>UBports' server</td><td>Root filesystem (362 MB), device package (30 MB) and keyring, each SHA-256 checked, unpacked as plain files under <code>ubuntutouch/</code>. Second Linux preset. Does not boot.</td></tr>
+          <tr><td>LineageOS 24 QEMU VM</td><td>jqssun/android-lineage-qemu release on GitHub</td><td>One 1.12 GB image. Serves the Pixel tile and is the hidden base for the GSI presets. One copy is saved in the app's cache. No Google apps.</td></tr>
+          <tr><td>OpenHarmony 7.0 QEMU phone (ARM64)</td><td>harmony-contrib/ohos-qemu release</td><td>A 1.06 GB <code>.tar.gz</code>, SHA-256 checked, unpacked on the device. Mate tile preset. Up to 4 cores and 1–4 GB RAM.</td></tr>
+          <tr><td>HyperOS 2 GSI</td><td>Community Internet Archive item (unofficial port by beyondgsi)</td><td>Raw 6.1 GB image. Xiaomi tile preset downloads it with the LineageOS base, checks its MD5 and attaches it as the third disk. Needs about 9.5 GB free.</td></tr>
+          <tr><td>One UI 8 GSI</td><td>Community Internet Archive copy of a MysticGSI build</td><td>4.5 GB ZIP, unpacked to the largest system image. Samsung tile preset attaches it to the LineageOS base. Needs about 14 GB free.</td></tr>
+          <tr><td>OxygenOS 16 GSI</td><td>Mystic GSI folder on SourceForge</td><td>5.0 GB ZIP with a 9.5 GB system image, SHA-256 checked. OnePlus tile preset. Needs about 18 GB free.</td></tr>
+          <tr><td>ColorOS 16 GSI</td><td>Mystic GSI folder on SourceForge</td><td>4.5 GB ZIP with an 8.3 GB system image, MD5 checked. OPPO tile preset. GSI presets need 10–18 GB free during setup.</td></tr>
+          <tr><td>HiOS 15 GSI</td><td>NOPSGSI folder on SourceForge</td><td>6.7 GB ZIP, MD5 checked. Tecno tile preset. GSI presets need 10–18 GB free during setup.</td></tr>
+          <tr><td>XOS 14 GSI</td><td>NOPSGSI folder on SourceForge</td><td>5.4 GB ZIP, MD5 checked. Infinix tile preset. GSI presets need 10–18 GB free during setup.</td></tr>
+          <tr><td>LuneOS webOS (PinePhone)</td><td>webOS-ports GitHub release</td><td>1.64 GB <code>.wic.gz</code>, SHA-256 checked, unpacked to a plain file under <code>webos/</code>. Palm tile. Does not boot yet.</td></tr>
+          <tr><td>Firefox OS 1.3 stock firmware</td><td>Community Internet Archive copy</td><td>114 MB <code>.tar.xz</code>, MD5 checked, unpacked to plain files under <code>firefoxos/</code>. Alcatel tile. Does not boot yet.</td></tr>
+          <tr><td>BlackBerry 10 Device Simulator</td><td>Community Internet Archive copy</td><td>1.16 GB Linux installer, MD5 checked, kept as a plain file under <code>blackberry/</code>. BlackBerry tile. Does not boot yet.</td></tr>
+          <tr><td>Windows 10 Mobile 14393 (x86)</td><td>Community Internet Archive ZIP</td><td>2.2 GB ZIP with a 2.9 GB VHD, SHA-256 checked. Windows Phone x86 preset. Needs about 5.5 GB free; reached the Start screen in a PC test.</td></tr>
+          <tr><td>Windows 10 ARM32 VHD</td><td>You supply it</td><td>A licensed, prepared 32-bit ARM VHD. The app reads it locally and never uploads it. A Lumia firmware file is not a VHD.</td></tr>
         </tbody>
       </table>
     </div>
 
     <h2 id="real-systems">Where each real system lives</h2>
-    <p>The app has a <strong>Real systems</strong> sheet in <strong>Create ePhone</strong>. It covers Samsung, Xiaomi, Huawei, Amazon and Windows Phone, opens the source page for each system and gives its status: a one-tap preset, a GSI image, a PC installer, a device-only package, or no image.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>System</th><th>Status</th><th>What it means</th></tr></thead>
+        <thead><tr><th>System</th><th>Status</th><th>What that means</th></tr></thead>
         <tbody>
-          <tr><td><strong>One UI (Samsung)</strong></td><td><span class="pill warn">Device only</span></td><td>Samsung signs One UI for each Galaxy model, so the firmware is device-only. Third-party One UI 9 GSI ports exist, but no One UI QEMU boot is documented (the ports stop on the boot animation). ePhone hosts no Samsung files.</td></tr>
-          <tr><td><strong>HyperOS (Xiaomi)</strong></td><td><span class="pill info">One-tap GSI preset (experimental) · QEMU boot shown upstream</span></td><td>Xiaomi's fastboot ROM is device-only. The Redmi tile's HyperOS preset downloads the free LineageOS 24 VM and a raw HyperOS 2.0.3.0 GSI from a community Internet Archive item (unofficial port by <code>beyondgsi</code>), checks the MD5 and attaches it as the third disk. The boot menu steps are still manual and no HyperOS boot in ePhone has been seen. A third-party HyperOS 3 GSI is shown booting in QEMU by the <a href="https://github.com/SamuraiArtem/android-lineage-emulator">SamuraiArtem android-lineage-emulator</a> project. ePhone does not host Xiaomi files.</td></tr>
-          <tr><td><strong>Fire OS (Amazon)</strong></td><td><span class="pill warn">Not available yet</span></td><td>Amazon publishes block updates for Fire tablets, not a disk image. ePhone downloaded the real Fire HD 10 update (1.5 GB) and tried the community repack route, but no Fire OS image boots in ePhone yet. Fire OS is not available yet and the tile offers no stand-in. It cannot be a QEMU guest.</td></tr>
-          <tr><td><strong>OpenHarmony (Huawei)</strong></td><td><span class="pill info">One-tap preset (experimental)</span></td><td>OpenHarmony is the free base of HarmonyOS. The harmony-contrib project publishes a ready arm64 QEMU phone package. The Mate tile's OpenHarmony 7.0 preset downloads it, checks the SHA-256, unpacks it and sets up its six disks and upstream kernel command line. Upstream warns TCG can be too slow for a reliable boot, and ePhone's interpreter is slower; no phone boot has been seen yet. HarmonyOS itself is proprietary and device-only.</td></tr>
-          <tr><td><strong>Windows 10 Mobile 14393 (x86 emulator disk)</strong></td><td><span class="pill info">One-tap preset (experimental)</span></td><td>A community Internet Archive ZIP with one 2.9 GB VHD for Microsoft's Windows 10 Mobile 14393 emulator. The Windows Phone x86 preset downloads it, checks the SHA-256, unpacks it and runs it on the x86 core with q35, Core 2 Duo, 2 cores and an IDE disk. A PC QEMU test reached the Start screen; no iPhone boot has been seen yet. This is an outside copy, not Microsoft's server, and ePhone does not host it.</td></tr>
-          <tr><td><strong>Windows 10 ARM32 build 15035</strong></td><td><span class="pill warn">PC recipe only</span></td><td>A second Windows Phone preset takes a licensed build 15035 VHD prepared with the <a href="https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU">BetaWiki QEMU guide</a> and <a href="https://www.betaarchive.com/forum/viewtopic.php?t=40522">BetaArchive thread</a> (Linaro 32-bit ARM UEFI, ARM32 viostor, TrustZone-forced QEMU). The stock ePhone core is not patched for TrustZone, so a VHD alone is not claimed to boot. Lumia firmware is device-only.</td></tr>
-          <tr><td><strong>HyperOS 2 GSI (Internet Archive copy)</strong></td><td><span class="pill info">One-tap preset (experimental)</span></td><td>A raw 6.1 GB ARM64 system image from a community Internet Archive item. The Redmi tile's preset downloads it and the free LineageOS VM, checks the MD5 and attaches it as the third disk. The boot menu steps are still manual. No HyperOS boot in ePhone has been seen. ePhone does not host it.</td></tr>
-          <tr><td><strong>HyperOS 3 GSI</strong></td><td><span class="pill info">GSI image</span></td><td>A third-party ARM64 system image. Attach it as the third disk of a LineageOS VM. A QEMU boot is shown by the SamuraiArtem project. No vendor image is hosted.</td></tr>
-          <tr><td><strong>One UI GSI</strong></td><td><span class="pill info">GSI image</span></td><td>A third-party ARM64 system image for the same path. No One UI QEMU boot is documented. No vendor image is hosted.</td></tr>
-          <tr><td><strong>Windows Phone 8.1 and Windows Phone 7</strong></td><td><span class="pill warn">PC installer only</span></td><td>Windows Phone 8.1 is x86 and comes inside a Microsoft installer; an unpacked PC test stopped at the loading spinner, so it has no preset. Windows Phone 7 uses the XDE emulator ROM (<code>.bin</code>), not a QEMU disk. Lumia firmware is device-only.</td></tr>
+          <tr><td>One UI (Samsung)</td><td>One-tap GSI preset, unproven</td><td>Third-party One UI 8 image from a community copy. No One UI boot in QEMU is documented yet. The Galaxy tile downloads it with the LineageOS base.</td></tr>
+          <tr><td>HyperOS (Xiaomi)</td><td>One-tap GSI preset, unproven</td><td>Third-party HyperOS 2 image from a community copy. A different HyperOS 3 image has a QEMU boot report from another project. The Redmi tile preset is still untested in ePhone.</td></tr>
+          <tr><td>Fire OS (Amazon)</td><td>Not available yet</td><td>Amazon publishes tablet update files, not a disk image. A community repack of the Fire HD 10 update does not boot on ePhone's QEMU machine yet. No stand-in is offered.</td></tr>
+          <tr><td>OpenHarmony (Huawei)</td><td>One-tap preset, unproven</td><td>A ready ARM64 QEMU phone package from harmony-contrib. Upstream warns that emulation can be too slow for a reliable boot. HarmonyOS itself is proprietary and is not offered.</td></tr>
+          <tr><td>Windows 10 Mobile 14393 (x86)</td><td>One-tap preset, PC test reached Start screen</td><td>The disk comes from a community Internet Archive ZIP, not from Microsoft's server. It runs on the x86 engine. No iPhone boot has been seen yet.</td></tr>
+          <tr><td>Windows 10 ARM32</td><td>Bring your own VHD</td><td>The second Windows Phone preset takes a prepared 32-bit ARM VHD. The stock engine is not patched for the PC-only TrustZone recipe, so a VHD alone is not claimed to boot. Lumia firmware is device-only.</td></tr>
+          <tr><td>Windows Phone 8.1 and 7</td><td>Not offered</td><td>Windows Phone 8.1 is x86 inside a Microsoft installer; an unpacked copy stopped at the loading spinner in a PC test. Windows Phone 7 uses an emulator ROM format, not a bootable VHD.</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="small">The sheet links only to the source page. ePhone does not mirror these files.</p>
+    <p class="small">The app's <strong>Real systems</strong> sheet in Create ePhone lists these systems and links to each owner's page. ePhone does not mirror them.</p>
 
-    <h2 id="why">Why not bundle every image?</h2>
-    <p>A file being online does not give ePhone the right to redistribute it. Apple, Microsoft and most phone vendors own their system images. Their licences do not allow a repackaged public copy. A user who owns a phone still does not get a licence to share its firmware.</p>
-    <p>Size is the second reason. A single modern phone image can be several gigabytes. A collection for every phone would be many terabytes. It cannot fit in an IPA, and most of it would never be used.</p>
-    <p>Safety is the third reason. Images from random download pages can be modified or infected. ePhone prefers the owner's server, a known free source, or a file that you choose on your device.</p>
-
-    <h2 id="what-app-does">What the app does</h2>
+    <h2 id="why">Why not include every image in the app?</h2>
     <ul>
-      <li>ePhone Linux Phone 1.0 (Debian 12 + Phosh, 606 MB) downloads from this project's <code>linux-phone-v1</code> release and its SHA-256 is checked; it boots its kernel directly with no UEFI.</li>
-      <li>The LineageOS 24 VM downloads from the jqssun GitHub release and its SHA-256 is checked.</li>
-      <li>The OpenHarmony 7.0 QEMU phone package downloads from the harmony-contrib/ohos-qemu release for the Mate preset, and its SHA-256 is checked.</li>
-      <li>One verified LineageOS archive is saved in <code>Documents/FirmwareCache</code>. The next Android-family tile links it instead of downloading another 1 GB.</li>
-      <li>The QuantumOS 1.0 image (about 16 MB) downloads from the project's <code>quantumos-v2</code> GitHub release and its SHA-256 is checked. The v2 screens and text have no Linux wording.</li>
-      <li>When a download, checksum check or unpack fails, build 52 and later delete the partial file, the temporary archive and the half-created phone folder. Leftover temporary download files are cleared at launch.</li>
-      <li>Ubuntu Touch downloads from UBports' own server: the rootfs, device package and keyring are each checked against SHA-256, then unpacked to plain files under <code>ubuntutouch/</code>. Nothing is wrapped; the OpenStore is inside Ubuntu Touch. It is the second Linux preset and does not boot on QEMU virt.</li>
-      <li>Vendor entries open a source page or use a direct link. A source page needs a local file or a direct link from you.</li>
-      <li>The Windows Phone x86 preset downloads the Windows 10 Mobile 14393 ZIP from the Internet Archive, checks its SHA-256 and unpacks it. ePhone does not host it. The ARM32 Windows Phone preset accepts only a VHD/VHDX that you supply.</li>
-      <li>The Xiaomi, Samsung and OnePlus one-tap presets download the free LineageOS 24 VM (SHA-256 checked) as the base and their own GSI, check its MD5 or SHA-256 and attach it as the third disk. ePhone does not host the GSI; no open licence is granted.</li>
-      <li>The current iPhone tile opens the <a href="engine.html">original engine</a>, which runs an S5L8900 platform test. It does not download Apple firmware.</li>
+      <li><strong>Licences.</strong> A file being online does not give ePhone the right to share it. Apple, Microsoft and most phone makers own their system images, and their terms do not allow a repackaged public copy.</li>
+      <li><strong>Size.</strong> One modern phone image can be several gigabytes. A collection for every phone would be many terabytes and would never fit in an app.</li>
+      <li><strong>Safety.</strong> Images from random download pages can be modified or infected. ePhone prefers the owner's server, a known free source, or a file you choose yourself.</li>
     </ul>
 
-    <h2 id="limits">Limits of this policy</h2>
-    <p>Free software is not the same as a working phone image. A GSI still needs a compatible kernel and vendor; the LineageOS VM supplies both when you attach the GSI as the third disk. A vendor page may require an account or a region check. The ARM32 Windows VHD needs the right drivers, and the x86 14393 VHD is dynamic, so it grows as Windows writes. The app can prepare a disk, but it cannot make an incomplete image boot.</p>
-    <p>Free software is also not the same as the vendor's own system. LineageOS 24 is an Android build and is only a choice on the Pixel tile; the Redmi, Galaxy and OnePlus tiles use it only as the base disk under their own GSI. The Mate tile shows OpenHarmony, the Linux tile defaults to Debian 12 + Phosh (ePhone Linux Phone 1.0) and also offers Ubuntu Touch, the Fire tile shows Fire OS as not available yet, and every tile is experimental until an iPhone boot is confirmed. Fire OS. Those systems are proprietary. No free vendor QEMU image of them exists, so ePhone cannot download or host one. Xiaomi's HyperOS has one upstream QEMU boot report through a third-party GSI, not a vendor image; the one-tap HyperOS preset uses a different, untested Internet Archive copy; One UI has none. OpenHarmony, the free base of HarmonyOS, does have a QEMU phone image and a one-tap experimental preset on the Mate tile, but upstream warns that TCG can be too slow for a reliable boot and without JIT the phone interpreter is slower, so it may not reach a home screen. The Real systems sheet explains each case and links to the owner.</p>
-    <p>This page is a product rule, not legal advice. If you are unsure about a file, use the owner's official download or do not use it.</p>
+    <h2 id="what-app-does">What the app does with downloads</h2>
+    <ul>
+      <li>One-tap images are checked with SHA-256 or MD5 before they are used.</li>
+      <li>One verified archive is saved in <code>Documents/FirmwareCache</code>. The next Android-family or Windows x86 phone links it instead of downloading it again. Only one archive is kept. <a href="data.html#cache">How the cache works</a>.</li>
+      <li>If a download, checksum check or unpack fails, ePhone deletes the partial file, the temporary archive and the half-created phone folder. Leftover temporary files are cleared at launch.</li>
+      <li>Vendor entries open a source page or accept a direct file link from you. ePhone never uploads your files.</li>
+      <li>The iPhone tile downloads no Apple firmware. It opens the built-in test engine and only reads a kernelcache you pick.</li>
+    </ul>
 
-    <div class="callout note">
-      <strong>Where to go next</strong>
-      <p>Read <a href="brands.html#images">how to import an image</a>, or see the <a href="engine.html">original engine</a> for the iPhone tile. The <a href="download.html">download page</a> has the current IPA.</p>
-    </div>
+    <h2 id="limits">Good to know</h2>
+    <ul>
+      <li>Free software is not the same as a working phone image. A GSI still needs a compatible kernel and vendor files. The LineageOS base supplies both when you attach it as the third disk. <a href="brands.html#gsi">GSI steps</a>.</li>
+      <li>A vendor page may ask for an account, a region check or a browser check. Download the file yourself and import it in Create ePhone.</li>
+      <li>The Windows 10 Mobile VHD grows as Windows writes to it. Keep free space for it.</li>
+      <li>The app can prepare a disk, but it cannot make an incomplete or unsupported image boot.</li>
+      <li>This page explains the project's rules; it is not legal advice. If you are unsure about a file, use the owner's official download or do not use it.</li>
+    </ul>
 
     <div class="pager">
-      <a href="brands.html"><span class="pager-label">Previous</span><span class="pager-title">← Supported brands</span></a>
-      <a class="next" href="engine.html"><span class="pager-label">Next</span><span class="pager-title">Original engine →</span></a>
+      <a href="linux.html">
+        <span class="pager-label">Previous</span>
+        <span class="pager-title">← Linux phone</span>
+      </a>
+      <a class="next" href="data.html">
+        <span class="pager-label">Next</span>
+        <span class="pager-title">Data and backup →</span>
+      </a>
     </div>
   </main>
 
@@ -179,8 +172,8 @@
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
-    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/ePhone-ios/ePhone">Source</a><a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
   </div>
 </footer>
 </body>

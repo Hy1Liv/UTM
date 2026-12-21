@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Getting started · ePhone Docs</title>
-  <meta name="description" content="Install ePhone, create a Compuxter (QuantumOS), Ubuntu Touch or GSI phone, and start it with the real QEMU core.">
+  <meta name="description" content="Install ePhone, create your first virtual phone and boot it. Simple steps for Compuxter (QuantumOS), the Linux phone, Android and Windows Phone.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Getting started · ePhone Docs">
-  <meta property="og:description" content="From the IPA to the first Linux boot.">
+  <meta property="og:description" content="Install ePhone, create your first virtual phone and boot it. Simple steps for Compuxter (QuantumOS), the Linux phone, Android and Windows Phone.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/getting-started.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Getting started · ePhone Docs">
+  <meta name="twitter:description" content="Install ePhone, create your first virtual phone and boot it. Simple steps for Compuxter (QuantumOS), the Linux phone, Android and Windows Phone.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/getting-started.html">
   <script src="assets/site.js" defer></script>
 </head>
@@ -28,7 +31,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -39,109 +42,165 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Getting started</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Getting started</span></nav>
     <h1>Getting started</h1>
-    <p class="lead">This guide takes you from the IPA to your first virtual phone, including the Linux boot. It takes about ten minutes, plus the time the image downloads need.</p>
+    <p class="lead">This guide takes you from the download to your first virtual phone. It takes about ten minutes, plus the time the image needs to download. Every phone is experimental, so treat the first try as a test.</p>
 
     <div class="callout note">
-      <strong>One-tap QEMU paths.</strong>
-      <p><strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: one tap downloads a 16 MB image that boots its own custom kernel and shell directly with no UEFI firmware, and CI boots it in QEMU and taps through app by app. Every other tile shows its real system, marked experimental: <strong>Pixel</strong> keeps LineageOS 24; <strong>Xiaomi</strong>, <strong>Samsung</strong>, <strong>OnePlus</strong>, <strong>OPPO</strong>, <strong>Tecno</strong> and <strong>Infinix</strong> have one-tap GSI presets attached to the free LineageOS 24 base disk; <strong>Huawei</strong> has OpenHarmony 7.0; <strong>Linux</strong> boots ePhone Linux Phone 1.0 (Debian 12 + Phosh) in one tap, with Ubuntu Touch by UBports as a second plain-files preset; <strong>Amazon</strong> shows Fire OS as not available yet; <strong>Windows Phone</strong> has the x86 Windows 10 Mobile 14393 preset. Guest RAM is adjustable for every phone. No boot on a real iPhone has been confirmed for any tile. The iPhone tile opens an original ARMv6 + Thumb platform test and is labelled not real iOS.</p>
+      <strong>Read this first.</strong>
+      <p>No virtual phone has finished a boot on a real iPhone yet. The app is real, the engines are real, and PC tests show real screens, but the last step is still yours to try. If something stops, open <a href="troubleshooting.html">Troubleshooting</a> and check the exact message.</p>
     </div>
 
-    <h2 id="before">Before you start</h2>
+    <h2 id="before">What you need</h2>
     <ul>
-      <li>An iPhone or iPad with <strong>iOS or iPadOS 15.0 or later</strong>.</li>
-      <li>An install tool and its setup: <strong>AltStore</strong>, <strong>Sideloadly</strong> or <strong>Xcode</strong> on a computer, or <strong>SideStore</strong>, <strong>Feather</strong>, <strong>Scarlet</strong> or <strong>LiveContainer</strong> on the iPhone. <strong>TrollStore</strong> installs the IPA with no computer and no certificate on the iOS versions it supports. The <a href="installation.html#tools">installation page</a> lists them all.</li>
-      <li>An Apple ID certificate. A free certificate is enough, but it expires after 7 days. A paid Apple Developer certificate lasts a year. TrollStore needs no certificate.</li>
-      <li><strong>Free space:</strong> Compuxter (QuantumOS) needs under 1 GB (about 16 MB download and a 512 MB disk). The Linux tile's default preset (ePhone Linux Phone 1.0, Debian 12 + Phosh) needs about 8 GB free (606 MB download, a 6 GB system disk and an 8 GB data disk). Its Ubuntu Touch plain-files preset needs about 2 GB free (about 392 MB of downloads and about 1.5 GB unpacked). The GSI presets need about 10–18 GB free. The Windows 10 Mobile 14393 x86 preset needs about 5.5 GB free (2.2 GB ZIP and 2.9 GB unpacked VHD).</li>
-      <li>A Wi-Fi connection for the first image download.</li>
+      <li>An iPhone or iPad with iOS or iPadOS 15.0 or later.</li>
+      <li>A way to install the IPA: AltStore, SideStore, Sideloadly, Feather, Scarlet, LiveContainer or Xcode. TrollStore works on the iOS versions it supports. The <a href="installation.html">installation page</a> explains each one.</li>
+      <li>An Apple ID certificate, or TrollStore. A free Apple ID certificate lasts 7 days. A paid Apple Developer certificate lasts a year. TrollStore needs no certificate.</li>
+      <li>Free space and a Wi-Fi connection for the image download. Compuxter needs under 1 GB. The Linux phone needs about 8 GB. Android needs about 6 GB. GSI phones need 10–18 GB. Windows 10 Mobile needs about 5.5 GB.</li>
     </ul>
 
-    <h2 id="steps">The first phone</h2>
+    <h2 id="steps">Your first phone</h2>
     <ol class="steps">
       <li>
-        <h3>Download the IPA</h3>
-        <p>Get <a href="download/ePhone-2.2.6-adhoc.ipa" download>ePhone-2.2.6-adhoc.ipa</a>. The page also lists the SHA-256 and the current size.</p>
+        <h3>Download ePhone</h3>
+        <p>Get the IPA from the <a href="download.html">download page</a>. Do not unzip it.</p>
       </li>
       <li>
-        <h3>Sign and install</h3>
-        <p>Add the IPA to your install tool and sign it with a development certificate, or open it in TrollStore on a supported iOS version. Do not use a distribution certificate if you want the JIT panel to work. The full steps are on the <a href="installation.html">installation page</a>.</p>
+        <h3>Sign and install it</h3>
+        <p>Add the IPA to your install tool and sign it with a development certificate, or open it in TrollStore. A distribution certificate turns the optional JIT mode off, so use a development certificate if you want JIT. Full steps are on the <a href="installation.html">installation page</a>.</p>
       </li>
       <li>
         <h3>Open ePhone</h3>
-        <p>The library starts empty. The top badge shows <strong>JIT ON</strong> or <strong>JIT OFF</strong>. JIT ON means a debugger is attached and ePhone can use its JIT core (direct executable memory works, or StikDebug can grant it), or a prepared JIT region is already held for this app session. JIT OFF is normal: the shipped interpreter core needs no JIT. To turn JIT on with StikDebug, open <strong>JIT &amp; Signing</strong> and tap <strong>Enable JIT in StikDebug</strong>.</p>
+        <p>The library starts empty. At the top you see <strong>JIT ON</strong> or <strong>JIT OFF</strong>. JIT is an optional speed booster. <strong>JIT OFF is normal</strong> and the app works without it. To try JIT later, open <strong>JIT &amp; Signing</strong> and read <a href="faq.html#jit">Do I need JIT?</a></p>
       </li>
       <li>
-        <h3>Create a phone</h3>
-        <p>Tap <strong>+</strong> in the library. <strong>Compuxter</strong> (QuantumOS) is the first tile and selected by default: keep the preset, pick RAM (512–2048 MB, default 1024 MB, capped by the memory headroom iOS gives ePhone) and tap <strong>Create</strong>. For the Linux tile, choose <strong>Linux</strong>: the first preset, <strong>Debian / Phosh Linux Phone (one tap, experimental)</strong>, is selected by default. Pick Guest RAM (1024–4096 MB, default 2048 MB) and the data disk size (4–64 GB, default 8 GB), then tap <strong>Create</strong>. The second preset, <strong>PinePhone / Ubuntu Touch (files only, experimental)</strong>, downloads the UBports rootfs, device package and keyring and unpacks them to plain files. The Fire tile is marked not available yet.</p>
+        <h3>Tap + and choose a phone</h3>
+        <p><strong>Compuxter</strong> is selected by default. It is the easiest start: a 16 MB image with QuantumOS. Pick the RAM and tap <strong>Create</strong>. The RAM slider cannot go higher than the memory your iPhone allows.</p>
       </li>
       <li>
         <h3>Wait for the download</h3>
-        <p>Compuxter (QuantumOS) downloads about 16 MB from the <code>quantumos-v2</code> release and unpacks its kernel, initramfs and 512 MB disk. The Linux tile's default preset downloads the 606 MB <code>ePhone-Linux-Phone-1.0.zip</code> from the <code>linux-phone-v1</code> release, checks its SHA-256 and unpacks the 6 GB Debian 12 + Phosh disk, the kernel and the initramfs, then creates the data disk. Its Ubuntu Touch preset downloads the rootfs, device package and keyring from UBports (about 392 MB), checks each SHA-256 and unpacks them to plain files under <code>ubuntutouch/</code>. Do not close the app. If a download, checksum check or unpack fails, build 52 and later delete the partial files and the half-created phone folder, so you can tap Create again without removing the app.</p>
+        <p>The app downloads the image, checks it and unpacks it in five steps. Keep the app open. If a download fails, the app removes the partial files, so you can simply try again.</p>
       </li>
       <li>
-        <h3>Boot</h3>
-        <p>Open the new phone and tap <strong>Boot</strong>. For Compuxter (QuantumOS), ePhone shows the Compuxter boot screen and starts the QuantumOS kernel directly with no UEFI firmware; the initramfs mounts the 512 MB disk and <code>quantum-shell</code> draws the Home screen. For the default Linux preset, ePhone boots the Debian 12 + Phosh kernel directly on QEMU virt with no UEFI and no GRUB: a PC QEMU test reached the Phosh app grid at 720 × 1440, but no iPhone boot has been seen yet. Ubuntu Touch does not boot. The GSI presets have no proven boot in ePhone yet; the <a href="quantumos.html">QuantumOS page</a> covers the boot that is tested.</p>
+        <h3>Tap Boot</h3>
+        <p>Open the new phone and tap <strong>Boot</strong>. A waiting screen stays up until the guest system draws its first real image. The first boot is slow, so give it time.</p>
       </li>
     </ol>
 
+    <h2 id="quantumos">Try Compuxter (QuantumOS) first</h2>
+    <p>Compuxter is the first tile and the default choice. Its system is <strong>QuantumOS</strong>, a small free phone system built by this project.</p>
+    <ul>
+      <li>Choose RAM from 512 MB to 2 GB. The default is 1 GB.</li>
+      <li>The download is about 16 MB. Setup needs under 1 GB of free space.</li>
+      <li>It starts its own kernel, with no UEFI firmware. ePhone shows a Compuxter boot screen until the home screen draws.</li>
+      <li>The project's test machine opens every built-in app. An iPhone boot has not been seen yet.</li>
+      <li>Version 1 is offline and silent: no network, no sound.</li>
+    </ul>
+    <p><a href="quantumos.html">Read the QuantumOS guide</a> for the app list, screenshots and limits.</p>
+
+    <h2 id="linux">Try the Linux phone</h2>
+    <p>Pick <strong>Linux</strong> and keep the first preset, <strong>Debian / Phosh Linux Phone</strong>. It uses ePhone Linux Phone 1.0, which is Debian 12 with the Phosh phone interface.</p>
+    <ul>
+      <li>Choose guest RAM from 1 to 4 GB (2 GB by default) and a data disk from 4 to 64 GB (8 GB by default).</li>
+      <li>The download is 606 MB. Keep about 8 GB free during setup.</li>
+      <li>A PC test reached the Phosh app grid in about 200 seconds. On an iPhone it can take much longer, and no iPhone boot has been seen yet.</li>
+      <li>The login is <code>ephone</code> with password <code>ephone</code>.</li>
+      <li>The second preset, <strong>Ubuntu Touch (files only)</strong>, downloads plain files but does not boot.</li>
+    </ul>
+    <p><a href="linux.html">Read the Linux phone guide</a> for all details.</p>
+
+    <h2 id="android">Try an Android-family phone</h2>
+    <p>On the <strong>Android</strong> tile, keep the first preset, <strong>LineageOS 24</strong>, pick 2–4 GB of RAM (2 GB by default) and tap <strong>Create</strong>.</p>
+    <ul>
+      <li>The download is 1.12 GB. Keep about 6 GB free. The app saves one copy, so a second Android-family phone skips the download.</li>
+      <li>LineageOS 24 is a free community build, not an official Google or vendor system. It has no Google apps.</li>
+      <li>No iPhone boot has been seen yet. Without JIT the first boot can take many minutes.</li>
+      <li>The Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles have one-tap <strong>GSI</strong> presets (an extra Android system image on top of LineageOS). They download the same LineageOS base plus another system image. Setup needs 10–18 GB free, and the boot menu steps are manual. <a href="brands.html#gsi">See the GSI steps</a>.</li>
+    </ul>
+
+    <h2 id="windows">Try Windows Phone</h2>
+    <p>Pick <strong>Windows Phone</strong> and keep the first preset, <strong>Windows 10 Mobile 14393 (x86)</strong>.</p>
+    <ul>
+      <li>The download is 2.2 GB. Keep about 5.5 GB free. The disk unpacks to 2.9 GB and can grow up to 10 GB as Windows writes to it.</li>
+      <li>It uses 1536 MB of RAM by default and 2 cores.</li>
+      <li>A PC test reached the Windows 10 Mobile Start screen. No iPhone boot has been seen yet, and this path is very slow without JIT.</li>
+      <li>The second preset takes a 32-bit ARM Windows virtual disk (VHD) that you supply. A Lumia firmware file is not a VHD.</li>
+    </ul>
+    <p><a href="brands.html#windows">Read the Windows Phone notes</a>.</p>
+
+    <h2 id="iphone-os">The iPhone tile is a test, not iPhone OS</h2>
+    <p>The iPhone tile does not download a system and does not use QEMU. It opens ePhone's own test engine and shows a small hardware test. The <strong>Kernelcache</strong> button can load an iPhone OS kernel file that you supply and start it, but it does not finish an iPhone OS boot. <a href="engine.html#kernel">How the kernel loader works</a>.</p>
+
     <h2 id="ram">Change RAM later</h2>
-    <p>Every phone card has a <strong>RAM</strong> button. Tap it to open the RAM sheet, choose a value for that phone and tap <strong>Save</strong>. The library's <strong>My iPhone</strong> banner shows this iPhone's CPU cores and memory, and <strong>Optimise all phones</strong> sets the recommended RAM for every QEMU phone. After you install build 52, ePhone also applies the recommended RAM once by itself to your existing phones and shows a small banner with the result; <strong>Optimise all phones</strong> stays for later. Open the <strong>My iPhone</strong> sheet to see a <strong>Your phones</strong> card with the stored RAM, the RAM QEMU receives and the recommended value for each phone. The same action is in the <strong>…</strong> menu and the long-press menu as <strong>Change RAM</strong>. The range depends on the guest: 512–2048 MB for QuantumOS, 1024–2048 MB for the x86 Windows Phone disk, 1024–4096 MB for GSI presets, OpenHarmony, the Linux phone and the ARM32 Windows Phone path, and 2048–4096 MB for the plain LineageOS VM (1 GB is the floor when a GSI is attached). Every range is capped by the memory headroom iOS gives ePhone, and guest CPU cores are never more than the iPhone has. A lower value leaves more memory for iOS. The new value is used at the next Boot. Plain-files presets (Ubuntu Touch, webOS, Firefox OS, BlackBerry 10) do not start QEMU, so they have no RAM setting: the sheet only explains that.</p>
-
-    <h2 id="quantumos">Compuxter · QuantumOS in one tap</h2>
-    <p><strong>Compuxter</strong> is the first tile in Create ePhone and the default choice; it runs <strong>QuantumOS</strong>. Keep <strong>Compuxter / QuantumOS 1.0 (Free phone)</strong>, choose RAM from 512 MB to 2 GB (capped by the iPhone memory headroom) and tap <strong>Create</strong>. The app downloads <code>QuantumOS-1.0-arm64.zip</code> (about 16 MB) from the <code>quantumos-v2</code> release, checks its SHA-256, unpacks <code>Image</code>, <code>initrd.img</code> and <code>system.img</code>, and writes the manifest. No UEFI firmware is copied. Boot it: ePhone shows the Compuxter boot screen and starts the kernel directly; the shell then draws Home at 480 × 1040, and the grid, dock and Back button open Store, Notes, Calculator, Files, Clock, Gallery and Settings. CI has booted this image in QEMU with direct kernel boot and tapped through every built-in app. QuantumOS v2 (build 52) has no Linux wording in any screen or text; delete and re-create a Compuxter phone made with an older build to get it. An iPhone boot is not yet observed, network and audio are off in v1, and the first boot is slow. <a href="quantumos.html">QuantumOS details</a>.</p>
-
-    <h2 id="android-family">One-tap Android-family phone</h2>
-    <p>The Pixel tile has a ready preset. Tap <strong>+</strong>, pick <strong>Android</strong>, keep the first preset (<strong>LineageOS 24 QEMU VM</strong>), pick Guest RAM (2–4 GB, capped by iPhone headroom) and tap <strong>Create</strong>. The app downloads 1.12 GB once, checks the SHA-256, keeps both disks and the UEFI variable store, and copies the bundled UEFI firmware.</p>
-    <p>The second Android-family phone does not download again. The app saves one verified archive in <code>Documents/FirmwareCache</code> and links it into the new phone folder. On the Pixel tile the guest is LineageOS 24 (Android 17), not One UI, HyperOS, HarmonyOS or Fire OS. No Google apps are included. No device boot has been seen yet, and the first boot can take many minutes under the interpreter.</p>
-    <p>The Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles have one preset each, a one-tap GSI setup (HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14). Each downloads the same LineageOS VM as the base and the vendor system image, checks it (MD5 or SHA-256) and attaches it as the third disk. For example, the Xiaomi tile downloads a raw 6.1 GB HyperOS 2.0.3.0 image from a community Internet Archive item; setup needs about 9.5 GB free. After setup, boot it and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI, no open licence is granted, and no vendor GSI boot in ePhone has been seen.</p>
-
-    <h2 id="iphone-os">iPhone platform test</h2>
-    <p>Open <strong>Create ePhone</strong> and tap the <strong>iPhone</strong> tile or the <strong>ePhone Engine (original)</strong> card. The app opens its own ARMv6 + Thumb engine. The test reads a NAND page, runs a Thumb checksum, takes a VIC interrupt, waits on the timer, draws four bands and an orange tile, prints its UART markers and stops. It does not download Apple firmware. This build contains this engine and platform test, and its <strong>Kernelcache</strong> button loads an iPhone OS kernel that you supply. It still does not finish an iPhone OS boot. Read the <a href="engine.html#kernel">kernel loader notes</a> before you try it.</p>
-
-    <h2 id="windows">Windows Phone</h2>
-    <p>Pick <strong>Windows Phone</strong> in Create ePhone. The first preset, <strong>Windows 10 Mobile 14393 (x86, very slow)</strong>, downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD and boots it on the x86 core with 1536 MB RAM by default and 2 cores. Keep about 5.5 GB free at setup. The VHD is dynamic and grows as Windows writes (10 GB virtual size), so keep free space for it. The saved ZIP is reused for the next Windows x86 phone. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768; the app fits it into the bezel with black bars. No iPhone boot has been seen yet, and the interpreter core is much slower. The second preset, <strong>Windows disk (bring an ARM32 VHD)</strong>, boots a prepared 32-bit ARM Windows VHD with the aarch64 core and the bundled ARM32 UEFI firmware. No Windows image is bundled, and a Lumia firmware file is not a QEMU disk. The <a href="brands.html#windows">Windows Phone section</a> explains both paths.</p>
+    <p>Every phone card has a <strong>RAM</strong> button. Tap it, choose a value and tap <strong>Save</strong>. The new value is used at the next boot.</p>
+    <ul>
+      <li>The range depends on the system: 512–2048 MB for QuantumOS, 1024–2048 MB for Windows 10 Mobile, 1024–4096 MB for Linux, GSI and OpenHarmony, and 2048–4096 MB for the plain LineageOS phone.</li>
+      <li>Every range is capped by the memory iOS lets ePhone use. A lower value leaves more memory for iOS.</li>
+      <li>Tap the <strong>My iPhone</strong> banner to see your iPhone's model, CPU cores and memory. Its sheet shows the recommended RAM and CPU cores for every phone, and <strong>Optimise all phones</strong> sets the recommended RAM on every phone in one tap.</li>
+      <li>Plain-files presets (Ubuntu Touch, webOS, Firefox OS, BlackBerry 10) do not start an emulator, so they have no RAM setting.</li>
+    </ul>
 
     <h2 id="first-boot">What the first boot looks like</h2>
-    <p>This is the chain the build sets up. No physical-device boot is recorded for 2.2.6 yet. For Compuxter (QuantumOS), QEMU starts the QuantumOS kernel directly with no UEFI firmware and ePhone shows a Compuxter boot screen; the guest then starts its shell. ePhone Linux Phone 1.0 also starts its kernel directly with no UEFI firmware; QEMU uses virtio PCI disks with serials <code>ephone-root</code> and <code>ephone-data</code>, and GDM starts Phosh. Other guests that need firmware (Android-family, Windows Phone, kernel-less Linux disks) start their firmware first, and the firmware loads the guest kernel. The guest writes its boot messages to <code>serial.log</code> in the phone folder. The app shows its own engine log, not the serial console.</p>
-    <div class="status-line"><span class="ok">●</span><span>core loaded</span><span>·</span><span>custom kernel</span><span>·</span><span>custom shell</span><span>·</span><span>phone shell (Compuxter / QuantumOS proven in QEMU; others experimental)</span></div>
-    <div class="callout warn">
-      <strong>A phone shell, but slow.</strong>
-      <p>The Linux tile defaults to ePhone Linux Phone 1.0 (Debian 12 + Phosh), which reached the Phosh app grid in a PC QEMU test on 20 December 2026; no iPhone boot has been seen yet. Its Ubuntu Touch plain-files preset does not boot: the PinePhone kernel targets its Allwinner A64 hardware, not the QEMU virt board. Every brand tile shows its real system name and stays experimental until a boot on a real iPhone is confirmed. The <a href="linux.html#limits">Linux limits</a> explain the rest.</p>
-    </div>
-
-    <h2 id="check">Check that the core is real</h2>
-    <p>Open the phone's <strong>Core Setup</strong> or the app log. A working build shows the library loaded and the engine started. If Boot stops with a core-load error, open Emulator Core and read the detail. The IPA from the <a href="download.html">download page</a> has the core inside, so this is usually a signing problem, not a missing file.</p>
-    <pre><code><span class="c"># from a Mac, check the IPA itself</span>
-unzip -l ePhone-2.2.6-adhoc.ipa | grep -E 'libqemu|pcbios|edk2'</code></pre>
+    <p>ePhone only shows frames that come from the guest system. It never draws a fake screen. A first boot can take several minutes without JIT.</p>
+    <ul>
+      <li><strong>Compuxter:</strong> a Compuxter boot screen, then the QuantumOS home screen.</li>
+      <li><strong>Linux:</strong> a waiting screen, then the Phosh lock screen and app grid.</li>
+      <li><strong>Android and Windows Phone:</strong> firmware first, then the guest's own boot screen. Windows 10 Mobile shows a blue Windows logo on black first.</li>
+      <li>If the screen stays black or waiting for a long time, check the app log and <code>serial.log</code> in the phone folder. <a href="troubleshooting.html#black">What to check</a>.</li>
+    </ul>
 
     <h2 id="next">Next</h2>
-    <p>Learn what QuantumOS and the Linux guest can and cannot do, then read how the engine is built.</p>
+    <div class="card-grid">
+      <a class="card" href="linux.html">
+        <span class="card-kicker">Guide</span>
+        <h3>Linux phone</h3>
+        <p>What the Debian 12 + Phosh preset sets up, what happens during boot and its current limits.</p>
+        <span class="card-go">Linux guide →</span>
+      </a>
+      <a class="card" href="brands.html">
+        <span class="card-kicker">Phones</span>
+        <h3>Choose a phone</h3>
+        <p>All 16 tiles, the GSI steps, and how to add an image from a file or a link.</p>
+        <span class="card-go">Choose a phone →</span>
+      </a>
+      <a class="card" href="troubleshooting.html">
+        <span class="card-kicker">Help</span>
+        <h3>Troubleshooting</h3>
+        <p>Simple fixes for install errors, slow boots, black screens and downloads.</p>
+        <span class="card-go">Troubleshooting →</span>
+      </a>
+    </div>
+
     <div class="pager">
-      <a href="index.html"><span class="pager-label">Previous</span><span class="pager-title">← Overview</span></a>
-      <a class="next" href="linux.html"><span class="pager-label">Next</span><span class="pager-title">Linux phone →</span></a>
+      <a href="index.html">
+        <span class="pager-label">Previous</span>
+        <span class="pager-title">← Overview</span>
+      </a>
+      <a class="next" href="installation.html">
+        <span class="pager-label">Next</span>
+        <span class="pager-title">Install ePhone →</span>
+      </a>
     </div>
   </main>
 
@@ -150,8 +209,8 @@ unzip -l ePhone-2.2.6-adhoc.ipa | grep -E 'libqemu|pcbios|edk2'</code></pre>
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
-    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/ePhone-ios/ePhone">Source</a><a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
   </div>
 </footer>
 </body>

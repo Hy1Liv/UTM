@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FAQ · ePhone Docs</title>
-  <meta name="description" content="Short answers about ePhone: the real QEMU core, JIT, signing, Linux, other brands, performance and updates.">
+  <meta name="description" content="Short answers about ePhone: what it can run, JIT, signing, iPhone OS, RAM limits, speed, updates, privacy and more.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="FAQ · ePhone Docs">
-  <meta property="og:description" content="The questions people ask before installing.">
+  <meta property="og:description" content="Short answers about ePhone: what it can run, JIT, signing, iPhone OS, RAM limits, speed, updates, privacy and more.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/faq.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FAQ · ePhone Docs">
+  <meta name="twitter:description" content="Short answers about ePhone: what it can run, JIT, signing, iPhone OS, RAM limits, speed, updates, privacy and more.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/faq.html">
   <script src="assets/site.js" defer></script>
 </head>
@@ -28,7 +31,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -39,120 +42,115 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>FAQ</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>FAQ</span></nav>
     <h1>FAQ</h1>
-    <p class="lead">Short answers. The long ones link to the page that has the detail.</p>
+    <p class="lead">Short answers to common questions. Follow the links for the full detail.</p>
 
     <h2 id="real">Does ePhone really run a phone?</h2>
-    <p><strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: its own custom kernel and shell, built-in apps and a local store. QuantumOS boots its kernel directly with no UEFI firmware, and CI boots it in QEMU and taps through every built-in app, while an iPhone boot is not yet observed. Every other tile shows its real system and is marked experimental: Pixel keeps LineageOS 24, Xiaomi/Samsung/OnePlus have HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, Huawei has OpenHarmony 7.0, Linux defaults to ePhone Linux Phone 1.0 (Debian 12 + Phosh, direct kernel boot; a PC QEMU test reached the Phosh app grid) and also offers Ubuntu Touch by UBports as plain files, Amazon shows Fire OS as not available yet, and Windows Phone uses Windows 10 Mobile 14393. The app does not simulate a boot animation and it does not stream a remote phone. The core and firmware are in the IPA.</p>
+    <p>Yes, it runs real emulator engines and real guest systems. It does not show a fake boot animation or stream a phone from the internet. Compuxter (QuantumOS) starts and opens its apps in a PC test. A PC test also reached the Phosh app grid on the Linux phone and the Start screen on Windows 10 Mobile. However, no phone has finished a boot on a real iPhone yet, and every tile is marked experimental. The engines and firmware are inside the IPA; the guest images are downloaded separately.</p>
 
     <h2 id="jit">Do I need JIT or StikDebug?</h2>
-    <p>No, not for the interpreter core. The IPA contains a TCG interpreter core, which needs no executable memory, and a TCG JIT core. Without JIT, ePhone loads the interpreter core and no debugger is needed. To use the JIT core, a debugger must be attached. With Xcode or another debugger on systems without TXM, the core makes its own executable mapping. On TXM devices StikDebug must give it executable memory through the <code>universal.js</code> script; open <strong>JIT &amp; Signing</strong> and tap <strong>Enable JIT in StikDebug</strong>. You still need to sign the app, because iOS will not install an ad-hoc IPA.</p>
-    <p>The badge says <strong>JIT ON</strong> when a debugger is attached and either executable memory is writable or the bundled JIT core can ask StikDebug for memory, or when a prepared JIT region is held for this app session. Otherwise it says <strong>JIT OFF</strong>. Passing the executable-memory test alone does not turn JIT on; a development-signed app often passes it without any debugger. If the JIT core cannot get JIT memory, ePhone falls back to the interpreter core.</p>
+    <p>No. JIT is an optional speed mode. The app includes an interpreter engine that works on every device without a debugger, and a JIT engine that can be faster. <strong>JIT OFF is normal.</strong> To try JIT, you need a development certificate and a helper: Xcode or another debugger, or the StikDebug app on newer iPhones that have a security feature called TXM. Open <strong>JIT &amp; Signing</strong> and tap <strong>Enable JIT in StikDebug</strong> for the StikDebug route. If JIT memory is not available, ePhone falls back to the interpreter engine. JIT speed on a real iPhone has not been measured yet. <a href="core.html#jit">Technical details</a>.</p>
 
-    <h2 id="signing">Why must I re-sign the IPA?</h2>
-    <p>Apple ties app signatures to a certificate and a provisioning profile. The download is ad-hoc signed because the project cannot sign with your certificate. AltStore, SideStore, Sideloadly, Feather, Scarlet, LiveContainer or Xcode replace that signature with yours. A free Apple ID works for 7 days; a paid Apple Developer certificate lasts a year. On iOS versions that TrollStore supports, TrollStore installs the ad-hoc IPA as it is, with no certificate and no expiry. See the <a href="installation.html#tools">tool list</a>.</p>
+    <h2 id="signing">Why must I sign the IPA?</h2>
+    <p>Apple only installs apps signed with a certificate and a profile. The ePhone download is ad-hoc signed because the project cannot sign it with your certificate. AltStore, SideStore, Sideloadly, Feather, Scarlet, LiveContainer or Xcode replace that signature with yours. A free Apple ID certificate lasts 7 days; a paid Apple Developer certificate lasts a year. On supported iOS versions, TrollStore installs the IPA without a certificate. <a href="installation.html">Install steps</a>.</p>
 
     <h2 id="livecontainer">Can I run ePhone in LiveContainer?</h2>
-    <p>It should work after LiveContainer signs the app with a working certificate. Open ePhone's app settings in LiveContainer and tap <strong>Force Sign</strong>. That signs the QEMU library inside <code>Frameworks</code> with LiveContainer's certificate. If the library stays ad-hoc signed, iOS blocks it. Build 16 shows the real error. See the <a href="troubleshooting.html#livecontainer">LiveContainer steps</a>. For the simplest path, install with AltStore or SideStore, or use TrollStore where it is supported.</p>
+    <p>Yes, after LiveContainer signs ePhone and its emulator libraries with a working certificate. Stop ePhone, open its settings in LiveContainer and tap <strong>Force Sign</strong> before the first launch. Then test the engine in Emulator Core. <a href="troubleshooting.html#livecontainer">LiveContainer steps</a>.</p>
 
     <h2 id="paid">Do I need a paid Apple Developer account?</h2>
-    <p>No for the interpreter core. A free Apple ID certificate can install and run it with AltStore, SideStore, Sideloadly, Scarlet or LiveContainer. The trade-off is the 7-day expiry and the need to refresh. A paid Apple Developer account gives a development certificate that lasts a year and works with every signing tool here, including Feather. TrollStore needs no certificate at all on the iOS versions it supports.</p>
+    <p>No. A free Apple ID certificate can install and run ePhone with AltStore, SideStore, Sideloadly, Scarlet or LiveContainer. It expires after 7 days and must be refreshed. A paid Apple Developer account gives a 1-year certificate that works with every tool here. TrollStore needs no certificate at all on the iOS versions it supports.</p>
 
-    <h2 id="iphone">Can it boot an iPhone?</h2>
-    <p>Not a finished boot, no. The <strong>iPhone</strong> tile opens ePhone's own ARMv6 + Thumb engine. It runs an S5L8900 platform test, and its <strong>Kernelcache</strong> button loads a real iPhone OS kernel: IMG3, LZSS and the ARM Mach-O segments go into RAM, the loader writes XNU boot arguments and a minimal device tree, and the CPU starts at the kernel entry. Build 41 added this loader and build 52 keeps it. The S5L8900 drivers are not built yet, so the kernel can stop early and the status line shows where the engine stopped. No Apple firmware ships in the app, and the screen never draws a pretend iPhone. See the <a href="engine.html#kernel">kernel loader</a> and <a href="brands.html#iphone">iPhone status</a>.</p>
+    <h2 id="iphone">Can ePhone boot an iPhone?</h2>
+    <p>No, not a finished iPhone OS boot. The iPhone tile opens ePhone's own ARMv6 test engine. It runs a hardware test, and its <strong>Kernelcache</strong> button can load an iPhone OS kernel that you supply and start it. Many iPhone drivers are still missing, so the kernel can stop early. No Apple firmware is bundled, and the app never draws a fake iPhone. <a href="engine.html#kernel">Kernel loader notes</a>.</p>
 
     <h2 id="quantumos">Is QuantumOS a real phone system?</h2>
-    <p>Yes, in QEMU. QuantumOS 1.0 is the 16 MB phone system from <strong>Compuxter</strong>: its own custom kernel and shell on a 512 MB disk. Its shell draws Home, Store, Notes, Calculator, Files, Clock, Gallery and Settings, and the local Store installs the Orbit and Focus add-ons. CI boots its kernel directly with QEMU TCG (no UEFI firmware), takes screenshots and taps through the apps. It is fully offline and silent in v1, and build 52 updates it to QuantumOS v2, which has no Linux wording in any screen or text. Compuxter phones made before build 52 keep the old image: delete the phone and create Compuxter again to get v2. An iPhone boot is not yet observed. See the <a href="quantumos.html">QuantumOS page</a>.</p>
+    <p>Yes. QuantumOS 1.0 is the 16 MB phone system on the Compuxter tile. It has its own kernel, shell, built-in apps and a local store. The project's test machine boots it in QEMU and opens every app. It is offline and silent in v1, and no iPhone boot has been seen yet. <a href="quantumos.html">QuantumOS guide</a>.</p>
 
     <h2 id="linux-login">Does the Linux tile boot yet?</h2>
-    <p>In a PC QEMU test, yes. The default preset, <strong>ePhone Linux Phone 1.0</strong>, downloads a 606 MB Debian 12 ARM64 + Phosh ZIP, checks its SHA-256, unpacks the 6 GB root disk, arm64 kernel and initramfs, and boots the kernel directly on QEMU virt with no UEFI and no GRUB. On 20 December 2026 a PC QEMU (TCG) test reached the Phosh app grid at 720 × 1440 in about 200 seconds. No iPhone boot has been seen yet and the interpreter is slower, so the preset stays experimental. The second preset, Ubuntu Touch by UBports, is plain files under <code>ubuntutouch/</code>: the rootfs, device package and keyring are downloaded, each SHA-256 is checked, and nothing is wrapped, but it does not boot because the PinePhone kernel targets Allwinner A64, not QEMU virt.</p>
+    <p>In a PC test, yes. The default preset, ePhone Linux Phone 1.0, downloads Debian 12 + Phosh (606 MB), checks it and boots the kernel directly. A PC test reached the Phosh app grid in about 200 seconds. No iPhone boot has been seen yet, and without JIT the interpreter is slower, so the preset stays experimental. The login is <code>ephone</code>, password <code>ephone</code>. The second preset unpacks Ubuntu Touch files but does not boot. <a href="linux.html">Linux guide</a>.</p>
 
     <h2 id="memory">Why is guest RAM limited?</h2>
-    <p>iOS gives each app only a share of the device memory. If a guest asks for more than that, iOS stops the app when Boot starts. ePhone caps guest RAM at the memory headroom iOS reports for the app, minus room for QEMU and the app itself. You choose guest RAM when you create a QEMU phone (every QEMU preset has a slider, including GSI, OpenHarmony and the Linux phone) and can change it later with the <strong>RAM</strong> button on the phone card or <strong>Change RAM</strong> in its menu. Plain-files presets (Ubuntu Touch, webOS, Firefox OS, BlackBerry 10) do not start QEMU, so they have no RAM setting. The slider, the RAM editor, the QEMU arguments and the device cards all use the same capped value. A large setting such as 8 GB is therefore reduced to what the iPhone can give, and a lower setting leaves more memory for iOS. The library has a <strong>My iPhone</strong> banner: it shows the iPhone model, chip, CPU cores, total memory and the memory iOS lets ePhone use now. Tap it to see the recommended RAM and CPU cores for every preset, and tap <strong>Optimise all phones</strong> to set the recommended RAM on every QEMU phone in one tap. New phones start at the recommended RAM, the RAM sheet has a <strong>Use recommended</strong> button, and guest CPU cores are never set higher than the iPhone has. After you install build 52, ePhone applies the recommended RAM once to your existing phones and shows a small banner; <strong>Optimise all phones</strong> stays for later. The <strong>My iPhone</strong> sheet also has a <strong>Your phones</strong> card that lists, for every QEMU phone, the stored RAM, the RAM QEMU really receives at boot and the recommended value, so you can see what optimisation did. The value QEMU receives is the saved value, passed as its <code>-m</code> argument at boot (raised to the 512 MB floor only when the stored value is lower).</p>
-
-    <h2 id="failed-download">Does a failed download keep files?</h2>
-    <p>Not in build 52 and later. When a download, checksum check or unpack fails, ePhone deletes the partial file, the temporary archive and the half-created phone folder, then reports the error. At launch, ePhone also clears leftover temporary download files and folders that never got a manifest. Earlier builds could keep part of a failed download until you deleted it by hand.</p>
-
-    <h2 id="relaunch">Why did a relaunch crash before build 52?</h2>
-    <p>A QEMU core cannot start twice in one app process. Earlier builds loaded the only copy again for a second boot, and iOS could stop the app. Build 52 ships spare signed copies of each core: 3 for ARM64 phones and 2 for x86 phones per app launch. Each boot loads a fresh copy, and the app never unloads a used one. When all copies are used, ePhone shows a clear message: close ePhone completely from the app switcher, open it again, then tap Boot. A QEMU fatal error and a closed screen during start now become normal screen states, not app crashes.</p>
-
-    <h2 id="delete">How do I delete a phone?</h2>
-    <p>Open the library and tap the trash button on the phone card, or use the <strong>…</strong> menu (or long-press the card), choose <strong>Delete</strong> and confirm. In build 48 and later, ePhone waits for the menu to close before it opens the single confirmation alert, so menu Delete is not dropped. This removes the phone folder, its disks and snapshots and cannot be undone. Close the phone first if it is running. If the folder cannot be removed, the app shows the reason instead of doing nothing. Back up important phones first; see <a href="data.html#backup">backup</a>.</p>
+    <p>iOS gives each app only part of the phone's memory. If a guest asks for more than that, iOS stops ePhone when the phone boots. ePhone caps guest RAM at the memory iOS reports for the app, with room left for QEMU and the app itself. Every emulator preset has a RAM slider, and every phone card has a <strong>RAM</strong> button to change it later. Tap the <strong>My iPhone</strong> banner to open its sheet. It shows the recommended RAM and CPU cores for every phone, and <strong>Optimise all phones</strong> applies the recommended RAM to all of them in one tap. <a href="getting-started.html#ram">RAM ranges</a>.</p>
 
     <h2 id="speed">Why is it slow?</h2>
-    <p>The core interprets guest instructions instead of compiling them to native code. That is what makes it work without a JIT entitlement. It is correct but slow. A first boot can take minutes, and the guest will not feel like a modern phone.</p>
+    <p>Without JIT, the app uses an interpreter. It runs each guest instruction in software, which is slow but works on every device with no debugger. A first boot can take minutes, and the guest will not feel like a modern phone. The optional JIT engine can be faster; its speed on a real iPhone has not been measured yet. <a href="troubleshooting.html#slow">Tips for slow boots</a>.</p>
 
     <h2 id="windows">Can ePhone run Windows 10 Mobile or Windows Phone 7?</h2>
-    <p>ePhone has an experimental one-tap preset for <strong>Windows 10 Mobile build 14393 (x86)</strong>. It downloads a 2.2 GB community Internet Archive ZIP, checks its SHA-256, unpacks a 2.9 GB VHD and runs it on the x86 core with q35, Core 2 Duo, 2 cores and 1536 MB RAM by default. Setup needs about 5.5 GB free. The 2.9 GB VHD is dynamic and grows toward its 10 GB virtual size as Windows writes, so keep free space for it. The saved ZIP is reused for the next Windows x86 phone. A PC QEMU test reached the Windows 10 Mobile Start screen at 1024 × 768. An iPhone boot has not been seen yet, and the interpreter core will be much slower than a PC. The file is an outside copy, not from Microsoft's server; ePhone does not host it. Windows Phone 8.1 is older, but a PC test of its x86 disk stopped at the loading spinner. Windows Phone 7 uses an XDE ROM (<code>.bin</code>), not a QEMU-bootable VHD, so ePhone does not offer it. Leaked older Windows 10 Mobile builds are in 7z, RAR or MSI packages, not direct VHDs. Lumia firmware is device-only. A 32-bit ARM Windows 10 build 15035 VHD is still a bring-your-own path. See <a href="brands.html#windows">Windows Phone</a>.</p>
+    <p>ePhone has an experimental one-tap preset for Windows 10 Mobile 14393 (x86), which reached the Start screen in a PC test. No iPhone boot has been seen yet, and it is very slow without JIT. The disk comes from a community Internet Archive copy; ePhone does not host it. Windows Phone 8.1 stopped at the loading spinner in a PC test, and Windows Phone 7 uses an emulator ROM format, so neither is offered. A 32-bit ARM Windows virtual disk (VHD) is a bring-your-own option. <a href="brands.html#windows">Windows Phone notes</a>.</p>
 
     <h2 id="ios">Which iOS versions work?</h2>
-    <p>The app targets iOS and iPadOS 15.0 or later, and the core is built with a 15.0 minimum. Current iOS versions should run it, but this build was not tested on every release or every device. The only proof is a device test.</p>
+    <p>ePhone supports iOS and iPadOS 15.0 or later. Current iOS versions should work, but this build has not been tested on every version or every device.</p>
 
     <h2 id="ipad">Does it run on iPad?</h2>
-    <p>Yes. The target supports iPhone and iPad, and the bundle is universal for the two device families. The layout adapts, but the virtual phone keeps its own aspect ratio.</p>
+    <p>Yes. The app supports iPhone and iPad, and the layout adapts. The virtual phone keeps its own shape and size inside the iPad screen.</p>
 
     <h2 id="trollstore">Can I use TrollStore?</h2>
-    <p>Yes, on the iOS versions TrollStore supports (at the time of writing, iOS 14.0 up to 16.6.1, 16.7 RC and 17.0; check the TrollStore list for your device and build). Open the ePhone IPA in TrollStore and install it: the ad-hoc signature is enough, with no certificate and no 7-day expiry. The IPA has <code>get-task-allow</code>, so TrollStore 2.0.12 or later can also launch ePhone with JIT. The important part is that the core stays inside the signed app bundle; a core dropped into Documents only loads on a device that allows unsigned code.</p>
+    <p>Yes, on the iOS versions TrollStore supports. Open the ePhone IPA in TrollStore and install it: no certificate and no 7-day expiry. The IPA keeps the permission JIT needs, so TrollStore 2.0.12 or later can also start ePhone with JIT. Check the TrollStore compatibility list for your iOS build.</p>
 
     <h2 id="own-engine">Is the iPhone engine original to ePhone?</h2>
-    <p>Yes. The iPhone tile uses the ARMv6 + Thumb core in <code>Engine/</code>, written for this project. It is not the earlier third-party engine and it does not use S5LBox. It runs an S5L8900 platform test, not iPhone OS. The QEMU core is still third-party software under GPL-2.0-or-later; the app, the original engine and the screens are ePhone work. See <a href="engine.html">original engine</a> and <a href="credits.html">credits</a>.</p>
+    <p>Yes. The iPhone tile uses the ARMv6 engine in the <code>Engine/</code> folder, written for this project. It is not an earlier third-party engine and it does not use S5LBox. It runs a hardware test, not iPhone OS. The QEMU engines are third-party software under GPL-2.0-or-later; the app, the original engine and the screens are ePhone work. <a href="engine.html">Original engine</a>.</p>
 
     <h2 id="all-images">Why not ship every phone image?</h2>
-    <p>Most phone images are proprietary and several GB each. Apple, Microsoft, Samsung, Xiaomi and Amazon do not allow a repack and a public download. A bundle with all of them would also be too large to install. The app hosts the free ePhone Linux Phone 1.0 image and QuantumOS image, downloads the free LineageOS VM for the Pixel tile and as the base of the GSI presets, opens owner pages for vendor images, and asks you for a Windows VHD. One LineageOS archive serves the Pixel tile and every GSI preset. The current iPhone engine uses no Apple firmware. Read the <a href="images.html">image policy</a>.</p>
+    <p>Most phone systems are proprietary, several gigabytes each, and their licences do not allow a public repack. All of them would also be too large for an app. The app offers its own free images, downloads free community images from their sources, and asks you for a VHD or vendor image where it cannot share one. <a href="images.html">Image rules</a>.</p>
 
-    <h2 id="images">Can I add my own firmware?</h2>
-    <p>Yes, for Linux, Android, Xiaomi, Samsung, Huawei, Amazon and Windows Phone. Open <strong>Create ePhone</strong>, pick the brand, then tap the down-arrow and choose the file, or paste a direct file link in <strong>Custom URL</strong>. The image must match the brand and architecture: an ARM64 Linux disk or GSI for the ARM64 brands, a 32-bit x86 Windows 10 Mobile VHD for the x86 Windows preset, or a 32-bit ARM Windows VHD for the ARM32 Windows preset. The Pixel tile downloads a ready LineageOS 24 VM in one tap, and one saved copy also serves the base disk of the GSI presets. The Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles have one-tap GSI presets that download the free LineageOS VM and attach their vendor system image as the third disk; their boot menu steps are still manual. The Huawei tile has the experimental OpenHarmony 7.0 QEMU phone preset. The Linux tile's default preset downloads ePhone Linux Phone 1.0 (Debian 12 + Phosh, direct kernel boot), and its second preset offers plain Ubuntu Touch files. A bare GSI needs a compatible kernel and vendor; the LineageOS VM supplies both when you attach the GSI as the third disk with <strong>Add System Image (GSI)</strong>. The iPhone tile does not use this sheet and does not import Apple firmware; it opens the original platform test. The installer copies the largest payload and builds the manifest, but it cannot make an unbootable image boot. The <a href="brands.html#images">image guide</a> lists what to get for each brand.</p>
+    <h2 id="images">Can I add my own image?</h2>
+    <p>Yes, for every brand tile except the iPhone test engine. Open Create ePhone, pick the brand, tap the down-arrow to choose a file, or paste a direct link in <strong>Custom direct URL</strong>. The image must match the brand and CPU type. If you only have a source page, download the file first. The iPhone tile does not import Apple firmware. <a href="brands.html#images">How to add an image</a>.</p>
 
     <h2 id="network">Does the guest have internet?</h2>
-    <p>The Linux phone (from build 41), the LineageOS Android VM, the OpenHarmony 7.0 preset and the Windows 10 Mobile 14393 x86 preset get QEMU user-mode networking (the x86 Windows preset gets an e1000 card): outbound traffic works through the host, and there is no inbound port. Network setup inside the hosted Linux image and inside Windows 10 Mobile is not verified. QuantumOS v1 stays offline. Audio is still disabled for every guest.</p>
+    <p>The Linux phone, OpenHarmony, the LineageOS phone and Windows 10 Mobile get a virtual network card, so traffic can go out through your iPhone when the guest has networking set up. There is no incoming port. Network setup inside the Linux image and Windows 10 Mobile is not verified yet. QuantumOS v1 is offline. Sound is off for every guest.</p>
 
     <h2 id="data">Does ePhone upload my data?</h2>
-    <p>No. The app downloads firmware from its catalogue and keeps phones in its Documents folder. The docs site is static. The Linux guest, the OpenHarmony preset, the LineageOS Android VM and the Windows 10 Mobile 14393 x86 preset use QEMU user-mode networking, so their traffic leaves through your internet connection; QuantumOS v1 has no network. See <a href="data.html#privacy">data and privacy</a>.</p>
+    <p>No. ePhone downloads images from its listed sources and keeps your phones in its own folder. It does not upload your disks or logs. The docs site is static and has no tracking. Guest systems with a network card can send traffic out through your connection, as any app can. <a href="data.html#privacy">Privacy notes</a>.</p>
 
-    <h2 id="size">Why is the IPA 64 MB when the four cores and their copies total about 313 MB?</h2>
-    <p>The IPA is a zip. The interpreter and JIT dylibs for ARM64 (three copies each) and x86 (two copies each), the two 64 MB firmware files and the small <code>pcbios</code> ROMs compress well. After install, expect about 452 MB for the app bundle, plus the Windows 10 Mobile VHD (2.9 GB at first, grows with use), the Linux phone image (606 MB), its 6 GB system disk and its 8 GB data disk for each phone.</p>
+    <h2 id="size">Why is the IPA 64 MB when the engines are much larger?</h2>
+    <p>The IPA is a compressed zip. The interpreter and JIT engines for ARM64 and x86, their spare copies, the two UEFI firmware files and the BIOS ROMs compress well. After install, expect about 452 MB for the app. Each guest phone also needs its own disk space, from 512 MB for QuantumOS up to 10 GB or more for Android and Windows.</p>
 
     <h2 id="snapshots">Can I save a snapshot?</h2>
-    <p>Not with this core. The app has snapshot buttons, but the core does not export the HMP hook they need. Copy the phone folder for a backup instead. See <a href="data.html#backup">backup</a>.</p>
+    <p>No. The emulator engine does not support snapshots. Copy the phone folder for a backup instead. <a href="data.html#backup">How to back up</a>.</p>
 
     <h2 id="updates">How do I update?</h2>
-    <p>Download the new IPA, re-sign it, and install it over the old app. Keep the same bundle ID. iOS normally keeps the container, but back up the phone folder first. Deleting the app deletes every virtual phone.</p>
+    <p>Download the new IPA, sign it and install it over the old app with the same bundle ID. iOS normally keeps your phones, but back up the phone folder first. Deleting ePhone deletes every virtual phone. <a href="installation.html#update">Update notes</a>.</p>
 
     <h2 id="source">Is it open source?</h2>
-    <p>The source is on <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>. QEMU and the adapter are GPL-2.0-or-later; the repository has no separate license file for the app code, so do not assume a permissive license for it. See <a href="credits.html">credits and licenses</a>.</p>
+    <p>The source code is on <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>. QEMU and the adapter are GPL-2.0-or-later. The app code itself has no separate licence file yet, so do not assume it is MIT or public domain; ask the repository owner if you need a licence. <a href="credits.html#app-license">License notes</a>.</p>
 
     <h2 id="images-legal">Can I use any IPSW or firmware?</h2>
-    <p>The app does not ship Apple IPSWs or vendor firmware. It links to official sources, and you are responsible for the images you download and for the vendor's terms. Use images you are allowed to use. The QEMU core itself is free software under the GPL. The <a href="images.html">image policy</a> lists what ePhone hosts, links and expects from you.</p>
+    <p>No. ePhone does not ship Apple or vendor firmware. Use only files you have the right to use, and follow the owner's terms. The image policy lists what ePhone hosts, links and expects from you. <a href="images.html">Image rules</a>.</p>
 
     <h2 id="help">Where do I report a bug?</h2>
-    <p>Open an issue on the <a href="https://github.com/RunContainer-7/ePhone/issues">repository</a> with the app version, iOS version, device, the exact error and the app log. Do not include your Apple ID, certificate or provisioning profile.</p>
+    <p>Open an issue on <a href="https://github.com/ePhone-ios/ePhone/issues">GitHub</a>. Include the app version, iOS version, device, the exact error message and the app log. Do not include your Apple ID, certificate or provisioning profile.</p>
 
     <div class="pager">
-      <a href="troubleshooting.html"><span class="pager-label">Previous</span><span class="pager-title">← Troubleshooting</span></a>
-      <a class="next" href="core.html"><span class="pager-label">Next</span><span class="pager-title">QEMU core →</span></a>
+      <a href="troubleshooting.html">
+        <span class="pager-label">Previous</span>
+        <span class="pager-title">← Troubleshooting</span>
+      </a>
+      <a class="next" href="engine.html">
+        <span class="pager-label">Next</span>
+        <span class="pager-title">Original iPhone engine →</span>
+      </a>
     </div>
   </main>
 
@@ -161,8 +159,8 @@
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
-    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/ePhone-ios/ePhone">Source</a><a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
   </div>
 </footer>
 </body>

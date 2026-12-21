@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ePhone Docs — a real phone, an original engine</title>
-  <meta name="description" content="ePhone ships a real QEMU core, a one-tap Debian 12 + Phosh Linux phone preset (ePhone Linux Phone 1.0), one-tap GSI and OpenHarmony presets, an Ubuntu Touch files preset and an original ARMv6 + Thumb engine for the iPhone tile. Read the limits.">
+  <title>ePhone Docs — run virtual phones on your iPhone</title>
+  <meta name="description" content="ePhone is a free iPhone app with its source on GitHub that runs virtual phones with a real QEMU engine. Learn what works, how to install the IPA, and what is still experimental.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ePhone Docs">
-  <meta property="og:title" content="ePhone Docs — a real phone, an original engine">
-  <meta property="og:description" content="A real QEMU core, a one-tap Debian 12 + Phosh Linux phone, HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, an original ARMv6 + Thumb platform test, and the IPA to install it.">
+  <meta property="og:title" content="ePhone Docs — run virtual phones on your iPhone">
+  <meta property="og:description" content="ePhone is a free iPhone app with its source on GitHub that runs virtual phones with a real QEMU engine. Learn what works, how to install the IPA, and what is still experimental.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="ePhone Docs">
-  <meta name="twitter:description" content="A real QEMU core and experimental one-tap phone presets on iOS.">
+  <meta name="twitter:title" content="ePhone Docs — run virtual phones on your iPhone">
+  <meta name="twitter:description" content="ePhone is a free iPhone app with its source on GitHub that runs virtual phones with a real QEMU engine. Learn what works, how to install the IPA, and what is still experimental.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/">
   <script src="assets/site.js" defer></script>
 </head>
@@ -37,7 +37,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -48,43 +48,42 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <section class="hero">
+<section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span> Docs · v2.2.6</p>
-        <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
-        <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. <strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: it boots its own custom kernel and shell directly with no UEFI firmware, and comes with its own apps and store. The <strong>Linux</strong> tile now boots <strong>Debian 12 + Phosh</strong> (ePhone Linux Phone 1.0) in one tap, directly on QEMU virt with no UEFI; a PC QEMU test reached the Phosh app grid, while an iPhone boot is still the test to run. The Android-family tiles use one ready LineageOS 24 image, and the Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles attach their own GSI over it. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. Guest RAM is adjustable for every phone, before and after setup. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
+        <h1>Another phone.<br><span class="grad">On your iPhone.</span></h1>
+        <p class="lead">ePhone is a free app for iPhone and iPad, with its source on GitHub. It creates virtual phones inside realistic phone frames. Each virtual phone runs a real emulator engine and a real disk image. ePhone is experimental: no phone has finished a boot on a real iPhone yet, but PC tests show that several images start and draw their screens.</p>
         <div class="hero-actions">
           <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">63.9 MB</span></a>
-          <a class="btn ghost" href="quantumos.html">Meet QuantumOS</a>
+          <a class="btn ghost" href="getting-started.html">Start here</a>
         </div>
-        <p class="hero-meta">iOS 15.0 or later · Ad-hoc IPA · Core and UEFI firmware inside</p>
+        <p class="hero-meta">iOS 15.0 or later · Free app · Source on GitHub · Engines and firmware inside the app</p>
       </div>
       <div class="hero-visual">
         <div class="phone" aria-hidden="true">
           <div class="screen">
-            <div class="screen-top"><span>ePhone</span><span class="live">● core ready</span></div>
+            <div class="screen-top"><span>ePhone</span><span class="live">● engine ready</span></div>
             <div class="home">
               <div class="home-status"><span>9:41</span><span>Debian + Phosh · ARM64</span></div>
               <div class="home-grid">
@@ -100,143 +99,112 @@
             <div class="screen-foot"><span>ePhone Linux Phone 1.0</span><span class="badge">experimental</span></div>
           </div>
         </div>
-        <span class="hero-caption">Engine card · values from the build</span>
+        <span class="hero-caption">Example: the Linux phone preset</span>
       </div>
     </section>
 
     <div class="callout ok">
-      <strong>The engine is inside the IPA.</strong>
-      <p>QEMU 10.0.12, built for arm64 iOS: an interpreter core for every iPhone and a JIT core that maps its own executable memory with a debugger or takes executable memory from StikDebug on TXM devices, plus the UEFI firmware. Without JIT, ePhone uses the interpreter core and no debugger is needed. With JIT on, ePhone tries the JIT core first; if no JIT mapping can be made, it falls back to the interpreter core. JIT speed on a real iPhone has not been measured yet.</p>
+      <strong>New to ePhone? Start with Compuxter.</strong>
+      <p>Compuxter is the first brand tile. It runs QuantumOS, a small free phone system built by this project. The image is only 16 MB, and the project tests it in QEMU by opening its apps. It is the easiest way to see what ePhone can do.</p>
     </div>
 
     <h2 id="start-here">Start here</h2>
     <div class="card-grid">
       <a class="card" href="installation.html">
         <span class="card-kicker">Step 1</span>
-        <h3>Install the IPA</h3>
-        <p>Sign the ad-hoc build with a development certificate (AltStore, SideStore, Sideloadly, Feather, Scarlet, Xcode), or install it with TrollStore or LiveContainer. Keep <code>get-task-allow</code>.</p>
+        <h3>Install ePhone</h3>
+        <p>Sign the IPA with your Apple ID, or install it with TrollStore. Some signing tools work on the iPhone alone.</p>
         <span class="card-go">Installation →</span>
       </a>
-      <a class="card" href="linux.html">
+      <a class="card" href="getting-started.html">
         <span class="card-kicker">Step 2</span>
-        <h3>Boot the Linux phone</h3>
-        <p>One tap downloads ePhone Linux Phone 1.0 (Debian 12 + Phosh), prepares the kernel and disks, and starts QEMU with direct kernel boot. A PC QEMU test reached Phosh.</p>
-        <span class="card-go">Linux guide →</span>
+        <h3>Create your first phone</h3>
+        <p>Tap +, choose a brand, let the app download the image, then tap Boot. We show the easy options first.</p>
+        <span class="card-go">Getting started →</span>
       </a>
-      <a class="card" href="engine.html">
-        <span class="card-kicker">Under the screen</span>
-        <h3>Read the engine notes</h3>
-        <p>The ARMv6 + Thumb core, the S5L8900 platform test, and why iPhone OS is not supported yet.</p>
-        <span class="card-go">Original engine →</span>
+      <a class="card" href="brands.html">
+        <span class="card-kicker">Step 3</span>
+        <h3>Pick a phone</h3>
+        <p>See all 16 brand tiles, what each system can do today, and what you need to bring yourself.</p>
+        <span class="card-go">Choose a phone →</span>
       </a>
     </div>
 
-    <h2 id="status">Status, without hype</h2>
-    <p>This is a working engine, not a finished phone store. Here is what is built today.</p>
+    <h2 id="try">What you can try today</h2>
+    <p>These are the main paths. All of them are experimental, and none has finished a boot on a real iPhone yet. Each one was tried in a PC emulator; the table says what happened there.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Brand</th><th>Image</th><th>Status</th><th>What it means</th></tr></thead>
+        <thead><tr><th>Phone</th><th>System</th><th>Seen in a PC test</th><th>Good to know</th></tr></thead>
         <tbody>
           <tr>
             <td><strong>Compuxter</strong></td>
-            <td>QuantumOS 1.0 (custom kernel + shell)</td>
-            <td><span class="pill info">Booted in QEMU · touch-tested</span></td>
-            <td>The project's own free phone system: its own custom kernel and shell, built-in apps and a local store. QuantumOS boots its own kernel directly with no UEFI firmware, and ePhone shows the Compuxter boot screen while it starts. CI boots it in QEMU and taps through every built-in app. Offline in v1, 512 MB disk, 2 cores. An iPhone boot is still the test to run. <a href="quantumos.html">QuantumOS guide</a>.</td>
+            <td>QuantumOS (free, built by this project)</td>
+            <td><span class="pill info">Boots and apps open</span></td>
+            <td>A 16 MB image. The test machine opens every built-in app. No network or sound yet. <a href="quantumos.html">QuantumOS guide</a>.</td>
           </tr>
           <tr>
             <td><strong>Linux</strong></td>
-            <td>Debian 12 + Phosh (ePhone Linux Phone 1.0, one tap) · Ubuntu Touch files (second preset)</td>
-            <td><span class="pill info">PC QEMU test reached Phosh · iPhone boot not yet seen</span></td>
-            <td>The default preset is ePhone Linux Phone 1.0: one tap downloads a 606 MB ZIP (SHA-256 checked), unpacks a Debian 12 ARM64 + Phosh root disk, arm64 kernel and initramfs, creates a data disk and boots the kernel directly on QEMU virt with no UEFI and no GRUB. A PC QEMU (TCG) test on 20 December 2026 reached the Phosh app grid at 720 × 1440 in about 200 seconds; an iPhone boot has not been seen yet. The second preset unpacks Ubuntu Touch by UBports as plain files and does not boot because the PinePhone kernel targets Allwinner A64. <a href="linux.html">Linux notes</a>.</td>
-          </tr>
-          <tr>
-            <td><strong>iPhone 3G</strong></td>
-            <td>ePhone test ROM</td>
-            <td><span class="pill info">Original engine · test only</span></td>
-            <td>The iPhone tile opens an ARMv6 + Thumb engine written for ePhone. It reads NAND, takes a VIC interrupt, waits on the timer, draws a test image and prints its UART markers. Its <strong>Kernelcache</strong> button loads an iPhone OS kernel into RAM and starts it. It does not finish an iPhone OS boot and bundles no Apple firmware. <a href="engine.html">Read the engine notes</a>.</td>
+            <td>Debian 12 + Phosh (ePhone Linux Phone 1.0)</td>
+            <td><span class="pill info">Reached the Phosh app grid</span></td>
+            <td>A 606 MB download. Expect a slow first boot. A second preset unpacks Ubuntu Touch files, but it does not boot. <a href="linux.html">Linux guide</a>.</td>
           </tr>
           <tr>
             <td><strong>Android family</strong></td>
-            <td>Pixel LineageOS 24 · GSI presets: HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14 · OpenHarmony 7.0 · webOS (LuneOS) · Firefox OS · BlackBerry 10</td>
-            <td><span class="pill warn">One tap · device boot not yet seen</span></td>
-            <td>The Pixel tile downloads the ready LineageOS 24 image in one tap; the other brand tiles offer their own GSI presets and no LineageOS choice: two disks and UEFI variables, 1.12 GB. RAM starts at 2 GB for the Pixel LineageOS VM (adjustable from 2 to 4 GB), and GSI presets start at the value recommended for this iPhone (adjustable from 1 to 4 GB). Every value is capped by iPhone headroom. On the Pixel tile and the hidden base the guest is LineageOS, not One UI, HyperOS, HarmonyOS or Fire OS. One saved copy of the base VM serves the Pixel tile and every GSI preset. The Xiaomi tile's one-tap <strong>Redmi / HyperOS 2 GSI</strong> preset downloads the free LineageOS 24 VM plus a raw 6.1 GB HyperOS image from a community Internet Archive item, checks the MD5 and attaches it as the third disk; Samsung, OnePlus, OPPO, Tecno and Infinix work the same way. The LineageOS boot menu steps are still manual and no vendor GSI boot in ePhone has been seen yet. See the <a href="brands.html#gsi">GSI steps</a>.</td>
-          </tr>
-          <tr>
-            <td><strong>Huawei Mate</strong></td>
-            <td>OpenHarmony 7.0 preset</td>
-            <td><span class="pill warn">One tap · experimental</span></td>
-            <td>The Mate tile has a second preset that downloads the free OpenHarmony 7.0 arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks it and sets up its kernel, ramdisk and six raw disks with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and without JIT the phone core is an interpreter, so no phone boot is claimed. ePhone uses up to 4 cores, never more than the iPhone has; the Guest RAM slider sets 1 to 4 GB, capped by the iPhone memory headroom, and the card's RAM button changes it later.</td>
+            <td>LineageOS 24 on Pixel. HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15 and XOS 14 on other tiles.</td>
+            <td><span class="pill warn">No boot seen yet</span></td>
+            <td>One-tap downloads for the base system and the extra Android system image (a GSI). The boot menu steps are still manual. <a href="brands.html#gsi">GSI steps</a>.</td>
           </tr>
           <tr>
             <td><strong>Windows Phone</strong></td>
-            <td>Windows 10 Mobile 14393 (x86), or your ARM32 VHD</td>
-            <td><span class="pill warn">One tap x86 · PC Start screen · iPhone boot not yet seen</span></td>
-            <td>The tile has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk. It downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD and runs it on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default and an IDE disk. A PC QEMU test reached the Windows 10 Mobile Start screen; an iPhone boot has not been seen yet, and without JIT the interpreter will be much slower. The second preset still takes a prepared Windows 10 ARM32 VHD from you.</td>
+            <td>Windows 10 Mobile 14393 (x86)</td>
+            <td><span class="pill warn">Reached the Start screen</span></td>
+            <td>A 2.2 GB download. Very slow without JIT. You can also bring your own 32-bit ARM VHD. <a href="brands.html#windows">Windows Phone</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>iPhone 3G</strong></td>
+            <td>ePhone test engine</td>
+            <td><span class="pill info">Built-in test only</span></td>
+            <td>Runs a hardware test and can start an iPhone OS kernel you supply. It does not finish an iPhone OS boot. <a href="engine.html">Test engine</a>.</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <div class="callout note">
-      <strong>The download is build 56 (version 2.2.6).</strong>
-      <p>Build 56 adds TCG JIT QEMU cores for ARM64 and x86 beside the interpreter cores. With JIT on, ePhone loads the JIT core first. The core first tries its own executable mapping, which covers Xcode or another debugger without TXM. On TXM devices it asks StikDebug for a 128 MiB executable region through the <code>universal.js</code> script. StikDebug detaches after preparing the region, and ePhone reuses it for later JIT boots until the app restarts. If no region is granted, ePhone falls back to the interpreter core and reports it in the log. The JIT panel has an <strong>Enable JIT in StikDebug</strong> button and shows the loaded core and JIT memory state. JIT speed on a physical iPhone has not been measured yet. Build 56 keeps every build 53 change, including the manifest-validated boot, safer downloads, spare core copies and <code>quantumos-v2</code>. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
-    </div>
-    <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. Compuxter (QuantumOS) is tested in QEMU with app taps. ePhone Linux Phone 1.0 (Debian 12 + Phosh) reached the Phosh app grid in a PC QEMU test; no iPhone boot of it has been seen yet. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
+    <p class="small">More tiles: Huawei with OpenHarmony 7.0, Palm with webOS (LuneOS) files, Alcatel with Firefox OS 1.3 files and BlackBerry with a BlackBerry 10 simulator file. Amazon shows Fire OS, which is not available yet. <a href="brands.html">See all 16 brands</a>.</p>
 
-    <h2 id="inside">What is inside the IPA</h2>
-    <p>The build is not a shell. The interpreter and JIT QEMU libraries for ARM and x86, their spare copies, the x86 <code>pcbios</code> ROMs, both UEFI firmware files, the original ARMv6 engine and the app are all in the signed bundle.</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Part</th><th>Size</th><th>Purpose</th></tr></thead>
-        <tbody>
-          <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The ARM QEMU engine, TCG interpreter (default fallback, three copies). arm64 iOS, minimum iOS 15.0. Runs ARM64 and 32-bit ARM guests.</td></tr>
-          <tr><td><code>libqemu-system-aarch64-jit.dylib</code></td><td>33.6 MB</td><td>The ARM QEMU engine, TCG JIT with the StikDebug split-W^X allocator (three copies). Used when JIT is on and a JIT region is granted.</td></tr>
-          <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>28.1 MB</td><td>The x86 QEMU engine, TCG interpreter (two copies). Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
-          <tr><td><code>libqemu-system-x86_64-jit.dylib</code></td><td>28.2 MB</td><td>The x86 QEMU engine, TCG JIT with the StikDebug split-W^X allocator (two copies). Used when JIT is on and a JIT region is granted.</td></tr>
-          <tr><td><code>pcbios/</code></td><td>small</td><td>SeaBIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 option ROMs for the x86 preset.</td></tr>
-          <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware for the Android-family guests and kernel-less Linux disks. Compuxter / QuantumOS and ePhone Linux Phone 1.0 boot their own kernels directly and need no UEFI firmware.</td></tr>
-          <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the ARM32 Windows Phone <code>virt</code> machine.</td></tr>
-          <tr><td>Original ARMv6 + Thumb engine</td><td>in app</td><td>ePhone's own CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer, platform test and iPhone OS kernel loader. <a href="engine.html">Engine notes</a>.</td></tr>
-          <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the original engine.</td></tr>
-          <tr><td>The IPA itself</td><td>63.9 MB</td><td>Compressed download. About 452 MB after install with the interpreter and JIT copies for ARM64 and x86.</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="callout note">
-      <strong>Images follow four rules.</strong>
-      <p>Free images can be hosted, owner images stay on the owner's server, outside copies are linked and not hosted, and a Windows VHD you bring stays yours. No proprietary image is bundled. <a href="images.html">Read the image policy</a>.</p>
-    </div>
-
+    <h2 id="good-to-know">Good to know first</h2>
     <div class="callout warn">
-      <strong>Known limits: speed and audio.</strong>
-      <p>The Linux tile defaults to ePhone Linux Phone 1.0 (Debian 12 + Phosh), which reached the Phosh app grid in a PC QEMU test but has no iPhone boot yet; its Ubuntu Touch plain-files preset does not boot. Compuxter (QuantumOS) boots its own kernel directly in QEMU and stays offline in v1. Without JIT, the TCG interpreter makes the x86 Windows preset and both ARM guests slow. With JIT on, ePhone tries the JIT core and falls back to the interpreter if StikDebug does not grant memory; JIT speed on a real iPhone has not been measured yet. Audio is off, and a boot on a real iPhone is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
+      <strong>ePhone is experimental, and it is slow.</strong>
+      <p>No virtual phone has finished a boot on a real iPhone yet. The app runs without JIT, which is the slow mode. An optional JIT mode can be faster, but it needs a debugger or the StikDebug app, and its speed on a real iPhone has not been measured yet. Sound is off, snapshots do not work, and every guest system has its own limits. <a href="faq.html#speed">Why is it slow?</a></p>
     </div>
+
+    <h2 id="inside">What is inside the app?</h2>
+    <p>The IPA is the app package. It already holds the app, real QEMU engines for ARM and x86, firmware, and ePhone's own test engine for the iPhone tile. A guest system such as Android or Linux is a separate disk image. The app downloads some images for you and links to the source pages for the rest. <a href="download.html#inside">See what is in the download</a>.</p>
 
     <h2 id="next">Where to go next</h2>
     <div class="card-grid">
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
-        <h3>Get the current IPA</h3>
-        <p>Version 2.2.6, build 56. SHA-256 and install notes on one page.</p>
+        <h3>Get ePhone 2.2.6</h3>
+        <p>Version 2.2.6, build 56. The IPA, its SHA-256 and install steps are on one page.</p>
         <span class="card-go">Download →</span>
-      </a>
-      <a class="card" href="brands.html">
-        <span class="card-kicker">Honest list</span>
-        <h3>What each brand needs</h3>
-        <p>Which guest is real, which needs a core, and which needs a bootable image.</p>
-        <span class="card-go">Supported brands →</span>
       </a>
       <a class="card" href="quantumos.html">
         <span class="card-kicker">Our own phone</span>
         <h3>Compuxter · QuantumOS</h3>
-        <p>Compuxter is the brand and QuantumOS is its free, fully open phone system built in this repo: direct kernel boot with no UEFI, its own shell, built-in apps and a local store. Offline in v1; images from the QEMU test are on its page.</p>
+        <p>A small free phone system with its own kernel, shell, apps and local store. Offline in v1.</p>
         <span class="card-go">QuantumOS guide →</span>
       </a>
-      <a class="card" href="build.html">
-        <span class="card-kicker">Source</span>
-        <h3>Build it yourself</h3>
-        <p>GitHub Actions workflows for the app, the QEMU core and the docs. The app build runs sanitizer tests first.</p>
-        <span class="card-go">Build notes →</span>
+      <a class="card" href="images.html">
+        <span class="card-kicker">Images</span>
+        <h3>Where phone images come from</h3>
+        <p>Which images the app downloads, which ones you must supply yourself, and the rules behind them.</p>
+        <span class="card-go">Images and downloads →</span>
+      </a>
+      <a class="card" href="troubleshooting.html">
+        <span class="card-kicker">Help</span>
+        <h3>Something went wrong?</h3>
+        <p>Install errors, slow boots, black screens and other common problems, each with a simple fix.</p>
+        <span class="card-go">Troubleshooting →</span>
       </a>
     </div>
 
@@ -247,7 +215,7 @@
       </a>
       <a class="next" href="download.html">
         <span class="pager-label">Jump to</span>
-        <span class="pager-title">Download the IPA →</span>
+        <span class="pager-title">Download ePhone →</span>
       </a>
     </div>
   </main>
@@ -257,10 +225,10 @@
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
     <div class="footer-links">
-      <a href="https://github.com/RunContainer-7/ePhone">Source</a>
-      <a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a>
+      <a href="https://github.com/ePhone-ios/ePhone">Source</a>
+      <a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a>
       <a href="download.html">Download</a>
     </div>
   </div>

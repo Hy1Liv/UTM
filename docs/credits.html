@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Credits and licenses · ePhone Docs</title>
-  <meta name="description" content="ePhone stands on QEMU, UTM, Husk, Debian, Phosh, EDK2 and open-source Swift packages. Licenses and source links.">
+  <meta name="description" content="Credits and license notes for ePhone, QEMU, the Linux phone image, QuantumOS, firmware, Swift packages and the docs site.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Credits and licenses · ePhone Docs">
-  <meta property="og:description" content="The projects that make a real phone engine possible on iOS.">
+  <meta property="og:description" content="Credits and license notes for ePhone, QEMU, the Linux phone image, QuantumOS, firmware, Swift packages and the docs site.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/credits.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Credits and licenses · ePhone Docs">
+  <meta name="twitter:description" content="Credits and license notes for ePhone, QEMU, the Linux phone image, QuantumOS, firmware, Swift packages and the docs site.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/credits.html">
   <script src="assets/site.js" defer></script>
 </head>
@@ -28,7 +31,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -39,127 +42,108 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Credits and licenses</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Credits and licenses</span></nav>
     <h1>Credits and licenses</h1>
-    <p class="lead">ePhone uses other people's work for QEMU and the Linux image, and its own code for the app and the original ARMv6 engine. This page names the projects and the licenses that matter.</p>
+    <p class="lead">ePhone is built on free software and public tools from other projects. This page lists who made what and which licence applies.</p>
 
-    <h2 id="core-credits">The engine</h2>
+    <h2 id="core-credits">The emulator engines</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Project</th><th>Used for</th><th>License</th></tr></thead>
         <tbody>
-          <tr><td><strong>QEMU</strong></td><td>The virtual CPU, memory, devices and disk emulation.</td><td>GPL-2.0-or-later</td></tr>
-          <tr><td><strong>UTM</strong></td><td>The QEMU 10.0.12 build and the shared-library patch the build applies.</td><td>GPL-2.0-or-later</td></tr>
-          <tr><td><strong>Husk</strong></td><td>The iOS cross-compile recipe for QEMU and its dependencies.</td><td>See the Husk repository</td></tr>
-          <tr><td><strong>LineageOS for QEMU</strong></td><td>The ready Android VM image that the Pixel, Samsung, Xiaomi, Huawei and Amazon tiles download. Built by the <a href="https://github.com/jqssun/android-lineage-qemu">jqssun/android-lineage-qemu</a> project. ePhone links to it and does not mirror it.</td><td>LineageOS licences, GPL-3.0 build scripts</td></tr>
-          <tr><td><strong>ePhone adapter</strong></td><td><code>Core/ephone-adapter.c</code>: entry point, framebuffer, touch, keys and quit.</td><td>GPL-2.0-or-later</td></tr>
-          <tr><td><strong>ePhone ARMv6 engine</strong></td><td><code>Engine/</code>: original ARMv6 + Thumb CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer, test ROM and tests. It runs a platform test, not iPhone OS.</td><td>ePhone project code; no separate open-source licence is claimed</td></tr>
+          <tr><td><a href="https://www.qemu.org/">QEMU</a></td><td>The virtual CPU, memory, devices and disk emulation inside the engines.</td><td>GPL-2.0-or-later</td></tr>
+          <tr><td><a href="https://github.com/utmapp/UTM">UTM</a></td><td>The QEMU 10.0.12 source and the shared-library patch the build applies.</td><td>GPL-2.0-or-later</td></tr>
+          <tr><td><a href="https://github.com/Leviidev/Husk">Husk</a></td><td>The iOS cross-compile recipe for QEMU and its dependencies.</td><td>See the Husk repository</td></tr>
+          <tr><td>ePhone adapter (<code>Core/ephone-adapter.c</code>)</td><td>Entry point, framebuffer, touch, keys, quit and the JIT memory hooks.</td><td>GPL-2.0-or-later</td></tr>
+          <tr><td>ePhone ARMv6 engine (<code>Engine/</code>)</td><td>Original CPU, S5L8900-style devices, test ROM and tests. It runs a hardware test, not iPhone OS.</td><td>ePhone project code; no separate open-source licence is claimed</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The pin is deliberate: <code>Core/build-core-ios.sh</code> uses Husk commit <code>29abb512d81bf8cc08babcbe7f7007cb557208ef</code> and QEMU <code>10.0.12-utm</code>. If you redistribute the IPA, keep the GPL source and notices with it; the build scripts identify the exact upstream source.</p>
-    <p>The original engine in <code>Engine/</code> is written for this project. It does not use S5LBox, QEMU or Apple code. It is a platform test engine, not an iPhone OS emulator; see <a href="engine.html">original engine</a>.</p>
-    <ul>
-      <li><a href="https://www.qemu.org/">qemu.org</a></li>
-      <li><a href="https://github.com/utmapp/UTM">UTM on GitHub</a></li>
-      <li><a href="https://github.com/Leviidev/Husk">Husk on GitHub</a></li>
-    </ul>
+    <p>The build script pins Husk commit <code>29abb512</code> and QEMU 10.0.12-utm on purpose. If you share the IPA, keep the GPL source and notices with it; the build scripts identify the exact upstream source. The build scripts and CI logs are in the <a href="https://github.com/ePhone-ios/ePhone">repository</a>. The original engine does not use S5LBox, QEMU or Apple code.</p>
 
-    <h2 id="firmware">Firmware and guests</h2>
+    <h2 id="firmware">Firmware and guest images</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Project</th><th>Used for</th><th>License</th></tr></thead>
+        <thead><tr><th>Project</th><th>Used for</th><th>License or terms</th></tr></thead>
         <tbody>
-          <tr><td><strong>EDK2 / AAVMF</strong></td><td>The AArch64 and ARM32 UEFI firmware (<code>edk2-aarch64-code.fd</code>, <code>edk2-arm-code.fd</code>).</td><td>BSD-2-Clause-Patent</td></tr>
-          <tr><td><strong>SeaBIOS and QEMU option ROMs</strong></td><td>The x86 BIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 PXE/EFI ROMs in <code>pcbios/</code>, taken from the QEMU source tree.</td><td>LGPL-3.0-or-later (SeaBIOS); see the QEMU source for the option ROMs</td></tr>
-          <tr><td><strong>Windows 10 Mobile 14393 x86 disk</strong></td><td>Downloaded by the Windows Phone x86 preset from a community Internet Archive ZIP. ePhone does not host or mirror it; Microsoft's licence applies.</td><td>Microsoft SDK licence</td></tr>
-          <tr><td><strong>HyperOS 2 GSI (beyondgsi)</strong></td><td>Downloaded by the Xiaomi tile's HyperOS preset from a community Internet Archive item. An unofficial port from Xiaomi firmware; ePhone does not host or mirror it. Xiaomi's firmware terms apply and no open licence is granted.</td><td>Proprietary port, no open licence</td></tr>
-          <tr><td><strong>ePhone Linux Phone 1.0 (Debian 12 + Phosh)</strong></td><td>Debian 12 ARM64 root filesystem with Phosh, built by <code>scripts/build-linux-phone.sh</code> in this repository and hosted on the <code>linux-phone-v1</code> release. Downloaded by the Linux tile's default one-tap preset; not inside the IPA.</td><td>Free software licenses (Debian, GNOME, Phosh; see the image for details)</td></tr>
-          <tr><td><strong>Ubuntu Touch (UBports)</strong></td><td>PinePhone arm64 system-image: rootfs, device package and keyring from UBports' system-image server. Downloaded by the Linux tile's second preset; not hosted by ePhone.</td><td>Free software licenses (UBports, Ubuntu Touch)</td></tr>
-          <tr><td><strong>One UI 8 GSI (Mystic GSI)</strong></td><td>Downloaded by the Galaxy tile's One UI preset from a community Internet Archive copy of the MysticGSI ZIP (port from Galaxy Z Flip 6 F741B firmware). Not hosted by ePhone.</td><td>Proprietary port, no open licence</td></tr>
-          <tr><td><strong>OxygenOS 16 GSI (Mystic GSI)</strong></td><td>Downloaded by the OnePlus tile's OxygenOS preset from the Mystic GSI SourceForge folder (port from OnePlus OP595DL1 firmware). Not hosted by ePhone.</td><td>Proprietary port, no open licence</td></tr>
-          <tr><td><strong>ColorOS 16 GSI (Mystic GSI)</strong></td><td>Downloaded by the OPPO tile's ColorOS preset from Mystic GSI on SourceForge. Not hosted by ePhone.</td><td>Proprietary port, no open licence</td></tr>
-          <tr><td><strong>HiOS 15 GSI (NOPSGSI)</strong></td><td>Downloaded by the Tecno tile's HiOS preset from the free community NOPSGSI project on SourceForge. Not hosted by ePhone.</td><td>Proprietary port, no open licence</td></tr>
-          <tr><td><strong>XOS 14 GSI (NOPSGSI)</strong></td><td>Downloaded by the Infinix tile's XOS preset from NOPSGSI on SourceForge. Not hosted by ePhone.</td><td>Proprietary port, no open licence</td></tr>
-          <tr><td><strong>LuneOS (webOS-ports)</strong></td><td>PinePhone arm64 image from the LuneOS testing GitHub release, unpacked to plain files by the Palm tile preset.</td><td>Free software (LuneOS / webOS-ports)</td></tr>
-          <tr><td><strong>Firefox OS 1.3 stock firmware</strong></td><td>Alcatel One Touch Fire firmware from a community Internet Archive copy, unpacked to plain files by the Alcatel tile preset. Not hosted by ePhone.</td><td>Proprietary firmware (Mozilla discontinued Firefox OS)</td></tr>
-          <tr><td><strong>BlackBerry 10 Device Simulator</strong></td><td>BlackBerry's Linux simulator installer from a community Internet Archive copy, kept as a plain file by the BlackBerry tile preset. Not hosted by ePhone.</td><td>Proprietary (BlackBerry)</td></tr>
-          <tr><td><strong>Fire OS update (Amazon)</strong></td><td>Downloaded for a repack attempt only; no Fire OS image is offered yet.</td><td>Amazon proprietary</td></tr>
+          <tr><td><a href="https://github.com/tianocore/edk2">EDK2 / AAVMF</a></td><td>The AArch64 and ARM32 UEFI firmware files inside the app.</td><td>BSD-2-Clause-Patent</td></tr>
+          <tr><td>SeaBIOS and QEMU option ROMs</td><td>The x86 BIOS, VGA ROM and e1000 network ROMs in <code>pcbios/</code>, taken from the QEMU source tree.</td><td>LGPL-3.0-or-later for SeaBIOS; see QEMU for the other ROMs</td></tr>
+          <tr><td>ePhone Linux Phone 1.0</td><td>Debian 12 ARM64 with <a href="https://phosh.mobi/">Phosh</a> and the Squeekboard keyboard. Built by this project and downloaded from the <code>linux-phone-v1</code> release; not inside the IPA.</td><td>Free software licences (Debian, GNOME, Phosh; see the image for details)</td></tr>
+          <tr><td><a href="https://ubports.com/">Ubuntu Touch</a> (UBports)</td><td>PinePhone ARM64 root filesystem, device package and keyring, downloaded from UBports' server by the second Linux preset.</td><td>Free software licences (UBports, Ubuntu Touch)</td></tr>
+          <tr><td><a href="https://github.com/jqssun/android-lineage-qemu">LineageOS 24 QEMU VM</a></td><td>The ready Android image on the Pixel tile and the base disk for the GSI presets. Built by the jqssun project; ePhone links to it and does not mirror it.</td><td>LineageOS licences; GPL-3.0 build scripts</td></tr>
+          <tr><td>OpenHarmony 7.0 package</td><td>ARM64 QEMU phone package from the harmony-contrib project. Downloaded by the Mate preset.</td><td>Open source; see the package for details</td></tr>
+          <tr><td>GSI images and Windows 10 Mobile 14393 disk</td><td>Downloaded from community archive or SourceForge copies by their presets. ePhone does not host or mirror them. A Windows VHD you supply stays yours.</td><td>Owner's terms apply. Some vendor ports have no open licence.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The firmware in the IPA comes from the QEMU tree when available, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The ePhone Linux Phone 1.0 image and the Ubuntu Touch (UBports) files are downloaded by the app from the project's GitHub release or UBports' server; they are not inside the IPA. No Apple IPSW and no vendor firmware is included with the app. The current iPhone engine does not use Apple firmware; read the <a href="images.html">image policy</a>.</p>
-    <ul>
-      <li><a href="https://github.com/tianocore/edk2">EDK2 on GitHub</a></li>
-      <li><a href="https://www.debian.org/">Debian</a></li>
-      <li><a href="https://phosh.mobi/">Phosh</a></li>
-      <li><a href="https://ubports.com/">UBports</a></li>
-      <li><a href="https://open-store.io/">OpenStore</a></li>
-    </ul>
+    <p>The app does not bundle proprietary phone images. Where a file comes from a community copy, the owner's terms still apply; see the <a href="images.html">images page</a>.</p>
 
-    <h2 id="quantumos">Compuxter / QuantumOS</h2>
-    <p>Compuxter is the brand; QuantumOS is ePhone's own free phone system. Our custom shell (<code>quantum-shell</code>), init script and build tooling are GPL-3.0-or-later. The image's arm64 kernel and BusyBox binaries come from Debian's packages (GPL-2.0 each); the image boots the kernel directly with no UEFI firmware. The 8 × 8 bitmap font in <code>QuantumOS/src/font8x8_basic.h</code> is public domain (font8x8 by Daniel Hepper, based on IBM PC BIOS fonts). No proprietary assets are included.</p>
+    <h2 id="quantumos">Compuxter and QuantumOS</h2>
+    <p>Compuxter is the brand and QuantumOS is the project's own free phone system. The custom shell (<code>quantum-shell</code>), startup script and build tools are GPL-3.0-or-later. The image's ARM64 kernel and BusyBox come from Debian packages (GPL-2.0). The 8 × 8 bitmap font in <code>QuantumOS/src/font8x8_basic.h</code> is public domain (<code>font8x8</code> by Daniel Hepper, based on IBM PC BIOS fonts). No proprietary assets are included.</p>
 
     <h2 id="swift">Swift packages</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Package</th><th>Used for</th><th>License</th></tr></thead>
         <tbody>
-          <tr><td><strong>SWCompression</strong> 4.8.6</td><td>ZIP and XZ extraction for firmware archives.</td><td>MIT</td></tr>
-          <tr><td><strong>BitByteData</strong> 2.0.4</td><td>Bit-level reads used by SWCompression.</td><td>MIT</td></tr>
+          <tr><td>SWCompression 4.8.6</td><td>ZIP and XZ extraction for image archives.</td><td>MIT</td></tr>
+          <tr><td>BitByteData 2.0.4</td><td>Bit-level reads used by SWCompression.</td><td>MIT</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Both are by Timofey Solomko. They are pinned in <code>project.yml</code> and resolved by Swift Package Manager.</p>
+    <p>Both are by Timofey Solomko and are pinned in <code>project.yml</code>.</p>
 
-    <h2 id="platform">Apple platform</h2>
-    <p>The app uses SwiftUI, UIKit, Metal, Foundation and URLSession from Apple's SDKs. The QEMU library is built for arm64 iOS with Xcode's toolchain and the iOS SDK. ePhone is not affiliated with Apple. iPhone, iPad, iOS and App Store are trademarks of Apple Inc.</p>
+    <h2 id="platform">Apple platforms</h2>
+    <p>The app uses SwiftUI, UIKit, Metal, Foundation and URLSession from Apple's SDKs. The QEMU libraries are built for arm64 iOS with Xcode's toolchain and the iOS SDK. ePhone is not affiliated with Apple. iPhone, iPad, iOS and App Store are trademarks of Apple Inc.</p>
 
     <h2 id="trademarks">Brand names</h2>
-    <p>The brand names in the catalogue belong to their owners: Apple, Google, Xiaomi, Samsung, Huawei, Amazon and Microsoft. They are used to describe the guest a user may install. ePhone is not affiliated with, endorsed by, or sponsored by any of them. The project does not distribute their firmware.</p>
+    <p>Brand names in the catalogue belong to their owners, including Apple, Google, Xiaomi, Samsung, Huawei, Amazon and Microsoft. They are used to describe the guest system a user may install. ePhone is not affiliated with, endorsed by or sponsored by any of them, and it does not distribute their firmware.</p>
 
-    <h2 id="docs">This documentation site</h2>
-    <p>The docs are plain HTML, CSS and JavaScript in the repository's <code>docs</code> folder. There is no tracking script, no external font and no analytics. The type stack uses system fonts, and the icon is the project's app icon. The site is published with GitHub Pages.</p>
-    <p>Structure and content were written for ePhone. The project looked at how mature emulator docs organise installation, engine notes and troubleshooting; it does not copy their text or assets.</p>
+    <h2 id="docs">This docs site</h2>
+    <p>The docs are plain HTML, CSS and JavaScript in the repository's <code>docs</code> folder. There are no tracking scripts, external fonts or analytics. The type uses system fonts, and the logo is the app icon. The structure and text were written for ePhone.</p>
 
     <h2 id="hosting">Why GitHub Pages</h2>
-    <p>This site uses GitHub Pages. The docs, the source and the IPA stay in the same repository and publish from the same commit. The URL is stable, and the project needs no extra hosting account or build service.</p>
-    <p>Freebuff Sites would also make the site public. Neither host makes a site “known” by itself. Discovery comes from links, search engines and the <code>sitemap.xml</code> and <code>robots.txt</code> in this folder. Publishing is the start, not the promotion.</p>
+    <p>GitHub Pages keeps the docs, the source and the IPA in one repository and publishes them from the same commit. The URL is stable, and the project needs no extra hosting account or build service. Discovery comes from links, search engines and the <code>sitemap.xml</code> and <code>robots.txt</code> files in the docs folder.</p>
 
     <h2 id="app-license">The app's own license</h2>
     <div class="callout note">
       <strong>No separate app license file is present.</strong>
-      <p>The QEMU core and the adapter are GPL-2.0-or-later. The repository does not include a separate <code>LICENSE</code> file for the Swift app, so do not assume it is MIT or public domain. If you need a license for the app code, ask the repository owner. The absence of a license is not a grant.</p>
+      <p>The QEMU engines and the adapter are GPL-2.0-or-later. The repository does not include a separate LICENSE file for the Swift app code, so do not assume it is MIT or public domain. If you need a licence for the app code, ask the repository owner. The absence of a licence is not a grant.</p>
     </div>
 
     <h2 id="thanks">Thanks</h2>
-    <p>To the QEMU maintainers, the UTM team, Husk's author, Debian's release team, the Phosh and Squeekboard contributors, the EDK2 contributors, and everyone who keeps emulators honest by testing on real devices instead of only in a build log. The original engine and its test ROM are ePhone work.</p>
+    <p>Thanks to the QEMU maintainers, the UTM team, the Husk authors, Debian's release team, the Phosh and Squeekboard contributors, the EDK2 contributors, the LineageOS for QEMU and harmony-contrib projects, and everyone who tests emulators on real devices instead of only in a build log. The original engine and its test ROM are ePhone work.</p>
 
     <div class="pager">
-      <a href="build.html"><span class="pager-label">Previous</span><span class="pager-title">← Build from source</span></a>
-      <a class="next" href="index.html"><span class="pager-label">Back to</span><span class="pager-title">Overview →</span></a>
+      <a href="build.html">
+        <span class="pager-label">Previous</span>
+        <span class="pager-title">← Build from source</span>
+      </a>
+      <a class="next" href="index.html">
+        <span class="pager-label">Back to</span>
+        <span class="pager-title">Overview →</span>
+      </a>
     </div>
   </main>
 
@@ -168,8 +152,8 @@
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
-    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/ePhone-ios/ePhone">Source</a><a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
   </div>
 </footer>
 </body>

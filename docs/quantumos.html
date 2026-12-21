@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QuantumOS · ePhone Docs</title>
-  <meta name="description" content="QuantumOS is the free phone system from Compuxter, the first tile in ePhone: its own custom kernel and shell, built-in apps and a local store. Direct boot with no UEFI firmware; booted and touch-tested in QEMU.">
+  <title>Compuxter · QuantumOS · ePhone Docs</title>
+  <meta name="description" content="Compuxter runs QuantumOS, a small free phone system built by the ePhone project. See how to try it, what apps it has and what is still missing.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="QuantumOS · ePhone Docs">
-  <meta property="og:description" content="Compuxter's free phone system: custom kernel and shell, built-in apps and local store. Direct boot, no UEFI.">
+  <meta property="og:title" content="Compuxter · QuantumOS · ePhone Docs">
+  <meta property="og:description" content="Compuxter runs QuantumOS, a small free phone system built by the ePhone project. See how to try it, what apps it has and what is still missing.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/quantumos.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Compuxter · QuantumOS · ePhone Docs">
+  <meta name="twitter:description" content="Compuxter runs QuantumOS, a small free phone system built by the ePhone project. See how to try it, what apps it has and what is still missing.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/quantumos.html">
   <script src="assets/site.js" defer></script>
 </head>
@@ -28,7 +31,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -39,132 +42,116 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html" aria-current="page">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>QuantumOS</span></nav>
-    <h1>QuantumOS</h1>
-    <p class="lead">QuantumOS is the free phone system from <strong>Compuxter</strong>, the first tile in ePhone. It is a real bootable system, not a mock-up: its own custom kernel, its own small init and a shell written for this project. It installs in one tap and boots its own kernel directly, with no UEFI or other third-party boot firmware, in the same QEMU core as the other phones.</p>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Compuxter · QuantumOS</span></nav>
+    <h1>Compuxter · QuantumOS</h1>
+    <p class="lead">Compuxter is the first brand tile in ePhone. It runs QuantumOS, a small free phone system built by this project. Tap once and the app downloads a 16 MB image, starts its own kernel and opens the QuantumOS home screen.</p>
 
     <div class="callout ok">
-      <strong>Built, booted and touch-tested in QEMU.</strong>
-      <p>CI builds <code>QuantumOS-1.0-arm64.zip</code> (about 16 MB) from source, boots its kernel directly with QEMU TCG (no UEFI firmware), waits for the shell, takes screenshots and taps through Home, Calculator, Store, Notes, Clock, Files, Gallery and Settings, then installs the Orbit and Focus add-ons from Store and opens them from Store and Home. The workflow also checks that the shell binary and the root disk contain no Linux wording. A boot on a physical iPhone is still the test to run; the docs do not claim one.</p>
+      <strong>The most tested system in ePhone.</strong>
+      <p>The project's test machine boots QuantumOS in QEMU and opens every built-in app. That is a PC test, not an iPhone test: an iPhone boot has not been seen yet. Version 1 is offline and silent.</p>
     </div>
 
-    <div class="shots">
-      <figure><img src="assets/quantumos-home.png" alt="QuantumOS Home screen with the orbital hero card and app grid" width="480" height="1040" loading="lazy"><figcaption>Home · Midnight theme</figcaption></figure>
-      <figure><img src="assets/quantumos-calc.png" alt="QuantumOS Calculator" width="480" height="1040" loading="lazy"><figcaption>Calculator</figcaption></figure>
-      <figure><img src="assets/quantumos-store.png" alt="QuantumOS Store" width="480" height="1040" loading="lazy"><figcaption>Quantum Store</figcaption></figure>
-      <figure><img src="assets/quantumos-settings.png" alt="QuantumOS Settings" width="480" height="1040" loading="lazy"><figcaption>Settings</figcaption></figure>
-    </div>
-    <p class="small">Screenshots come from the QEMU test run, not from a design tool. Each screen is 480 × 1040.</p>
-
-    <h2 id="one-tap">One tap in ePhone</h2>
+    <h2 id="one-tap">Try it in ePhone</h2>
     <ol class="steps">
       <li>
-        <h3>Add a phone</h3>
-        <p>Tap <strong>+</strong> in the library. <strong>Compuxter</strong> is the first tile and the default choice. Keep the preset <strong>Compuxter / QuantumOS 1.0 (Free phone)</strong>.</p>
+        <h3>Tap + in the library</h3>
+        <p>Compuxter is the first tile and is selected by default. Keep <strong>Compuxter / QuantumOS 1.0 (Free phone)</strong>.</p>
       </li>
       <li>
-        <h3>Pick memory</h3>
-        <p>The image uses 2 cores and its own 512 MB disk, so there is no storage slider. RAM is adjustable from 512 MB to 2 GB; the default is 1024 MB. The slider is capped by the memory headroom iOS gives ePhone, so a large setting cannot make iOS stop the app when the phone boots.</p>
+        <h3>Pick the RAM</h3>
+        <p>Choose from 512 MB to 2 GB. The default is 1 GB. The top of the slider is capped by the memory your iPhone allows.</p>
       </li>
       <li>
-        <h3>Create and wait</h3>
-        <p>The app downloads the ZIP from the <a href="https://github.com/RunContainer-7/ePhone/releases/tag/quantumos-v2">quantumos-v2 release</a>, checks its SHA-256, unpacks <code>Image</code>, <code>initrd.img</code> and <code>system.img</code>, and writes the manifest. No UEFI firmware is copied. The ZIP also holds a short <code>README.txt</code> with the same direct boot command line. A Compuxter phone made before build 52 keeps the older image in its folder: delete that phone and create Compuxter again to get v2.</p>
+        <h3>Tap Create</h3>
+        <p>The app downloads <code>QuantumOS-1.0-arm64.zip</code> (about 16 MB), checks its SHA-256 and unpacks the kernel, initrd and 512 MB disk. Setup needs under 1 GB free.</p>
       </li>
       <li>
-        <h3>Boot</h3>
-        <p>Open the phone and tap <strong>Boot</strong>. ePhone shows the Compuxter boot screen (the atom logo and the QuantumOS name) and starts the QuantumOS kernel directly. There is no UEFI, Tianocore or other third-party boot screen. The initramfs loads the drivers and mounts the root disk, and <code>quantum-shell</code> draws the Home screen. Without JIT the first boot is slow under the interpreter.</p>
+        <h3>Tap Boot</h3>
+        <p>ePhone shows a Compuxter boot screen while the kernel and shell start. Then the home screen appears at 480 × 1040. The first boot is slow without JIT.</p>
       </li>
     </ol>
-    <div class="callout note">
-      <strong>No more “Display output is not active.”</strong>
-      <p>QEMU shows a placeholder surface with that text before the guest draws a frame. The ePhone core ignores placeholder surfaces: it never copies or publishes them. The app keeps its own Compuxter boot screen until the guest sends a real frame, so the placeholder cannot replace the phone screen.</p>
-    </div>
+    <p class="small">If you made a Compuxter phone before build 52, it keeps the older image. Delete that phone and create Compuxter again to get the current version with no Linux wording on its screens.</p>
 
     <h2 id="inside">What is inside the image</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Part</th><th>Value</th></tr></thead>
-        <tbody>
-          <tr><td>Kernel</td><td>QuantumOS custom arm64 kernel, built by the workflow. The system starts it directly: no UEFI or other third-party boot firmware is used.</td></tr>
-          <tr><td>Initramfs</td><td>Small initramfs with an explicit driver list (storage, GPU, input) that mounts the root disk and switches to <code>/sbin/quantum-init</code>.</td></tr>
-          <tr><td>Root disk</td><td>512 MB <code>system.img</code>. Holds the init, the static <code>quantum-shell</code>, the Gallery pictures and <code>/home</code>.</td></tr>
-          <tr><td>Shell</td><td><code>quantum-shell</code>, one C file. Draws directly to <code>/dev/fb0</code> (32 bpp mmap) and reads evdev touch and keys. No toolkit and no GPU acceleration.</td></tr>
-          <tr><td>Font and icons</td><td>Public-domain 8 × 8 bitmap font and original vector-style icons drawn in code.</td></tr>
-          <tr><td>Display and input</td><td>480 × 1040, <code>virtio-gpu-pci</code>, <code>virtio-tablet</code> and <code>virtio-keyboard</code>.</td></tr>
-          <tr><td>Machine</td><td><code>virt</code>, cortex-a57, 2 vCPU, 512–2048 MB RAM (capped by iPhone headroom), no UEFI firmware, direct kernel boot, one <code>virtio-blk-pci</code> disk.</td></tr>
-          <tr><td>Network</td><td>None in v1: one entropy device and <code>-nic none</code>. Fully offline by design.</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <ul>
+      <li><strong>Own kernel and initramfs:</strong> QuantumOS starts directly, with no UEFI firmware and no boot menu.</li>
+      <li><strong>512 MB disk</strong> holding the system, the shell and the built-in apps.</li>
+      <li><strong>2 CPU cores</strong> and 512 MB–2 GB of RAM.</li>
+      <li><strong>Quantum shell:</strong> a simple framebuffer interface drawn with shapes and text. It stays light because the CPU is emulated.</li>
+      <li><strong>Offline by design in v1:</strong> no network, sound, camera or cellular modem. There are no fake status icons.</li>
+    </ul>
 
-    <h2 id="modify">Own kernel, own shell, and yours to change</h2>
-    <p>QuantumOS uses its own custom kernel and its own custom shell. Every part of the boot is a plain file in the phone folder:</p>
-    <pre><code>Documents/ePhones/&lt;UUID&gt;/
-├── kernel              <span class="c"># QuantumOS kernel — replace it with your own arm64 kernel</span>
-├── initrd.img          <span class="c"># initramfs with the driver list</span>
-├── system.img          <span class="c"># 512 MB root disk (/home, shell, apps)</span>
-└── serial.log          <span class="c"># guest kernel and shell log</span></code></pre>
-    <p>There is no UEFI or other third-party boot firmware, no locked bootloader, no activation, no account and no telemetry. Replace <code>kernel</code> or <code>initrd.img</code> in the folder, add files to <code>/home</code>, or rebuild the whole image from <a href="https://github.com/RunContainer-7/ePhone/tree/main/QuantumOS">QuantumOS/</a> and <a href="https://github.com/RunContainer-7/ePhone/blob/main/scripts/build-quantumos.sh"><code>scripts/build-quantumos.sh</code></a>. The shell, init and apps are GPL-3.0-or-later. See <a href="credits.html">credits</a> for the licence of every component.</p>
-    <p>This is also why QuantumOS is not Ubuntu Touch. Ubuntu Touch has no maintained arm64 QEMU phone image; its downloadable images target amd64 PCs and specific phones. QuantumOS gives a small, fully open, readable system that boots on ePhone's virtual arm64 phone today, with its own kernel, shell and apps.</p>
-
-    <h2 id="apps">Apps and Quantum Store</h2>
+    <h2 id="apps">Apps and the Quantum Store</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>App</th><th>What it does</th></tr></thead>
         <tbody>
-          <tr><td><strong>Home</strong></td><td>Orbital hero card, app grid, dock, status bar with a real guest clock.</td></tr>
-          <tr><td><strong>Store</strong></td><td>Offline v1: installs and removes the bundled <strong>Orbit</strong> and <strong>Focus</strong> add-ons, saves the choice in <code>/home/.quantum/state</code>, and opens installed apps.</td></tr>
-          <tr><td><strong>Notes</strong></td><td>On-screen QWERTY keyboard and a 2047-character note saved to <code>/home/notes.txt</code>.</td></tr>
-          <tr><td><strong>Calculator</strong></td><td>Add, subtract, multiply, divide, percent, delete and clear.</td></tr>
-          <tr><td><strong>Files</strong></td><td>Lists <code>/home</code> and previews files from disk.</td></tr>
-          <tr><td><strong>Clock</strong></td><td>Guest wall clock, date, analog dial and uptime from <code>/proc/uptime</code>.</td></tr>
-          <tr><td><strong>Gallery</strong></td><td>Loads real PPM pictures from <code>/usr/share/quantum/gallery</code> and shows them full size.</td></tr>
-          <tr><td><strong>Settings</strong></td><td>Midnight/Daylight theme, kernel release, free storage, licence text and Power off.</td></tr>
-          <tr><td><strong>Orbit · Focus</strong></td><td>Store add-ons: a live orrery that moves with the guest clock, and a 25-minute focus timer.</td></tr>
+          <tr><td>Home</td><td>Shows the time, an orbital card, the app grid, the dock and a Back button.</td></tr>
+          <tr><td>Store</td><td>A local store with two free add-ons: <strong>Orbit</strong> and <strong>Focus</strong>.</td></tr>
+          <tr><td>Notes</td><td>Writes notes to <code>/home/notes.txt</code>.</td></tr>
+          <tr><td>Calculator</td><td>Add, subtract, multiply, divide, percent, delete and clear.</td></tr>
+          <tr><td>Files</td><td>Lists <code>/home</code> and previews files from disk.</td></tr>
+          <tr><td>Clock</td><td>Shows the guest clock, date and uptime from a small analog dial.</td></tr>
+          <tr><td>Gallery</td><td>Shows real pictures stored in <code>/usr/share/quantum/gallery</code>.</td></tr>
+          <tr><td>Settings</td><td>Midnight or Daylight theme, kernel version, free storage, licence text and Power off.</td></tr>
+          <tr><td>Orbit and Focus</td><td>Store add-ons: a live model of the solar system that moves with the guest clock, and a 25-minute focus timer.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The v1 store is honest about its scope: it has no network, no online repository and no <code>.qapp</code> packages yet. The Store screen says so. Signed packages, an online repository, permissions and system updates are later steps, not claimed features.</p>
+    <p>Version 1 of the store has no internet connection, no online catalogue and no installable package format yet. The Store screen says so. The add-ons are shipped with the image and installed locally.</p>
 
-    <h2 id="build">Build and test</h2>
-    <p>The <a href="https://github.com/RunContainer-7/ePhone/blob/main/.github/workflows/build-quantumos.yml">Build QuantumOS</a> workflow builds the kernel, the static shell, the Gallery pictures, the initramfs and the 512 MB disk, then boots the image in QEMU TCG (<code>virt</code>, cortex-a57, 480 × 1040) with direct kernel boot and no UEFI firmware. The Python test uses QMP to take a screenshot, checks that each screen differs from Home, and taps Back and the next app through all built-in screens. It also installs both Store add-ons, opens each one and checks that their Home tiles stay after Back. The published <code>quantumos-v2</code> release is frozen: a later CI build with a different hash stays as a workflow artifact and does not replace the image that the app's SHA-256 pins. The packaged image and screenshots are on the <a href="https://github.com/RunContainer-7/ePhone/releases/tag/quantumos-v2">quantumos-v2 release</a>.</p>
-    <p>The host has no X server or GPU requirement: the shell draws to the framebuffer QEMU provides. The serial log shows the kernel release, the framebuffer geometry and the number of input devices the shell found.</p>
+    <h2 id="modify">Screens and source</h2>
+    <div class="shots">
+      <figure><img src="assets/quantumos-home.png" alt="QuantumOS Home screen with the orbital card and app grid" width="480" height="1040" loading="lazy"><figcaption>Home · Midnight theme</figcaption></figure>
+      <figure><img src="assets/quantumos-calc.png" alt="QuantumOS Calculator" width="480" height="1040" loading="lazy"><figcaption>Calculator</figcaption></figure>
+      <figure><img src="assets/quantumos-store.png" alt="QuantumOS Store" width="480" height="1040" loading="lazy"><figcaption>Quantum Store</figcaption></figure>
+      <figure><img src="assets/quantumos-settings.png" alt="QuantumOS Settings" width="480" height="1040" loading="lazy"><figcaption>Settings</figcaption></figure>
+    </div>
+    <p>The kernel, shell, apps and build scripts are in the <a href="https://github.com/ePhone-ios/ePhone/tree/main/QuantumOS">QuantumOS folder</a> on GitHub. The design notes and future plans are in <code>QuantumOS/PLAN.md</code>. The shell is free software under GPL-3.0-or-later; no proprietary assets are included.</p>
 
-    <h2 id="limits">Current limits and next steps</h2>
+    <h2 id="build">How it is built and tested</h2>
+    <p>A GitHub Actions workflow builds the kernel, the shell, the gallery pictures, the initramfs and the 512 MB disk. It then boots the image in QEMU with no UEFI firmware, takes screenshots, opens every built-in app, installs both Store add-ons and checks that their icons stay on Home after going back. The published image on the <code>quantumos-v2</code> release is frozen, so its SHA-256 in the app stays valid. <a href="build.html#ci">How the workflows work</a>.</p>
+
+    <h2 id="limits">Current limits and what comes next</h2>
     <ul>
-      <li><strong>iPhone boot not observed yet.</strong> CI proves a direct-kernel PC QEMU boot (no UEFI) and touch input. The same files, arguments and core ship in the app, and the app shows a Compuxter boot screen in place of a firmware screen. A physical iPhone test is still needed.</li>
-      <li><strong>No network, audio, camera or cellular modem.</strong> v1 is offline and silent. There is no fake signal bar or fake battery.</li>
-      <li><strong>Interpreter speed.</strong> The core is TCG, so boot and apps are slow; the UI keeps to 2D shapes and text.</li>
-      <li><strong>Store scope.</strong> v1 has local add-ons only. Online repositories, <code>.qapp</code> packages, Ed25519 signatures, the SDK and an assistant are planned, not built.</li>
-      <li><strong>Next.</strong> A network-capable release, signed system updates that keep <code>/home</code>, more built-in apps, and optional support for an own kernel.</li>
+      <li><strong>No iPhone boot seen yet.</strong> The PC test proves the image, kernel and QEMU setup. The same files ship in the app, but a real iPhone test is still needed.</li>
+      <li><strong>Offline and silent.</strong> No network, audio, camera or modem.</li>
+      <li><strong>Slow.</strong> Without JIT the CPU is emulated by an interpreter. The interface uses simple 2D shapes and text to stay usable.</li>
+      <li><strong>Local store only.</strong> Online repositories, signed packages, permissions and system updates are planned, not built.</li>
+      <li><strong>Next:</strong> a release with networking, signed system updates that keep your files, more built-in apps and optional kernel changes.</li>
     </ul>
-    <p>The full design notes and roadmap are in <a href="https://github.com/RunContainer-7/ePhone/blob/main/QuantumOS/PLAN.md">QuantumOS/PLAN.md</a>.</p>
+    <p><a href="troubleshooting.html#boot">Boot help</a> · <a href="faq.html#quantumos">QuantumOS FAQ</a></p>
 
     <div class="pager">
-      <a href="linux.html"><span class="pager-label">Previous</span><span class="pager-title">← Linux phone</span></a>
-      <a class="next" href="brands.html"><span class="pager-label">Next</span><span class="pager-title">Supported brands →</span></a>
+      <a href="brands.html">
+        <span class="pager-label">Previous</span>
+        <span class="pager-title">← Choose a phone</span>
+      </a>
+      <a class="next" href="linux.html">
+        <span class="pager-label">Next</span>
+        <span class="pager-title">Linux phone →</span>
+      </a>
     </div>
   </main>
 
@@ -173,8 +160,8 @@
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
-    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/ePhone-ios/ePhone">Source</a><a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
   </div>
 </footer>
 </body>

@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Build from source · ePhone Docs</title>
-  <meta name="description" content="Build the ePhone app and the arm64 iOS QEMU core from source, or use the two GitHub Actions workflows.">
+  <meta name="description" content="Build the ePhone app, the QEMU engines, the Linux phone image and the docs from source, or run the same steps in GitHub Actions.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Build from source · ePhone Docs">
-  <meta property="og:description" content="Two workflows: the app and the QEMU core.">
+  <meta property="og:description" content="Build the ePhone app, the QEMU engines, the Linux phone image and the docs from source, or run the same steps in GitHub Actions.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/build.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Build from source · ePhone Docs">
+  <meta name="twitter:description" content="Build the ePhone app, the QEMU engines, the Linux phone image and the docs from source, or run the same steps in GitHub Actions.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/build.html">
   <script src="assets/site.js" defer></script>
 </head>
@@ -28,7 +31,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -39,165 +42,144 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Build from source</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Build from source</span></nav>
     <h1>Build from source</h1>
-    <p class="lead">There are four builds: the SwiftUI app (which includes the original ARMv6 + Thumb engine), the QEMU cores (ARM and x86), the Linux phone image, and the docs. You can run the app and cores in GitHub Actions, or build them on a Mac. The Linux image needs a Linux host. The original engine needs no QEMU core; Linux and Windows Phone do.</p>
+    <p class="lead">You can build the app, the engines, the Linux phone image and these docs yourself. GitHub Actions runs the same steps. This page is for developers.</p>
 
-    <h2 id="requirements">Requirements</h2>
+    <h2 id="requirements">What you need</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Build</th><th>Needs</th><th>Time</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>macOS, Xcode 15 or newer, XcodeGen, an iOS 15+ device or simulator</td><td>Minutes</td></tr>
-          <tr><td>Engine tests</td><td>A C11 compiler (GCC or Clang). Python and GNU arm-none-eabi binutils are only needed to rebuild the test ROM.</td><td>Seconds</td></tr>
-          <tr><td>Core</td><td>macOS, Xcode command-line tools, Homebrew, Python 3, about 20 GB of disk</td><td>Long. The CI timeout is 330 minutes.</td></tr>
-          <tr><td>Linux image</td><td>Debian or Ubuntu host, <code>debootstrap</code>, <code>qemu-user-static</code>, <code>qemu-system-arm</code>, <code>e2fsprogs</code>, <code>zip</code>, about 10 GB of disk</td><td>Long under qemu-user.</td></tr>
+          <tr><td>App</td><td>macOS, Xcode 15 or newer, XcodeGen, and an iPhone with iOS 15+</td><td>Minutes</td></tr>
+          <tr><td>Engine tests</td><td>A C11 compiler (GCC or Clang). Python and GNU ARM binutils are only needed to rebuild the test ROM.</td><td>Seconds</td></tr>
+          <tr><td>QEMU engines</td><td>macOS, Xcode command-line tools, Homebrew, Python 3, about 20 GB of disk</td><td>Long; CI allows up to 330 minutes</td></tr>
+          <tr><td>Linux phone image</td><td>Debian or Ubuntu host, debootstrap, qemu-user-static, qemu-system-arm, e2fsprogs, zip, about 10 GB of disk</td><td>Long under qemu-user</td></tr>
           <tr><td>Docs</td><td>Any static file server. No build step.</td><td>Instant</td></tr>
         </tbody>
       </table>
     </div>
 
     <h2 id="app">Build the app</h2>
-    <p>The Xcode project is generated, not committed. XcodeGen reads <code>project.yml</code>.</p>
+    <p>The Xcode project is generated from <code>project.yml</code>, not committed. On a Mac:</p>
     <pre><code>brew install xcodegen
-git clone https://github.com/RunContainer-7/ePhone.git
+git clone https://github.com/ePhone-ios/ePhone.git
 cd ePhone
 xcodegen generate
 open ePhone.xcodeproj</code></pre>
-    <p>For a command-line build:</p>
+    <p>Or build from the command line:</p>
     <pre><code>xcodebuild -project ePhone.xcodeproj -scheme ePhone \
   -sdk iphoneos -configuration Release build</code></pre>
-    <p>The deployment target is iOS 15.0 and the bundle ID is <code>com.ephone.app</code>. The app uses SwiftUI, Metal, URLSession, FileManager and an Objective-C bridge. It compiles the original ARMv6 + Thumb engine directly and links no QEMU symbol at build time; the QEMU core is loaded at runtime.</p>
+    <p>The app targets iOS 15.0 and uses bundle ID <code>com.ephone.app</code>. It is written in SwiftUI with Metal, URLSession, FileManager and a small Objective-C bridge. The original ARMv6 engine is compiled into the app. The app does not link QEMU at build time; it loads the engine at runtime.</p>
 
     <h2 id="engine">Build and test the original engine</h2>
-    <p>The original engine is plain C11 under <code>Engine/</code>. It has no Swift Package, no cross-compiler and no simulator dependency. Build the host tests with the system compiler:</p>
+    <p>The original engine is plain C11 under <code>Engine/</code>. It needs no package manager, cross-compiler or simulator. The whole test suite uses sanitizers:</p>
+    <pre><code>bash scripts/test-engine.sh</code></pre>
+    <p>To build and run the tests by hand:</p>
     <pre><code>gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
   -IEngine/include -IEngine/src \
   Engine/src/ep_bus.c Engine/src/ep_cpu.c Engine/src/ep_rom.c \
   Engine/src/ep_engine.c Engine/tests/test_engine.c \
   -o /tmp/test_engine
 /tmp/test_engine</code></pre>
-    <p>The engine test creates the machine, runs the built-in ROM and checks the UART markers, NAND page, VIC interrupt, timer, framebuffer, reset and RGBA conversion. For the CPU-only test:</p>
-    <pre><code>gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
-  -IEngine/src Engine/src/ep_cpu.c Engine/tests/test_cpu.c \
-  -o /tmp/test_cpu
-/tmp/test_cpu</code></pre>
-    <p>For the bus and device test:</p>
-    <pre><code>gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
-  -IEngine/src -IEngine/include \
-  Engine/src/ep_bus.c Engine/tests/test_bus.c \
-  -o /tmp/test_bus
-/tmp/test_bus</code></pre>
-    <p>The commands above use sanitizers. If your host has no AddressSanitizer or UndefinedBehaviorSanitizer runtime, remove <code>-fsanitize=address,undefined</code>. The script does it for you: <code>SANITIZE=0 CC=gcc bash scripts/test-engine.sh</code>.</p>
-    <p>The ROM bytes are committed. To rebuild them from <code>Engine/rom/ephone_test.S</code>, install the GNU <code>arm-none-eabi</code> binutils and run <code>bash Engine/scripts/build-rom.sh</code>. The iOS build does not need that toolchain.</p>
+    <p>If your system lacks the sanitizer libraries, remove <code>-fsanitize=address,undefined</code>, or run <code>SANITIZE=0 CC=gcc bash scripts/test-engine.sh</code>. The test ROM bytes are committed. To rebuild them from <code>Engine/rom/ephone_test.S</code>, install GNU ARM binutils and run <code>bash Engine/scripts/build-rom.sh</code>.</p>
 
-    <h2 id="core">Build the core</h2>
-    <p>The core script is the only supported way to reproduce the shipped dylibs. It pins Husk and QEMU, applies the shared-library patch, adds the adapter and JIT allocator, builds the dependencies, sets QEMU's target list to <code>aarch64-softmmu,x86_64-softmmu</code>, and builds QEMU twice: once with the TCG interpreter for the interpreter cores, then without it for the JIT cores.</p>
+    <h2 id="core">Build the QEMU engines</h2>
+    <p>The script is the supported way to reproduce the shipped libraries. It pins Husk and QEMU, applies the shared-library patch, adds the adapter and the JIT allocator, builds the iOS dependencies, and builds QEMU twice: once with the TCG interpreter and once without it for JIT.</p>
     <pre><code>bash Core/build-core-ios.sh build-core</code></pre>
-    <p>Output:</p>
-    <pre><code>build-core/out/
-├── libqemu-system-aarch64.dylib
-├── libqemu-system-aarch64-jit.dylib
-├── libqemu-system-x86_64.dylib
-├── libqemu-system-x86_64-jit.dylib
-├── edk2-aarch64-code.fd
-└── pcbios/
-    ├── bios-256k.bin
-    ├── vgabios-stdvga.bin
-    ├── pxe-e1000.rom
-    └── efi-e1000.rom</code></pre>
-    <p>The script refuses to finish if any of the four libraries is missing, if <code>ephone_qemu_is_interpreter</code> or the JIT hooks (<code>ephone_qemu_prepare_jit</code>, <code>ephone_qemu_set_jit_mapping</code>, <code>ephone_qemu_get_jit_mapping</code>, <code>ephone_qemu_jit_route</code>) are not exported, if the interpreter build does not set <code>CONFIG_TCG_INTERPRETER</code> or the JIT build sets it, if the JIT library is identical to the interpreter library, or if SeaBIOS (<code>bios-256k.bin</code>) or the std VGA ROM is missing. The AArch64 firmware is taken from the QEMU tree when present, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The IPA workflow adds the 32-bit ARM firmware from Debian's <code>qemu-efi-arm</code> package, checks that all four libraries and the <code>pcbios</code> ROMs are present, and embeds signed copies for repeat boots (base, <code>-copy2</code> and <code>-copy3</code> for ARM64; base and <code>-copy2</code> for x86, for both core types).</p>
-    <p>The QEMU cores are used by Linux and Windows Phone. The Windows 10 Mobile 14393 preset uses the x86 library. The iPhone tile does not load QEMU; it uses the original engine described above.</p>
-    <div class="callout note">
-      <strong>The adapter is the contract.</strong>
-      <p><code>Core/ephone-adapter.c</code> is copied into <code>ui/</code> and integrated by <code>Core/integrate-ephone.py</code>. If you change the frame layout or a hook name, change <code>ePhone/Services/QEMUBridge.h</code> as well. A mismatch loads but fails the framebuffer check.</p>
-    </div>
+    <p>Output in <code>build-core/out/</code>:</p>
+    <pre><code>libqemu-system-aarch64.dylib
+libqemu-system-aarch64-jit.dylib
+libqemu-system-x86_64.dylib
+libqemu-system-x86_64-jit.dylib
+edk2-aarch64-code.fd
+pcbios/
+├── bios-256k.bin
+├── vgabios-stdvga.bin
+├── pxe-e1000.rom
+└── efi-e1000.rom</code></pre>
+    <p>The script fails if a library is missing, if the JIT hooks are not exported, if the interpreter build is not marked as an interpreter, if the JIT library is identical to the interpreter library, or if SeaBIOS or the VGA ROM is missing. The IPA workflow adds the 32-bit ARM UEFI firmware and creates the spare signed copies. <a href="core.html">How the engines work</a>.</p>
 
     <h2 id="linux-image">Build the Linux phone image</h2>
-    <p><code>scripts/build-linux-phone.sh</code> builds the Linux tile's default preset, <strong>ePhone Linux Phone 1.0</strong>: it builds a Debian 12 ARM64 root filesystem, installs Phosh and GDM, sets autologin, writes a 6 GB ext4 system disk, copies the arm64 kernel and initramfs and packages them into one ZIP. The app boots that kernel directly on QEMU virt with no UEFI and no GRUB. The published <code>linux-phone-v1</code> asset is frozen, so its pinned SHA-256 does not change. The second Linux preset, Ubuntu Touch by UBports, is plain files and does not use this script.</p>
+    <p><code>scripts/build-linux-phone.sh</code> builds ePhone Linux Phone 1.0: it creates a Debian 12 ARM64 root filesystem, installs Phosh and GDM, sets up automatic login, writes a 6 GB ext4 system disk, copies the ARM64 kernel and initramfs, and packs everything into one ZIP. The app boots that kernel directly on QEMU virt with no UEFI and no GRUB.</p>
     <pre><code>bash scripts/build-linux-phone.sh all</code></pre>
-    <p>The stages are <code>bootstrap</code>, <code>packages</code>, <code>configure</code>, <code>image</code> and <code>zip</code>. Output:</p>
-    <pre><code>/root/ephone-linux/ePhone-Linux-Phone-1.0.zip
-├── Image          <span class="c"># ARM64 kernel</span>
-├── initrd.img     <span class="c"># initramfs with virtio drivers</span>
-└── linux-phone.img <span class="c"># 6 GB ext4 system disk</span></code></pre>
-    <p>Test it on the build host with the QEMU script. It boots the ZIP the way the app does (direct kernel boot, no <code>-bios</code>, two <code>virtio-blk-pci</code> disks with serials, 720 × 1440 display) with VNC as a headless display, takes QMP screenshots and writes a serial log:</p>
-    <pre><code>bash scripts/test-linux-phone.sh</code></pre>
-    <p>The released ZIP's <code>README.txt</code> was written before the direct-boot change and still shows the old UEFI command line. The app ignores that file and boots directly. <code>scripts/test-linux-uefi.sh</code> keeps the older UEFI test for reference.</p>
-    <p>The app's catalogue points at the release asset, not at the build host, so upload the ZIP to a GitHub release before you change the download URL.</p>
+    <p>The stages are <code>bootstrap</code>, <code>packages</code>, <code>configure</code>, <code>image</code> and <code>zip</code>. Output: <code>/root/ephone-linux/ePhone-Linux-Phone-1.0.zip</code>, with the kernel (<code>Image</code>), <code>initrd.img</code> and the 6 GB <code>linux-phone.img</code>. Test it on the build host with <code>bash scripts/test-linux-phone.sh</code>. The published <code>linux-phone-v1</code> release is frozen so its SHA-256 stays valid; upload a new ZIP to a GitHub release before you change the app's download link.</p>
 
     <h2 id="ipa">Package an IPA by hand</h2>
-    <p>Use an unsigned archive. The CI adds <code>CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO</code> to <code>xcodebuild</code>. Put the core and firmware inside the app bundle, sign the dylib, sign the app, and zip the <code>Payload</code> folder. This is what <code>build-ipa.yml</code> does.</p>
+    <p>Use an unsigned archive, add the engines and firmware, sign the libraries and the app, then zip the <code>Payload</code> folder. The CI workflow is the reliable version; the outline below skips the spare engine copies that let the app boot more than once per launch.</p>
     <pre><code>APP=build/ePhone.xcarchive/Products/Applications/ePhone.app
 mkdir -p "$APP/Frameworks" "$APP/pcbios"
-cp build-core/out/libqemu-system-aarch64.dylib "$APP/Frameworks/"
-cp build-core/out/libqemu-system-x86_64.dylib "$APP/Frameworks/"
+cp build-core/out/libqemu-system-*.dylib "$APP/Frameworks/"
 cp build-core/out/pcbios/* "$APP/pcbios/"
 cp build-core/out/edk2-aarch64-code.fd "$APP/"
-cp build-core/out/edk2-arm-code.fd "$APP/"
+# The 32-bit ARM firmware comes from the CI workflow or Debian's qemu-efi-arm package.
+cp /path/to/edk2-arm-code.fd "$APP/"
 
-codesign --force --sign - --timestamp=none \
-  "$APP/Frameworks/libqemu-system-aarch64.dylib"
-codesign --force --sign - --timestamp=none \
-  "$APP/Frameworks/libqemu-system-x86_64.dylib"
-
+codesign --force --sign - --timestamp=none "$APP/Frameworks/"*.dylib
 codesign --force --sign - --timestamp=none \
   --entitlements ePhone/Support/ePhone.entitlements "$APP"
 
 rm -rf build/Payload
 mkdir -p build/Payload
 cp -R "$APP" build/Payload/
-cd build &amp;&amp; zip -qry ePhone-adhoc.ipa Payload</code></pre>
-    <p>The ad-hoc signature is not installable by itself. Re-sign the IPA with your development certificate before you put it on a device.</p>
+(cd build &amp;&amp; zip -qry ePhone-adhoc.ipa Payload)</code></pre>
+    <p>The ad-hoc signature cannot be installed by itself. Re-sign the IPA with a development certificate before you put it on a device. <a href="installation.html">Install steps</a>.</p>
 
-    <h2 id="ci">The GitHub Actions workflows</h2>
+    <h2 id="ci">GitHub Actions workflows</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Workflow</th><th>Trigger</th><th>Result</th></tr></thead>
+        <thead><tr><th>Workflow</th><th>When it runs</th><th>What it produces</th></tr></thead>
         <tbody>
-          <tr><td><code>build-core.yml</code></td><td>Changes under <code>Core/</code> or the workflow file, or manual dispatch</td><td><code>qemu-ios-core</code> artifact with both dylibs (ARM and x86), the <code>pcbios</code> ROMs and firmware. 30-day retention.</td></tr>
-          <tr><td><code>build-ipa.yml</code></td><td>Changes under <code>ePhone/</code>, <code>Engine/</code>, <code>project.yml</code> or the workflow, or manual dispatch</td><td><code>ePhone-adhoc-ipa</code> artifact. A Linux job first runs the CPU, bus and engine tests with ASan and UBSan. The macOS build waits for that job, compiles the original engine, then downloads the latest successful core run on the same branch. It embeds the core copies (<code>-copy2</code>, <code>-copy3</code> for ARM; <code>-copy2</code> for x86), signs them and checks that every copy is in the zipped IPA.</td></tr>
-          <tr><td><code>build-quantumos.yml</code></td><td>Changes under <code>QuantumOS/</code>, its build scripts or the workflow, or manual dispatch</td><td>Builds <code>QuantumOS-1.0-arm64.zip</code> (custom kernel, initramfs, 512 MB disk), boots its kernel directly in QEMU TCG with no UEFI firmware, taps through every built-in app with screenshots, checks that the shell and root disk contain no Linux wording, uploads the image artifact and publishes the <code>quantumos-v2</code> release.</td></tr>
-          <tr><td><code>pages.yml</code></td><td>Changes under <code>docs/</code> or manual dispatch</td><td>Publishes this site to GitHub Pages.</td></tr>
+          <tr><td><code>build-core.yml</code></td><td>Changes under <code>Core/</code> or the workflow, or manual start</td><td>The <code>qemu-ios-core</code> artifact: both engine types for ARM and x86, BIOS ROMs and firmware. Kept 30 days.</td></tr>
+          <tr><td><code>build-ipa.yml</code></td><td>Changes under <code>ePhone/</code>, <code>Engine/</code>, <code>project.yml</code> or the workflow, or manual start</td><td>The <code>ePhone-adhoc-ipa</code> artifact. First runs the C engine tests with memory and undefined-behaviour checks on Linux, then builds the app, downloads the latest successful core build, adds the spare engine copies, signs everything and checks the zipped app before upload.</td></tr>
+          <tr><td><code>build-quantumos.yml</code></td><td>Changes under <code>QuantumOS/</code> or its scripts, or manual start</td><td>The QuantumOS image, boots it in QEMU, opens every app with screenshots, checks that no Linux wording remains and publishes the <code>quantumos-v2</code> release.</td></tr>
+          <tr><td><code>pages.yml</code></td><td>Changes under <code>docs/</code> or manual start</td><td>Publishes this site and the IPA to GitHub Pages.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The IPA workflow fails if the sanitizer tests fail, there is no successful core run on its branch, or the zipped payload lacks either QEMU core, the <code>pcbios</code> ROMs, firmware, the app binary, <code>Info.plist</code> or <code>_CodeSignature/CodeResources</code>. It is designed to fail rather than upload an app-only or untested IPA.</p>
+    <p>The IPA workflow fails if the tests fail, if there is no successful core build, or if the zipped app is missing an engine, the BIOS files, the firmware, the app binary, <code>Info.plist</code> or the signature. It is built to fail rather than upload an untested or app-only IPA.</p>
 
     <h2 id="docs">Build and preview the docs</h2>
-    <p>The docs are plain HTML, CSS and JavaScript. There is no generator and no Node dependency. Serve the folder and open it:</p>
+    <p>The docs are plain HTML, CSS and JavaScript with no generator and no Node dependency. Serve the folder and open the address:</p>
     <pre><code>python3 -m http.server 8123 --directory docs
-<span class="c"># http://127.0.0.1:8123/</span></code></pre>
-    <p>The site uses relative paths, so it also works from a subdirectory such as <code>https://ephone-ios.github.io/ePhone/</code>. Search loads <code>assets/search-index.json</code>; regenerate that file if you add a page or a section.</p>
+# http://127.0.0.1:8123/</code></pre>
+    <p>The site uses relative paths, so it also works under a subfolder such as <code>https://ephone-ios.github.io/ePhone/</code>. Search loads <code>assets/search-index.json</code>. After you change page text, structure or headings, regenerate it and run the checker:</p>
+    <pre><code>python3 scripts/docs-tool.py index
+python3 scripts/docs-tool.py check</code></pre>
 
     <h2 id="publish">Publish the docs</h2>
-    <p><code>.github/workflows/pages.yml</code> uploads the <code>docs</code> folder as a Pages artifact. In the repository, set <strong>Settings → Pages → Build and deployment → Source</strong> to <strong>GitHub Actions</strong>. After that, every push to the configured branch publishes the site. The IPA and <code>SHA256.txt</code> are part of the same artifact.</p>
+    <p><code>.github/workflows/pages.yml</code> uploads the <code>docs</code> folder as a Pages artifact. In the repository, open <strong>Settings → Pages → Build and deployment</strong> and set <strong>Source</strong> to <strong>GitHub Actions</strong>. Every push to the configured branch that touches <code>docs/</code> then publishes the site. The IPA and <code>SHA256.txt</code> are part of the same artifact.</p>
 
     <div class="pager">
-      <a href="core.html"><span class="pager-label">Previous</span><span class="pager-title">← QEMU core</span></a>
-      <a class="next" href="troubleshooting.html"><span class="pager-label">Next</span><span class="pager-title">Troubleshooting →</span></a>
+      <a href="core.html">
+        <span class="pager-label">Previous</span>
+        <span class="pager-title">← QEMU engine</span>
+      </a>
+      <a class="next" href="credits.html">
+        <span class="pager-label">Next</span>
+        <span class="pager-title">Credits and licenses →</span>
+      </a>
     </div>
   </main>
 
@@ -206,8 +188,8 @@ cd build &amp;&amp; zip -qry ePhone-adhoc.ipa Payload</code></pre>
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
-    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/ePhone-ios/ePhone">Source</a><a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
   </div>
 </footer>
 </body>

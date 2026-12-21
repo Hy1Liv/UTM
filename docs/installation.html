@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Installation · ePhone Docs</title>
-  <meta name="description" content="Install the ePhone IPA with AltStore, SideStore, Sideloadly, Feather, Scarlet, LiveContainer, TrollStore or Xcode. Keep the get-task-allow entitlement.">
+  <title>Install ePhone · ePhone Docs</title>
+  <meta name="description" content="How to sign and install the ePhone IPA on iPhone or iPad with AltStore, SideStore, Sideloadly, Feather, Scarlet, Xcode, LiveContainer or TrollStore.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Installation · ePhone Docs">
-  <meta property="og:description" content="How to sign the ad-hoc IPA and install it on iOS 15 or later.">
+  <meta property="og:title" content="Install ePhone · ePhone Docs">
+  <meta property="og:description" content="How to sign and install the ePhone IPA on iPhone or iPad with AltStore, SideStore, Sideloadly, Feather, Scarlet, Xcode, LiveContainer or TrollStore.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/installation.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Install ePhone · ePhone Docs">
+  <meta name="twitter:description" content="How to sign and install the ePhone IPA on iPhone or iPad with AltStore, SideStore, Sideloadly, Feather, Scarlet, Xcode, LiveContainer or TrollStore.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/installation.html">
   <script src="assets/site.js" defer></script>
 </head>
@@ -28,7 +31,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -39,37 +42,36 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Installation</span></nav>
-    <h1>Installation</h1>
-    <p class="lead">iOS will not install an ad-hoc IPA as it is. Re-sign it with your own certificate, or install it directly with TrollStore on a supported iOS version, then open ePhone.</p>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Install ePhone</span></nav>
+    <h1>Install ePhone</h1>
+    <p class="lead">iOS will not install the downloaded IPA as it is. You must sign it with your own certificate, or install it with TrollStore on a supported iOS version. Then open ePhone.</p>
 
-    <h2 id="requirements">Requirements</h2>
+    <h2 id="requirements">What you need</h2>
     <ul>
-      <li>iPhone or iPad on <strong>iOS 15.0 or later</strong>.</li>
-      <li>A Mac for Xcode, or a Mac or Windows PC for AltStore or Sideloadly. SideStore, Feather, Scarlet and LiveContainer run on the iPhone; SideStore and LiveContainer can still need a computer for the first setup.</li>
-      <li>An Apple ID, or a paid Apple Developer account. A free Apple ID certificate works but expires after 7 days. A paid development certificate lasts a year.</li>
+      <li>An iPhone or iPad on iOS 15.0 or later.</li>
+      <li>An install tool. AltStore and Sideloadly need a Mac or Windows PC. SideStore, Feather, Scarlet and LiveContainer run on the iPhone, but SideStore and LiveContainer may still need a computer for the first setup. Xcode needs a Mac.</li>
+      <li>An Apple ID, or a paid Apple Developer account. A free Apple ID certificate works for 7 days. A paid development certificate lasts a year.</li>
       <li>Or TrollStore: no computer and no certificate, but it only works on the iOS versions it supports.</li>
       <li>The IPA from the <a href="download.html">download page</a>.</li>
     </ul>
@@ -77,93 +79,92 @@
     <h2 id="tools">Pick a signing tool</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Tool</th><th>Host</th><th>Notes</th></tr></thead>
+        <thead><tr><th>Tool</th><th>Runs on</th><th>Good to know</th></tr></thead>
         <tbody>
-          <tr><td><strong><a href="https://altstore.io/">AltStore</a></strong></td><td>Mac, Windows</td><td>Uses your Apple ID. Refreshes apps over Wi-Fi. The usual choice for a free certificate.</td></tr>
-          <tr><td><strong><a href="https://sidestore.io/">SideStore</a></strong></td><td>iOS</td><td>A separate AltStore-compatible tool. Refreshes on the device. More setup, no computer after install.</td></tr>
-          <tr><td><strong><a href="https://sideloadly.io/">Sideloadly</a></strong></td><td>Mac, Windows</td><td>Drag the IPA in, sign and install. Simple for a one-off install.</td></tr>
-          <tr><td><strong><a href="https://github.com/claration/Feather">Feather</a></strong></td><td>iOS 16+</td><td>Free, open-source on-device signer. Import the IPA, sign it with your own certificate (<code>.p12</code> and <code>.mobileprovision</code>) and install it. It does not supply a certificate.</td></tr>
-          <tr><td><strong><a href="https://usescarlet.com/">Scarlet</a></strong></td><td>iOS</td><td>On-device installer. Signs with its own certificate by default, which Apple can revoke at any time, or with your own certificate or Apple Developer login when you add one.</td></tr>
-          <tr><td><strong><a href="https://github.com/LiveContainer/LiveContainer">LiveContainer</a></strong></td><td>iOS</td><td>Runs ePhone inside LiveContainer. Needs a working certificate and <strong>Force Sign</strong> before the first launch. <a href="troubleshooting.html#livecontainer">LiveContainer steps</a>.</td></tr>
-          <tr><td><strong><a href="https://github.com/opa334/TrollStore">TrollStore</a></strong></td><td>iOS (supported versions)</td><td>Installs the ad-hoc IPA as it is. No certificate and no 7-day expiry. Check the TrollStore list for your iOS build.</td></tr>
-          <tr><td><strong>Xcode</strong></td><td>Mac</td><td>Build from source, or use Devices and Simulators to install a signed build.</td></tr>
+          <tr><td><strong>AltStore</strong></td><td>Mac, Windows</td><td>Uses your Apple ID and refreshes apps over Wi-Fi. The usual choice for a free certificate.</td></tr>
+          <tr><td><strong>SideStore</strong></td><td>iPhone</td><td>Refreshes apps on the device. More setup at first, then no computer needed.</td></tr>
+          <tr><td><strong>Sideloadly</strong></td><td>Mac, Windows</td><td>Drag the IPA in, sign it and install it. Simple for a one-off install.</td></tr>
+          <tr><td><strong>Feather</strong></td><td>iPhone, iOS 16+</td><td>Free, open-source signer. You must bring your own certificate (.p12 and .mobileprovision).</td></tr>
+          <tr><td><strong>Scarlet</strong></td><td>iPhone</td><td>On-device installer. It uses its own certificate by default, which Apple can revoke at any time, or your own certificate or Apple ID.</td></tr>
+          <tr><td><strong>LiveContainer</strong></td><td>iPhone</td><td>Runs ePhone inside LiveContainer. Needs a working certificate and <strong>Force Sign</strong> before the first launch. <a href="troubleshooting.html#livecontainer">LiveContainer steps</a>.</td></tr>
+          <tr><td><strong>TrollStore</strong></td><td>iPhone, supported iOS versions</td><td>Installs the IPA as it is. No certificate and no 7-day expiry. Check the TrollStore list for your iOS build.</td></tr>
+          <tr><td><strong>Xcode</strong></td><td>Mac</td><td>Build from source, or install a signed build with Devices and Simulators.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>A paid Apple Developer account works with every signing tool here: its development certificate lasts a year. A free Apple ID certificate works for 7 days and must be refreshed. TrollStore needs no certificate at all on the iOS versions it supports.</p>
 
-    <h2 id="certificate">The certificate rule</h2>
-    <p>This project ships an <strong>ad-hoc signed</strong> IPA because it cannot ship with your certificate. When you re-sign it, use a <strong>development certificate</strong>. That certificate keeps the <code>get-task-allow</code> entitlement.</p>
+    <h2 id="certificate">Which certificate should you use?</h2>
+    <p>ePhone is shared as an unsigned (ad-hoc) IPA because the project cannot sign it with your certificate. When you install it, use a <strong>development certificate</strong>. That keeps a permission called <code>get-task-allow</code>. The app needs it for JIT, the optional speed mode. Without it, ePhone still runs in the slow interpreter mode.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Certificate</th><th>Lifetime</th><th>JIT panel</th><th>Use it?</th></tr></thead>
+        <thead><tr><th>Certificate</th><th>How long it lasts</th><th>JIT mode</th><th>Should you use it?</th></tr></thead>
         <tbody>
-          <tr><td>Free Apple ID (development)</td><td>7 days</td><td>Works</td><td>Yes, for testing.</td></tr>
-          <tr><td>Paid Apple Developer (development)</td><td>1 year</td><td>Works</td><td>Yes, the best option. Works with every signing tool here.</td></tr>
-          <tr><td>Distribution</td><td>1 year</td><td>Off</td><td>Not the normal sideload path.</td></tr>
-          <tr><td>Enterprise (for example Scarlet's own certificate)</td><td>Varies; Apple can revoke it</td><td>Usually off</td><td>Only for a quick test. Import your own development certificate for a lasting install.</td></tr>
-          <tr><td>TrollStore (no certificate)</td><td>No expiry; lasts until you delete the app</td><td>Works with TrollStore 2.0.12 or later</td><td>Yes, on iOS versions TrollStore supports.</td></tr>
+          <tr><td>Free Apple ID (development)</td><td>7 days</td><td>Works</td><td>Yes, for testing. Refresh it every week.</td></tr>
+          <tr><td>Paid Apple Developer (development)</td><td>1 year</td><td>Works</td><td>Yes, the best option. Works with every tool here.</td></tr>
+          <tr><td>Distribution</td><td>1 year</td><td>Off</td><td>No, not for normal sideloading.</td></tr>
+          <tr><td>Enterprise or a tool's own certificate</td><td>Varies; Apple can revoke it</td><td>Usually off</td><td>Only for a quick test. Use your own development certificate for a lasting install.</td></tr>
+          <tr><td>TrollStore (no certificate)</td><td>Until you delete the app</td><td>Works with TrollStore 2.0.12 or later</td><td>Yes, on iOS versions TrollStore supports.</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="callout note">
-      <strong>The shipped interpreter core does not need JIT.</strong>
-      <p>The IPA includes a TCG interpreter core and a TCG JIT core. The interpreter core runs with or without the entitlement. With a development certificate, a debugger can enable JIT: on TXM devices StikDebug gives the JIT core executable memory, and with Xcode or another debugger on other devices the core maps its own memory. Open <strong>JIT &amp; Signing</strong> in the app for the steps. Do not skip signing, and do not use a certificate that removes the app's entitlements if you plan to use JIT.</p>
-    </div>
+    <p>The IPA includes two versions of the emulator engine: an <strong>interpreter</strong> (the default, works without JIT) and a <strong>JIT</strong> version for speed. You do not need JIT to use ePhone. If you want JIT, keep the development certificate and read <a href="faq.html#jit">Do I need JIT or StikDebug?</a></p>
 
-    <h2 id="steps">Install with a sideload tool</h2>
+    <h2 id="steps">Install with a signing tool</h2>
     <ol class="steps">
       <li>
-        <h3>Install the tool</h3>
-        <p>Set up AltStore or Sideloadly on your computer, or SideStore, Feather or Scarlet on the iPhone. Trust the computer or the developer profile on the iPhone if asked. For TrollStore, open the IPA in TrollStore and install it: the ad-hoc signature is enough, so you can skip the signing steps.</p>
+        <h3>Set up the tool</h3>
+        <p>Install AltStore or Sideloadly on your computer, or SideStore, Feather or Scarlet on your iPhone. Trust the computer or the developer profile if iOS asks. With TrollStore, open the IPA in TrollStore and install it; you can skip the signing steps.</p>
       </li>
       <li>
         <h3>Add the IPA</h3>
-        <p>Open the tool, choose <strong>Add IPA</strong> or <strong>Install IPA</strong>, and select <code>ePhone-2.2.6-adhoc.ipa</code>.</p>
+        <p>Open the tool, choose <strong>Add IPA</strong> or <strong>Install IPA</strong>, and pick <code>ePhone-2.2.6-adhoc.ipa</code>.</p>
       </li>
       <li>
-        <h3>Sign with your Apple ID</h3>
-        <p>Sign with your Apple ID or import your own development certificate (<code>.p12</code> and <code>.mobileprovision</code>), as the tool asks. A free Apple ID gives a 7-day development certificate; a paid Apple Developer account gives a 1-year certificate. Feather needs a certificate file you already have. Scarlet can sign with its own certificate, but Apple can revoke that at any time. Do not use a distribution profile for a first install.</p>
+        <h3>Sign it with your Apple ID</h3>
+        <p>Sign with your Apple ID, or import your own development certificate (.p12 and .mobileprovision). Feather needs a certificate file you already have. Scarlet can use its own certificate, but Apple can revoke that at any time. Do not use a distribution profile for a first install.</p>
       </li>
       <li>
-        <h3>Install and trust</h3>
-        <p>Start the install. When iOS says the developer is not trusted, open <strong>Settings → General → VPN &amp; Device Management</strong>, choose your Apple ID, and tap <strong>Trust</strong>.</p>
+        <h3>Install and trust it</h3>
+        <p>Start the install. If iOS says the developer is not trusted, open <strong>Settings → General → VPN &amp; Device Management</strong>, choose your Apple ID and tap <strong>Trust</strong>.</p>
       </li>
       <li>
         <h3>Open ePhone</h3>
-        <p>The library appears. If iOS closes the app immediately, the certificate or the entitlement is wrong. See the errors below.</p>
+        <p>The library appears. If the app closes straight away, the certificate or its permissions are wrong. See the <a href="#errors">common errors</a> below.</p>
       </li>
     </ol>
 
-    <h2 id="update">Update without losing phones</h2>
-    <p>Install the new IPA over the old app. iOS normally keeps the app's container when the bundle ID stays <code>com.ephone.app</code>. This is not a guarantee, so use the <a href="data.html#backup">backup steps</a> before a major update. Deleting the app deletes all virtual phones.</p>
+    <div class="callout note">
+      <strong>Using LiveContainer?</strong>
+      <p>LiveContainer must sign ePhone and its emulator library with its certificate. Stop ePhone, open its app settings in LiveContainer, and tap <strong>Force Sign</strong> before the first launch. This needs a working certificate. <a href="troubleshooting.html#livecontainer">Full LiveContainer steps</a>.</p>
+    </div>
+
+    <h2 id="update">Update without losing your phones</h2>
+    <p>Install the new IPA over the old app. iOS normally keeps the app's files when the bundle ID stays the same. This is not a guarantee, so back up important phones first. <strong>Deleting ePhone deletes every virtual phone.</strong> <a href="data.html#backup">How to back up a phone</a>.</p>
 
     <h2 id="errors">Common install errors</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Message</th><th>Usually means</th><th>Fix</th></tr></thead>
+        <thead><tr><th>Message or problem</th><th>What it usually means</th><th>What to do</th></tr></thead>
         <tbody>
-          <tr><td>“Unable to Install”</td><td>The certificate or profile does not match the bundle ID.</td><td>Re-sign with a development certificate. Do not edit the bundle ID.</td></tr>
-          <tr><td>“App integrity could not be verified”</td><td>The app was not trusted yet.</td><td>Trust the developer in Settings, then open the app again.</td></tr>
-          <tr><td>App closes on launch</td><td>Missing <code>get-task-allow</code>, or an expired certificate.</td><td>Re-sign with a development certificate and refresh the profile.</td></tr>
-          <tr><td>App stops opening after some time</td><td>The certificate expired (7 days for a free Apple ID), or Apple revoked the certificate the tool used (common with shared enterprise certificates).</td><td>Re-sign with your own development certificate and install again over the old app. A paid Apple Developer certificate lasts a year and works with every tool here.</td></tr>
-          <tr><td>“No QEMU core found” or “The QEMU core file is present, but it did not load”</td><td>iOS could not load the bundled core. The current IPA has it; a re-sign tool may have skipped the nested dylib.</td><td>Reinstall build 56 from <a href="download.html">download</a> and sign the whole app, including <code>Frameworks</code>. The app now shows the loader's own error.</td></tr>
+          <tr><td>“Unable to Install”</td><td>The certificate or profile does not match the bundle ID.</td><td>Sign it again with a development certificate. Do not change the bundle ID.</td></tr>
+          <tr><td>“App integrity could not be verified”</td><td>The developer is not trusted yet.</td><td>Trust the developer in Settings, then open the app again.</td></tr>
+          <tr><td>The app closes on launch</td><td>The certificate expired, or the profile lacks the permission for JIT and other features.</td><td>Sign it with a development certificate and refresh the profile.</td></tr>
+          <tr><td>The app stops opening after some time</td><td>The 7-day free certificate expired, or Apple revoked the certificate the tool used.</td><td>Sign it again with your own development certificate and install it over the old app.</td></tr>
+          <tr><td>“No QEMU core found” or the engine did not load</td><td>iOS could not load the bundled engine. The current IPA has it, but a signing tool may have skipped it.</td><td>Reinstall the IPA from the download page and sign the whole app, including the <code>Frameworks</code> folder. <a href="troubleshooting.html#core">More help</a>.</td></tr>
         </tbody>
       </table>
     </div>
-
-    <div class="callout warn">
-      <strong>No iPhone? You can still read the engine notes.</strong>
-      <div class="callout note">
-        <strong>Using LiveContainer?</strong>
-        <p>LiveContainer must sign the app and the QEMU library with its certificate. Stop ePhone, open its app settings in LiveContainer, and tap <strong>Force Sign</strong> before the first launch. This needs a working certificate. See the <a href="troubleshooting.html#livecontainer">LiveContainer steps</a>.</p>
-      </div>
-      <p>The docs describe the shipped build. A simulator cannot run this arm64 iOS QEMU core, so a Mac simulator is not a substitute for a device. Use a real iPhone or iPad to boot a guest.</p>
-    </div>
+    <p class="small">The build contains an arm64 engine for real iPhones and iPads. The iOS Simulator on a Mac cannot run it, so a simulator is not a substitute for a device.</p>
 
     <div class="pager">
-      <a href="getting-started.html"><span class="pager-label">Previous</span><span class="pager-title">← Getting started</span></a>
-      <a class="next" href="download.html"><span class="pager-label">Next</span><span class="pager-title">Download the IPA →</span></a>
+      <a href="getting-started.html">
+        <span class="pager-label">Previous</span>
+        <span class="pager-title">← Getting started</span>
+      </a>
+      <a class="next" href="download.html">
+        <span class="pager-label">Next</span>
+        <span class="pager-title">Download ePhone →</span>
+      </a>
     </div>
   </main>
 
@@ -172,8 +173,8 @@
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
-    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/ePhone-ios/ePhone">Source</a><a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
   </div>
 </footer>
 </body>

@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Troubleshooting · ePhone Docs</title>
-  <meta name="description" content="Fix ePhone install, signing, core, boot, download and Linux screen problems with clear causes and checks.">
+  <meta name="description" content="Fix common ePhone problems: install errors, engine load errors, slow boots, black screens, downloads, deleting phones and LiveContainer.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Troubleshooting · ePhone Docs">
-  <meta property="og:description" content="Most failures are a signature, a missing core, or a slow interpreter boot.">
+  <meta property="og:description" content="Fix common ePhone problems: install errors, engine load errors, slow boots, black screens, downloads, deleting phones and LiveContainer.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/troubleshooting.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Troubleshooting · ePhone Docs">
+  <meta name="twitter:description" content="Fix common ePhone problems: install errors, engine load errors, slow boots, black screens, downloads, deleting phones and LiveContainer.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/troubleshooting.html">
   <script src="assets/site.js" defer></script>
 </head>
@@ -28,7 +31,7 @@
   </button>
   <nav class="top-actions" aria-label="Top links">
     <a class="top-download" href="download.html">Download</a>
-    <a href="https://github.com/RunContainer-7/ePhone">GitHub</a>
+    <a href="https://github.com/ePhone-ios/ePhone">GitHub</a>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
     <button class="menu-button" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false">☰</button>
   </nav>
@@ -39,161 +42,166 @@
     <p class="side-label">Start</p>
     <a href="index.html">Overview</a>
     <a href="getting-started.html">Getting started</a>
-    <a href="installation.html">Installation</a>
-    <a href="download.html">Download the IPA</a>
-    <p class="side-label">Use ePhone</p>
+    <a href="installation.html">Install ePhone</a>
+    <a href="download.html">Download</a>
+    <p class="side-label">Phones</p>
+    <a href="brands.html">Choose a phone</a>
+    <a href="quantumos.html">Compuxter · QuantumOS</a>
     <a href="linux.html">Linux phone</a>
-    <a href="quantumos.html">QuantumOS</a>
-    <a href="brands.html">Supported brands</a>
-    <a href="images.html">Image policy</a>
+    <a href="images.html">Images and downloads</a>
     <a href="data.html">Data and backup</a>
     <a href="troubleshooting.html">Troubleshooting</a>
     <a href="faq.html">FAQ</a>
-    <p class="side-label">Engine</p>
-    <a href="engine.html">Original engine</a>
-    <a href="core.html">QEMU core</a>
+    <p class="side-label">For developers</p>
+    <a href="engine.html">Original iPhone engine</a>
+    <a href="core.html">QEMU engine</a>
     <a href="build.html">Build from source</a>
-    <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
-    <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
+    <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
     <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Troubleshooting</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>Troubleshooting</span></nav>
     <h1>Troubleshooting</h1>
-    <p class="lead">Start with the exact message. ePhone uses plain errors on purpose: a missing core, a missing disk and a stopped engine each say what happened.</p>
+    <p class="lead">Find the message or problem below. Each section gives the likely cause and a simple fix. ePhone shows plain error messages, so start with the exact text you see.</p>
 
     <h2 id="install">The app will not install</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+        <thead><tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr></thead>
         <tbody>
-          <tr><td>“Unable to Install”</td><td>The IPA is still ad-hoc, or the profile does not match <code>com.ephone.app</code>.</td><td>Re-sign with a development certificate. Do not change the bundle ID.</td></tr>
-          <tr><td>“App integrity could not be verified”</td><td>iOS has not trusted the developer certificate.</td><td>Settings → General → VPN &amp; Device Management → your Apple ID → Trust.</td></tr>
-          <tr><td>The app closes immediately</td><td>Expired certificate, or a profile without <code>get-task-allow</code>.</td><td>Re-sign and refresh the profile. Use a development certificate.</td></tr>
-          <tr><td>The tool rejects the file</td><td>A partial download, or the file was unzipped.</td><td>Download the IPA again. Keep the <code>.ipa</code> extension.</td></tr>
-          <tr><td>The app stops opening after some time</td><td>The certificate expired (7 days for a free Apple ID), or Apple revoked the certificate the tool used (common with shared enterprise certificates, for example Scarlet's own certificate).</td><td>Re-sign with your own development certificate and install again over the old app. A paid Apple Developer certificate lasts a year.</td></tr>
+          <tr><td>“Unable to Install”</td><td>The IPA is still ad-hoc, or the profile does not match <code>com.ephone.app</code>.</td><td>Sign it with a development certificate. Do not change the bundle ID.</td></tr>
+          <tr><td>“App integrity could not be verified”</td><td>iOS has not trusted the developer yet.</td><td>Open Settings → General → VPN &amp; Device Management → your Apple ID → Trust.</td></tr>
+          <tr><td>The app closes straight away</td><td>The certificate expired, or the profile lacks the needed permissions.</td><td>Sign it again with a development certificate and refresh the profile.</td></tr>
+          <tr><td>The tool rejects the file</td><td>The download is incomplete, or the file was unzipped.</td><td>Download the IPA again and keep the <code>.ipa</code> name.</td></tr>
+          <tr><td>The app stops opening after some time</td><td>The free 7-day certificate expired, or Apple revoked the certificate the tool used.</td><td>Sign it again with your own development certificate and install it over the old app. A paid certificate lasts a year.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The full signing notes are on the <a href="installation.html">installation page</a>.</p>
+    <p>More help on the <a href="installation.html">installation page</a>.</p>
 
-    <h2 id="core">The QEMU core did not load</h2>
-    <p>The app loaded, but it could not load a usable QEMU library. The current IPA from the <a href="download.html">download page</a> contains the core, so this usually means an app-only build or a core that iOS refused to load.</p>
-    <p class="small">Build 16 shows the loader's own error. Earlier builds could add “This IPA has the app only” even when the core was inside. Do not read that sentence as a diagnosis.</p>
+    <h2 id="core">ePhone cannot find or load its engine</h2>
+    <p>The app opens, but it cannot load the emulator engine (the app calls it the core). The current IPA contains the engines, so the usual causes are a signing tool that skipped them, or an old build. <a href="troubleshooting.html#livecontainer">LiveContainer</a> needs one extra step.</p>
     <ul>
-      <li>Open <strong>Core Setup</strong> and check the listed search folders and expected names.</li>
-      <li>If the badge says <strong>Core in app bundle</strong> but not <strong>Core loaded</strong>, tap <strong>Test the core</strong> to see the loader error.</li>
-      <li>If you imported a core from Files yourself, a normal install cannot execute it. Only builds that allow unsigned code can load a core from <code>Documents/cores</code>.</li>
-      <li>Reinstall the IPA from this site. Do not strip the <code>Frameworks</code> folder when you re-sign it.</li>
+      <li>Open <strong>Emulator Core</strong> and check what it lists. If it says the core is in the app bundle but not loaded, tap <strong>Test the core</strong> and read the error.</li>
+      <li>Reinstall the IPA from this site. When you sign it, do not remove the <code>Frameworks</code> folder.</li>
+      <li>Check that <code>Frameworks/libqemu-system-aarch64.dylib</code> and <code>Frameworks/libqemu-system-x86_64.dylib</code> are in the signed app, and that the <code>pcbios</code> folder is there for Windows.</li>
+      <li>With LiveContainer, tap <strong>Force Sign</strong> in the app settings before launch. <a href="#livecontainer">See the steps</a>.</li>
     </ul>
-    <div class="callout warn">
-      <strong>A QEMU error is not expected.</strong>
-      <p>A slow first boot is expected. If the app reports that the core did not load, read the detail. A common cause after sideloading is a re-sign tool that did not sign nested code. Check that <code>Frameworks/libqemu-system-aarch64.dylib</code> and <code>Frameworks/libqemu-system-x86_64.dylib</code> are inside the signed app, and that the <code>pcbios</code> folder is present for the x86 Windows preset.</p>
-    </div>
-
-    <h2 id="arm-core">The iPhone tile or Windows Phone tile does nothing</h2>
-    <p>The iPhone tile opens ePhone's original ARMv6 + Thumb platform test. It does not create a QEMU phone, does not need <code>libqemu-system-arm-jit.dylib</code>, and does not use Apple firmware. If the engine screen does not open, close Create ePhone and try again. The card below the brand grid opens the same screen.</p>
-    <p>The Windows Phone tile has two presets. The first, <strong>Windows 10 Mobile 14393 (x86)</strong>, downloads a 2.2 GB community Internet Archive ZIP and unpacks a 2.9 GB VHD. It needs the x86 core and the <code>pcbios</code> ROMs from the IPA, and about 5.5 GB free. If the SHA-256 check fails, the ZIP is bad or incomplete; create the phone again on Wi-Fi. The second preset, <strong>Windows disk (bring an ARM32 VHD)</strong>, creates a 32-bit ARM phone with the aarch64 core. Its catalogue link is a source page, so the Create button stays off until you import a file or paste a direct link. If you import a Lumia firmware file, the engine will not turn it into a bootable disk.</p>
-    <p>The Windows 10 Mobile 14393 x86 image reached the Windows 10 Mobile Start screen in a PC QEMU test with software emulation. No iPhone boot has been seen yet, and without JIT the interpreter core is much slower, so a first boot can take a very long time or may not finish. The iPhone platform test and the ARM32 Windows Phone path have not been boot-tested on a physical device yet. If a path stops, report the exact message.</p>
 
     <h2 id="livecontainer">ePhone in LiveContainer</h2>
-    <p>LiveContainer runs ePhone inside its own process. The QEMU library must be signed with LiveContainer's certificate before iOS will load it. Build 16 shows the real core state; older builds could say the app had no QEMU even when the library was present.</p>
-    <ol>
-      <li>Install build 56 from the <a href="download.html">download page</a>.</li>
-      <li>Stop ePhone if it is running. Open the ePhone app settings in LiveContainer. Tap <strong>Force Sign</strong> and wait for it to finish.</li>
-      <li>If <strong>Don't Sign New Apps</strong> is on, turn it off. Install ePhone again, then repeat Force Sign.</li>
-      <li>Launch ePhone and open <strong>Emulator Core</strong>. <strong>Core in app bundle</strong> means the file is present; tap <strong>Test the core</strong>. Only <strong>Core loaded</strong> means the library is usable.</li>
+    <p>LiveContainer runs ePhone inside its own process. The emulator libraries must be signed with LiveContainer's certificate, or iOS will not load them.</p>
+    <ol class="steps">
+      <li>
+        <h3>Install the current build</h3>
+        <p>Use the IPA from the <a href="download.html">download page</a>.</p>
+      </li>
+      <li>
+        <h3>Force Sign</h3>
+        <p>Stop ePhone if it is running. Open ePhone's app settings in LiveContainer, tap <strong>Force Sign</strong> and wait for it to finish. This needs a working certificate.</p>
+      </li>
+      <li>
+        <h3>Check the sign option</h3>
+        <p>If <strong>Don't Sign New Apps</strong> is on, turn it off, install ePhone again and repeat Force Sign.</p>
+      </li>
+      <li>
+        <h3>Test the engine</h3>
+        <p>Open ePhone, go to <strong>Emulator Core</strong> and tap <strong>Test the core</strong>. It should say the core loaded. If not, send the exact error line from a boot attempt.</p>
+      </li>
     </ol>
-    <p>Force Sign needs a working certificate in LiveContainer. Without a certificate or password, it can report success without signing the QEMU library.</p>
-    <p>LiveContainer's signer walks every Mach-O file in the bundle, including <code>Frameworks/libqemu-system-aarch64.dylib</code> and <code>Frameworks/libqemu-system-x86_64.dylib</code>. Force Sign is the step that applies it. If the core still does not load, send the exact Boot line. It now comes from iOS and names the cause. A normal install with SideStore, AltStore, Sideloadly, Feather or Scarlet, or an install with TrollStore, avoids this extra step.</p>
+    <p>A normal install with AltStore, SideStore, Sideloadly, Feather or Scarlet, or an install with TrollStore, avoids this extra step.</p>
+
+    <h2 id="iphone-core">The iPhone tile or Windows Phone tile does nothing</h2>
+    <p><strong>iPhone tile:</strong> it does not create a QEMU phone. It opens ePhone's own test engine, which needs no downloaded image and no Apple firmware. If the engine screen does not open, close Create ePhone, open it again and tap the card below the brand grid. <a href="engine.html">About the engine</a>.</p>
+    <p><strong>Windows Phone tile:</strong> the first preset downloads 2.2 GB and unpacks a 2.9 GB VHD. It needs the x86 engine and the BIOS files from the IPA, plus about 5.5 GB free. If the SHA-256 check fails, the download was bad; try again on Wi-Fi. The second preset needs a 32-bit ARM virtual disk (VHD) from you. A Lumia firmware file will not work. <a href="brands.html#windows">Windows Phone notes</a>.</p>
 
     <h2 id="framebuffer">“Core loaded, but it has no framebuffer hook”</h2>
-    <p>The library is a QEMU build, but it was not built with the ePhone adapter. The app unloads it and refuses to boot, because it will not fake a screen. Use the core from the IPA or rebuild with <code>Core/ephone-adapter.c</code>. See the <a href="core.html#loader">loader contract</a>.</p>
+    <p>The engine loaded, but it is not ePhone's build and cannot send screen frames to the app. ePhone refuses to boot rather than show a fake screen. Install the IPA from the <a href="download.html">download page</a>, or rebuild the engines with the project's adapter. <a href="core.html#loader">How the loader checks the engine</a>.</p>
 
-    <h2 id="boot">Boot stops at Preparing or fails</h2>
+    <h2 id="boot">Boot stops or fails</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Message</th><th>What to do</th></tr></thead>
+        <thead><tr><th>Message or symptom</th><th>What to do</th></tr></thead>
         <tbody>
-          <tr><td>“The disk image … is missing”</td><td>The phone folder lost its disk. Delete the phone and create it again. Restore a backup if you have one.</td></tr>
-          <tr><td>“QEMU did not start (code …)”</td><td>Read the detail after the code. A bad <code>-bios</code> path or an unsupported argument is the usual cause. Reinstall the IPA if you did not edit the manifest.</td></tr>
+          <tr><td>“The disk image … is missing”</td><td>The phone folder lost a disk file. Delete the phone and create it again, or restore a backup.</td></tr>
+          <tr><td>“QEMU did not start (code …)”</td><td>Read the detail after the code. A bad firmware path or an unsupported setting is the usual cause. Reinstall the IPA if you did not edit the phone by hand.</td></tr>
           <tr><td>“The QEMU core stopped during boot”</td><td>The engine started and exited. Open the app log, then check <code>serial.log</code> in the phone folder for the guest's last lines.</td></tr>
-          <tr><td>Stuck on Preparing</td><td>Loading a 33 MB dylib takes a moment. If it stays there, force-quit the app and try again; a failed load leaves an error in the log.</td></tr>
-          <tr><td>“All QEMU cores are in use” or the app stops when you tap Boot again</td><td>A QEMU core cannot start twice in one app process. Build 52 loads a fresh signed copy for each boot: 3 for ARM64 phones and 2 for x86 phones per app launch. When all copies are used, close ePhone completely from the app switcher, open it again, then tap Boot. The app never unloads a used copy. On an older build, always close ePhone completely before you boot again.</td></tr>
-          <tr><td>The screen closes while a phone is preparing</td><td>Build 52 checks the boot request before it loads a core and before it starts QEMU, and a stop request that arrives during start is applied as soon as the machine opens. An abandoned boot no longer starts a hidden machine. If a slow start is still running, the screen stays on Stopping until the core stops; if it still cannot stop after about 11 seconds, the screen says so: close ePhone completely and open it again.</td></tr>
-          <tr><td>Compuxter / QuantumOS stays on the Compuxter boot screen</td><td>This is not a UEFI screen: the app draws it while the QuantumOS kernel and shell start. Without JIT the first boot is slow under the interpreter. Wait up to two minutes, then read <code>serial.log</code> in the phone folder. A Tianocore screen means the app is an older build (before 46): update to build 46, then boot the same phone again. Build 46 and later boot every QuantumOS phone directly and ignores any leftover UEFI firmware file, so the phone does not need to be re-created.</td></tr>
+          <tr><td>Stuck on Preparing</td><td>Loading a 33 MB library takes a moment. If it stays stuck, force-quit ePhone and try again. A failed load leaves a message in the log.</td></tr>
+          <tr><td>“All QEMU cores are in use”</td><td>The app keeps a few fresh engine copies per launch: 3 for ARM phones and 2 for x86 phones. When they are used up, close ePhone fully from the app switcher, open it again and tap Boot.</td></tr>
+          <tr><td>Compuxter stays on its boot screen</td><td>This screen is normal while the QuantumOS kernel and shell start. Without JIT the first boot is slow. Wait a couple of minutes, then read <code>serial.log</code>.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The engine watchdog checks the QEMU thread 1.5 seconds after start. If the thread is gone, the app shows a failure instead of an endless spinner.</p>
 
     <h2 id="placeholder">The screen says “Display output is not active.”</h2>
-    <p>That text is QEMU's placeholder surface, drawn before the guest produces a real frame. Build 41 and newer ignore placeholder surfaces in the ePhone core: the placeholder is never copied to the app, and the app keeps its own Compuxter boot screen (or its waiting overlay for other guests) until the guest draws. If the wait is long, the guest is still booting without JIT (under the interpreter core); check <code>serial.log</code> in the phone folder. Update to build 41 or newer from the <a href="download.html">download page</a>.</p>
+    <p>That text is QEMU's placeholder message, drawn before the guest produces a real picture. Current builds hide it: ePhone keeps its own waiting screen until the guest draws. If you see it, update to the current build from the <a href="download.html">download page</a>.</p>
 
-    <h2 id="space">A failed download used storage</h2>
-    <p>Fixed in build 52. When a download, checksum check or unpack fails, the app now deletes the partial download, the temporary archive and the half-created phone folder before it shows the error. At launch, it also clears leftover temporary download files and folders that have no valid phone manifest. If an older build already left a broken phone card, tap its <strong>trash</strong> button to remove the folder. You do not need to delete and reinstall the app.</p>
-
-    <h2 id="delete">A phone will not delete</h2>
-    <p>Update to build 52. Earlier builds put two alerts on the same view, so the Delete confirmation could not open (fixed in build 46), and menu Delete could be dropped while the menu was closing (fixed in build 48). Every phone card now has a direct <strong>trash</strong> button; the <strong>…</strong> menu and long-press <strong>Delete</strong> items wait 0.35 seconds for the menu to close, then open one confirmation alert. Tap the trash button or choose <strong>Delete</strong>, then confirm. Stop the phone first if it is running. If iOS still cannot remove the folder, ePhone shows the reason (for example a busy file) instead of failing silently. You can also remove the phone's folder in the Files app while ePhone is closed.</p>
-
-    <h2 id="black">Black screen</h2>
-    <ol>
-      <li><strong>Wait.</strong> A first QEMU boot can take several minutes without JIT (on the interpreter core). The GSI presets and the Ubuntu Touch files preset have no proven boot in ePhone yet.</li>
-      <li><strong>Check the log.</strong> The app log should say the core loaded and QEMU started. The guest's serial output is in <code>serial.log</code>.</li>
-      <li><strong>Check the boot files.</strong> The default Linux phone (ePhone Linux Phone 1.0) needs <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>userdata.qcow2</code> in its folder. The Ubuntu Touch preset needs the plain files under <code>ubuntutouch/system</code> and <code>ubuntutouch/partitions</code>. An Android-family phone needs its base disks and, for a GSI preset, the attached system image. If a file is missing, create the phone again with the full IPA installed.</li>
-      <li><strong>Check the display device.</strong> The engine adds <code>virtio-gpu-pci</code>. A manifest with a different display device may never produce a frame.</li>
-    </ol>
-    <div class="callout note">
-      <strong>A black screen is not proof of a fake core.</strong>
-      <p>The app only draws frames that arrive from QEMU. If the guest has not produced a surface, the screen stays black. Windows 10 Mobile 14393 shows a blue Windows logo on black first, then the status bar and tiles. That is different from a placeholder phone, which this app does not draw.</p>
-    </div>
-
-    <h2 id="login">Why does the Linux phone stay on the waiting screen?</h2>
-    <p>The default Linux preset (ePhone Linux Phone 1.0, Debian 12 + Phosh) boots with direct kernel boot and no UEFI. A PC QEMU test reached the Phosh app grid in about 200 seconds; on the interpreter in a phone it can take much longer, so wait and read <code>serial.log</code>. If it stops, check that <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>userdata.qcow2</code> exist in the phone folder. The second preset, Ubuntu Touch by UBports, does not boot yet: the PinePhone kernel targets Allwinner A64, not the QEMU virt board; its files are plain under <code>ubuntutouch/</code>.</p>
-
-    <h2 id="download">The Linux phone download fails</h2>
+    <h2 id="black">The screen stays black or waiting</h2>
+    <p>Wait first. A first boot can take several minutes without JIT. Then check these:</p>
     <ul>
-      <li><strong>Free space:</strong> the default ePhone Linux Phone 1.0 preset needs about 8 GB free (606 MB download plus the 6 GB root disk and the data disk). The Ubuntu Touch files preset needs at least 2 GB free (about 392 MB download, about 1.5 GB unpacked).</li>
-      <li><strong>Connection:</strong> the default preset downloads from the project's GitHub release; Ubuntu Touch downloads from UBports' own server. A captive portal or a VPN can interrupt either one. Use Wi-Fi and try again.</li>
-      <li><strong>Keep the app open:</strong> iOS can suspend a background app and stop the transfer. Do not lock the screen for the whole download if you can avoid it.</li>
-      <li><strong>Start clean:</strong> a failed one-click run removes its partial phone folder. Create the phone again rather than editing a half-written folder.</li>
+      <li><strong>The app log:</strong> it should say the engine loaded and QEMU started.</li>
+      <li><strong><code>serial.log</code>:</strong> open it in the phone folder in Files. It shows the guest's own boot messages.</li>
+      <li><strong>The boot files:</strong> the Linux phone needs <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>userdata.qcow2</code>. An Android phone needs its disks and, for a GSI phone, the attached system image. If a file is missing, create the phone again.</li>
+      <li><strong>The system itself:</strong> the GSI presets and the Ubuntu Touch files preset have no proven boot in ePhone yet. A black screen there may simply mean the system does not start.</li>
     </ul>
+    <p>A black screen is not a crash and not a fake screen. ePhone only shows frames that arrive from QEMU. Windows 10 Mobile shows a blue Windows logo on black first, then the Start screen.</p>
 
     <h2 id="slow">It is very slow</h2>
-    <p>Without JIT, ePhone uses the shipped TCG interpreter core. It is slower than a JIT, by design, because it needs no executable memory and no debugger. With JIT on, ePhone tries the bundled JIT core. The core first tries its own executable mapping (Xcode or another debugger on systems without TXM); on TXM devices it takes executable memory from StikDebug. Its speed on a physical iPhone has not been measured yet. A first boot without JIT can take several minutes, and Windows 10 Mobile 14393 is much slower under the interpreter than in the PC QEMU test. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
-    <p>If the device boot has not been tested yet, start with the <a href="linux.html#boot">Linux boot stages</a> and keep the app log open. The engine can report a start even when the guest has not produced a frame.</p>
-    <p>Things that help a little: close other apps, keep the phone on power, pick a lower guest RAM value from the phone card's <strong>RAM</strong> button (for example 1024 or 2048 MB) so iOS has more headroom, and avoid interacting during the first boot. The JIT core can be faster than the interpreter, but it needs StikDebug to grant JIT memory; see the <a href="core.html#jit">core notes</a>.</p>
+    <p>Without JIT, ePhone runs the emulated CPU in an <strong>interpreter</strong>. It is correct but slow, and it works on every device with no debugger. A first boot can take minutes, and the guest will not feel like a modern phone.</p>
+    <ul>
+      <li>With JIT on, ePhone tries the <strong>JIT engine</strong> first. It needs a debugger or the StikDebug app. Its speed on a real iPhone has not been measured yet. <a href="faq.html#jit">How to turn on JIT</a>.</li>
+      <li>Windows 10 Mobile 14393 is much slower than the PC test. Give it a long time, or try again later with JIT.</li>
+      <li>Things that help a little: close other apps, keep the iPhone on power, choose a lower RAM value with the phone card's <strong>RAM</strong> button, and do not tap the screen during the first boot.</li>
+    </ul>
 
-    <h2 id="snapshot">Snapshots do not work</h2>
-    <p>The core does not export an HMP hook. <code>savevm</code> and <code>loadvm</code> return an error, and the app says the core did not accept the command. Snapshots are not a setting you can turn on; they need a different core build. Back up the phone folder instead: <a href="data.html#backup">data and backup</a>.</p>
+    <h2 id="linux-wait">The Linux phone stays on the waiting screen</h2>
+    <p>The default Linux preset starts its kernel directly. A PC test reached the Phosh app grid in about 200 seconds. On an iPhone the interpreter can take much longer, so wait and check <code>serial.log</code>. If it stops, check that <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>userdata.qcow2</code> are in the phone folder. The Ubuntu Touch files preset does not boot. <a href="linux.html#boot">What happens during boot</a>.</p>
+
+    <h2 id="download">A download fails or uses storage</h2>
+    <ul>
+      <li><strong>Free space:</strong> the Linux default preset needs about 8 GB free. GSI phones need 10–18 GB. Windows 10 Mobile needs about 5.5 GB. <a href="data.html#space">Space table</a>.</li>
+      <li><strong>Connection:</strong> use Wi-Fi. A captive portal or VPN can break the download. The Linux preset downloads from this project's GitHub release; Ubuntu Touch downloads from UBports' server.</li>
+      <li><strong>Keep ePhone open:</strong> iOS can pause a background app and stop the transfer.</li>
+      <li><strong>Try again:</strong> current builds delete partial files, the temporary archive and the half-created phone folder after a failure. You can tap Create again without removing the app.</li>
+    </ul>
+
+    <h2 id="delete">A phone will not delete</h2>
+    <p>Close the phone first if it is running. Tap the trash button on the phone card, or use the <strong>…</strong> menu and choose Delete, then confirm. If iOS cannot remove the folder, ePhone shows the reason. You can also delete the phone's folder in the Files app while ePhone is closed. <a href="data.html#delete">Delete and backup notes</a>.</p>
 
     <h2 id="keys">Taps or hardware keys do nothing</h2>
-    <p>Input is only sent while the engine state is <strong>running</strong>. If the phone is still preparing or booting, taps are ignored. The adapter sends absolute pointer positions and only a small set of hardware keys (home, power, volume). Phosh includes its own on-screen keyboard; tap a text field to open it. Linux may not react to the iPhone-style buttons at all.</p>
+    <p>Input only works while the engine is running. Taps are ignored while the phone is preparing or the guest is not drawing yet. ePhone sends touch positions and a small set of hardware keys (home, back, power and volume). Phosh has its own on-screen keyboard: tap a text field to open it. Linux may ignore the iPhone-style buttons.</p>
 
-    <h2 id="simulator">The simulator does not boot</h2>
-    <p>The IPA contains an arm64 <em>iOS device</em> library. The iOS Simulator runs a different platform and cannot load it. Use a real iPhone or iPad to boot a guest. A Mac is useful for signing and building, not for running this core.</p>
+    <h2 id="snapshot">Snapshots do not work</h2>
+    <p>The emulator engine does not support saving or loading snapshots. The app cannot turn this on. Back up the phone folder instead. <a href="data.html#backup">How to back up</a>.</p>
+
+    <h2 id="simulator">The iOS Simulator does not boot</h2>
+    <p>The IPA contains an ARM64 engine for real iPhones and iPads. The iOS Simulator runs on a different platform and cannot load it. Use a real device to boot a phone. A Mac is useful for signing and building, not for running the guest.</p>
 
     <h2 id="logs">Where to look next</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Source</th><th>What it shows</th></tr></thead>
+        <thead><tr><th>Place</th><th>What it shows</th></tr></thead>
         <tbody>
-          <tr><td>App boot log</td><td>Core path, QEMU arguments, start result and watchdog state.</td></tr>
-          <tr><td><code>serial.log</code></td><td>Guest firmware and kernel output. In the phone folder, visible in Files.</td></tr>
-          <tr><td>Core Setup</td><td>Which core file was found, whether it loaded, and which hook is missing.</td></tr>
-          <tr><td>GitHub Actions</td><td>Build logs for the app and the core, including the QEMU build tail.</td></tr>
+          <tr><td>App log</td><td>Which engine was found, the QEMU settings, the start result and errors.</td></tr>
+          <tr><td><code>serial.log</code></td><td>The guest's firmware and kernel messages. In the phone folder, visible in Files.</td></tr>
+          <tr><td>Emulator Core</td><td>Which engine file was found, whether it loaded and which piece is missing.</td></tr>
+          <tr><td>GitHub Actions</td><td>Build logs for the app and the engines.</td></tr>
         </tbody>
       </table>
     </div>
-
-    <p>If the message is not here, open an issue with the app version, iOS version, the exact error text and the last 30 lines of the app log. Do not paste your Apple ID or certificate.</p>
+    <p>If your problem is not here, open an issue on <a href="https://github.com/ePhone-ios/ePhone/issues">GitHub</a>. Include the app version, iOS version, device, the exact message and the last lines of the app log. Do not share your Apple ID, certificate or provisioning profile.</p>
 
     <div class="pager">
-      <a href="data.html"><span class="pager-label">Previous</span><span class="pager-title">← Data and backup</span></a>
-      <a class="next" href="faq.html"><span class="pager-label">Next</span><span class="pager-title">FAQ →</span></a>
+      <a href="data.html">
+        <span class="pager-label">Previous</span>
+        <span class="pager-title">← Data and backup</span>
+      </a>
+      <a class="next" href="faq.html">
+        <span class="pager-label">Next</span>
+        <span class="pager-title">FAQ →</span>
+      </a>
     </div>
   </main>
 
@@ -202,8 +210,8 @@
 
 <footer class="footer">
   <div class="footer-inner">
-    <p>ePhone docs. QEMU and the core are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
-    <div class="footer-links"><a href="https://github.com/RunContainer-7/ePhone">Source</a><a href="https://github.com/RunContainer-7/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
+    <p>ePhone docs. QEMU and the ePhone adapter are GPL-2.0-or-later. <a href="credits.html">Credits and licenses</a>.</p>
+    <div class="footer-links"><a href="https://github.com/ePhone-ios/ePhone">Source</a><a href="https://github.com/ePhone-ios/ePhone/actions">Build runs</a><a href="download.html">Download</a></div>
   </div>
 </footer>
 </body>
