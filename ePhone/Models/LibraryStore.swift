@@ -30,15 +30,21 @@ struct RAMOptimisationSummary {
 final class LibraryStore: ObservableObject {
     @Published private(set) var instances: [VirtualPhoneInstance] = []
     @Published private(set) var lastError: String?
+    /// Message for the one-time RAM tuning banner shown after an update.
+    @Published var autotuneNotice: String?
 
     private let fileManager = FileManager.default
+    private static let ramAutotuneKey = "ephone.ramAutotuneBuild"
 
     init() {
-        reload()
+        reload(cleanupOrphans: true)
     }
 
-    /// Scans the library folder and loads every instance.json.
-    func reload() {
+    /// Scans the library folder and loads every instance.json. On app launch
+    /// (`cleanupOrphans`) it also removes device folders that never got an
+    /// instance.json (an interrupted setup) and old download temp files, so a
+    /// failed download cannot hold storage.
+    func reload(cleanupOrphans: Bool = false) {
         do {
             try AppPaths.ensureDirectory(AppPaths.ephonesRoot)
             let folders = try fileManager.contentsOfDirectory(at: AppPaths.ephonesRoot,
@@ -49,15 +55,53 @@ final class LibraryStore: ObservableObject {
                 let values = try? folder.resourceValues(forKeys: [.isDirectoryKey])
                 guard values?.isDirectory == true else { continue }
                 let instanceURL = folder.appendingPathComponent("instance.json")
-                guard let data = try? Data(contentsOf: instanceURL) else { continue }
-                if let instance = try? JSONDecoder().decode(VirtualPhoneInstance.self, from: data) {
-                    loaded.append(instance)
+                guard let data = try? Data(contentsOf: instanceURL),
+                      let instance = try? JSONDecoder().decode(VirtualPhoneInstance.self, from: data) else {
+                    // A folder with no valid instance.json is left behind only
+                    // by a setup that was killed before it finished. At launch
+                    // nothing is provisioning, so it is safe to remove.
+                    if cleanupOrphans {
+                        try? fileManager.removeItem(at: folder)
+                    }
+                    continue
                 }
+                // A completed phone should not keep the in-progress marker.
+                let marker = folder.appendingPathComponent(".inprogress")
+                if fileManager.fileExists(atPath: marker.path) {
+                    try? fileManager.removeItem(at: marker)
+                }
+                loaded.append(instance)
+            }
+            if cleanupOrphans {
+                sweepDownloadTemps()
             }
             instances = loaded.sorted { $0.createdAt > $1.createdAt }
             lastError = nil
         } catch {
             lastError = error.localizedDescription
+        }
+    }
+
+    /// Removes leftover URLSession download files (CFNetworkDownload_*) that
+    /// an interrupted download left in the temp folder. Files newer than one
+    /// hour are kept because a download that is still running may use them.
+    private func sweepDownloadTemps() {
+        let tmp = fileManager.temporaryDirectory
+        guard let entries = try? fileManager.contentsOfDirectory(at: tmp,
+                                                                 includingPropertiesForKeys: [.contentModificationDateKey],
+                                                                 options: []) else {
+            return
+        }
+        let cutoff = Date().addingTimeInterval(-3600)
+        for entry in entries {
+            let name = entry.lastPathComponent
+            guard name.hasPrefix("CFNetworkDownload_") || entry.pathExtension.lowercased() == "download" else {
+                continue
+            }
+            let values = try? entry.resourceValues(forKeys: [.contentModificationDateKey])
+            if let modified = values?.contentModificationDate, modified < cutoff {
+                try? fileManager.removeItem(at: entry)
+            }
         }
     }
 
@@ -179,6 +223,57 @@ final class LibraryStore: ObservableObject {
             }
         }
         return summary
+    }
+
+    /// Applies the recommended guest RAM once per installed build. Phones
+    /// made with an older build get the new recommendation without a tap, and
+    /// the "Optimise all phones" button stays available for later.
+    func applyRecommendedRAMOnce() {
+        let build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "0"
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: Self.ramAutotuneKey) != build else { return }
+        // No phones loaded (for example a failed first reload): try again
+        // next launch instead of marking this build as done.
+        guard !instances.isEmpty else { return }
+        defaults.set(build, forKey: Self.ramAutotuneKey)
+
+        let summary = optimiseRAM(using: DeviceProfile.current())
+        var parts: [String] = []
+        if summary.updated > 0 {
+            parts.append("updated \(summary.updated) phone\(summary.updated == 1 ? "" : "s")")
+        }
+        if summary.unchanged > 0 {
+            parts.append("\(summary.unchanged) already at the recommended RAM")
+        }
+        if summary.skipped > 0 {
+            parts.append("skipped \(summary.skipped) plain-files phone\(summary.skipped == 1 ? "" : "s")")
+        }
+        if summary.failed > 0 {
+            parts.append("\(summary.failed) could not be saved")
+        }
+        var text = ""
+        if summary.updated > 0 || summary.failed > 0, !parts.isEmpty {
+            text = "RAM tuned for this iPhone: " + parts.joined(separator: ", ") + "."
+            if summary.failed > 0, let error = summary.firstError {
+                text += " \(error)"
+            }
+        }
+        // Compuxter phones made before build 52 keep the old QuantumOS image:
+        // its disk is a downloaded file, not a link to the catalogue entry.
+        if instances.contains(where: { $0.brand == .quantumOS }) {
+            if !text.isEmpty {
+                text += " "
+            }
+            text += "Compuxter phones made before this update keep the old QuantumOS image. Delete that phone and create Compuxter again to get the new screens."
+        }
+        if !text.isEmpty {
+            autotuneNotice = text
+        }
+    }
+
+    /// Hides the RAM tuning banner until the next build.
+    func dismissAutotuneNotice() {
+        autotuneNotice = nil
     }
 
     /// A name that does not collide with an existing device.

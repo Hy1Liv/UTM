@@ -107,6 +107,14 @@ enum GSIImporter {
 
         let temporary = directory.appendingPathComponent("gsi-new.img")
         try? FileManager.default.removeItem(at: temporary)
+        // Any failure after this point removes the staged image, so a failed
+        // GSI import never leaves gigabytes behind in the phone folder.
+        var finished = false
+        defer {
+            if !finished {
+                try? FileManager.default.removeItem(at: temporary)
+            }
+        }
         try FileManager.default.moveItem(at: image, to: temporary)
 
         if AndroidSparseImage.isSparse(temporary) {
@@ -133,6 +141,7 @@ enum GSIImporter {
 
         manifest.gsiDisk = fileName
         try manifest.save(to: directory)
+        finished = true
         log("Added the GSI as the third disk (vdc).")
         return fileName
     }

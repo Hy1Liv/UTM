@@ -54,6 +54,12 @@ struct DeviceManifest: Codable {
     /// the q35 machine and the IDE/VGA device set.
     var usesWindowsX86: Bool { guestProfile == "windows-x86" }
 
+    /// True for an Android VM that boots from UEFI with writable firmware
+    /// variables. Only these phones can take a GSI on the third disk.
+    var usesAndroidVM: Bool {
+        guestProfile != "openharmony" && firmwareVars != nil
+    }
+
     /// Guest architecture this manifest needs.
     func resolvedArchitecture(for brand: PhoneBrand) -> PhoneArchitecture {
         usesWindowsX86 ? .x86 : brand.architecture
@@ -151,7 +157,7 @@ struct GuestResources: Equatable {
             headroomMB = Int(ProcessInfo.processInfo.physicalMemory / 1_048_576 / 2)
         }
         let usable = headroomMB - overheadMB
-        return (usable / 256) * 256
+        return max(0, (usable / 256) * 256)
     }
 
     /// RAM limits for one profile before and after the headroom cap. Every
@@ -199,7 +205,10 @@ struct GuestResources: Equatable {
             rawMin = 512
             rawMax = gsiMaxMemoryMB
         }
-        let cap = max(256, min(rawMax, headroomAvailableMB()))
+        let cap = max(512, min(rawMax, headroomAvailableMB()))
+        // When the headroom cap is below the profile floor the limits
+        // collapse to one value. The sliders hide themselves in that case
+        // and the UI shows a fixed value, so no zero-width Slider is built.
         let minimum = min(rawMin, cap)
         let wanted = preferred ?? brand.defaultRAMMB
         return GuestRAMLimits(minimumMB: minimum,
@@ -212,7 +221,7 @@ struct GuestResources: Equatable {
     static func safeMemoryMB(requested: Int, minimum: Int = 512) -> Int {
         let cap = max(256, headroomAvailableMB())
         let lower = min(max(minimum, 256), cap)
-        return min(max(requested, lower), cap)
+        return max(256, min(max(requested, lower), cap))
     }
 
     /// CPU cores a guest profile asks for, before the iPhone core cap. One

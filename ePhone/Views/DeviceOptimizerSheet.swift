@@ -53,6 +53,7 @@ struct DeviceOptimizerSheet: View {
                         header
                         factsCard
                         recommendationsCard
+                        phonesCard
                         applyCard
                         Text("The recommendation comes from the memory iOS reports and the phone's tested defaults. It lowers the risk of a low-memory stop, but it cannot promise that iOS will never stop the app. Close other apps before a boot to free the most memory.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
@@ -161,6 +162,70 @@ struct DeviceOptimizerSheet: View {
             Text(item.detail)
                 .font(.system(size: 9, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.4))
+        }
+    }
+
+    /// Shows each phone in the library with its stored RAM, what QEMU
+    /// receives on the next boot, and the recommendation for this iPhone, so
+    /// the user can see whether optimisation took effect.
+    private var phonesCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("YOUR PHONES")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(1.6)
+                .foregroundColor(.white.opacity(0.4))
+            if store.instances.isEmpty {
+                Text("No phones yet.")
+                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.5))
+            } else {
+                ForEach(store.instances) { instance in
+                    phoneRow(instance)
+                    if instance.id != store.instances.last?.id {
+                        Divider().background(Color.white.opacity(0.06))
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white.opacity(0.045))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                )
+        )
+    }
+
+    private func phoneRow(_ instance: VirtualPhoneInstance) -> some View {
+        let manifest = DeviceManifest.load(from: instance.directoryURL)
+        let plainFiles = manifest?.guestProfile == "ubuntutouch" || manifest?.guestProfile == "plainfiles"
+        let limits = GuestResources.ramLimits(brand: instance.brand,
+                                              manifest: manifest,
+                                              gsiAttached: GSIImporter.isGSIPhone(instance))
+        let recommended = profile.recommendedRAM(for: limits)
+        let resolved = GuestResources.resolve(for: instance, manifest: manifest)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(instance.name)
+                .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.9))
+            if plainFiles {
+                Text("Plain files · QEMU is not started · Optimise skips it")
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundColor(.white.opacity(0.45))
+            } else {
+                Text("Stored \(SystemMetrics.ramText(instance.ramMB)) · QEMU gets \(SystemMetrics.ramText(resolved.ramMB)) now · recommended \(SystemMetrics.ramText(recommended))")
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundColor(instance.ramMB == recommended ? accent : .orange.opacity(0.9))
+                    .fixedSize(horizontal: false, vertical: true)
+                if resolved.ramMB != instance.ramMB {
+                    Text("At boot ePhone uses \(SystemMetrics.ramText(resolved.ramMB)) instead of the stored \(SystemMetrics.ramText(instance.ramMB)) (profile limits and iOS headroom).")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.4))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
     }
 

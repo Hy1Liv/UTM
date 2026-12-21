@@ -83,6 +83,11 @@ final class OneClickProvisioner: NSObject, ObservableObject {
     private let workQueue = DispatchQueue(label: "com.ephone.provisioner", qos: .userInitiated)
     private let stateLock = NSLock()
     private var cancelled = false
+    /// Numbers each pipeline run. reset() and a new run bump it, so old work
+    /// can never publish into the fresh sheet or reuse a cancelled run.
+    private var runID = 0
+    /// Token of the pipeline that is allowed to publish updates.
+    private var publishingToken: Int?
     private var downloader: FirmwareDownloader?
 
     var isBusy: Bool { phase.isBusy }
@@ -96,8 +101,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                      ramMB: Int,
                      storageGB: Int,
                      overrideURL: String?) {
-        reset()
-        setCancelled(false)
+        let token = beginRun()
+        publishIdleState()
 
         var item = preset
         var link = preset.downloadURL
@@ -116,7 +121,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                               ramMB: ramMB,
                               storageGB: storageGB,
                               downloadLink: link,
-                              localFile: nil)
+                              localFile: nil,
+                              token: token)
         }
     }
 
@@ -127,8 +133,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                          preset: FirmwareCatalogItem,
                          ramMB: Int,
                          storageGB: Int) {
-        reset()
-        setCancelled(false)
+        let token = beginRun()
+        publishIdleState()
 
         workQueue.async { [weak self] in
             self?.runPipeline(name: name,
@@ -137,7 +143,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                               ramMB: ramMB,
                               storageGB: storageGB,
                               downloadLink: nil,
-                              localFile: sourceURL)
+                              localFile: sourceURL,
+                              token: token)
         }
     }
 
@@ -145,16 +152,37 @@ final class OneClickProvisioner: NSObject, ObservableObject {
     func cancel() {
         setCancelled(true)
         downloader?.cancel()
-        publish {
+        publishCurrent {
             self.statusText = "Cancelling..."
         }
     }
 
-    /// Clears the result and returns the sheet to its initial state.
+    /// Clears the result and returns the sheet to its initial state. Any
+    /// pipeline that is still running is cancelled and its late updates are
+    /// dropped, so an old run can never write into the fresh sheet.
     func reset() {
+        stateLock.lock()
+        runID += 1
+        cancelled = true
+        publishingToken = nil
+        stateLock.unlock()
         downloader?.cancel()
         downloader = nil
-        setCancelled(false)
+        publishIdleState()
+    }
+
+    /// Starts a new run token. Old work from a previous token is ignored.
+    private func beginRun() -> Int {
+        stateLock.lock()
+        runID += 1
+        cancelled = false
+        publishingToken = nil
+        let token = runID
+        stateLock.unlock()
+        return token
+    }
+
+    private func publishIdleState() {
         publish {
             self.phase = .idle
             self.progress = 0
@@ -175,9 +203,21 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                              ramMB: Int,
                              storageGB: Int,
                              downloadLink: String?,
-                             localFile: URL?) {
+                             localFile: URL?,
+                             token: Int) {
+        stateLock.lock()
+        publishingToken = token
+        stateLock.unlock()
+
         let id = UUID()
         let directory = AppPaths.directory(for: id)
+        // The cache is written only after the whole setup succeeds. Until
+        // then these hold the verified archives that stay device-local, so a
+        // failure deletes every byte the attempt downloaded.
+        var baseCache: (url: URL, preset: FirmwareCatalogItem, ext: String)?
+        var payloadCacheURL: URL?
+        var payloadCachePreset: FirmwareCatalogItem?
+        var payloadCacheExt = ""
 
         do {
             // Step 1: folder.
@@ -186,7 +226,10 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                      detail: "ePhones/\(id.uuidString)")
             appendLog("Created device folder for \(name).")
             try AppPaths.ensureDirectory(directory)
-            try checkCancelled()
+            try checkCancelled(token: token)
+            // Marker for a folder that is still being set up. A launch sweep
+            // removes marker folders left behind by a killed app.
+            try? Data().write(to: directory.appendingPathComponent(".inprogress"), options: .atomic)
 
             // Every profile now reads the guest RAM from the instance through
             // GuestResources, capped by the iPhone headroom, so the library
@@ -246,7 +289,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                                              destination: baseDestination,
                                              expectedBytes: Int64(basePreset.sizeMB) * 1_048_576,
                                              progressBase: 0.04,
-                                             progressSpan: 0.16)
+                                             progressSpan: 0.16,
+                                             token: token)
                 }
                 if let expected = basePreset.sha256?.lowercased(), !expected.isEmpty {
                     let actual = try Self.sha256(of: baseDestination)
@@ -255,13 +299,10 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                         throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
                     }
                     appendLog("Verified the base image SHA-256.")
-                    FirmwareCache.adopt(baseDestination,
-                                        preset: basePreset,
-                                        extension: baseExtension,
-                                        log: { [weak self] message in self?.appendLog(message) })
+                    baseCache = (baseDestination, basePreset, baseExtension)
                 }
                 baseFirmwareURL = baseDestination
-                try checkCancelled()
+                try checkCancelled(token: token)
             }
 
             let payloadProgressBase = basePreset == nil ? 0.04 : 0.20
@@ -300,7 +341,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                                              destination: destination,
                                              expectedBytes: Int64(preset.sizeMB) * 1_048_576,
                                              progressBase: payloadProgressBase,
-                                             progressSpan: payloadProgressSpan)
+                                             progressSpan: payloadProgressSpan,
+                                             token: token)
                 }
                 firmwareURL = destination
                 shouldVerifyChecksum = true
@@ -314,10 +356,9 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                         throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
                     }
                     appendLog("Verified the SHA-256 checksum.")
-                    FirmwareCache.adopt(firmwareURL,
-                                        preset: preset,
-                                        extension: firmwareURL.pathExtension,
-                                        log: { [weak self] message in self?.appendLog(message) })
+                    payloadCacheURL = firmwareURL
+                    payloadCachePreset = preset
+                    payloadCacheExt = firmwareURL.pathExtension
                 } else if let expected = preset.md5?.lowercased(), !expected.isEmpty {
                     // The Internet Archive item publishes an MD5, not a
                     // SHA-256. The downloaded file must match it.
@@ -348,7 +389,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                                              destination: extraDestination,
                                              expectedBytes: Int64(extra.sizeMB) * 1_048_576,
                                              progressBase: start,
-                                             progressSpan: 0.012)
+                                             progressSpan: 0.012,
+                                             token: token)
                     let actual = try Self.sha256(of: extraDestination)
                     guard actual == extra.sha256.lowercased() else {
                         throw ProvisionError.checksumMismatch(expected: extra.sha256, actual: actual)
@@ -357,7 +399,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     extraURLs.append(extraDestination)
                 }
             }
-            try checkCancelled()
+            try checkCancelled(token: token)
 
             // Step 3: extract. A base archive unpacks into vda.qcow2,
             // vdb.qcow2 and efi_vars.fd. A raw payload (an .img GSI) is kept
@@ -376,10 +418,9 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 }
                 extracted += baseFiles
                 appendLog("Extracted \(baseFiles.count) base file(s).")
-                // The saved cache copy stays; the device copy is no longer
-                // needed once the disks are unpacked.
-                try? FileManager.default.removeItem(at: baseFirmwareURL)
-                try checkCancelled()
+                // Keep the archive until the setup succeeds; then it becomes
+                // the cache entry and the device copy is removed.
+                try checkCancelled(token: token)
             }
             let payloadExtractStart = hasBase ? 0.68 : 0.58
             let payloadExtractSpan = hasBase ? 0.10 : 0.16
@@ -403,6 +444,10 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                         try FileManager.default.moveItem(at: firmwareURL, to: moved)
                     }
                     extracted += [moved]
+                    if let cachedURL = payloadCacheURL,
+                       cachedURL.standardizedFileURL == firmwareURL.standardizedFileURL {
+                        payloadCacheURL = moved
+                    }
                 }
                 appendLog("Kept the raw image \(firmwareURL.lastPathComponent).")
             } else {
@@ -424,7 +469,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 appendLog("Unpacked \(extraFiles.count) file(s) from \(extraURL.lastPathComponent).")
                 try? FileManager.default.removeItem(at: extraURL)
             }
-            try checkCancelled()
+            try checkCancelled(token: token)
 
             // Step 4: brand specific installation.
             setPhase(.installing, progress: 0.78,
@@ -458,6 +503,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     throw GSIImportError.noImageFound
                 }
                 let finalGSI = directory.appendingPathComponent(GSIImporter.fileName)
+                let movedGSI = gsiURL
                 if gsiURL.standardizedFileURL != finalGSI.standardizedFileURL {
                     if FileManager.default.fileExists(atPath: finalGSI.path) {
                         try FileManager.default.removeItem(at: finalGSI)
@@ -466,6 +512,10 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     try FileManager.default.moveItem(at: gsiURL, to: finalGSI)
                 }
                 gsiURL = finalGSI
+                if let cachedURL = payloadCacheURL,
+                   cachedURL.standardizedFileURL == movedGSI.standardizedFileURL {
+                    payloadCacheURL = finalGSI
+                }
                 if AndroidSparseImage.isSparse(gsiURL) {
                     appendLog("The GSI is sparse. Converting it to raw...")
                     let raw = directory.appendingPathComponent("gsi-raw.img")
@@ -473,6 +523,10 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     try AndroidSparseImage.convert(gsiURL, to: raw)
                     try? FileManager.default.removeItem(at: gsiURL)
                     try FileManager.default.moveItem(at: raw, to: gsiURL)
+                    // The converted file has new bytes, so it is not the
+                    // catalogue download and must not be cached under its SHA.
+                    payloadCacheURL = nil
+                    payloadCachePreset = nil
                 }
                 let gsiBytes = ArchiveExtractor.fileSize(gsiURL)
                 guard gsiBytes > 200 * 1_048_576 else {
@@ -499,7 +553,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 instance.snapshotPath = AppPaths.relativePath(for: directory.appendingPathComponent(userData))
             }
             appendLog("Boot manifest written.")
-            try checkCancelled()
+            try checkCancelled(token: token)
 
             // Step 5: finalize.
             setPhase(.finalizing, progress: 0.95,
@@ -510,11 +564,25 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             let data = try encoder.encode(instance)
             try data.write(to: directory.appendingPathComponent("instance.json"), options: .atomic)
+            try? FileManager.default.removeItem(at: directory.appendingPathComponent(".inprogress"))
 
+            // Setup succeeded. Only now save the verified archives for the
+            // next phone, then drop the device-folder copies.
+            if let base = baseCache, FileManager.default.fileExists(atPath: base.url.path) {
+                FirmwareCache.adopt(base.url, preset: base.preset, extension: base.ext,
+                                    log: { [weak self] message in self?.appendLog(message) })
+                try? FileManager.default.removeItem(at: base.url)
+            }
+            if let cachedURL = payloadCacheURL, let cachedPreset = payloadCachePreset,
+               FileManager.default.fileExists(atPath: cachedURL.path) {
+                let ext = payloadCacheExt.isEmpty ? cachedURL.pathExtension : payloadCacheExt
+                FirmwareCache.adopt(cachedURL, preset: cachedPreset, extension: ext,
+                                    log: { [weak self] message in self?.appendLog(message) })
+            }
             try? FileManager.default.removeItem(at: firmwareURL)
             appendLog("Setup finished. Boot needs a compatible QEMU core and a bootable image.")
 
-            publish {
+            publishCurrent {
                 self.phase = .completed
                 self.progress = 1.0
                 self.statusText = "\(instance.name) setup finished"
@@ -526,10 +594,12 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         } catch {
             downloader?.cancel()
             downloader = nil
-            try? FileManager.default.removeItem(at: directory)
+            // A failed, cancelled or superseded setup leaves nothing behind:
+            // no device folder, no cached archive and no partial download.
+            removeDirectory(directory)
 
             let message = error.localizedDescription
-            publish {
+            publishCurrent {
                 self.phase = .failed
                 self.progress = 0
                 self.statusText = "Setup stopped"
@@ -541,13 +611,35 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         }
     }
 
+    /// Removes a failed device folder and retries briefly so a file that was
+    /// just closed cannot leave the folder behind.
+    private func removeDirectory(_ url: URL) {
+        let fm = FileManager.default
+        for attempt in 0..<3 {
+            if !fm.fileExists(atPath: url.path) {
+                return
+            }
+            do {
+                try fm.removeItem(at: url)
+                return
+            } catch {
+                if attempt == 2 {
+                    appendLog("Could not remove the unfinished phone folder: \(error.localizedDescription)")
+                } else {
+                    usleep(150_000)
+                }
+            }
+        }
+    }
+
     // MARK: - Download
 
     private func downloadFirmware(url: URL,
                                   destination: URL,
                                   expectedBytes: Int64,
                                   progressBase: Double = 0.04,
-                                  progressSpan: Double = 0.52) throws -> URL {
+                                  progressSpan: Double = 0.52,
+                                  token: Int) throws -> URL {
         try AppPaths.ensureDirectory(destination.deletingLastPathComponent())
 
         let downloader = FirmwareDownloader()
@@ -565,7 +657,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             let sizeText = "\(ByteCountFormatter.string(fromByteCount: received, countStyle: .file)) of \(total > 0 ? ByteCountFormatter.string(fromByteCount: total, countStyle: .file) : "unknown size")"
             let status = "Downloading \(url.lastPathComponent)"
             DispatchQueue.main.async {
-                guard let self = self else { return }
+                guard let self = self, self.isCurrent(token: token) else { return }
                 self.updateProgressLocked(mapped, status: status, detail: sizeText, speed: speed)
             }
         }, completion: { downloadResult in
@@ -574,7 +666,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         })
 
         while semaphore.wait(timeout: .now() + 0.5) == .timedOut {
-            if isCancelled() {
+            if isCancelled(token: token) {
                 downloader.cancel()
                 semaphore.wait()
                 break
@@ -661,12 +753,33 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         DispatchQueue.main.async(execute: block)
     }
 
+    /// Publishes a pipeline update only while its run is still the current
+    /// one. The token is checked again on the main thread, so a reset or a
+    /// new run cannot be overwritten by late work from an older pipeline.
+    private func publishCurrent(_ block: @escaping () -> Void) {
+        stateLock.lock()
+        let token = publishingToken
+        stateLock.unlock()
+        // No run owns the sheet (after reset or before a run starts): drop
+        // the update. The work queue is serial, so an older pipeline's catch
+        // block always runs before the next pipeline can claim the token.
+        guard let activeToken = token else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.stateLock.lock()
+            let stillCurrent = (activeToken == self.runID)
+            self.stateLock.unlock()
+            guard stillCurrent else { return }
+            block()
+        }
+    }
+
     private func setPhase(_ phase: Phase,
                           progress: Double,
                           status: String,
                           detail: String,
                           speed: String = "") {
-        publish {
+        publishCurrent {
             self.phase = phase
             self.progress = progress
             self.statusText = status
@@ -676,7 +789,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
     }
 
     private func updateProgress(_ progress: Double, detail: String) {
-        publish {
+        publishCurrent {
             self.progress = min(1.0, max(0.0, progress))
             self.detailText = detail
         }
@@ -696,7 +809,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss"
         let line = "[\(formatter.string(from: Date()))] \(message)"
-        publish {
+        publishCurrent {
             self.logLines.append(line)
             if self.logLines.count > 250 {
                 self.logLines.removeFirst(self.logLines.count - 250)
@@ -710,15 +823,22 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         stateLock.unlock()
     }
 
-    private func isCancelled() -> Bool {
+    private func isCancelled(token: Int) -> Bool {
         stateLock.lock()
-        let value = cancelled
+        let value = cancelled || token != runID
         stateLock.unlock()
         return value
     }
 
-    private func checkCancelled() throws {
-        if isCancelled() {
+    private func isCurrent(token: Int) -> Bool {
+        stateLock.lock()
+        let current = (token == runID) && !cancelled
+        stateLock.unlock()
+        return current
+    }
+
+    private func checkCancelled(token: Int) throws {
+        if isCancelled(token: token) {
             throw DownloadError.cancelled
         }
     }

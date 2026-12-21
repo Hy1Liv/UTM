@@ -684,11 +684,11 @@ enum FirmwareCatalog {
         brand: .quantumOS,
         title: "Compuxter / QuantumOS 1.0 (Free phone)",
         version: "QuantumOS 1.0 · ARM64",
-        downloadURL: "https://github.com/RunContainer-7/ePhone/releases/download/quantumos-v1/QuantumOS-1.0-arm64.zip",
+        downloadURL: "https://github.com/RunContainer-7/ePhone/releases/download/quantumos-v2/QuantumOS-1.0-arm64.zip",
         archiveType: .zip,
         sizeMB: 16,
         qemuArgs: [],
-        sha256: "5dda82be805852107d4fdf52cb6f1957f7917290c949f538f6a1b133e3c34b21",
+        sha256: "180e51366939739d229bec7c38c7551019035b17d3c966cd7c6d9e6831c20010",
         availability: .freeHosted,
         availabilityNote: "Compuxter's own free phone system, built in the ePhone repository with a custom kernel and the Quantum shell. GPL-3.0-or-later. QuantumOS boots its own kernel directly with no UEFI firmware. CI boots it in QEMU and taps through the built-in apps; an iPhone boot is not observed yet. Offline v1: no network or audio.",
         shipsOwnDisks: true

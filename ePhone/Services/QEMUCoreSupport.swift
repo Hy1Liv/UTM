@@ -65,7 +65,7 @@ struct QEMUCoreReport: Equatable {
             return brand.coreUnavailableReason ?? "This build has no core for \(brand.displayName)."
         }
         if loadedMatchesBrand {
-            return foundPath ?? loadedCorePath
+            return loadedCorePath.isEmpty ? (foundPath ?? "") : loadedCorePath
         }
         if bridgeReportsCore {
             return "A core is loaded, but it does not match this brand and JIT state. Tap Test the core to reload it."
@@ -122,6 +122,21 @@ enum QEMUCoreSupport {
         "lib\((architecture ?? brand.architecture).qemuBinaryName).dylib"
     }
 
+    /// Strips a bundled-copy suffix (-copy2, -copy3, ...) so a core loaded
+    /// from a fresh copy still matches the brand and JIT state.
+    static func baseCoreFileName(_ name: String) -> String {
+        let suffix = ".dylib"
+        guard name.hasSuffix(suffix) else { return name }
+        let stem = String(name.dropLast(suffix.count))
+        if let range = stem.range(of: "-copy", options: .backwards) {
+            let number = stem[range.upperBound...]
+            if !number.isEmpty, number.allSatisfy({ $0.isNumber }) {
+                return String(stem[..<range.lowerBound]) + suffix
+            }
+        }
+        return name
+    }
+
     /// Every folder QEMUBridge.m searches, in the same order.
     static func searchDirectories() -> [URL] {
         let bundle = Bundle.main
@@ -167,18 +182,16 @@ enum QEMUCoreSupport {
                 }
             }
         }
-        if foundPath == nil, !loaded.isEmpty {
-            let loadedName = (loaded as NSString).lastPathComponent
-            if [expected, fallback].contains(loadedName) {
-                foundPath = loaded
-                foundName = loadedName
-            }
+        let loadedName = (loaded as NSString).lastPathComponent
+        let loadedBaseName = baseCoreFileName(loadedName)
+        if foundPath == nil, !loaded.isEmpty, [expected, fallback].contains(loadedBaseName) {
+            foundPath = loaded
+            foundName = loadedName
         }
 
-        let loadedName = (loaded as NSString).lastPathComponent
-        let loadedMatchesBrand = bridgeCore && [expected, fallback].contains(loadedName)
+        let loadedMatchesBrand = bridgeCore && [expected, fallback].contains(loadedBaseName)
         let bundlePath = Bundle.main.bundleURL.standardizedFileURL.path
-        let foundNameMatches = foundName.map { [expected, fallback].contains($0) } ?? false
+        let foundNameMatches = foundName.map { [expected, fallback].contains(baseCoreFileName($0)) } ?? false
         let foundInBundle = foundNameMatches && (foundPath?.hasPrefix(bundlePath) ?? false)
 
         return QEMUCoreReport(brand: brand,

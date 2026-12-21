@@ -84,7 +84,7 @@ struct EmulatorDisplayView: View {
                 statusPanel(title: "No framebuffer provider",
                             message: "The core runs, but it does not export ephone_qemu_framebuffer. Link a qemu-ios fork that provides the display hook.",
                             symbol: "display.trianglebadge.exclamationmark")
-            } else if engine.currentFrame() == nil {
+            } else if !engine.hasGuestFrame() {
                 if engine.instance.brand == .quantumOS {
                     compuxterBootScreen
                 } else {
@@ -218,6 +218,10 @@ final class FramebufferUIView: UIView {
     private var texture: MTLTexture?
     private var textureSize = CGSize.zero
     private var texturePixelFormat = MTLPixelFormat.bgra8Unorm
+    /// Reusable destination for ephone_qemu_copy_frame. The core copies the
+    /// pixels under its display lock, so QEMU can never free them while
+    /// Metal reads this buffer.
+    private var frameBuffer: [UInt8] = []
     private var displayLink: CADisplayLink?
     private var didFailSetup = false
 
@@ -337,9 +341,9 @@ final class FramebufferUIView: UIView {
         var frameWidth = 0
         var frameHeight = 0
 
-        if let frame = engine.currentFrame(), frame.width > 0, frame.height > 0 {
-            let width = Int(frame.width)
-            let height = Int(frame.height)
+        if let frame = fetchFrame() {
+            let width = frame.width
+            let height = frame.height
             let pixelFormat: MTLPixelFormat = frame.pixelFormat == 1 ? .rgba8Unorm : .bgra8Unorm
 
             if texture == nil || textureSize.width != CGFloat(width) ||
@@ -355,11 +359,15 @@ final class FramebufferUIView: UIView {
                 texturePixelFormat = pixelFormat
             }
 
-            if let texture = texture, let bytes = frame.bytes, frame.bytesPerRow >= width * 4 {
-                texture.replace(region: MTLRegionMake2D(0, 0, width, height),
-                                mipmapLevel: 0,
-                                withBytes: bytes,
-                                bytesPerRow: Int(frame.bytesPerRow))
+            if let texture = texture {
+                frameBuffer.withUnsafeBytes { raw in
+                    if let base = raw.baseAddress {
+                        texture.replace(region: MTLRegionMake2D(0, 0, width, height),
+                                        mipmapLevel: 0,
+                                        withBytes: base,
+                                        bytesPerRow: frame.bytesPerRow)
+                    }
+                }
 
                 encoder.setRenderPipelineState(pipeline)
                 encoder.setFragmentTexture(texture, index: 0)
@@ -380,6 +388,27 @@ final class FramebufferUIView: UIView {
         if drewFrame {
             engine.recordRenderedFrame(displayWidth: frameWidth, displayHeight: frameHeight)
         }
+    }
+
+    /// Copies the newest guest frame into frameBuffer. Returns the frame size
+    /// and format, or nil when the core has no guest frame yet.
+    private func fetchFrame() -> (width: Int, height: Int, bytesPerRow: Int, pixelFormat: Int32)? {
+        var width: Int32 = 0
+        var height: Int32 = 0
+        var bytesPerRow: Int32 = 0
+        var pixelFormat: Int32 = 0
+        var needed = ephone_qemu_copy_frame(nil, 0, &width, &height, &bytesPerRow, &pixelFormat)
+        guard needed > 0, width > 0, height > 0, bytesPerRow >= width * 4 else { return nil }
+        if Int(needed) > frameBuffer.count {
+            frameBuffer = [UInt8](repeating: 0, count: Int(needed))
+        }
+        needed = frameBuffer.withUnsafeMutableBufferPointer { buffer in
+            ephone_qemu_copy_frame(buffer.baseAddress, Int32(buffer.count),
+                                   &width, &height, &bytesPerRow, &pixelFormat)
+        }
+        guard needed > 0, Int(needed) <= frameBuffer.count, width > 0, height > 0,
+              bytesPerRow >= width * 4 else { return nil }
+        return (Int(width), Int(height), Int(bytesPerRow), pixelFormat)
     }
 }
 

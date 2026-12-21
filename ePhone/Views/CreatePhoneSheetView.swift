@@ -105,15 +105,6 @@ struct CreatePhoneSheetView: View {
             }
         }
         .onAppear(perform: prepareInitialState)
-        .onChange(of: selectedBrand) { newBrand in
-            guard !provisioner.isBusy else { return }
-            applyBrandDefaults(newBrand)
-        }
-        .onChange(of: selectedPresetID) { newID in
-            guard !provisioner.isBusy else { return }
-            let next = FirmwareCatalog.item(withID: newID) ?? preset
-            applyPresetDefaults(next)
-        }
         .onChange(of: provisioner.phase) { phase in
             guard phase == .completed,
                   let instance = provisioner.createdInstance,
@@ -267,7 +258,7 @@ struct CreatePhoneSheetView: View {
             if brand.opensPlatformTest {
                 showEngine = true
             } else {
-                selectedBrand = brand
+                selectBrand(brand)
             }
         }) {
             HStack(spacing: 9) {
@@ -327,8 +318,7 @@ struct CreatePhoneSheetView: View {
                 Menu {
                     ForEach(brandPresets) { item in
                         Button(action: {
-                            selectedPresetID = item.id
-                            customURL = ""
+                            selectPreset(item)
                         }) {
                             Text("\(item.title) · \(item.version)")
                         }
@@ -641,9 +631,16 @@ struct CreatePhoneSheetView: View {
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .foregroundColor(accent)
             }
-            Slider(value: binding, in: range, step: step)
-                .accentColor(accent)
-                .disabled(provisioner.isBusy)
+            if range.upperBound > range.lowerBound {
+                Slider(value: binding, in: range, step: step)
+                    .accentColor(accent)
+                    .disabled(provisioner.isBusy)
+            } else {
+                Text("Fixed at \(value) while the memory iOS gives ePhone stays at this level.")
+                    .font(.system(size: 9, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.4))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -760,7 +757,9 @@ struct CreatePhoneSheetView: View {
 
     private func ramRange(brand: PhoneBrand, preset: FirmwareCatalogItem?) -> ClosedRange<Double> {
         let limits = ramLimits(brand: brand, preset: preset)
-        return Double(limits.minimumMB)...Double(limits.maximumMB)
+        let low = min(limits.minimumMB, limits.maximumMB)
+        let high = max(limits.minimumMB, limits.maximumMB)
+        return Double(low)...Double(high)
     }
 
     /// Guest RAM that fits this iPhone with the selected preset.
@@ -980,6 +979,22 @@ struct CreatePhoneSheetView: View {
         storageGB = PhoneBrand.quantumOS.defaultStorageGB
         deviceName = store.uniqueName(for: "Compuxter 1")
         coreInstalled = QEMUCoreSupport.report(for: selectedBrand, architecture: presetArchitecture).isFileFound
+    }
+
+    /// Selects a brand and its default preset together, so the preset, RAM
+    /// and storage always belong to the same brand.
+    private func selectBrand(_ brand: PhoneBrand) {
+        guard !provisioner.isBusy, brand != selectedBrand else { return }
+        selectedBrand = brand
+        applyBrandDefaults(brand)
+    }
+
+    /// Selects a preset and applies its RAM and core defaults at once.
+    private func selectPreset(_ item: FirmwareCatalogItem) {
+        guard !provisioner.isBusy, item.id != selectedPresetID else { return }
+        selectedPresetID = item.id
+        customURL = ""
+        applyPresetDefaults(item)
     }
 
     private func applyBrandDefaults(_ brand: PhoneBrand) {

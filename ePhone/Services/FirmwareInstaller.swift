@@ -300,7 +300,7 @@ struct FirmwareInstaller {
 
         var notes: [String] = []
         if kernelName == nil {
-            notes.append("No boot.img, kernel or ramdisk was found. QEMU boots the disk directly; add a Treble boot image for the full Android boot chain.")
+            notes.append("No boot.img, kernel or ramdisk was found. This image has no boot files, so ePhone cannot start it yet. Use a preset with a boot image, or add a Treble boot image.")
         }
         if bootArguments == nil {
             bootArguments = "console=ttyAMA0 androidboot.hardware=ranchu androidboot.selinux=permissive"
@@ -371,12 +371,6 @@ struct FirmwareInstaller {
             "A full boot has not been seen on a device yet. The first boot can take many minutes with the interpreter core.",
             "The image's own data disk is used; the storage setting does not resize it."
         ]
-        switch instance.brand {
-        case .samsung, .xiaomi, .huawei, .amazon, .oneplus, .oppo, .tecno, .infinix:
-            notes.insert("This free LineageOS image is the Pixel preset's image. The \(instance.brand.displayName) tile does not offer it as a preset.", at: 0)
-        default:
-            break
-        }
         log("Android VM: \(primaryDisk), \(userDataDisk), \(firmwareVars).")
         log("Attached the bundled UEFI firmware.")
 

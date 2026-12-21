@@ -432,7 +432,7 @@ a catalogue entry and a brand row, not a new installer.
 
 New workflow `.github/workflows/build-quantumos.yml` on `ubuntu-latest`:
 
-1. Install `gcc-aarch64-linux-gnu`, `e2fsprogs`, `qemu-system-arm`, `busybox-static`,
+1. Install the `aarch64` cross compiler, `e2fsprogs`, `qemu-system-arm`, `busybox-static`,
    `openssl` and `python3`; fetch LVGL at a pinned tag, verify its archive hash.
 2. Build `quantum-init`, `quantum-shell` (with built-in apps, store client and
    intent bus) and `libquantum` clients for aarch64. Build host tests for
@@ -445,10 +445,10 @@ New workflow `.github/workflows/build-quantumos.yml` on `ubuntu-latest`:
    mounts it and switches to `/init`.
 5. Create `system.img` with `mke2fs -t ext4 -d rootfs` at 64 MB (or the smallest
    size that fits), and set its label `quantum-root`.
-6. Kernel: for the M1 proof, use Debian bookworm's `linux-image-arm64` and its
+6. Kernel: for the M1 proof, use Debian bookworm's arm64 kernel package and its
    initramfs package (pinned URL and SHA-256). For the release image, install
-   `gcc-aarch64-linux-gnu`, `flex`, `bison`, `libssl-dev` and `bc`, fetch a
-   pinned Linux 6.x arm64 source, enable the built-in drivers in `.config`
+   the `aarch64` cross compiler, `flex`, `bison`, `libssl-dev` and `bc`, fetch a
+   pinned 6.x arm64 source, enable the built-in drivers in `.config`
    with `scripts/config` (`virtio_pci`, `virtio_blk`, `virtio_gpu`,
    `DRM_FBDEV_EMULATION` or `simpledrm`, `evdev`, `virtio_input`, `ext4`), and
    build `Image`.
@@ -482,7 +482,7 @@ No test claims a physical iPhone boot; that needs a device report.
   client, store service and Quantum Store UI, signed test repository, six
   sample apps, permission dialogs. Host signature and install tests pass.
 - **M4 Full built-in set and ePhone tile.** Contacts, Calendar, Files,
-  Gallery; add `quantum` brand, catalogue entry, Linux install path, docs page
+  Gallery; add `quantum` brand, catalogue entry, plain-file install path, docs page
   and live site. First one-tap install. A phone boot must be reported before
   the docs say it boots. Store repository goes live on Pages.
 - **M5 Network and updates.** virtio-net, Wi-Fi/status UI, Browser with a free
@@ -493,7 +493,7 @@ No test claims a physical iPhone boot; that needs a device report.
 - **M7 Assistant API.** Intent bus used by core apps, Assistant permission and
   settings slot, optional assistant app (text first, voice only if a
   microphone is available). Assistant remains off by default.
-- **M8 (optional, later).** Replace the Linux kernel with our own QuantumOS
+- **M8 (optional, later).** Replace the arm64 kernel with our own QuantumOS
   kernel and boot it with `-kernel`; keep the shell, apps, store and SDK.
 
 ## Planned repository layout
@@ -527,7 +527,7 @@ QuantumOS/
   permission grant, no background self-update of store apps, no root for apps.
   Signatures are verified before extraction writes anything executable.
 - Licensing: our code is GPL-3.0-or-later, SDK and samples are MIT, LVGL is
-  MIT, Linux and BusyBox are GPL-2.0. Publish their source, config and notices.
+  MIT; the kernel and BusyBox are GPL-2.0. Publish their source, config and notices.
   No proprietary fonts, icons, code or vendor images.
 - Keep all sources public. Release builds come from tagged commits only.
 - Do not copy another phone's UI, name or trademarks.

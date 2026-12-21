@@ -34,6 +34,9 @@ struct HomeLibraryView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         header
+                        if let notice = store.autotuneNotice {
+                            autotuneBanner(notice)
+                        }
                         jitBanner
                         deviceBanner
                         if !coreInstalled {
@@ -86,6 +89,7 @@ struct HomeLibraryView: View {
             .navigationBarHidden(true)
         }
         .navigationViewStyle(StackNavigationViewStyle())
+        .onAppear { store.applyRecommendedRAMOnce() }
         .sheet(item: $activeSheet, onDismiss: { store.reload(); refreshRuntimeState() }) { sheet in
             switch sheet {
             case .create:
@@ -127,6 +131,37 @@ struct HomeLibraryView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             refreshRuntimeState()
         }
+    }
+
+    /// Shows the result of the one-time RAM tuning after an update. The
+    /// Optimise all phones button in My iPhone still works at any time.
+    private func autotuneBanner(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "wand.and.stars")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(.green)
+            Text(text)
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .foregroundColor(.white.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 6)
+            Button(action: { store.dismissAutotuneNotice() }) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(.white.opacity(0.5))
+                    .padding(4)
+            }
+            .buttonStyle(PlainButtonStyle())
+        }
+        .padding(11)
+        .background(
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .fill(Color.green.opacity(0.08))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .stroke(Color.green.opacity(0.25), lineWidth: 0.7)
+                )
+        )
     }
 
     private var background: some View {
@@ -737,12 +772,20 @@ struct PhoneResourcesSheet: View {
                                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                                     .foregroundColor(accent)
                             }
-                            Slider(value: Binding<Double>(get: { Double(clampedRAM) },
-                                                          set: { ramMB = Int($0) }),
-                                   in: Double(limits.minimumMB)...Double(limits.maximumMB),
-                                   step: 256)
-                                .accentColor(accent)
-                                .disabled(limits.minimumMB >= limits.maximumMB || isPlainFiles)
+                            if isPlainFiles || limits.minimumMB >= limits.maximumMB {
+                                Text(isPlainFiles
+                                     ? "Plain files: QEMU is not started, so guest RAM does not apply."
+                                     : "Fixed at \(SystemMetrics.ramText(limits.maximumMB)): the current iOS memory headroom leaves no other value.")
+                                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                    .foregroundColor(.white.opacity(0.6))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            } else {
+                                Slider(value: Binding<Double>(get: { Double(clampedRAM) },
+                                                              set: { ramMB = min(max(Int($0), limits.minimumMB), limits.maximumMB) }),
+                                       in: Double(limits.minimumMB)...Double(limits.maximumMB),
+                                       step: 256)
+                                    .accentColor(accent)
+                            }
                             Text("The guest uses this memory only while it runs. Lower values leave more memory for iOS and other apps. Recommended for this iPhone: \(SystemMetrics.ramText(recommendedRAM)). iOS gives ePhone up to \(max(512, GuestResources.headroomAvailableMB())) MB of memory headroom now; a value above the headroom is not used.")
                                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
                                 .foregroundColor(.white.opacity(0.5))

@@ -136,6 +136,25 @@ final class QEMUEngineManager: ObservableObject {
     private var statsTimer: Timer?
     private var bootWatchdog: DispatchWorkItem?
     private var lastLoggedFrameSize: CGSize = .zero
+    /// Serialises core preparation and stop, so a stop can never pass a
+    /// start that is still in progress.
+    private let controlQueue = DispatchQueue(label: "ephone.qemu.control")
+    /// Bumped by boot() and powerOff() on the main thread. A preparation that
+    /// belongs to an older value must not start or publish state.
+    private var bootGeneration = 0
+
+    /// True when the preparation still belongs to the current boot request.
+    /// Called from controlQueue; the value lives on the main thread.
+    private func isCurrentBoot(_ generation: Int) -> Bool {
+        if Thread.isMainThread {
+            return bootGeneration == generation
+        }
+        var current = false
+        DispatchQueue.main.sync { [weak self] in
+            current = (self?.bootGeneration == generation)
+        }
+        return current
+    }
 
     // MARK: - Init
 
@@ -151,6 +170,7 @@ final class QEMUEngineManager: ObservableObject {
         self.statsTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
             self.ramUsageMB = SystemMetrics.residentMemoryMB()
+            self.checkCoreLiveness()
         }
         appendLog("JIT probe: \(jitStatus.summary)")
     }
@@ -173,25 +193,83 @@ final class QEMUEngineManager: ObservableObject {
             return
         }
 
+        bootGeneration += 1
+        let generation = bootGeneration
         state = .preparing
         jitStatus = JITDetector.current()
         coreReport = QEMUCoreSupport.report(for: instance.brand, architecture: guestArchitecture)
         appendLog("Preparing \(instance.brand.displayName) · \(manifest.machine)")
 
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            self?.prepareAndStart()
+        controlQueue.async { [weak self] in
+            self?.prepareAndStart(generation: generation)
         }
     }
 
-    private func prepareAndStart() {
+    /// Checks the files and boot source QEMU needs before a core is loaded.
+    /// A bad or plain-files manifest gets a clear card message instead of a
+    /// QEMU start error.
+    private func validateBootConfiguration(manifest current: DeviceManifest, directory: URL) throws {
+        let profile = current.guestProfile
+        if profile == "ubuntutouch" || profile == "plainfiles" {
+            throw EngineError.plainFilesOnly
+        }
+
+        func requireFile(_ name: String?, label: String) throws -> URL? {
+            guard let name = name, !name.isEmpty else { return nil }
+            let url = current.url(for: name, directory: directory)
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
+                throw EngineError.missingFile(label, name)
+            }
+            guard !isDirectory.boolValue else {
+                throw EngineError.notAFile(label, name)
+            }
+            return url
+        }
+
+        let isWindowsX86Guest = current.usesWindowsX86
+        let quantum = profile == "quantumos" || instance.brand == .quantumOS
+
+        let primary = try requireFile(current.primaryDisk, label: "Primary disk")
+        let kernel = try requireFile(current.kernel, label: "Kernel")
+        _ = try requireFile(current.ramdisk, label: "Initrd")
+        _ = try requireFile(current.userDataDisk, label: "Data disk")
+        let bios: URL?
+        if quantum {
+            bios = nil
+        } else {
+            bios = try requireFile(current.bios, label: "UEFI firmware")
+        }
+        if bios != nil {
+            _ = try requireFile(current.firmwareVars, label: "UEFI variables")
+        }
+
+        if isWindowsX86Guest {
+            guard primary != nil else {
+                throw EngineError.missingDisk(current.primaryDisk ?? "disk image")
+            }
+            guard x86BIOSDirectory() != nil else {
+                throw EngineError.biosMissing
+            }
+            return
+        }
+        if kernel == nil && bios == nil {
+            throw EngineError.noBootSource
+        }
+    }
+
+    private func prepareAndStart(generation: Int) {
         let directory = instance.directoryURL
-        let diskURL = instance.diskURL
 
         do {
             try AppPaths.ensureDirectory(directory)
-            guard FileManager.default.fileExists(atPath: diskURL.path) else {
-                throw EngineError.missingDisk(diskURL.lastPathComponent)
-            }
+            // Read the manifest from disk so a GSI added after this screen
+            // opened is attached on the next boot.
+            let currentManifest = DeviceManifest.load(from: directory) ?? manifest
+            try validateBootConfiguration(manifest: currentManifest, directory: directory)
+            // The screen may have closed while the files were checked. Do
+            // not load or start a core for an abandoned boot.
+            guard isCurrentBoot(generation) else { return }
 
             let binaryName = guestArchitecture.qemuBinaryName
             let coreResult = QEMUCoreSupport.loadCore(for: instance.brand, architecture: guestArchitecture)
@@ -211,23 +289,35 @@ final class QEMUEngineManager: ObservableObject {
                 throw EngineError.biosMissing
             }
             appendLog("QEMU \(arguments.joined(separator: " "))")
+            // Check again right before the core starts, so a stop request
+            // during preparation never starts a machine it must then kill.
+            guard isCurrentBoot(generation) else { return }
 
             let result = startCore(with: arguments)
             guard result == 0 else {
                 throw EngineError.startFailed(result, String(cString: ephone_qemu_last_error()))
             }
+            appendLog("QEMU core started.")
 
             DispatchQueue.main.async { [weak self] in
-                self?.state = .booting
-                self?.scheduleBootWatchdog()
+                guard let self = self else { return }
+                guard self.bootGeneration == generation else {
+                    // The screen closed, the user tapped Power off or a newer
+                    // boot replaced this one while the core was starting.
+                    // powerOff() already queued the stop for this machine on
+                    // the control queue; leave the newer state alone.
+                    return
+                }
+                self.state = .booting
+                self.scheduleBootWatchdog()
             }
-            appendLog("QEMU core started.")
         } catch {
             let message = error.localizedDescription
-            DispatchQueue.main.async { [weak self] in
-                self?.state = .failed(message)
-            }
             appendLog("Boot failed: \(message)")
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self, self.bootGeneration == generation else { return }
+                self.state = .failed(message)
+            }
         }
     }
 
@@ -257,6 +347,7 @@ final class QEMUEngineManager: ObservableObject {
 
     /// Asks QEMU to quit.
     func powerOff() {
+        bootGeneration += 1
         guard state.isActive else {
             state = .stopped
             return
@@ -264,12 +355,41 @@ final class QEMUEngineManager: ObservableObject {
         state = .stopping
         appendLog("Powering off...")
 
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        controlQueue.async { [weak self] in
             ephone_qemu_stop()
+            let stillRunning = ephone_qemu_is_running() == 1
             DispatchQueue.main.async {
-                self?.state = .stopped
-                self?.fps = 0
+                guard let self = self, self.state == .stopping else { return }
+                if stillRunning {
+                    self.state = .failed("The QEMU core did not stop. Close ePhone completely from the app switcher and open it again.")
+                    self.appendLog("QEMU did not stop within 3 seconds.")
+                } else {
+                    self.state = .stopped
+                }
+                self.fps = 0
             }
+        }
+    }
+
+    /// Watches the QEMU thread while the screen shows a live machine. The
+    /// boot watchdog runs only once, so a later guest power-off or core exit
+    /// must also clear the running state.
+    private func checkCoreLiveness() {
+        guard state == .running || state == .booting || state == .stopping else { return }
+        if ephone_qemu_is_running() == 1 { return }
+        if state == .stopping {
+            state = .stopped
+            fps = 0
+            return
+        }
+        fps = 0
+        if ephone_qemu_last_exit_clean() == 1 {
+            state = .stopped
+            appendLog("Guest powered off.")
+        } else {
+            let message = String(cString: ephone_qemu_last_error())
+            state = .failed(message.isEmpty ? "The QEMU core stopped." : message)
+            appendLog("QEMU stopped: \(message)")
         }
     }
 
@@ -615,16 +735,28 @@ final class QEMUEngineManager: ObservableObject {
 
     // MARK: - Framebuffer
 
-    /// Reads the newest frame from the core, when one is available.
-    func currentFrame() -> EPhoneFrame? {
-        var frame = EPhoneFrame(bytes: nil,
-                                width: 0,
-                                height: 0,
-                                bytesPerRow: 0,
-                                pixelFormat: 0,
-                                frameIndex: 0)
-        guard ephone_qemu_get_frame(&frame) == 1 else { return nil }
-        return frame
+    /// True when the core has at least one real guest frame to draw.
+    func hasGuestFrame() -> Bool {
+        ephone_qemu_copy_frame(nil, 0, nil, nil, nil, nil) > 0
+    }
+
+    /// Copies the newest guest frame into a fresh buffer. Returns nil when no
+    /// guest frame exists yet. Safe against QEMU freeing its surface.
+    func copyCurrentFrame() -> (pixels: [UInt8], width: Int, height: Int, bytesPerRow: Int, pixelFormat: Int32)? {
+        var width: Int32 = 0
+        var height: Int32 = 0
+        var bytesPerRow: Int32 = 0
+        var pixelFormat: Int32 = 0
+        let needed = ephone_qemu_copy_frame(nil, 0, &width, &height, &bytesPerRow, &pixelFormat)
+        guard needed > 0, width > 0, height > 0, bytesPerRow >= width * 4 else { return nil }
+        var pixels = [UInt8](repeating: 0, count: Int(needed))
+        let copied = pixels.withUnsafeMutableBufferPointer { buffer in
+            ephone_qemu_copy_frame(buffer.baseAddress, Int32(buffer.count),
+                                   &width, &height, &bytesPerRow, &pixelFormat)
+        }
+        guard copied > 0, Int(copied) <= pixels.count, width > 0, height > 0,
+              bytesPerRow >= width * 4 else { return nil }
+        return (pixels, Int(width), Int(height), Int(bytesPerRow), pixelFormat)
     }
 
     /// Called by the Metal view after a frame is drawn.
@@ -675,8 +807,13 @@ final class QEMUEngineManager: ObservableObject {
         }
 
         var wroteThumbnail = false
-        if let frame = currentFrame() {
-            wroteThumbnail = SnapshotThumbnail.write(frame: frame, to: instance.snapshotThumbnailURL)
+        if let frame = copyCurrentFrame() {
+            wroteThumbnail = SnapshotThumbnail.write(pixels: frame.pixels,
+                                                     width: frame.width,
+                                                     height: frame.height,
+                                                     bytesPerRow: frame.bytesPerRow,
+                                                     pixelFormat: frame.pixelFormat,
+                                                     to: instance.snapshotThumbnailURL)
         }
         snapshotMessage = wroteThumbnail ? "Snapshot saved." : "Snapshot saved (no thumbnail yet)."
         appendLog("savevm ephone-snapshot")
@@ -722,6 +859,10 @@ final class QEMUEngineManager: ObservableObject {
 
 private enum EngineError: LocalizedError {
     case missingDisk(String)
+    case missingFile(String, String)
+    case notAFile(String, String)
+    case noBootSource
+    case plainFilesOnly
     case coreMissing(String)
     case biosMissing
     case startFailed(Int32, String)
@@ -730,6 +871,14 @@ private enum EngineError: LocalizedError {
         switch self {
         case .missingDisk(let name):
             return "The disk image \(name) is missing. Re-create the ePhone or import a firmware file."
+        case .missingFile(let label, let name):
+            return "The \(label.lowercased()) \(name) is missing from this phone. Re-create the ePhone to install it again."
+        case .notAFile(let label, let name):
+            return "The \(label.lowercased()) \(name) is a folder, not a file. QEMU needs a disk image or boot file here."
+        case .noBootSource:
+            return "This phone has no boot files that QEMU can start. It needs a kernel or UEFI firmware. A raw GSI disk alone cannot boot."
+        case .plainFilesOnly:
+            return "This phone holds plain files only. It has no bootable QEMU image, so it cannot start. You can still open its files in the Files app."
         case .coreMissing(let detail):
             let headline = detail.isEmpty ? "The QEMU core did not load." : detail
             return "\(headline)\n\nOpen Emulator Core to see the loader detail. If you re-signed this IPA, sign the whole app, including Frameworks."
@@ -744,32 +893,35 @@ private enum EngineError: LocalizedError {
 // MARK: - Thumbnail writer
 
 enum SnapshotThumbnail {
-    /// Converts one BGRA/RGBA guest frame to a PNG thumbnail.
+    /// Converts one copied BGRA/RGBA guest frame to a PNG thumbnail.
     @discardableResult
-    static func write(frame: EPhoneFrame, to url: URL) -> Bool {
-        guard let base = frame.bytes, frame.width > 0, frame.height > 0 else { return false }
+    static func write(pixels: [UInt8], width: Int, height: Int, bytesPerRow: Int,
+                      pixelFormat: Int32, to url: URL) -> Bool {
+        guard width > 0, height > 0, bytesPerRow >= width * 4,
+              pixels.count >= bytesPerRow * height else { return false }
 
-        let width = Int(frame.width)
-        let height = Int(frame.height)
-        let bytesPerRow = Int(frame.bytesPerRow)
-        guard bytesPerRow >= width * 4 else { return false }
-
-        let alphaInfo: CGImageAlphaInfo = frame.pixelFormat == 1 ? .premultipliedLast : .premultipliedFirst
-        let byteOrder: CGBitmapInfo = frame.pixelFormat == 1 ? CGBitmapInfo.byteOrder32Big : CGBitmapInfo.byteOrder32Little
+        let alphaInfo: CGImageAlphaInfo = pixelFormat == 1 ? .premultipliedLast : .premultipliedFirst
+        let byteOrder: CGBitmapInfo = pixelFormat == 1 ? CGBitmapInfo.byteOrder32Big : CGBitmapInfo.byteOrder32Little
         let bitmapInfo = CGBitmapInfo(rawValue: alphaInfo.rawValue).union(byteOrder)
 
-        guard let context = CGContext(data: base,
-                                      width: width,
-                                      height: height,
-                                      bitsPerComponent: 8,
-                                      bytesPerRow: bytesPerRow,
-                                      space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: bitmapInfo.rawValue),
-              let image = context.makeImage() else {
-            return false
+        var image: CGImage?
+        pixels.withUnsafeBytes { raw in
+            guard let base = raw.baseAddress,
+                  let context = CGContext(data: UnsafeMutableRawPointer(mutating: base),
+                                          width: width,
+                                          height: height,
+                                          bitsPerComponent: 8,
+                                          bytesPerRow: bytesPerRow,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: bitmapInfo.rawValue) else {
+                return
+            }
+            image = context.makeImage()
         }
+        guard let cgImage = image else { return false }
+        let uiImage = UIImage(cgImage: cgImage)
 
-        guard let data = UIImage(cgImage: image).pngData() else { return false }
+        guard let data = uiImage.pngData() else { return false }
         do {
             try AppPaths.ensureDirectory(url.deletingLastPathComponent())
             try data.write(to: url, options: .atomic)

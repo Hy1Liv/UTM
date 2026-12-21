@@ -29,9 +29,17 @@
 //      int  ephone_qemu_framebuffer(EPhoneFrame *frame);
 //
 //  Optional exports (see QEMUBridge.m for typedefs):
+//      int32_t ephone_qemu_copy_frame(uint8_t *dst, int32_t capacity,
+//                                     int32_t *w, int32_t *h,
+//                                     int32_t *stride, int32_t *format);
 //      void ephone_qemu_touch(int slot, int down, int x, int y);
 //      void ephone_qemu_key(int linuxKeyCode, int down);
 //      void ephone_qemu_hmp(const char *command);
+//
+//  A core built after build 52 exports ephone_qemu_copy_frame. Older cores
+//  still work through ephone_qemu_framebuffer. Each boot uses a fresh bundled
+//  copy of the core (libqemu-system-<arch>-copy2.dylib, -copy3.dylib, ...)
+//  because QEMU cannot be initialised twice in one loaded image.
 //
 //  A core without ephone_qemu_framebuffer is unloaded by the app and Boot does
 //  not start, because ePhone does not fake a screen.
@@ -101,18 +109,33 @@ void ephone_qemu_stop(void);
 /// 1 while the QEMU thread is alive.
 int ephone_qemu_is_running(void);
 
+/// 1 when the most recent QEMU thread ended with exit code 0 (the guest
+/// powered off), 0 when it ended with an error or has not ended yet.
+int ephone_qemu_last_exit_clean(void);
+
 /// Injects one contact of an absolute multi-touch screen.
 void ephone_qemu_send_touch(int slot, int down, int x, int y);
 
-/// Injects a Linux input key code (see <linux/input-event-codes.h>).
+/// Injects a guest input key code (102 home, 158 back, 116 power, 114/115 volume).
 void ephone_qemu_send_key(int linuxKeyCode, int down);
 
 /// Runs one HMP command ("savevm name", "loadvm name", "quit").
 /// Returns 1 when the core accepted the command.
 int ephone_qemu_send_hmp(const char *command);
 
-/// Copies one guest frame descriptor. Returns 1 when a frame is available.
+/// Legacy descriptor call kept for older cores. Returns 1 when a frame is
+/// available. The byte pointer belongs to the core and can be freed by the
+/// next frame, so use ephone_qemu_copy_frame for pixels.
 int ephone_qemu_get_frame(EPhoneFrame *frame);
+
+/// Copies the newest guest frame into `destination` (tightly packed BGRA or
+/// RGBA, 4 bytes per pixel). Returns the byte count needed, or 0 when there
+/// is no guest frame. Pixels are copied only when `destination` is not NULL
+/// and `capacity` is large enough. The copy happens under the core's display
+/// lock, so the bytes are safe as soon as the call returns.
+int32_t ephone_qemu_copy_frame(uint8_t * _Nullable destination, int32_t capacity,
+                               int32_t * _Nullable width, int32_t * _Nullable height,
+                               int32_t * _Nullable bytesPerRow, int32_t * _Nullable pixelFormat);
 
 /// 1 when the loaded core exports a framebuffer provider.
 int ephone_qemu_has_framebuffer(void);

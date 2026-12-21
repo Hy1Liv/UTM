@@ -156,7 +156,16 @@ jobs:
           cp CoreArtifact/libqemu-system-x86_64.dylib "$APP_PATH/Frameworks/"
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64.dylib"
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-x86_64.dylib"
-          echo "ARM64 and x86 QEMU cores embedded."
+          # QEMU cannot be initialised twice in one loaded image. Extra copies
+          # of each core let one app session boot up to 3 ARM64 phones and 2
+          # x86 phones: the bridge loads a fresh copy for every boot.
+          cp CoreArtifact/libqemu-system-aarch64.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-copy2.dylib"
+          cp CoreArtifact/libqemu-system-aarch64.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-copy3.dylib"
+          cp CoreArtifact/libqemu-system-x86_64.dylib "$APP_PATH/Frameworks/libqemu-system-x86_64-copy2.dylib"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-copy2.dylib"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-copy3.dylib"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-x86_64-copy2.dylib"
+          echo "ARM64 and x86 QEMU cores embedded, with fresh copies for repeat boots."
           cp CoreArtifact/pcbios/* "$APP_PATH/pcbios/"
           test -f "$APP_PATH/pcbios/bios-256k.bin"
           test -f "$APP_PATH/pcbios/vgabios-stdvga.bin"
@@ -214,12 +223,15 @@ jobs:
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Info.plist"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/_CodeSignature/CodeResources"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-copy2.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-copy3.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-x86_64-copy2.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/pcbios/bios-256k.bin"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/pcbios/vgabios-stdvga.bin"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/edk2-aarch64-code.fd"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/edk2-arm-code.fd"
-          echo "The IPA contains both QEMU cores, pcbios and both UEFI firmware files."
+          echo "The IPA contains both QEMU cores with repeat-boot copies, pcbios and both UEFI firmware files."
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
