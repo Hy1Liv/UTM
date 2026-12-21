@@ -49,13 +49,46 @@ struct AndroidBootImage {
         guard data.count >= 64 else { return nil }
         let magic = data.prefix(8)
         guard magic == Data("ANDROID!".utf8) else { return nil }
-        guard data.count >= 1660 else { throw AndroidImageError.bootImageTooSmall }
 
-        let kernelSize = Int(readUInt32(data, 8))
-        let ramdiskSize = Int(readUInt32(data, 16))
-        let secondSize = Int(readUInt32(data, 24))
-        let pageSize = Int(readUInt32(data, 36))
         let headerVersion = Int(readUInt32(data, 40))
+        guard headerVersion <= 4 else {
+            throw AndroidImageError.bootImageBadGeometry("header version \(headerVersion) is not supported")
+        }
+
+        let kernelSize: Int
+        let ramdiskSize: Int
+        let secondSize: Int
+        let pageSize: Int
+        let commandLine: String
+        let extra: String
+
+        if headerVersion >= 3 {
+            // Header v3 and v4: 4096-byte pages, ramdisk_size at offset 12,
+            // header_size at offset 20 and one 1536-byte command line at 44.
+            guard data.count >= 1580 else { throw AndroidImageError.bootImageTooSmall }
+            let headerSize = Int(readUInt32(data, 20))
+            guard headerSize >= 1580, headerSize <= data.count else {
+                throw AndroidImageError.bootImageBadGeometry("header size \(headerSize)")
+            }
+            pageSize = 4096
+            kernelSize = Int(readUInt32(data, 8))
+            ramdiskSize = Int(readUInt32(data, 12))
+            secondSize = 0
+            commandLine = Self.cString(data.subdata(in: 44..<1580))
+            extra = ""
+        } else {
+            guard data.count >= 1632 else { throw AndroidImageError.bootImageTooSmall }
+            kernelSize = Int(readUInt32(data, 8))
+            ramdiskSize = Int(readUInt32(data, 16))
+            secondSize = Int(readUInt32(data, 24))
+            pageSize = Int(readUInt32(data, 36))
+            commandLine = Self.cString(data.subdata(in: 64..<576))
+            if headerVersion >= 1 {
+                extra = Self.cString(data.subdata(in: 608..<1632))
+            } else {
+                extra = ""
+            }
+        }
 
         guard pageSize >= 512, pageSize <= 65_536, pageSize.isPowerOfTwo else {
             throw AndroidImageError.bootImageBadGeometry("page size \(pageSize)")
@@ -66,34 +99,20 @@ struct AndroidBootImage {
               secondSize >= 0, secondSize < maxImage else {
             throw AndroidImageError.bootImageBadGeometry("component sizes are out of range")
         }
-        guard headerVersion <= 4 else {
-            throw AndroidImageError.bootImageBadGeometry("header version \(headerVersion) is not supported")
-        }
 
         let kernelOffset = pageSize
         let ramdiskOffset = align(kernelOffset + kernelSize, pageSize)
         let secondOffset = align(ramdiskOffset + ramdiskSize, pageSize)
 
-        guard kernelOffset >= 0, kernelOffset + kernelSize <= data.count,
-              ramdiskOffset >= 0, ramdiskOffset + ramdiskSize <= data.count,
-              secondOffset >= 0, secondOffset + secondSize <= data.count else {
+        guard kernelOffset + kernelSize <= data.count,
+              ramdiskOffset + ramdiskSize <= data.count,
+              secondOffset + secondSize <= data.count else {
             throw AndroidImageError.bootImageBadGeometry("the file is shorter than the header says")
         }
 
         let kernel = data.subdata(in: kernelOffset..<(kernelOffset + kernelSize))
         let ramdisk = data.subdata(in: ramdiskOffset..<(ramdiskOffset + ramdiskSize))
         let second = data.subdata(in: secondOffset..<(secondOffset + secondSize))
-
-        let commandLineData = data.subdata(in: 64..<576)
-        let commandLine = String(data: commandLineData, encoding: .utf8)?
-            .trimmingCharacters(in: CharacterSet(charactersIn: "\0")) ?? ""
-
-        var extra = ""
-        if headerVersion >= 1 {
-            let extraData = data.subdata(in: 608..<1632)
-            extra = String(data: extraData, encoding: .utf8)?
-                .trimmingCharacters(in: CharacterSet(charactersIn: "\0")) ?? ""
-        }
 
         let combined = [commandLine, extra]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -106,6 +125,12 @@ struct AndroidBootImage {
                                 commandLine: combined,
                                 pageSize: pageSize,
                                 headerVersion: headerVersion)
+    }
+
+    /// Text of a NUL-terminated command-line field.
+    private static func cString(_ data: Data) -> String {
+        let bytes = data.prefix { $0 != 0 }
+        return String(data: Data(bytes), encoding: .utf8) ?? ""
     }
 
     private static func align(_ value: Int, _ alignment: Int) -> Int {
@@ -167,7 +192,7 @@ enum AndroidSparseImage {
         let totalChunks = Int(readU32(header, 20))
 
         guard fileHeaderSize >= 28, chunkHeaderSize >= 12,
-              blockSize > 0, totalBlocks > 0,
+              blockSize > 0, blockSize <= 16 * 1_048_576, totalBlocks > 0,
               totalChunks > 0, totalChunks < 1_000_000 else {
             throw AndroidImageError.sparseBadHeader
         }
@@ -177,7 +202,13 @@ enum AndroidSparseImage {
             throw AndroidImageError.sparseBadHeader
         }
 
-        try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),
+        let targetDirectory = destination.deletingLastPathComponent()
+        if let values = try? targetDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]),
+           let available = values.volumeAvailableCapacityForImportantUsage,
+           available > 0, available < expectedSize {
+            throw AndroidImageError.cannotWrite("only \(available / 1_048_576) MB is free; the raw image needs \(expectedSize / 1_048_576) MB")
+        }
+        try FileManager.default.createDirectory(at: targetDirectory,
                                                 withIntermediateDirectories: true)
         if FileManager.default.fileExists(atPath: destination.path) {
             try FileManager.default.removeItem(at: destination)
@@ -191,7 +222,6 @@ enum AndroidSparseImage {
 
         try handle.seek(toOffset: UInt64(fileHeaderSize))
         var written: Int64 = 0
-        let zeroChunk = Data(repeating: 0, count: 1_048_576)
 
         for chunkIndex in 0..<totalChunks {
             guard let chunkHeader = try handle.read(upToCount: chunkHeaderSize),
@@ -206,9 +236,15 @@ enum AndroidSparseImage {
             }
             let payloadSize = totalSize - chunkHeaderSize
             let chunkBytes = Int64(chunkBlocks) * Int64(blockSize)
+            guard chunkBytes >= 0, written + chunkBytes <= expectedSize else {
+                throw AndroidImageError.sparseBadChunk("the chunks are larger than the declared image")
+            }
 
             switch type {
             case chunkRaw:
+                guard chunkBlocks > 0, Int64(payloadSize) == chunkBytes else {
+                    throw AndroidImageError.sparseBadChunk("raw chunk \(chunkIndex) has an invalid size")
+                }
                 var remaining = payloadSize
                 while remaining > 0 {
                     let wanted = min(remaining, 1_048_576)
@@ -220,34 +256,29 @@ enum AndroidSparseImage {
                 }
                 written += chunkBytes
             case chunkFill:
-                guard payloadSize >= 4, let pattern = try handle.read(upToCount: 4) else {
-                    throw AndroidImageError.sparseBadChunk("fill chunk \(chunkIndex) has no pattern")
+                guard chunkBlocks > 0, payloadSize == 4,
+                      let pattern = try handle.read(upToCount: 4), pattern.count == 4 else {
+                    throw AndroidImageError.sparseBadChunk("fill chunk \(chunkIndex) has an invalid pattern")
                 }
-                var remaining = payloadSize - 4
-                while remaining > 0 {
-                    let skipped = min(remaining, 1_048_576)
-                    try handle.seek(toOffset: handle.offsetInFile + UInt64(skipped))
-                    remaining -= skipped
+                let patternBytes = [UInt8](pattern)
+                var fillBlock = Data(capacity: 1_048_576)
+                while fillBlock.count < 1_048_576 {
+                    fillBlock.append(contentsOf: patternBytes)
                 }
                 var remainingBytes = chunkBytes
-                var fillBlock = Data()
-                while fillBlock.count < min(blockSize, 1_048_576) {
-                    fillBlock.append(pattern)
-                }
-                fillBlock = fillBlock.prefix(blockSize)
                 while remainingBytes > 0 {
-                    let part = min(Int64(fillBlock.count), remainingBytes)
-                    try output.write(contentsOf: fillBlock.prefix(Int(part)))
-                    remainingBytes -= part
+                    let part = Int(min(Int64(fillBlock.count), remainingBytes))
+                    try output.write(contentsOf: fillBlock.prefix(part))
+                    remainingBytes -= Int64(part)
                 }
                 written += chunkBytes
             case chunkDontCare:
-                if payloadSize > 0 {
-                    try handle.seek(toOffset: handle.offsetInFile + UInt64(payloadSize))
+                guard chunkBlocks > 0, payloadSize == 0 else {
+                    throw AndroidImageError.sparseBadChunk("don't-care chunk \(chunkIndex) has an invalid size")
                 }
-                try output.seek(toOffset: UInt64(max(0, written)))
-                try output.write(contentsOf: zeroChunk.prefix(1))
-                try output.seek(toOffset: UInt64(max(0, written + chunkBytes - 1)))
+                // Leaving a hole keeps the block offset; unwritten space in a
+                // raw file reads as zeros.
+                try output.seek(toOffset: UInt64(written + chunkBytes - 1))
                 try output.write(contentsOf: Data([0]))
                 written += chunkBytes
             case chunkCRC:
@@ -257,13 +288,10 @@ enum AndroidSparseImage {
             default:
                 throw AndroidImageError.sparseBadChunk("unknown chunk type \(type)")
             }
-
-            if written > expectedSize {
-                throw AndroidImageError.sparseBadChunk("the chunks are larger than the declared image")
-            }
         }
 
-        try output.truncate(atOffset: UInt64(max(written, 1)))
+        // Pad to the declared size so trailing holes read as zeros.
+        try output.truncate(atOffset: UInt64(expectedSize))
     }
 
     private static func readU16(_ data: Data, _ offset: Int) -> UInt16 {

@@ -358,7 +358,6 @@ struct AndroidNavigationBar: View {
             HStack(spacing: 18) {
                 navButton(.back, symbol: "chevron.left")
                 navButton(.home, symbol: "circle")
-                navButton(.recents, symbol: "square.fill")
 
                 Button(action: {
                     withAnimation(.easeInOut(duration: 0.2)) { collapsed = true }

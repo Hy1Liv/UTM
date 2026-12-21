@@ -52,12 +52,20 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
                   to destination: URL,
                   progress: @escaping ProgressHandler,
                   completion: @escaping (Result<URL, Error>) -> Void) {
+        lock.lock()
+        if finished {
+            // cancel() arrived before the download started.
+            lock.unlock()
+            completion(.failure(DownloadError.cancelled))
+            return
+        }
         destinationURL = destination
         progressHandler = progress
         completionHandler = completion
         sampleTime = CFAbsoluteTimeGetCurrent()
         sampleBytes = 0
         smoothedSpeed = 0
+        lock.unlock()
 
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 60
@@ -66,7 +74,14 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
 
         let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+        lock.lock()
+        if finished {
+            lock.unlock()
+            session.invalidateAndCancel()
+            return
+        }
         self.session = session
+        lock.unlock()
 
         var request = URLRequest(url: url)
         request.setValue("ePhone/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
@@ -76,8 +91,12 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
         task.resume()
     }
 
-    /// Cancels the download and reports a cancellation error once.
+    /// Cancels the download and reports a cancellation error once. Safe to
+    /// call from any thread, also before or during download().
     func cancel() {
+        lock.lock()
+        let session = self.session
+        lock.unlock()
         session?.invalidateAndCancel()
         finish(.failure(DownloadError.cancelled))
     }
@@ -91,6 +110,8 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
         finished = true
         let completion = completionHandler
         completionHandler = nil
+        let session = self.session
+        self.session = nil
         lock.unlock()
 
         session?.finishTasksAndInvalidate()
@@ -105,6 +126,7 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
                     totalBytesWritten: Int64,
                     totalBytesExpectedToWrite: Int64) {
         let now = CFAbsoluteTimeGetCurrent()
+        lock.lock()
         let elapsed = now - sampleTime
         if elapsed >= 0.25 {
             let delta = totalBytesWritten - sampleBytes
@@ -113,7 +135,10 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
             sampleTime = now
             sampleBytes = totalBytesWritten
         }
-        progressHandler?(totalBytesWritten, totalBytesExpectedToWrite, smoothedSpeed)
+        let speed = smoothedSpeed
+        let handler = progressHandler
+        lock.unlock()
+        handler?(totalBytesWritten, totalBytesExpectedToWrite, speed)
     }
 
     func urlSession(_ session: URLSession,
@@ -132,7 +157,10 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
             return
         }
 
-        guard let destination = destinationURL else {
+        lock.lock()
+        let destination = destinationURL
+        lock.unlock()
+        guard let destination = destination else {
             finish(.failure(DownloadError.cannotStore("the destination is missing")))
             return
         }
@@ -165,11 +193,18 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
             } else {
                 finish(.failure(error))
             }
-        } else if let destination = destinationURL,
-                  FileManager.default.fileExists(atPath: destination.path) {
-            finish(.success(destination))
-        } else if !finished {
-            finish(.failure(DownloadError.emptyFile))
+        } else {
+            lock.lock()
+            let done = finished
+            let destination = destinationURL
+            lock.unlock()
+            guard !done else { return }
+            if let destination = destination,
+               FileManager.default.fileExists(atPath: destination.path) {
+                finish(.success(destination))
+            } else {
+                finish(.failure(DownloadError.emptyFile))
+            }
         }
     }
 }

@@ -126,9 +126,12 @@ final class QEMUEngineManager: ObservableObject {
     /// the q35 machine and the IDE/VGA device set.
     var isWindowsX86: Bool { manifest.usesWindowsX86 }
 
-    /// Guest architecture this phone needs. x86 Windows uses the x86 core.
+    /// Guest architecture this phone needs, read from the manifest on disk so
+    /// a changed profile is seen on the next boot. x86 Windows uses the x86
+    /// core.
     var guestArchitecture: PhoneArchitecture {
-        manifest.resolvedArchitecture(for: instance.brand)
+        let current = DeviceManifest.load(from: instance.directoryURL) ?? manifest
+        return current.resolvedArchitecture(for: instance.brand)
     }
 
     private var frameCounter = 0
@@ -185,6 +188,12 @@ final class QEMUEngineManager: ObservableObject {
     /// Loads the matching QEMU core and starts the machine.
     func boot() {
         guard !state.isActive else { return }
+        if ephone_qemu_is_running() == 1 {
+            let reason = "The previous QEMU machine is still running. Wait for it to stop, or close ePhone completely from the app switcher and open it again."
+            state = .failed(reason)
+            appendLog("Boot blocked: a QEMU machine is still running.")
+            return
+        }
         guard instance.brand.hasShippedCore else {
             let reason = instance.brand.coreUnavailableReason
                 ?? "This build has no core for \(instance.brand.displayName)."
@@ -253,6 +262,12 @@ final class QEMUEngineManager: ObservableObject {
             }
             return
         }
+        // A GSI or an extra disk named in the manifest must exist. Skipping a
+        // missing disk silently would boot the wrong device layout.
+        _ = try requireFile(current.gsiDisk, label: "System image")
+        for disk in current.extraDisks ?? [] {
+            _ = try requireFile(disk.file, label: "Extra disk")
+        }
         if kernel == nil && bios == nil {
             throw EngineError.noBootSource
         }
@@ -271,8 +286,9 @@ final class QEMUEngineManager: ObservableObject {
             // not load or start a core for an abandoned boot.
             guard isCurrentBoot(generation) else { return }
 
-            let binaryName = guestArchitecture.qemuBinaryName
-            let coreResult = QEMUCoreSupport.loadCore(for: instance.brand, architecture: guestArchitecture)
+            let architecture = currentManifest.resolvedArchitecture(for: instance.brand)
+            let binaryName = architecture.qemuBinaryName
+            let coreResult = QEMUCoreSupport.loadCore(for: instance.brand, architecture: architecture)
             guard coreResult.success else {
                 throw EngineError.coreMissing(coreResult.message)
             }
@@ -284,8 +300,8 @@ final class QEMUEngineManager: ObservableObject {
             DispatchQueue.main.async { [weak self] in
                 self?.hasFramebuffer = framebufferAvailable
             }
-            let arguments = buildArguments()
-            if isWindowsX86, x86BIOSDirectory() == nil {
+            let arguments = buildArguments(manifest: currentManifest)
+            if currentManifest.usesWindowsX86, x86BIOSDirectory() == nil {
                 throw EngineError.biosMissing
             }
             appendLog("QEMU \(arguments.joined(separator: " "))")
@@ -354,10 +370,13 @@ final class QEMUEngineManager: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
     }
 
-    /// Asks QEMU to quit.
+    /// Asks QEMU to quit. Also stops a core that is still running after the
+    /// UI already showed a failed state, so a later Boot never meets a busy
+    /// core.
     func powerOff() {
         bootGeneration += 1
-        guard state.isActive else {
+        let coreRunning = ephone_qemu_is_running() == 1
+        guard state.isActive || coreRunning else {
             state = .stopped
             return
         }
@@ -415,19 +434,24 @@ final class QEMUEngineManager: ObservableObject {
 
     // MARK: - Argument builder
 
-    /// Builds the full QEMU command line for this device.
+    /// Builds the full QEMU command line for this device from the manifest on
+    /// disk, so a GSI added after this screen opened is attached on the next
+    /// boot.
     func buildArguments() -> [String] {
+        buildArguments(manifest: DeviceManifest.load(from: instance.directoryURL) ?? manifest)
+    }
+
+    /// Builds the command line from one manifest. The boot path passes the
+    /// same manifest it validated, so the core and the arguments always agree.
+    private func buildArguments(manifest: DeviceManifest) -> [String] {
         let directory = instance.directoryURL
-        // Read the manifest from disk so a GSI added after this screen opened
-        // is attached on the next boot.
-        let manifest = DeviceManifest.load(from: directory) ?? self.manifest
         // OpenHarmony's boot profile carries its own kernel command line.
         let isOpenHarmony = manifest.guestProfile == "openharmony"
         let isQuantumOS = manifest.guestProfile == "quantumos" || instance.brand == .quantumOS
         let isWindowsX86 = manifest.usesWindowsX86
         var arguments: [String] = []
 
-        arguments += ["-name", "ePhone-\(instance.name)"]
+        arguments += ["-name", "ePhone-\(sanitizedQEMUName(instance.name))"]
         // Old manifests may predate the Windows Phone machine fix. Force the
         // working machine and CPU for this path instead of trusting them.
         let machine = instance.brand == .windowsPhone && !isWindowsX86 ? "virt,highmem=false" : manifest.machine
@@ -559,7 +583,8 @@ final class QEMUEngineManager: ObservableObject {
                     drive += ",readonly=on"
                 }
                 arguments += ["-drive", drive]
-                arguments += ["-device", "\(diskDevice),drive=\(driveID),serial=\(disk.serial)"]
+                let serial = disk.serial.replacingOccurrences(of: ",", with: "_")
+                arguments += ["-device", "\(diskDevice),drive=\(driveID),serial=\(serial)"]
             }
         }
 
@@ -642,6 +667,23 @@ final class QEMUEngineManager: ObservableObject {
         }
 
         return arguments
+    }
+
+    /// Makes a device name safe for QEMU's comma-separated option parser and
+    /// for the newline-separated argument list.
+    private func sanitizedQEMUName(_ raw: String) -> String {
+        var result = ""
+        for scalar in raw.unicodeScalars {
+            if scalar == "," {
+                result.append("_")
+            } else if scalar.value < 0x20 || scalar.value == 0x7F {
+                result.append(" ")
+            } else {
+                result.unicodeScalars.append(scalar)
+            }
+        }
+        let trimmed = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "ePhone" : String(trimmed.prefix(48))
     }
 
     /// Folder with the SeaBIOS, std VGA and e1000 option ROMs for the x86 core.
@@ -768,13 +810,16 @@ final class QEMUEngineManager: ObservableObject {
         var bytesPerRow: Int32 = 0
         var pixelFormat: Int32 = 0
         let needed = ephone_qemu_copy_frame(nil, 0, &width, &height, &bytesPerRow, &pixelFormat)
-        guard needed > 0, width > 0, height > 0, bytesPerRow >= width * 4 else { return nil }
+        guard needed > 0, needed <= 64 * 1024 * 1024,
+              width > 0, height > 0, width <= 8192, height <= 8192,
+              bytesPerRow >= width * 4 else { return nil }
         var pixels = [UInt8](repeating: 0, count: Int(needed))
         let copied = pixels.withUnsafeMutableBufferPointer { buffer in
             ephone_qemu_copy_frame(buffer.baseAddress, Int32(buffer.count),
                                    &width, &height, &bytesPerRow, &pixelFormat)
         }
-        guard copied > 0, Int(copied) <= pixels.count, width > 0, height > 0,
+        guard copied > 0, Int(copied) <= pixels.count,
+              width > 0, height > 0, width <= 8192, height <= 8192,
               bytesPerRow >= width * 4 else { return nil }
         return (pixels, Int(width), Int(height), Int(bytesPerRow), pixelFormat)
     }

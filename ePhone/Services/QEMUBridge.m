@@ -145,8 +145,10 @@ EPhoneJITStatus ephone_check_jit(void) {
 }
 
 const char *ephone_jit_summary(void) {
+    /* A thread-local copy: the caller reads it after the lock is released. */
+    static _Thread_local char copy[256];
     pthread_mutex_lock(&gLock);
-    const char *copy = gJITSummary;
+    snprintf(copy, sizeof(copy), "%s", gJITSummary);
     pthread_mutex_unlock(&gLock);
     return copy;
 }
@@ -367,7 +369,11 @@ int ephone_qemu_core_available(void) {
 }
 
 const char *ephone_qemu_core_path(void) {
-    return gCorePath;
+    static _Thread_local char copy[PATH_MAX];
+    pthread_mutex_lock(&gLock);
+    snprintf(copy, sizeof(copy), "%s", gCorePath);
+    pthread_mutex_unlock(&gLock);
+    return copy;
 }
 
 void ephone_qemu_unload_core(void) {
@@ -451,11 +457,25 @@ int ephone_qemu_start_lines(const char *arguments) {
     }
 
     gArgCount = total;
+    BOOL allocated = YES;
     if (needsProgramName) {
         gArguments[0] = strdup("qemu-system-aarch64");
+        if (gArguments[0] == NULL) {
+            allocated = NO;
+        }
     }
-    for (int index = 0; index < argc; index++) {
-        gArguments[index + offset] = strdup(lines[(NSUInteger)index].UTF8String);
+    for (int index = 0; allocated && index < argc; index++) {
+        const char *line = lines[(NSUInteger)index].UTF8String;
+        gArguments[index + offset] = line != NULL ? strdup(line) : NULL;
+        if (gArguments[index + offset] == NULL) {
+            allocated = NO;
+        }
+    }
+    if (!allocated) {
+        /* A NULL argv entry would crash QEMU inside its option parser. */
+        ephoneFreeArguments();
+        ephoneSetError(@"Cannot start: out of memory for the argument list.");
+        return -4;
     }
     gArguments[total] = NULL;
 
@@ -474,6 +494,10 @@ int ephone_qemu_start_lines(const char *arguments) {
     pthread_attr_destroy(&attributes);
     if (created != 0) {
         atomic_store(&gRunning, 0);
+        pthread_mutex_lock(&gLock);
+        gCoreDirty = 0;
+        pthread_mutex_unlock(&gLock);
+        ephoneFreeArguments();
         ephoneSetError(@"Cannot start: the QEMU thread was not created.");
         return -5;
     }
@@ -637,7 +661,8 @@ int32_t ephone_qemu_copy_frame(uint8_t *destination, int32_t capacity,
     EPhoneFrame current;
     memset(&current, 0, sizeof(current));
     if (provider(&current) != 1 || current.bytes == NULL || current.width <= 0 ||
-        current.height <= 0 || current.bytesPerRow < current.width * 4) {
+        current.height <= 0 || current.width > 8192 || current.height > 8192 ||
+        (int64_t)current.bytesPerRow < (int64_t)current.width * 4) {
         return 0;
     }
     int64_t needed64 = (int64_t)current.bytesPerRow * (int64_t)current.height;
@@ -679,8 +704,9 @@ int ephone_qemu_interpreter_core(void) {
 }
 
 const char *ephone_qemu_last_error(void) {
+    static _Thread_local char copy[2048];
     pthread_mutex_lock(&gLock);
-    const char *copy = gError;
+    snprintf(copy, sizeof(copy), "%s", gError);
     pthread_mutex_unlock(&gLock);
     return copy;
 }

@@ -134,13 +134,39 @@ enum GSIImporter {
         log("System image: \(ByteCountFormatter.string(fromByteCount: finalBytes, countStyle: .file)).")
 
         let destination = directory.appendingPathComponent(fileName)
-        if FileManager.default.fileExists(atPath: destination.path) {
-            try FileManager.default.removeItem(at: destination)
+        let backup = directory.appendingPathComponent("gsi-old.img")
+        try? FileManager.default.removeItem(at: backup)
+        let hadOldImage = FileManager.default.fileExists(atPath: destination.path)
+        if hadOldImage {
+            do {
+                try FileManager.default.moveItem(at: destination, to: backup)
+            } catch {
+                throw GSIImportError.copyFailed("the old system image could not be set aside. \(error.localizedDescription)")
+            }
         }
-        try FileManager.default.moveItem(at: temporary, to: destination)
+        do {
+            try FileManager.default.moveItem(at: temporary, to: destination)
+        } catch {
+            // Put the previous image back, so a failed import never loses it.
+            if hadOldImage {
+                try? FileManager.default.moveItem(at: backup, to: destination)
+            }
+            throw GSIImportError.copyFailed(error.localizedDescription)
+        }
 
         manifest.gsiDisk = fileName
-        try manifest.save(to: directory)
+        do {
+            try manifest.save(to: directory)
+        } catch {
+            // Keep the manifest and the disk in agreement: restore the old
+            // image when the new manifest could not be written.
+            try? FileManager.default.removeItem(at: destination)
+            if hadOldImage {
+                try? FileManager.default.moveItem(at: backup, to: destination)
+            }
+            throw GSIImportError.copyFailed("the manifest could not be saved. \(error.localizedDescription)")
+        }
+        try? FileManager.default.removeItem(at: backup)
         finished = true
         log("Added the GSI as the third disk (vdc).")
         return fileName

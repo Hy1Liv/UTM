@@ -646,7 +646,7 @@ private struct MiniDevicePreview: View {
     var body: some View {
         GeometryReader { geometry in
             let height = max(60, geometry.size.height - 4)
-            let width = min(geometry.size.width - 24, height * instance.brand.screenAspect + 12)
+            let width = max(1, min(geometry.size.width - 24, height * instance.brand.screenAspect + 12))
             ZStack {
                 RoundedRectangle(cornerRadius: 15, style: .continuous)
                     .fill(Color.black)

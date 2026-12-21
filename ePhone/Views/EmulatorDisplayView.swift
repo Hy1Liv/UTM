@@ -398,7 +398,9 @@ final class FramebufferUIView: UIView {
         var bytesPerRow: Int32 = 0
         var pixelFormat: Int32 = 0
         var needed = ephone_qemu_copy_frame(nil, 0, &width, &height, &bytesPerRow, &pixelFormat)
-        guard needed > 0, width > 0, height > 0, bytesPerRow >= width * 4 else { return nil }
+        guard needed > 0, needed <= 64 * 1024 * 1024,
+              width > 0, height > 0, width <= 8192, height <= 8192,
+              bytesPerRow >= width * 4 else { return nil }
         if Int(needed) > frameBuffer.count {
             frameBuffer = [UInt8](repeating: 0, count: Int(needed))
         }
@@ -406,7 +408,8 @@ final class FramebufferUIView: UIView {
             ephone_qemu_copy_frame(buffer.baseAddress, Int32(buffer.count),
                                    &width, &height, &bytesPerRow, &pixelFormat)
         }
-        guard needed > 0, Int(needed) <= frameBuffer.count, width > 0, height > 0,
+        guard needed > 0, Int(needed) <= frameBuffer.count,
+              width > 0, height > 0, width <= 8192, height <= 8192,
               bytesPerRow >= width * 4 else { return nil }
         return (Int(width), Int(height), Int(bytesPerRow), pixelFormat)
     }

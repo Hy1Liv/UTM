@@ -148,7 +148,9 @@ final class LibraryStore: ObservableObject {
         }
     }
 
-    /// Copies the device folder into a new UUID and renames it.
+    /// Copies the device folder into a new UUID and renames it. When the copy
+    /// or the manifest write fails, the partial folder is removed and the
+    /// error is thrown so the UI never shows a clone that does not exist.
     func clone(_ instance: VirtualPhoneInstance) throws -> VirtualPhoneInstance {
         let newID = UUID()
         let destination = AppPaths.directory(for: newID)
@@ -158,6 +160,10 @@ final class LibraryStore: ObservableObject {
         } catch {
             throw LibraryStoreError.cannotClone(error.localizedDescription)
         }
+        // A clone is complete, so it must not carry the source's in-progress
+        // marker. Remove it before the manifest exists, so a launch sweep can
+        // still clean up a clone that was interrupted.
+        try? fileManager.removeItem(at: destination.appendingPathComponent(".inprogress"))
 
         let newDiskRelative = instance.diskImagePath.replacingOccurrences(of: instance.id.uuidString,
                                                                           with: newID.uuidString)
@@ -171,7 +177,15 @@ final class LibraryStore: ObservableObject {
         clone.snapshotPath = newSnapshotRelative
         clone.createdAt = Date()
 
-        save(clone)
+        do {
+            let data = try JSONEncoder().encode(clone)
+            try data.write(to: destination.appendingPathComponent("instance.json"), options: .atomic)
+        } catch {
+            try? fileManager.removeItem(at: destination)
+            throw LibraryStoreError.cannotClone(error.localizedDescription)
+        }
+        instances.insert(clone, at: 0)
+        lastError = nil
         return clone
     }
 

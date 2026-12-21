@@ -151,7 +151,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
     /// Cancels the running pipeline.
     func cancel() {
         setCancelled(true)
-        downloader?.cancel()
+        cancelDownloader()
         publishCurrent {
             self.statusText = "Cancelling..."
         }
@@ -166,8 +166,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         cancelled = true
         publishingToken = nil
         stateLock.unlock()
-        downloader?.cancel()
-        downloader = nil
+        cancelDownloader()
         publishIdleState()
     }
 
@@ -180,6 +179,40 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         let token = runID
         stateLock.unlock()
         return token
+    }
+
+    // MARK: - Downloader ownership
+
+    // `downloader` is read on the main thread (cancel, reset) and written on
+    // the work queue, so every access goes through stateLock.
+
+    /// Stores the active downloader under the lock and cancels any older one.
+    private func setDownloader(_ newValue: FirmwareDownloader?) {
+        stateLock.lock()
+        let old = downloader
+        downloader = newValue
+        stateLock.unlock()
+        if old !== newValue {
+            old?.cancel()
+        }
+    }
+
+    /// Clears the stored downloader without cancelling it.
+    private func clearDownloader(_ expected: FirmwareDownloader? = nil) {
+        stateLock.lock()
+        if expected == nil || downloader === expected {
+            downloader = nil
+        }
+        stateLock.unlock()
+    }
+
+    /// Stops and clears the active downloader.
+    private func cancelDownloader() {
+        stateLock.lock()
+        let active = downloader
+        downloader = nil
+        stateLock.unlock()
+        active?.cancel()
     }
 
     private func publishIdleState() {
@@ -589,11 +622,12 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 self.detailText = "Boot needs a compatible QEMU core and a bootable image."
                 self.speedText = ""
                 self.createdInstance = instance
-                self.downloader = nil
+                self.clearDownloader()
             }
         } catch {
-            downloader?.cancel()
-            downloader = nil
+            if isCurrent(token: token) {
+                cancelDownloader()
+            }
             // A failed, cancelled or superseded setup leaves nothing behind:
             // no device folder, no cached archive and no partial download.
             removeDirectory(directory)
@@ -643,7 +677,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         try AppPaths.ensureDirectory(destination.deletingLastPathComponent())
 
         let downloader = FirmwareDownloader()
-        self.downloader = downloader
+        setDownloader(downloader)
         let semaphore = DispatchSemaphore(value: 0)
         var result: Result<URL, Error>?
 
@@ -673,7 +707,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             }
         }
 
-        self.downloader = nil
+        clearDownloader(downloader)
 
         guard let finalResult = result else {
             throw DownloadError.cancelled

@@ -237,9 +237,17 @@ struct FirmwareInstaller {
             if FileManager.default.fileExists(atPath: systemDestination.path) {
                 try FileManager.default.removeItem(at: systemDestination)
             }
-            try FileManager.default.copyItem(at: payload, to: systemDestination)
-            log("Copied the system image to system.img")
-            try? FileManager.default.removeItem(at: payload)
+            // Move when the payload is already on the same volume (the usual
+            // case), so a multi-GB system image is not copied twice. Fall back
+            // to copy for a payload on another volume.
+            do {
+                try FileManager.default.moveItem(at: payload, to: systemDestination)
+                log("Moved the system image to system.img")
+            } catch {
+                try FileManager.default.copyItem(at: payload, to: systemDestination)
+                try? FileManager.default.removeItem(at: payload)
+                log("Copied the system image to system.img")
+            }
         }
 
         if AndroidSparseImage.isSparse(systemDestination) {
