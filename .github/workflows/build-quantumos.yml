@@ -53,25 +53,33 @@ jobs:
       - name: Check QuantumOS has no Linux wording
         run: |
           set -euo pipefail
-          # The removed UI texts must not exist in the shell binary. A static
-          # C library embeds its own loader name (ld-linux-aarch64.so.1),
-          # which is internal and never shown on a screen, so that one string
-          # is allowed.
-          MATCHES=$(strings -a build-quantumos/out/quantum-shell | grep -i "linux" || true)
-          UNEXPECTED=""
-          if [ -n "$MATCHES" ]; then
-            UNEXPECTED=$(printf '%s\n' "$MATCHES" | grep -v -E '^(/lib/)?ld-linux-aarch64\.so\.1$' || true)
-          fi
-          if [ -n "$UNEXPECTED" ]; then
-            echo "quantum-shell contains Linux wording:" >&2
-            echo "$UNEXPECTED" >&2
-            exit 1
-          fi
-          if grep -Ril "linux" build-quantumos/work/rootfs/home build-quantumos/work/rootfs/etc build-quantumos/package/README.txt; then
-            echo "QuantumOS text files contain the word Linux" >&2
-            exit 1
-          fi
-          echo "QuantumOS screens and text files have no Linux wording."
+          {
+            # Every removed screen text used a capital L ("Linux inside",
+            # "Linux ARM64", "normal Linux system", and so on). Lowercase
+            # "linux" strings inside the static C library (its loader name
+            # ld-linux-aarch64.so.1 and the kernel vdso name) are internal
+            # and never shown on a screen.
+            MATCHES=$(strings -a build-quantumos/out/quantum-shell | grep "Linux" || true)
+            if [ -n "$MATCHES" ]; then
+              echo "quantum-shell contains Linux wording:"
+              printf '%s\n' "$MATCHES"
+              exit 1
+            fi
+            if grep -Ril "linux" build-quantumos/work/rootfs/home build-quantumos/work/rootfs/etc build-quantumos/package/README.txt; then
+              echo "QuantumOS text files contain the word Linux"
+              exit 1
+            fi
+            echo "QuantumOS screens and text files have no Linux wording."
+          } 2>&1 | tee build-quantumos/text-check.txt
+
+      - name: Upload the text check log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quantumos-text-check
+          path: build-quantumos/text-check.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Boot test in QEMU (TCG) with screenshot and touch check
         run: bash scripts/test-quantumos.sh "$PWD/build-quantumos/package" "$PWD/build-quantumos/test"

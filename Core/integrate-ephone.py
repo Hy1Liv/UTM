@@ -33,6 +33,33 @@ if "ephone-exit.h" not in text:
 else:
     print("meson.build: ephone-exit.h already wired")
 
+# 0b. Parenthesise member calls named "exit". The forced exit() macro must
+#     rewrite only libc exit(status); these device callbacks use a struct
+#     field called exit, and (ptr)(args) still calls the field without
+#     expanding the macro.
+member_calls = {
+    "hw/arm/smmuv3.c": [("c->parent_phases.exit(obj, type);", "(c->parent_phases.exit)(obj, type);")],
+    "hw/audio/intel-hda.c": [("cdc->exit(dev);", "(cdc->exit)(dev);")],
+    "hw/core/resettable.c": [("rc->phases.exit(obj, type);", "(rc->phases.exit)(obj, type);")],
+    "hw/pci/pci.c": [("pc->exit(pci_dev);", "(pc->exit)(pci_dev);")],
+    "hw/pci-bridge/cxl_root_port.c": [("rpc->parent_class.exit(pci_dev);", "(rpc->parent_class.exit)(pci_dev);")],
+    "hw/pci-bridge/gen_pcie_root_port.c": [("rpc->parent_class.exit(d);", "(rpc->parent_class.exit)(d);")],
+    "hw/usb/hcd-dwc2.c": [("c->parent_phases.exit(obj, type);", "(c->parent_phases.exit)(obj, type);")],
+}
+for relative, pairs in member_calls.items():
+    source = qemu / relative
+    if not source.is_file():
+        continue
+    body = source.read_text()
+    changed = False
+    for old_call, new_call in pairs:
+        if old_call in body:
+            body = body.replace(old_call, new_call)
+            changed = True
+    if changed:
+        source.write_text(body)
+        print(f"{relative}: parenthesised exit phase call")
+
 # 1. Build the adapter into the system emulator.
 meson = qemu / "ui" / "meson.build"
 text = meson.read_text()
