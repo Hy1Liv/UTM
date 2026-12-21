@@ -115,16 +115,28 @@ static void ephone_copy_surface_locked(DisplaySurface *surface)
         return;
     }
 
+    enum {
+        EPHONE_MAX_DIM = 8192,
+        EPHONE_MAX_FRAME_BYTES = 64 * 1024 * 1024,
+    };
+
     int width = surface_width(surface);
     int height = surface_height(surface);
     int sourceStride = surface_stride(surface);
     const uint8_t *source = surface_data(surface);
-    if (source == NULL || width <= 0 || height <= 0 || sourceStride <= 0) {
+    /* Refuse a resolution or stride that the app cannot draw, before any
+     * allocation, so a bad guest mode cannot exhaust memory. */
+    if (source == NULL || width <= 0 || height <= 0 ||
+        width > EPHONE_MAX_DIM || height > EPHONE_MAX_DIM ||
+        sourceStride <= 0 || (size_t)sourceStride < (size_t)width * 4) {
         return;
     }
 
     size_t rowBytes = (size_t)width * 4;
     size_t needed = rowBytes * (size_t)height;
+    if (needed > EPHONE_MAX_FRAME_BYTES) {
+        return;
+    }
     if (needed > ephoneDisplay.pixelsSize) {
         uint8_t *grown = g_realloc(ephoneDisplay.pixels, needed);
         if (grown == NULL) {
@@ -475,7 +487,7 @@ void ephone_qemu_key(int keyCode, int down)
 {
     const char *name = NULL;
     switch (keyCode) {
-    case 102: name = "home"; break;       /* KEY_HOME */
+    case 102: name = "ac_home"; break;    /* KEY_HOMEPAGE: Android HOME */
     case 158: name = "ac_back"; break;    /* KEY_BACK */
     case 116: name = "power"; break;      /* KEY_POWER */
     case 115: name = "volumeup"; break;   /* KEY_VOLUMEUP */
