@@ -53,6 +53,9 @@
 /* The app resolves this symbol from the shared library. */
 int qemu_main(int argc, const char *argv[]);
 
+/* From util/ephone-exit.c (libqemuutil): routes exit() to a handler. */
+void ephone_qemu_set_exit_handler(void (*handler)(int));
+
 /* Must match EPhoneFrame in ePhone/Services/QEMUBridge.h. */
 typedef struct {
     uint8_t *bytes;
@@ -279,12 +282,29 @@ static void ephone_api_close_from_exit(void)
 
 /* ------------------------------------------------------------------ entry */
 
+/*
+ * exit() handler registered with util/ephone-exit.c. A fatal error on the
+ * QEMU thread jumps back to qemu_main() and becomes a normal non-zero return.
+ * A call from another thread ends only that thread; the app stays alive.
+ */
+static void ephone_exit_handler(int status)
+{
+    jmp_buf *jump = ephoneExitJump;
+    if (jump != NULL) {
+        ephoneExitCode = status;
+        ephoneExitJump = NULL;
+        longjmp(*jump, 1);
+    }
+    pthread_exit((void *)(intptr_t)(status == 0 ? 1 : status));
+}
+
 int qemu_main(int argc, const char *argv[])
 {
     jmp_buf jump;
 
     ephone_api_close_from_exit();
     ephone_display_reset();
+    ephone_qemu_set_exit_handler(ephone_exit_handler);
     ephoneExitCode = 0;
     ephoneExitJump = &jump;
 
@@ -314,21 +334,6 @@ int qemu_main(int argc, const char *argv[])
     return 0;
 }
 
-/*
- * exit() replacement for QEMU code, from ephone-exit.h. A fatal error on the
- * QEMU thread jumps back to qemu_main() and becomes a normal non-zero return.
- * A call from another thread ends only that thread; the app stays alive.
- */
-void ephone_qemu_exit(int status)
-{
-    jmp_buf *jump = ephoneExitJump;
-    if (jump != NULL) {
-        ephoneExitCode = status;
-        ephoneExitJump = NULL;
-        longjmp(*jump, 1);
-    }
-    pthread_exit((void *)(intptr_t)(status == 0 ? 1 : status));
-}
 
 /* ------------------------------------------------------------ framebuffer */
 

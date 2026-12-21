@@ -60,6 +60,25 @@ for relative, pairs in member_calls.items():
         source.write_text(body)
         print(f"{relative}: parenthesised exit phase call")
 
+# 0c. Put the exit() implementation in libqemuutil so every QEMU binary that
+#     compiles code with the forced include (shared library, test binaries)
+#     resolves ephone_qemu_exit. The adapter registers a handler at qemu_main().
+exit_impl_source = pathlib.Path(__file__).resolve().with_name("ephone-exit-impl.c")
+if not exit_impl_source.is_file():
+    raise SystemExit("integrate-ephone.py: Core/ephone-exit-impl.c not found")
+(qemu / "util" / "ephone-exit.c").write_text(exit_impl_source.read_text())
+util_meson = qemu / "util" / "meson.build"
+utext = util_meson.read_text()
+if "ephone-exit.c" not in utext:
+    uanchor = "util_ss.add(files('osdep.c', 'cutils.c', 'unicode.c', 'qemu-timer-common.c'))"
+    if uanchor not in utext:
+        raise SystemExit("util/meson.build: util_ss.add anchor not found")
+    utext = utext.replace(uanchor, "util_ss.add(files('ephone-exit.c'))\n" + uanchor, 1)
+    util_meson.write_text(utext)
+    print("util/meson.build: added ephone-exit.c")
+else:
+    print("util/meson.build: already wired")
+
 # 1. Build the adapter into the system emulator.
 meson = qemu / "ui" / "meson.build"
 text = meson.read_text()
