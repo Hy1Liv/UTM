@@ -208,7 +208,7 @@ cat > "$ROOTFS/home/Welcome.txt" <<'EOF'
 Welcome to QuantumOS 1.0
 ========================
 
-This is a real, free Linux phone image. The Quantum shell is the whole phone
+This is a real, free phone image. The Quantum shell is the whole phone
 UI: home screen, Store, Notes, Calculator, Files, Clock, Gallery, Settings and
 the optional Orbit and Focus add-ons from the local Store.
 
@@ -219,12 +219,12 @@ Every file here is yours:
   /sbin/quantum-init     the PID 1 init script
   /etc/quantumos-release
 
-The Linux kernel is the "Image" file in the ePhone device folder and the
-initramfs is "initrd.img". They are normal Linux files. You can replace them
+The kernel is the "Image" file in the ePhone device folder and the
+initramfs is "initrd.img". They are normal files. You can replace them
 with a kernel you build, add modules, or unpack system.img (ext4) and change
 anything inside it. There is no locked bootloader.
 
-QuantumOS is free software under GPL-3.0-or-later. Linux is GPL-2.0 and
+QuantumOS is free software under GPL-3.0-or-later. The kernel is GPL-2.0 and
 BusyBox is GPL-2.0. The source and build scripts live in the ePhone repository.
 EOF
 
@@ -297,7 +297,7 @@ QuantumOS $VERSION (ARM64)
 =========================
 
 Files in this ZIP:
-  Image        Linux $KVER EFI-stub kernel (Debian linux-image-arm64)
+  Image        arm64 kernel $KVER with EFI stub (Debian arm64 kernel package)
   initrd.img   BusyBox initramfs with virtio, evdev and ext4 modules
   system.img   512 MB ext4 root disk with /sbin/quantum-init, BusyBox and quantum-shell
 
@@ -316,8 +316,8 @@ kernel directly: no UEFI or other boot firmware is used.
 With ePhone: tap Create ePhone, pick Compuxter (QuantumOS), then tap Create ePhone.
 The first boot takes a while because the ePhone core runs the interpreter.
 
-QuantumOS is free software (GPL-3.0-or-later). Linux is GPL-2.0 and BusyBox
-is GPL-2.0. Source: https://github.com/RunContainer-7/ePhone
+QuantumOS is free software (GPL-3.0-or-later). The kernel is GPL-2.0 and
+BusyBox is GPL-2.0. Source: https://github.com/RunContainer-7/ePhone
 EOF
 
 log "Writing ZIP and checksums"

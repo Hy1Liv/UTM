@@ -1,9 +1,9 @@
 name: Build QuantumOS
 
 # Builds the real QuantumOS image and boots it in QEMU.
-# The image is the project's own free phone system: Linux kernel + initramfs
+# The image is the project's own free phone system: arm64 kernel + initramfs
 # + ext4 root disk with the quantum-shell GUI, apps and local store.
-# A successful boot and QMP screenshot publish the ZIP to the quantumos-v1
+# A successful boot and QMP screenshot publish the ZIP to the quantumos-v2
 # GitHub release, which the app's QuantumOS tile downloads.
 
 on:
@@ -50,6 +50,20 @@ jobs:
       - name: Build QuantumOS image
         run: bash scripts/build-quantumos.sh "$PWD/build-quantumos"
 
+      - name: Check QuantumOS has no Linux wording
+        run: |
+          set -euo pipefail
+          if strings build-quantumos/out/quantum-shell | grep -qi "linux"; then
+            echo "quantum-shell contains the word Linux:" >&2
+            strings build-quantumos/out/quantum-shell | grep -i "linux" >&2
+            exit 1
+          fi
+          if grep -Ril "linux" build-quantumos/work/rootfs/home build-quantumos/work/rootfs/etc build-quantumos/package/README.txt; then
+            echo "QuantumOS text files contain the word Linux" >&2
+            exit 1
+          fi
+          echo "QuantumOS screens and text files have no Linux wording."
+
       - name: Boot test in QEMU (TCG) with screenshot and touch check
         run: bash scripts/test-quantumos.sh "$PWD/build-quantumos/package" "$PWD/build-quantumos/test"
 
@@ -77,7 +91,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish quantumos-v1 release
+      - name: Publish quantumos-v2 release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -91,33 +105,34 @@ jobs:
             echo "- ZIP: \`QuantumOS-1.0-arm64.zip\`"
             echo "- Size: $SIZE bytes"
             echo "- SHA-256: \`$SHA\`"
-            echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/quantumos-v1"
+            echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/quantumos-v2"
             echo "- The QEMU test reached \`quantum-shell: ready\`, opened Calculator, Store, Notes, Clock, Files, Gallery and Settings with touch taps, and captured screenshots."
+            echo "- The shell binary and all user text files were checked for the old wording; it is gone."
             echo "- Host QEMU boot is proven in CI. An iPhone boot has not been observed."
           } >> "$GITHUB_STEP_SUMMARY"
           # A published version is immutable: the app pins its SHA-256. A new
           # build with different bytes stays as a workflow artifact and never
           # replaces the release. To publish a new image, bump the version and
           # release tag on purpose.
-          if gh release view quantumos-v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view quantumos-v2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             mkdir -p existing
-            if gh release download quantumos-v1 --repo "$GITHUB_REPOSITORY" \
+            if gh release download quantumos-v2 --repo "$GITHUB_REPOSITORY" \
                  --pattern SHA256.txt --dir existing --clobber 2>/dev/null && [ -f existing/SHA256.txt ]; then
               OLD_SHA=$(awk '{print $1}' existing/SHA256.txt | head -1)
               if [ "$OLD_SHA" = "$SHA" ]; then
-                echo "quantumos-v1 already holds this exact image ($SHA); the release stays unchanged." >> "$GITHUB_STEP_SUMMARY"
+                echo "quantumos-v2 already holds this exact image ($SHA); the release stays unchanged." >> "$GITHUB_STEP_SUMMARY"
               else
-                echo "quantumos-v1 is already published with SHA-256 \`$OLD_SHA\`. This build is \`$SHA\` and was NOT uploaded; the published image and its pinned app checksum stay unchanged." >> "$GITHUB_STEP_SUMMARY"
+                echo "quantumos-v2 is already published with SHA-256 \`$OLD_SHA\`. This build is \`$SHA\` and was NOT uploaded; the published image and its pinned app checksum stay unchanged." >> "$GITHUB_STEP_SUMMARY"
               fi
               exit 0
             fi
           fi
-          if ! gh release view quantumos-v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create quantumos-v1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          if ! gh release view quantumos-v2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create quantumos-v2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "QuantumOS 1.0" \
-              --notes "QuantumOS 1.0 for ePhone. A real, free Linux phone image with its own shell, apps and local store. GPL-3.0-or-later. Built from source in this repository; CI booted it in QEMU and took the attached screenshots."
+              --notes "QuantumOS 1.0 for ePhone. A real, free phone system with its own shell, apps and local store. This build removes the old wording from the Home, Clock and Settings screens and the welcome text. GPL-3.0-or-later. Built from source in this repository; CI booted it in QEMU and took the attached screenshots."
           fi
-          gh release upload quantumos-v1 \
+          gh release upload quantumos-v2 \
             QuantumOS-1.0-arm64.zip SHA256.txt size.txt \
             QuantumOS-1.0-*.png serial.log \
             --clobber --repo "$GITHUB_REPOSITORY"

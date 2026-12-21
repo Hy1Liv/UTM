@@ -7,11 +7,18 @@
  * compiled into the QEMU dylib (ui/ephone-adapter.c) and supplies both.
  *
  * Display: a DisplayChangeListener copies each completed guest surface into a
- * tightly packed BGRA buffer. The app reads that buffer with
- * ephone_qemu_framebuffer(). No GPU and no window are involved.
+ * tightly packed BGRA buffer. The app copies that buffer with
+ * ephone_qemu_copy_frame() while the display lock is held. No GPU and no
+ * window are involved. Placeholder surfaces are never published, so the app
+ * never shows a fake screen.
  *
  * Input: touch arrives in guest pixels and is queued as an absolute pointer
- * under the BQL. Keys use QEMU's own QKeyCode names.
+ * under the BQL. Keys use QEMU's own QKeyCode names. Input and frame reads are
+ * closed before qemu_cleanup() runs, so a stopped machine is never touched.
+ *
+ * Exit: QEMU is built with ephone-exit.h, which sends exit() to
+ * ephone_qemu_exit(). A fatal QEMU error returns from qemu_main() with a
+ * non-zero code instead of terminating the iOS app.
  *
  * This file is part of ePhone and is GPL-2.0-or-later, like QEMU.
  */
@@ -28,6 +35,8 @@
 #include "qapi/qapi-types-run-state.h"
 #include "qapi/util.h"
 
+#include <pthread.h>
+#include <setjmp.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -46,7 +55,7 @@ typedef struct {
 
 typedef struct {
     DisplayChangeListener dcl;
-    QemuMutex lock;
+    pthread_mutex_t lock;
     DisplaySurface *surface;
     uint8_t *pixels;
     size_t pixelsSize;
@@ -59,7 +68,35 @@ typedef struct {
     bool haveFrame;
 } EPhoneDisplay;
 
-static EPhoneDisplay ephoneDisplay;
+static EPhoneDisplay ephoneDisplay = {
+    .lock = PTHREAD_MUTEX_INITIALIZER,
+};
+
+/*
+ * Serialises app-side hooks against QEMU shutdown. The QEMU main thread does
+ * not take this lock while qemu_main_loop() runs, so there is no lock order
+ * cycle with the BQL or with ephoneDisplay.lock.
+ */
+static pthread_mutex_t ephoneApiLock = PTHREAD_MUTEX_INITIALIZER;
+static bool ephoneCoreOpen = false;
+
+/* Set only on the QEMU thread while qemu_main() is active. */
+static _Thread_local jmp_buf *ephoneExitJump = NULL;
+static _Thread_local int ephoneExitCode = 0;
+
+static void ephone_api_open(void)
+{
+    pthread_mutex_lock(&ephoneApiLock);
+    ephoneCoreOpen = true;
+    pthread_mutex_unlock(&ephoneApiLock);
+}
+
+static void ephone_api_close(void)
+{
+    pthread_mutex_lock(&ephoneApiLock);
+    ephoneCoreOpen = false;
+    pthread_mutex_unlock(&ephoneApiLock);
+}
 
 static int ephone_format_from_pixman(pixman_format_code_t format)
 {
@@ -123,11 +160,11 @@ static void ephone_dpy_gfx_update(DisplayChangeListener *dcl,
     (void)w;
     (void)h;
 
-    qemu_mutex_lock(&ephoneDisplay.lock);
+    pthread_mutex_lock(&ephoneDisplay.lock);
     if (ephoneDisplay.surface != NULL && !surface_is_placeholder(ephoneDisplay.surface)) {
         ephone_copy_surface_locked(ephoneDisplay.surface);
     }
-    qemu_mutex_unlock(&ephoneDisplay.lock);
+    pthread_mutex_unlock(&ephoneDisplay.lock);
 }
 
 static void ephone_dpy_gfx_switch(DisplayChangeListener *dcl,
@@ -135,18 +172,18 @@ static void ephone_dpy_gfx_switch(DisplayChangeListener *dcl,
 {
     (void)dcl;
 
-    qemu_mutex_lock(&ephoneDisplay.lock);
+    pthread_mutex_lock(&ephoneDisplay.lock);
     if (newSurface == NULL || surface_is_placeholder(newSurface)) {
         /* Keep the last real guest frame (if any) and never publish the
          * placeholder. The app shows its own waiting overlay until a real
          * scanout arrives. */
         ephoneDisplay.surface = NULL;
-        qemu_mutex_unlock(&ephoneDisplay.lock);
+        pthread_mutex_unlock(&ephoneDisplay.lock);
         return;
     }
     ephoneDisplay.surface = newSurface;
     ephone_copy_surface_locked(newSurface);
-    qemu_mutex_unlock(&ephoneDisplay.lock);
+    pthread_mutex_unlock(&ephoneDisplay.lock);
 }
 
 static bool ephone_dpy_gfx_check_format(DisplayChangeListener *dcl,
@@ -172,13 +209,42 @@ static const DisplayChangeListenerOps ephoneDclOps = {
     .dpy_gfx_check_format = ephone_dpy_gfx_check_format,
 };
 
+/* Called on the QEMU thread with the API closed. */
+static void ephone_display_reset(void)
+{
+    pthread_mutex_lock(&ephoneDisplay.lock);
+    g_free(ephoneDisplay.pixels);
+    ephoneDisplay.pixels = NULL;
+    ephoneDisplay.pixelsSize = 0;
+    ephoneDisplay.width = 0;
+    ephoneDisplay.height = 0;
+    ephoneDisplay.stride = 0;
+    ephoneDisplay.pixelFormat = 0;
+    ephoneDisplay.surface = NULL;
+    ephoneDisplay.haveFrame = false;
+    ephoneDisplay.inited = false;
+    ephoneDisplay.dcl.con = NULL;
+    pthread_mutex_unlock(&ephoneDisplay.lock);
+}
+
+/* Called on the QEMU thread before qemu_cleanup(). The listener itself is
+ * removed by QEMU's console cleanup. */
+static void ephone_display_close(void)
+{
+    pthread_mutex_lock(&ephoneDisplay.lock);
+    ephoneDisplay.surface = NULL;
+    ephoneDisplay.haveFrame = false;
+    ephoneDisplay.inited = false;
+    pthread_mutex_unlock(&ephoneDisplay.lock);
+}
+
+/* Called on the QEMU thread after qemu_init(), which holds the BQL. */
 static void ephone_display_init(void)
 {
     if (ephoneDisplay.inited) {
         return;
     }
 
-    qemu_mutex_init(&ephoneDisplay.lock);
     ephoneDisplay.dcl.ops = &ephoneDclOps;
     ephoneDisplay.dcl.con = qemu_console_lookup_by_index(0);
     if (ephoneDisplay.dcl.con == NULL) {
@@ -188,7 +254,9 @@ static void ephone_display_init(void)
     }
 
     register_displaychangelistener(&ephoneDisplay.dcl);
+    pthread_mutex_lock(&ephoneDisplay.lock);
     ephoneDisplay.inited = true;
+    pthread_mutex_unlock(&ephoneDisplay.lock);
     fprintf(stderr, "[ephone] display listener attached\n");
 }
 
@@ -196,12 +264,49 @@ static void ephone_display_init(void)
 
 int qemu_main(int argc, const char *argv[])
 {
+    jmp_buf jump;
+
+    ephone_api_close();
+    ephone_display_reset();
+    ephoneExitCode = 0;
+    ephoneExitJump = &jump;
+
+    if (setjmp(jump) != 0) {
+        int code = ephoneExitCode == 0 ? 1 : ephoneExitCode;
+        ephoneExitJump = NULL;
+        ephone_api_close();
+        ephone_display_close();
+        fprintf(stderr, "[ephone] QEMU stopped itself with code %d\n", code);
+        return code;
+    }
+
     qemu_init(argc, (char **)argv);
     /* qemu_init() returns holding the BQL and with the console created. */
     ephone_display_init();
+    ephone_api_open();
     qemu_main_loop();
+    /* Close input and frame access before cleanup frees QEMU state. */
+    ephone_api_close();
+    ephone_display_close();
     qemu_cleanup(0);
+    ephoneExitJump = NULL;
     return 0;
+}
+
+/*
+ * exit() replacement for QEMU code, from ephone-exit.h. A fatal error on the
+ * QEMU thread jumps back to qemu_main() and becomes a normal non-zero return.
+ * A call from another thread ends only that thread; the app stays alive.
+ */
+void ephone_qemu_exit(int status)
+{
+    jmp_buf *jump = ephoneExitJump;
+    if (jump != NULL) {
+        ephoneExitCode = status;
+        ephoneExitJump = NULL;
+        longjmp(*jump, 1);
+    }
+    pthread_exit((void *)(intptr_t)(status == 0 ? 1 : status));
 }
 
 /* ------------------------------------------------------------ framebuffer */
@@ -212,9 +317,15 @@ int ephone_qemu_framebuffer(EPhoneFrame *frame)
         return 0;
     }
 
-    qemu_mutex_lock(&ephoneDisplay.lock);
-    if (!ephoneDisplay.haveFrame || ephoneDisplay.pixels == NULL) {
-        qemu_mutex_unlock(&ephoneDisplay.lock);
+    pthread_mutex_lock(&ephoneApiLock);
+    if (!ephoneCoreOpen) {
+        pthread_mutex_unlock(&ephoneApiLock);
+        return 0;
+    }
+    pthread_mutex_lock(&ephoneDisplay.lock);
+    if (!ephoneDisplay.inited || !ephoneDisplay.haveFrame || ephoneDisplay.pixels == NULL) {
+        pthread_mutex_unlock(&ephoneDisplay.lock);
+        pthread_mutex_unlock(&ephoneApiLock);
         return 0;
     }
 
@@ -224,8 +335,75 @@ int ephone_qemu_framebuffer(EPhoneFrame *frame)
     frame->bytesPerRow = ephoneDisplay.stride;
     frame->pixelFormat = ephoneDisplay.pixelFormat;
     frame->frameIndex = ephoneDisplay.sequence;
-    qemu_mutex_unlock(&ephoneDisplay.lock);
+    pthread_mutex_unlock(&ephoneDisplay.lock);
+    pthread_mutex_unlock(&ephoneApiLock);
     return 1;
+}
+
+/*
+ * Copies the newest guest frame into destination while the display lock is
+ * held, so a realloc in the QEMU thread can never free the bytes under the
+ * caller. Returns the byte count needed (0 when no guest frame exists). When
+ * destination is NULL or too small, nothing is copied but the needed size and
+ * the frame size fields are still returned.
+ */
+int32_t ephone_qemu_copy_frame(uint8_t *destination, int32_t capacity,
+                               int32_t *width, int32_t *height,
+                               int32_t *bytesPerRow, int32_t *pixelFormat)
+{
+    if (width != NULL) {
+        *width = 0;
+    }
+    if (height != NULL) {
+        *height = 0;
+    }
+    if (bytesPerRow != NULL) {
+        *bytesPerRow = 0;
+    }
+    if (pixelFormat != NULL) {
+        *pixelFormat = 0;
+    }
+
+    pthread_mutex_lock(&ephoneApiLock);
+    if (!ephoneCoreOpen) {
+        pthread_mutex_unlock(&ephoneApiLock);
+        return 0;
+    }
+    pthread_mutex_lock(&ephoneDisplay.lock);
+    if (!ephoneDisplay.inited || !ephoneDisplay.haveFrame ||
+        ephoneDisplay.pixels == NULL || ephoneDisplay.width <= 0 ||
+        ephoneDisplay.height <= 0 || ephoneDisplay.stride <= 0) {
+        pthread_mutex_unlock(&ephoneDisplay.lock);
+        pthread_mutex_unlock(&ephoneApiLock);
+        return 0;
+    }
+
+    int64_t needed64 = (int64_t)ephoneDisplay.stride * (int64_t)ephoneDisplay.height;
+    if (needed64 <= 0 || needed64 > 64 * 1024 * 1024) {
+        pthread_mutex_unlock(&ephoneDisplay.lock);
+        pthread_mutex_unlock(&ephoneApiLock);
+        return 0;
+    }
+    int32_t needed = (int32_t)needed64;
+
+    if (width != NULL) {
+        *width = ephoneDisplay.width;
+    }
+    if (height != NULL) {
+        *height = ephoneDisplay.height;
+    }
+    if (bytesPerRow != NULL) {
+        *bytesPerRow = ephoneDisplay.stride;
+    }
+    if (pixelFormat != NULL) {
+        *pixelFormat = ephoneDisplay.pixelFormat;
+    }
+    if (destination != NULL && capacity >= needed) {
+        memcpy(destination, ephoneDisplay.pixels, (size_t)needed);
+    }
+    pthread_mutex_unlock(&ephoneDisplay.lock);
+    pthread_mutex_unlock(&ephoneApiLock);
+    return needed;
 }
 
 /* ----------------------------------------------------------------- input */
@@ -233,7 +411,9 @@ int ephone_qemu_framebuffer(EPhoneFrame *frame)
 void ephone_qemu_touch(int slot, int down, int x, int y)
 {
     (void)slot;
-    if (!ephoneDisplay.inited) {
+    pthread_mutex_lock(&ephoneApiLock);
+    if (!ephoneCoreOpen) {
+        pthread_mutex_unlock(&ephoneApiLock);
         return;
     }
 
@@ -258,6 +438,7 @@ void ephone_qemu_touch(int slot, int down, int x, int y)
         qemu_input_event_sync();
     }
     bql_unlock();
+    pthread_mutex_unlock(&ephoneApiLock);
 }
 
 void ephone_qemu_key(int keyCode, int down)
@@ -272,26 +453,31 @@ void ephone_qemu_key(int keyCode, int down)
     default: return;
     }
 
-    if (!ephoneDisplay.inited) {
+    pthread_mutex_lock(&ephoneApiLock);
+    if (!ephoneCoreOpen) {
+        pthread_mutex_unlock(&ephoneApiLock);
         return;
     }
 
     int qcode = qapi_enum_parse(&QKeyCode_lookup, name, -1, NULL);
-    if (qcode < 0) {
-        return;
+    if (qcode >= 0) {
+        bql_lock();
+        QemuConsole *con = qemu_console_lookup_by_index(0);
+        if (con != NULL) {
+            qemu_input_event_send_key_qcode(con, (QKeyCode)qcode, down != 0);
+        }
+        bql_unlock();
     }
-
-    bql_lock();
-    QemuConsole *con = qemu_console_lookup_by_index(0);
-    if (con != NULL) {
-        qemu_input_event_send_key_qcode(con, (QKeyCode)qcode, down != 0);
-    }
-    bql_unlock();
+    pthread_mutex_unlock(&ephoneApiLock);
 }
 
 void ephone_qemu_quit(void)
 {
-    qemu_system_shutdown_request(SHUTDOWN_CAUSE_HOST_UI);
+    pthread_mutex_lock(&ephoneApiLock);
+    if (ephoneCoreOpen) {
+        qemu_system_shutdown_request(SHUTDOWN_CAUSE_HOST_UI);
+    }
+    pthread_mutex_unlock(&ephoneApiLock);
 }
 
 /* 1 when this core has no JIT backend and needs the single-threaded

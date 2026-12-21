@@ -9,6 +9,30 @@ import sys
 
 qemu = pathlib.Path(sys.argv[1])
 
+# 0. Force-include the exit() shim in QEMU's target C files. Host tools are
+#    native builds and do not get project arguments when cross-compiling.
+shim_source = pathlib.Path(__file__).resolve().with_name("ephone-exit.h")
+if not shim_source.is_file():
+    raise SystemExit("integrate-ephone.py: Core/ephone-exit.h not found")
+shim_target = qemu / "ui" / "ephone-exit.h"
+shim_target.write_text(shim_source.read_text())
+top_meson = qemu / "meson.build"
+text = top_meson.read_text()
+if "ephone-exit.h" not in text:
+    anchor = "meson.add_devenv("
+    if anchor not in text:
+        raise SystemExit("meson.build: meson.add_devenv( not found")
+    injection = (
+        "# ePhone: send QEMU exit() calls back to the embedding bridge.\n"
+        "add_project_arguments('-include', meson.current_source_dir() / 'ui' / 'ephone-exit.h',\n"
+        "                      language: 'c')\n\n"
+    )
+    text = text.replace(anchor, injection + anchor, 1)
+    top_meson.write_text(text)
+    print("meson.build: ephone-exit.h force-included for target builds")
+else:
+    print("meson.build: ephone-exit.h already wired")
+
 # 1. Build the adapter into the system emulator.
 meson = qemu / "ui" / "meson.build"
 text = meson.read_text()
@@ -28,6 +52,7 @@ text = symbols.read_text()
 wanted = [
     "qemu_main",
     "ephone_qemu_framebuffer",
+    "ephone_qemu_copy_frame",
     "ephone_qemu_touch",
     "ephone_qemu_key",
     "ephone_qemu_quit",

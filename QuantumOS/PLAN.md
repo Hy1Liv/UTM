@@ -7,9 +7,9 @@ mock-up. This file describes the full phone and the build plan.
 
 **Current state (v1.0, built):** `QuantumOS-1.0-arm64.zip` (16,168,932 bytes,
 SHA-256 `5dda82be805852107d4fdf52cb6f1957f7917290c949f538f6a1b133e3c34b21`) is
-on the `quantumos-v1` release, built by `scripts/build-quantumos.sh` and
-`.github/workflows/build-quantumos.yml`. It is a Debian arm64 Linux 6.1
-(`6.1.0-50-arm64`) EFI-stub kernel, a BusyBox initramfs and a 512 MB ext4 root
+on the `quantumos-v2` release, built by `scripts/build-quantumos.sh` and
+`.github/workflows/build-quantumos.yml`. It is a Debian arm64 6.1
+(`6.1.0-50-arm64`) kernel with an EFI stub, a BusyBox initramfs and a 512 MB ext4 root
 disk with BusyBox, `/sbin/quantum-init` and the static shell `quantum-shell`.
 The shell draws straight to `/dev/fb0` (32 bpp, no LVGL or other toolkit) and
 reads evdev touch and keys. Built-in apps: Home, Store, Notes, Calculator,
@@ -23,16 +23,16 @@ observed. The sections below keep the original design and roadmap; where they
 differ from v1.0 (toolkit, screen size, store signing, network and assistant),
 v1.0 is the built state and the rest is planned.
 
-## Freedom, like Linux
+## Free software freedoms
 
-QuantumOS is free software. "Free as Linux" means the same four freedoms as
-Linux: run it for any purpose, study the source, change it, and share copies.
+QuantumOS is free software. Free software gives four freedoms: run it for any
+purpose, study the source, change it, and share copies.
 It also means no lock-in:
 
 - **Licence.** Our kernel-independent code (init, shell, apps, store, SDK) is
   released under GPL-3.0-or-later. The SDK headers and sample apps are under
   MIT so other people can build apps with them. Third-party parts keep their
-  own free licences: Linux is GPL-2.0, BusyBox is GPL-2.0, LVGL is MIT. All
+  own free licences: the kernel is GPL-2.0, BusyBox is GPL-2.0, LVGL is MIT. All
   source and build scripts are public. Any change we make to GPL code is
   published under the same licence.
 - **No locked bootloader.** The image runs in the ePhone virtual phone. The
@@ -51,19 +51,19 @@ It also means no lock-in:
 - **Name and look.** QuantumOS is an original name, logo, shell and set of
   icons. It does not copy another phone's UI, trade dress or trademarks.
 
-## Does it have to be Linux?
+## Does it have to use this kernel?
 
 No. ePhone boots whatever image the manifest points at, so QuantumOS can be
 fully our own: boot code, kernel, shell and apps. Nothing in ePhone requires
-Linux.
+this kernel.
 
-The cost is drivers. A non-Linux kernel needs its own code for QEMU devices:
+The cost is drivers. A different kernel needs its own code for QEMU devices:
 display (virtio-gpu), touch (virtio-tablet), the disk (virtio block), network
 (later), interrupts, timers and memory management. That is the slow part, and
 it is not needed to prove the phone.
 
 **v1 takes the short road:** our own init, shell, apps, store and look run on a
-small Linux kernel that already has the virtio drivers. The user sees and
+small arm64 kernel that already has the virtio drivers. The user sees and
 uses QuantumOS code; no Debian, Phosh, systemd, X11, Wayland or login prompt is
 exposed. If we write our own kernel later (M8), the shell and apps stay,
 because they need only a small platform layer: draw, read input, read/write
@@ -121,7 +121,7 @@ settings, installing apps from a store, and updates that keep data.
 ## GUI
 
 The built v1.0 shell is `quantum-shell`, written in C in one file. It draws
-directly to the Linux framebuffer (`/dev/fb0`) and reads touch and hardware keys
+directly to the framebuffer (`/dev/fb0`) and reads touch and hardware keys
 from evdev; no LVGL or other toolkit is used. The original LVGL/DRM design is
 kept below for later versions.
 Every screen uses the same 8-point grid, rounded cards, one accent colour and
@@ -258,7 +258,7 @@ Rules:
 
 ### Permissions and safety
 
-Each third-party app runs in its own process under its own Linux user id. It
+Each third-party app runs in its own process under its own user id. It
 gets its own storage folder under `/home/Apps/<id>` and no access to other
 apps' data unless the user grants a permission:
 
@@ -287,7 +287,7 @@ only install, update and remove packages.
 - **Template:** `quantum-app new myapp` creates a folder with `main.c`,
   `manifest.json`, an icon and a Makefile. `make` builds a `.qapp` with a test
   key; release builds use the developer's key.
-- **Host testing:** apps build and run on a Linux PC with a small SDL or X11
+- **Host testing:** apps build and run on a desktop PC with a small SDL or X11
   backend using the same API. CI compiles every sample app and checks its
   package manifest and signature.
 - **Documentation:** a developer guide in `QuantumOS/docs/`; a `quantum`
@@ -340,7 +340,7 @@ assistant itself is deliberately last.
 | quantum-store (package verify, install, update, repo index)    |
 | quantum-init  (mount, start shell, restart, clean power off)   |
 +-----------------------------+---------------------------------+
-| Linux kernel (virtio-gpu, virtio-tablet, virtio-blk, ext4,    |
+| arm64 kernel (virtio-gpu, virtio-tablet, virtio-blk, ext4,    |
 | evdev, net) + initramfs                                        |
 +---------------------------------------------------------------+
 ```
@@ -384,10 +384,10 @@ assistant itself is deliberately last.
 | `system.img` | raw ext4 root disk (64 MB release target) with `/init`, `/usr/bin/quantum-shell`, `/usr/lib/quantum-store`, `/usr/share/quantum` |
 | `VERSION` | plain text `1.0` plus build date |
 
-ePhone's Linux installer path (`installLinux`) already copies the kernel,
+ePhone's plain-file installer path (`installLinux`) already copies the kernel,
 initramfs and disk, creates the qcow2 data disk and writes the manifest. For
 kernel + initrd images it now boots directly on QEMU virt with no UEFI firmware
-and no GRUB (the same path ePhone Linux Phone 1.0 uses). The tile needs
+and no GRUB (the same path the other kernel presets use). The tile needs
 a catalogue entry and a brand row, not a new installer.
 
 ## ePhone tile and one-tap install

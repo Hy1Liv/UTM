@@ -2,7 +2,7 @@
  * QuantumOS shell
  *
  * The whole phone UI: home screen, status bar, built-in apps, local store and
- * touch/keyboard input. It draws into the Linux framebuffer (/dev/fb0) and
+ * touch/keyboard input. It draws into the framebuffer (/dev/fb0) and
  * reads evdev input. No X11, Wayland, GTK or compositor is used.
  *
  * Licence: GPL-3.0-or-later.
@@ -530,7 +530,7 @@ static void draw_home(void) {
     card_box(20, 54, screen_w - 40, 150, 24, rgb(pal.card), pal.line);
     draw_text(38, 78, "QuantumOS", 4, rgb(pal.text));
     draw_text(40, 122, "Free. Open. Yours.", 2, rgb(pal.accent2));
-    draw_text(40, 148, "v1.0  -  Linux inside", 2, rgb(pal.muted));
+    draw_text(40, 148, "v1.0  -  Free and open", 2, rgb(pal.muted));
     draw_orbital_emblem(screen_w - 74, 128);
 
     draw_text(24, 222, "APPS", 2, rgb(pal.muted));
@@ -1167,7 +1167,7 @@ static void draw_clock(void) {
     card_box(24, 494, screen_w - 48, 168, 22, rgb(pal.card), pal.line);
     draw_text(44, 516, "REAL GUEST CLOCK", 2, rgb(pal.accent2));
     draw_text(44, 548, up_line, 2, rgb(pal.text));
-    const char *note = "This is the Linux guest clock. There is no fake carrier or battery state.";
+    const char *note = "This is the real guest clock. There is no fake carrier or battery state.";
     const char *p = note;
     p = draw_wrapped_next(44, 586, p, 2, rgb(pal.muted), screen_w - 88, 2);
     (void)p;
@@ -1335,8 +1335,8 @@ static void draw_settings(void) {
     draw_text_center(theme_x + (int)theme_w / 2, 255, theme_label, 2, rgb(0x0B0820));
 
     struct utsname names;
-    char kernel[64] = "Linux ARM64";
-    if (uname(&names) == 0) snprintf(kernel, sizeof(kernel), "Linux %s", names.release);
+    char kernel[64] = "Kernel ARM64";
+    if (uname(&names) == 0) snprintf(kernel, sizeof(kernel), "Kernel %.40s", names.release);
 
     card_box(20, 312, screen_w - 40, 236, 22, rgb(pal.card), pal.line);
     draw_text(40, 334, "SYSTEM", 2, rgb(pal.accent2));
@@ -1359,7 +1359,7 @@ static void draw_settings(void) {
     card_box(20, 570, screen_w - 40, 300, 22, rgb(pal.card), pal.line);
     draw_text(40, 592, "MODIFY EVERYTHING", 2, rgb(pal.accent2));
     const char *text =
-        "This is a normal Linux system. The disk holds BusyBox and the Quantum shell, and the "
+        "This is a normal open system. The disk holds BusyBox and the Quantum shell, and the "
         "kernel is in the device folder. You can replace it, add files, or build the image from "
         "the scripts in the ePhone repository.\n\n"
         "No account, no telemetry and no locked bootloader.";

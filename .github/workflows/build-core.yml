@@ -2,7 +2,8 @@ name: Build QEMU core
 
 # Builds a real arm64 iOS QEMU shared library with UTM's QEMU 10.0.12 fork and
 # Husk's iOS cross-compile recipe. Core/ephone-adapter.c supplies qemu_main()
-# and the ephone_qemu_* hooks that ePhone loads.
+# and the ephone_qemu_* hooks that ePhone loads. Core/ephone-exit.h redirects
+# QEMU exit() calls to the bridge so a fatal QEMU error cannot kill the app.
 #
 # The result is libqemu-system-aarch64.dylib, libqemu-system-x86_64.dylib,
 # the x86 pcbios folder, plus the UEFI firmware used by the Linux phone. The
@@ -94,6 +95,7 @@ jobs:
             file "$LIB"
             nm -gU "$LIB" | grep -q "_qemu_main$"
             nm -gU "$LIB" | grep -q "_ephone_qemu_framebuffer$"
+            nm -gU "$LIB" | grep -q "_ephone_qemu_copy_frame$"
             nm -gU "$LIB" | grep -q "_ephone_qemu_touch$"
             nm -gU "$LIB" | grep -q "_ephone_qemu_key$"
             nm -gU "$LIB" | grep -q "_ephone_qemu_quit$"
