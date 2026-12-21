@@ -79,6 +79,118 @@ if "ephone-exit.c" not in utext:
 else:
     print("util/meson.build: already wired")
 
+# 0d. iOS JIT allocator. The JIT core routes QEMU's TCG split-W^X buffer
+#     through StikDebug's breakpoint allocator (tcg/ephone-ios-jit.c). The
+#     interpreter build compiles only the stubs.
+for name in ("ephone-ios-jit.h", "ephone-ios-jit.c"):
+    source = pathlib.Path(__file__).resolve().with_name(name)
+    if not source.is_file():
+        raise SystemExit(f"integrate-ephone.py: Core/{name} not found")
+    (qemu / "tcg" / name).write_text(source.read_text())
+
+tcg_meson = qemu / "tcg" / "meson.build"
+text = tcg_meson.read_text()
+if "ephone-ios-jit.c" not in text:
+    anchor = "tcg_ss = ss.source_set()\n"
+    if anchor not in text:
+        raise SystemExit("tcg/meson.build: tcg_ss anchor not found")
+    text = text.replace(anchor, anchor + "tcg_ss.add(files('ephone-ios-jit.c'))\n", 1)
+    tcg_meson.write_text(text)
+    print("tcg/meson.build: added ephone-ios-jit.c")
+else:
+    print("tcg/meson.build: already wired")
+
+region = qemu / "tcg" / "region.c"
+text = region.read_text()
+if "EPHONE_IOS_SPLITWX" not in text:
+    include_anchor = '#include "host/cpuinfo.h"\n'
+    include_add = (
+        include_anchor
+        + "\n#if defined(__APPLE__)\n"
+        "#include <TargetConditionals.h>\n"
+        "#endif\n"
+        "#if defined(__APPLE__) && TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR && \\\n"
+        "    !defined(CONFIG_TCG_INTERPRETER) && !defined(CONFIG_TCG_THREADED_INTERPRETER)\n"
+        "#include \"ephone-ios-jit.h\"\n"
+        "#define EPHONE_IOS_SPLITWX 1\n"
+        "#endif\n"
+    )
+    if include_anchor not in text:
+        raise SystemExit("tcg/region.c: include anchor not found")
+    text = text.replace(include_anchor, include_add, 1)
+
+    splitwx_anchor = "static int alloc_code_gen_buffer_splitwx(size_t size, Error **errp)\n{\n"
+    splitwx_add = (
+        "#if defined(EPHONE_IOS_SPLITWX)\n"
+        "/* ePhone: TCG's code buffer is a dual mapping from the iOS JIT allocator\n"
+        " * (a StikDebug-granted RX region plus a local RW alias). */\n"
+        "static int alloc_code_gen_buffer_splitwx_ephone_ios(size_t size, Error **errp)\n"
+        "{\n"
+        "    EPhoneIOSJitMapping mapping = ephone_ios_jit_allocate(size);\n"
+        "\n"
+        "    if (mapping.rw_addr == NULL) {\n"
+        "        error_setg(errp, \"ePhone JIT memory is not available: %s\",\n"
+        "                   ephone_ios_jit_last_error());\n"
+        "        return -1;\n"
+        "    }\n"
+        "    region.start_aligned = mapping.rw_addr;\n"
+        "    region.total_size = mapping.size;\n"
+        "    tcg_splitwx_diff = mapping.rx_addr - mapping.rw_addr;\n"
+        "    return PROT_READ | PROT_WRITE;\n"
+        "}\n"
+        "#endif\n"
+        "\n"
+        + splitwx_anchor
+    )
+    if splitwx_anchor not in text:
+        raise SystemExit("tcg/region.c: splitwx function anchor not found")
+    text = text.replace(splitwx_anchor, splitwx_add, 1)
+
+    branch_old = (
+        "#if !defined(CONFIG_TCG_INTERPRETER) && !defined(CONFIG_TCG_THREADED_INTERPRETER)\n"
+        "# ifdef CONFIG_DARWIN\n"
+        "    return alloc_code_gen_buffer_splitwx_vmremap(size, errp);\n"
+        "# endif\n"
+        "# ifdef CONFIG_POSIX\n"
+        "    return alloc_code_gen_buffer_splitwx_memfd(size, errp);\n"
+        "# endif\n"
+        "#endif\n"
+    )
+    branch_new = (
+        "#if !defined(CONFIG_TCG_INTERPRETER) && !defined(CONFIG_TCG_THREADED_INTERPRETER)\n"
+        "# if defined(EPHONE_IOS_SPLITWX)\n"
+        "    return alloc_code_gen_buffer_splitwx_ephone_ios(size, errp);\n"
+        "# elif defined(CONFIG_DARWIN)\n"
+        "    return alloc_code_gen_buffer_splitwx_vmremap(size, errp);\n"
+        "# elif defined(CONFIG_POSIX)\n"
+        "    return alloc_code_gen_buffer_splitwx_memfd(size, errp);\n"
+        "# endif\n"
+        "#endif\n"
+    )
+    if branch_old not in text:
+        raise SystemExit("tcg/region.c: splitwx dispatch block not found")
+    text = text.replace(branch_old, branch_new, 1)
+
+    force_anchor = "    ERRP_GUARD();\n    int prot, flags;\n\n    if (splitwx) {\n"
+    force_new = (
+        "    ERRP_GUARD();\n"
+        "    int prot, flags;\n"
+        "\n"
+        "#if defined(EPHONE_IOS_SPLITWX)\n"
+        "    /* iOS refuses RWX mappings; split-W^X is the only usable path. */\n"
+        "    splitwx = 1;\n"
+        "#endif\n"
+        "\n"
+        "    if (splitwx) {\n"
+    )
+    if force_anchor not in text:
+        raise SystemExit("tcg/region.c: alloc_code_gen_buffer anchor not found")
+    text = text.replace(force_anchor, force_new, 1)
+    region.write_text(text)
+    print("tcg/region.c: iOS split-W^X JIT allocator wired")
+else:
+    print("tcg/region.c: already wired")
+
 # 1. Build the adapter into the system emulator.
 meson = qemu / "ui" / "meson.build"
 text = meson.read_text()
@@ -104,6 +216,10 @@ wanted = [
     "ephone_qemu_key",
     "ephone_qemu_quit",
     "ephone_qemu_is_interpreter",
+    "ephone_qemu_prepare_jit",
+    "ephone_qemu_set_jit_mapping",
+    "ephone_qemu_get_jit_mapping",
+    "ephone_qemu_jit_route",
 ]
 missing = [name for name in wanted if f"  {name};" not in text]
 if missing:

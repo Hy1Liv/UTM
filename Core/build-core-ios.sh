@@ -66,25 +66,20 @@ PY
 echo "==> building iOS dependencies (libffi, glib, pixman, libucontext, libslirp)"
 SDKMINVER=15.0 ./scripts/build_ios.sh libffi glib pixman libucontext libslirp
 
-# Build a TCG interpreter core. It needs no executable memory, so it boots on
-# a stock iPhone without StikDebug. A JIT core needs Husks's debugger-side
-# allocator and cannot run without that extra service, so it is not shipped.
+# Two QEMU cores are built from the same source tree:
+#   - interpreter: built with --enable-tcg-interpreter. It needs no executable
+#     memory and is the default fallback on a stock iPhone.
+#   - JIT: stock TCG aarch64 backend. On iOS its code buffer comes from
+#     Core/ephone-ios-jit.c, which asks StikDebug for an executable region and
+#     makes a writable alias with vm_remap. The app tries this core first when
+#     StikDebug JIT is active and falls back to the interpreter core when the
+#     JIT region cannot be obtained.
 python3 - "$WORK/husk/scripts/build_ios.sh" <<'PY'
 import pathlib
 import sys
 
 path = pathlib.Path(sys.argv[1])
 text = path.read_text()
-old = "--enable-shared-lib \\\n"
-new = "--enable-shared-lib \\\n            --enable-tcg-interpreter \\\n"
-if new in text:
-    print("build_ios.sh: TCG interpreter already enabled")
-elif old in text:
-    text = text.replace(old, new, 1)
-    print("build_ios.sh: TCG interpreter enabled")
-else:
-    raise SystemExit("build_ios.sh: shared-lib flag not found")
-
 old_targets = "--target-list=aarch64-softmmu"
 new_targets = "--target-list=aarch64-softmmu,x86_64-softmmu"
 if new_targets in text:
@@ -95,21 +90,86 @@ elif old_targets in text:
 else:
     raise SystemExit("build_ios.sh: QEMU target list not found")
 
+# Keep both targets but drop any TCG interpreter flag; the caller turns it on
+# for the interpreter build below.
+flag = "            --enable-tcg-interpreter \\\n"
+text = text.replace(flag, "")
+if "--enable-shared-lib \\\n" not in text:
+    raise SystemExit("build_ios.sh: shared-lib flag not found")
 path.write_text(text)
 PY
 
-echo "==> building QEMU for arm64 iOS, ARM64/ARM32 and x86 (this takes a while)"
-SDKMINVER=15.0 ./scripts/build_ios.sh qemu
+set_tcg_interpreter() {
+    local mode="$1"
+    python3 - "$WORK/husk/scripts/build_ios.sh" "$mode" <<'PY'
+import pathlib
+import sys
 
-LIB="$QEMU/_husk_build/libqemu-aarch64-softmmu.dylib"
-LIB_X86="$QEMU/_husk_build/libqemu-x86_64-softmmu.dylib"
-[ -f "$LIB" ] || { echo "QEMU ARM64 dylib was not produced"; exit 1; }
-[ -f "$LIB_X86" ] || { echo "QEMU x86 dylib was not produced"; exit 1; }
+path = pathlib.Path(sys.argv[1])
+mode = sys.argv[2]
+text = path.read_text()
+flag = "            --enable-tcg-interpreter \\\n"
+anchor = "--enable-shared-lib \\\n"
+if mode == "on":
+    if flag in text:
+        print("build_ios.sh: TCG interpreter already enabled")
+    else:
+        if anchor not in text:
+            raise SystemExit("build_ios.sh: shared-lib flag not found")
+        text = text.replace(anchor, anchor + flag, 1)
+        print("build_ios.sh: TCG interpreter enabled")
+else:
+    text = text.replace(flag, "")
+    print("build_ios.sh: TCG interpreter disabled")
+path.write_text(text)
+PY
+}
+
+check_tcg_interpreter() {
+    local want="$1"
+    local label="$2"
+    python3 - "$QEMU/_husk_build/config-host.h" "$want" "$label" <<'PY'
+import pathlib
+import re
+import sys
+
+text = pathlib.Path(sys.argv[1]).read_text()
+want = sys.argv[2] == "yes"
+match = re.search(r'^\s*#\s*define\s+CONFIG_TCG_INTERPRETER(?:\s+(\S+))?', text, re.M)
+present = bool(match) and (match.group(1) is None or match.group(1) not in ("0", "false", "FALSE"))
+if present != want:
+    raise SystemExit(f"{sys.argv[3]} core: CONFIG_TCG_INTERPRETER is {'set' if present else 'not set'} in config-host.h")
+print(f"config-host.h: CONFIG_TCG_INTERPRETER {'set' if present else 'not set'} ({sys.argv[3]} core)")
+PY
+}
 
 OUT="$WORK/out"
 mkdir -p "$OUT"
+
+echo "==> building the interpreter QEMU core (default fallback, no JIT needed)"
+set_tcg_interpreter on
+rm -f "$WORK/husk/build/stamps/qemu"
+SDKMINVER=15.0 ./scripts/build_ios.sh qemu
+check_tcg_interpreter yes interpreter
+cp "$WORK/husk/build/logs/qemu.log" "$WORK/husk/build/logs/qemu-interp.log"
+LIB="$QEMU/_husk_build/libqemu-aarch64-softmmu.dylib"
+LIB_X86="$QEMU/_husk_build/libqemu-x86_64-softmmu.dylib"
+[ -f "$LIB" ] || { echo "QEMU ARM64 interpreter dylib was not produced"; exit 1; }
+[ -f "$LIB_X86" ] || { echo "QEMU x86 interpreter dylib was not produced"; exit 1; }
 cp "$LIB" "$OUT/libqemu-system-aarch64.dylib"
 cp "$LIB_X86" "$OUT/libqemu-system-x86_64.dylib"
+
+echo "==> building the JIT QEMU core (StikDebug split-W^X TCG)"
+set_tcg_interpreter off
+rm -f "$WORK/husk/build/stamps/qemu"
+SDKMINVER=15.0 ./scripts/build_ios.sh qemu
+check_tcg_interpreter no jit
+LIB_JIT="$QEMU/_husk_build/libqemu-aarch64-softmmu.dylib"
+LIB_X86_JIT="$QEMU/_husk_build/libqemu-x86_64-softmmu.dylib"
+[ -f "$LIB_JIT" ] || { echo "QEMU ARM64 JIT dylib was not produced"; exit 1; }
+[ -f "$LIB_X86_JIT" ] || { echo "QEMU x86 JIT dylib was not produced"; exit 1; }
+cp "$LIB_JIT" "$OUT/libqemu-system-aarch64-jit.dylib"
+cp "$LIB_X86_JIT" "$OUT/libqemu-system-x86_64-jit.dylib"
 
 # x86 guests need SeaBIOS, the std VGA ROM and the e1000 option ROM. Copy
 # them beside the cores so the app can pass their folder with -L.
@@ -137,8 +197,15 @@ else
 fi
 
 echo "==> result"
-file "$OUT/libqemu-system-aarch64.dylib" "$OUT/libqemu-system-x86_64.dylib"
+file "$OUT/libqemu-system-aarch64.dylib" "$OUT/libqemu-system-x86_64.dylib" \
+     "$OUT/libqemu-system-aarch64-jit.dylib" "$OUT/libqemu-system-x86_64-jit.dylib"
 nm -gU "$OUT/libqemu-system-aarch64.dylib" | grep -E "_qemu_main$|_ephone_qemu_" || true
-nm -gU "$OUT/libqemu-system-aarch64.dylib" | grep -q "_ephone_qemu_is_interpreter"
-nm -gU "$OUT/libqemu-system-x86_64.dylib" | grep -q "_ephone_qemu_is_interpreter"
+for lib in "$OUT/libqemu-system-aarch64.dylib" "$OUT/libqemu-system-x86_64.dylib" \
+           "$OUT/libqemu-system-aarch64-jit.dylib" "$OUT/libqemu-system-x86_64-jit.dylib"; do
+    nm -gU "$lib" | grep -q "_ephone_qemu_is_interpreter"
+    nm -gU "$lib" | grep -q "_ephone_qemu_prepare_jit"
+    nm -gU "$lib" | grep -q "_ephone_qemu_set_jit_mapping"
+    nm -gU "$lib" | grep -q "_ephone_qemu_get_jit_mapping"
+    nm -gU "$lib" | grep -q "_ephone_qemu_jit_route"
+done
 ls -lh "$OUT" "$OUT/pcbios"

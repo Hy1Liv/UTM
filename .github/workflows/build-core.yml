@@ -5,9 +5,12 @@ name: Build QEMU core
 # and the ephone_qemu_* hooks that ePhone loads. Core/ephone-exit.h redirects
 # QEMU exit() calls to the bridge so a fatal QEMU error cannot kill the app.
 #
-# The result is libqemu-system-aarch64.dylib, libqemu-system-x86_64.dylib,
-# the x86 pcbios folder, plus the UEFI firmware used by the Linux phone. The
-# IPA workflow downloads this artifact and embeds all of it.
+# The result is an interpreter core and a JIT core for ARM64 and x86:
+# libqemu-system-{aarch64,x86_64}.dylib (interpreter, default fallback) and
+# libqemu-system-{aarch64,x86_64}-jit.dylib (TCG JIT with the StikDebug
+# split-W^X allocator), plus the x86 pcbios folder and the UEFI firmware used
+# by the Linux phone. The IPA workflow downloads this artifact and embeds all
+# of it.
 
 on:
   workflow_dispatch:
@@ -90,16 +93,33 @@ jobs:
         run: |
           set -euo pipefail
           for arch in aarch64 x86_64; do
-            LIB="build-core/out/libqemu-system-${arch}.dylib"
-            test -f "$LIB"
-            file "$LIB"
-            nm -gU "$LIB" | grep -q "_qemu_main$"
-            nm -gU "$LIB" | grep -q "_ephone_qemu_framebuffer$"
-            nm -gU "$LIB" | grep -q "_ephone_qemu_copy_frame$"
-            nm -gU "$LIB" | grep -q "_ephone_qemu_touch$"
-            nm -gU "$LIB" | grep -q "_ephone_qemu_key$"
-            nm -gU "$LIB" | grep -q "_ephone_qemu_quit$"
-            nm -gU "$LIB" | grep -q "_ephone_qemu_is_interpreter$"
+            for suffix in "" "-jit"; do
+              LIB="build-core/out/libqemu-system-${arch}${suffix}.dylib"
+              test -f "$LIB"
+              file "$LIB"
+              nm -gU "$LIB" | grep -q "_qemu_main$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_framebuffer$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_copy_frame$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_touch$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_key$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_quit$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_is_interpreter$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_prepare_jit$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_set_jit_mapping$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_get_jit_mapping$"
+              nm -gU "$LIB" | grep -q "_ephone_qemu_jit_route$"
+            done
+            # The second build leaves the JIT configuration in _husk_build.
+            CONFIG_H="build-core/husk/third_party/build/qemu-10.0.12-utm/_husk_build/config-host.h"
+            test -f "$CONFIG_H"
+            if grep -Eq '^[[:space:]]*#[[:space:]]*define[[:space:]]+CONFIG_TCG_INTERPRETER([[:space:]]+1)?[[:space:]]*$' "$CONFIG_H"; then
+              echo "The JIT build is unexpectedly a TCG interpreter build" >&2
+              exit 1
+            fi
+            if cmp -s "build-core/out/libqemu-system-${arch}.dylib" "build-core/out/libqemu-system-${arch}-jit.dylib"; then
+              echo "The interpreter and JIT dylibs are identical for ${arch}" >&2
+              exit 1
+            fi
           done
           test -f build-core/out/pcbios/bios-256k.bin
           test -f build-core/out/pcbios/vgabios-stdvga.bin
