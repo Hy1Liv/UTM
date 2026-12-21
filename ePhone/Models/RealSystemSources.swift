@@ -120,7 +120,7 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .huawei,
             headline: "HarmonyOS has no public image. OpenHarmony does.",
-            note: "OpenHarmony is the free base of HarmonyOS. The Huawei tile no longer offers LineageOS. Its only preset is the experimental, unproven OpenHarmony 7.0 one-tap QEMU phone package: it downloads the upstream arm64 archive, checks the SHA-256 and sets up its own kernel, ramdisk and six disks. Upstream warns TCG can be too slow for a reliable boot, and ePhone uses an interpreter. No phone boot has been seen yet. Real HarmonyOS is proprietary and device-only."
+            note: "OpenHarmony is the free base of HarmonyOS. The Huawei tile no longer offers LineageOS. Its only preset is the experimental, unproven OpenHarmony 7.0 one-tap QEMU phone package: it downloads the upstream arm64 archive, checks the SHA-256 and sets up its own kernel, ramdisk and six disks. Upstream warns TCG can be too slow for a reliable boot, especially without JIT. No phone boot has been seen yet. Real HarmonyOS is proprietary and device-only."
         ),
         RealSystemBrandNote(
             brand: .amazon,

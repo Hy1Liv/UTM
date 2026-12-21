@@ -188,7 +188,7 @@ struct CoreSetupSheet: View {
             ForEach(Array(report.expectedFileNames.indices), id: \.self) { index in
                 expectedFileRow(name: report.expectedFileNames[index], index: index)
             }
-            Text("The \(brand.displayName) build uses \(report.binaryName). JIT is \(report.jitEnabled ? "ON" : "OFF") right now. The shipped core is an interpreter and needs no JIT.")
+            Text("The \(brand.displayName) build uses \(report.binaryName). JIT is \(report.jitEnabled ? "ON" : "OFF") right now. When JIT is ON, ePhone tries the JIT core first (reusing this session's JIT memory after StikDebug grants it) and falls back to the interpreter core if no JIT memory is available. When JIT is OFF, it uses the interpreter core.")
                 .font(.system(size: 9, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.35))
                 .fixedSize(horizontal: false, vertical: true)
@@ -301,7 +301,7 @@ struct CoreSetupSheet: View {
             note("The core must be built for arm64 iOS, export qemu_main (or ephone_qemu_main) and ephone_qemu_framebuffer, and be signed with the same certificate as ePhone. A core without the framebuffer hook is unloaded.")
             note("A stock qemu-ios build uses a different loader interface and library name. It will not load unless it is built with these hooks.")
             note("A core is only the CPU emulator. A bootable firmware image is still required. The iPhone row has no core in this build; the separate ePhone Engine card runs the original ARMv6 + Thumb platform test.")
-            note("JIT ON means a debugger is attached and executable memory is writable. The shipped core is an interpreter, so it does not use JIT. JIT OFF is normal.")
+            note("JIT ON means a debugger is attached, or this session already holds a prepared JIT region. ePhone then loads the JIT core, which asks StikDebug for executable memory through the universal.js script on the first JIT boot and reuses that region afterwards. If the request fails, ePhone loads the interpreter core instead. JIT OFF uses the interpreter core.")
         }
     }
 

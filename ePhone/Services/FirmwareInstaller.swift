@@ -376,7 +376,7 @@ struct FirmwareInstaller {
 
         var notes = [
             "LineageOS 24 for QEMU starts from the bundled UEFI firmware. No Google apps are included.",
-            "A full boot has not been seen on a device yet. The first boot can take many minutes with the interpreter core.",
+            "A full boot has not been seen on a device yet. The first boot can take many minutes, especially without JIT.",
             "The image's own data disk is used; the storage setting does not resize it."
         ]
         log("Android VM: \(primaryDisk), \(userDataDisk), \(firmwareVars).")
@@ -650,7 +650,7 @@ struct FirmwareInstaller {
                 }
                 if FileManager.default.fileExists(atPath: destination.path) {
                     biosName = "edk2-aarch64-code.fd"
-                    notes.append("This Linux disk boots through UEFI. The first boot can take several minutes with the interpreter core.")
+                    notes.append("This Linux disk boots through UEFI. The first boot can take several minutes, especially without JIT.")
                     log("Attached the UEFI firmware.")
                 } else {
                     throw InstallerError.noPayloadFound("The UEFI firmware copy failed. Reinstall the app with the QEMU core.")

@@ -289,6 +289,9 @@ final class QEMUEngineManager: ObservableObject {
 
             let corePath = String(cString: ephone_qemu_core_path())
             appendLog("Loaded \(corePath.isEmpty ? binaryName : (corePath as NSString).lastPathComponent)")
+            if coreResult.message != "QEMU core loaded." {
+                appendLog(coreResult.message)
+            }
 
             let framebufferAvailable = ephone_qemu_has_framebuffer() == 1
             DispatchQueue.main.async { [weak self] in
@@ -461,12 +464,16 @@ final class QEMUEngineManager: ObservableObject {
         arguments += ["-m", "\(resources.ramMB)"]
         arguments += ["-smp", "\(resources.cpuCount)"]
         // The interpreter core has no JIT backend, so multi-threaded TCG is not
-        // available. Ask for it only when a JIT-capable core is loaded.
+        // available there. The JIT core uses MTTCG when JIT is active.
+        // tb-size comes from ephone_qemu_jit_tb_size_mb(), which is also the
+        // size of the prewarmed JIT region.
         let interpreterCore = ephone_qemu_interpreter_core() == 1
-        if interpreterCore || !jitStatus.isActive {
+        let jitActive = jitStatus.isActive || JITDetector.current().isActive
+        if interpreterCore || !jitActive {
             arguments += ["-accel", "tcg,thread=single"]
         } else {
-            arguments += ["-accel", "tcg,thread=multi,tb-size=128"]
+            let tbSizeMB = Int(ephone_qemu_jit_tb_size_mb())
+            arguments += ["-accel", "tcg,thread=multi,tb-size=\(tbSizeMB)"]
         }
         arguments += ["-display", "none"]
         if isWindowsX86 {

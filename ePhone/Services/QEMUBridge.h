@@ -10,15 +10,22 @@
 //  with these hooks into the app bundle's Frameworks folder with one of these
 //  names:
 //
-//      libqemu-system-aarch64.dylib      (JIT build, default)
-//      libqemu-system-aarch64-jit.dylib  (JIT build, explicit)
-//      libqemu-system-aarch64-interp.dylib (TCG interpreter build, no JIT)
+//      libqemu-system-aarch64.dylib        (TCG interpreter, default fallback)
+//      libqemu-system-aarch64-jit.dylib    (TCG JIT with the StikDebug allocator)
+//      libqemu-system-aarch64-interp.dylib (explicit interpreter name)
 //      libqemu-system-arm.dylib
 //      libqemu-system-arm-jit.dylib
 //      libqemu-system-arm-interp.dylib
-//      libqemu-system-x86_64.dylib      (x86 core, TCG interpreter)
-//      libqemu-system-x86_64-jit.dylib
+//      libqemu-system-x86_64.dylib         (x86 core, TCG interpreter)
+//      libqemu-system-x86_64-jit.dylib     (x86 core, TCG JIT)
 //      libqemu-system-x86_64-interp.dylib
+//
+//  When JIT is enabled the bridge tries the -jit name first. A -jit core must
+//  export ephone_qemu_prepare_jit; the bridge calls it to claim the TCG code
+//  buffer through StikDebug before the machine starts. StikDebug detaches
+//  after the region is prepared; the bridge keeps that region for the app
+//  session and passes it to each later JIT core copy. If the first request
+//  fails, the bridge loads the interpreter core from the base name instead.
 //
 //  Required export (either name):
 //      int qemu_main(int argc, const char *argv[]);
@@ -55,16 +62,24 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Result of the executable-memory / debugger probe.
 typedef struct {
-    /// 1 only when a debugger is attached and executable memory is writable
-    /// (JIT on). Executable memory alone does not turn JIT on.
+    /// 1 when a debugger is attached and JIT can be used: either an RW page
+    /// could be made executable, or a JIT core is bundled and can ask StikDebug
+    /// for executable memory when it loads. Executable memory alone does not
+    /// turn JIT on.
     int32_t jit_active;
     /// 1 when the kernel reports CS_DEBUGGED for this process.
     int32_t cs_debugged;
     /// 1 when an RW page could be made executable (the W^X test). This alone
-    /// does not mean JIT is on.
+    /// does not mean JIT is on. On TXM devices this is 0 even with StikDebug
+    /// attached, because the JIT core gets memory from the debugger instead.
     int32_t executable_memory;
     /// Value of kern.secure_kernel, -1 when unavailable.
     int32_t secure_kernel;
+    /// 1 when a JIT core (libqemu-system-*-jit.dylib) is in a search folder.
+    int32_t jit_core_bundled;
+    /// 1 when this app session already holds a prepared JIT region. The region
+    /// stays usable after StikDebug detaches, so later boots keep using JIT.
+    int32_t jit_region_ready;
 } EPhoneJITStatus;
 
 /// One guest framebuffer described by the QEMU core.
@@ -146,6 +161,10 @@ int ephone_qemu_interpreter_core(void);
 
 /// Last bridge error, never NULL.
 const char *ephone_qemu_last_error(void);
+
+/// TCG code buffer size in MiB. Used for -accel tb-size and the JIT prewarm,
+/// so the two stay equal.
+int ephone_qemu_jit_tb_size_mb(void);
 
 /// Memory headroom in bytes that iOS still lets this app use before it stops
 /// the app. Returns 0 when the system does not report a value.

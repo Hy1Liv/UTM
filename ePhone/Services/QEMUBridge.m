@@ -31,9 +31,27 @@ typedef int (*EPhoneInterpreterFn)(void);
 typedef int32_t (*EPhoneCopyFrameFn)(uint8_t *destination, int32_t capacity,
                                      int32_t *width, int32_t *height,
                                      int32_t *bytesPerRow, int32_t *pixelFormat);
+typedef int (*EPhoneJitPrepareFn)(size_t bytes);
+typedef void (*EPhoneJitSetMappingFn)(void *rw, void *rx, size_t size);
+typedef int (*EPhoneJitGetMappingFn)(void **rw, void **rx, size_t *size);
+typedef const char *(*EPhoneJitRouteFn)(void);
 
 static const unsigned int kCSOpsStatus = 0;
 static const uint32_t kCSDebugged = 0x10000000u;
+/* One owner for the TCG code buffer size: ephone_qemu_jit_tb_size_mb() reads
+   this value and QEMUEngineManager builds tb-size from the same function. */
+enum { EPhoneJitTBSizeMB = 128 };
+static const size_t kEPhoneJitTBSizeBytes = (size_t)EPhoneJitTBSizeMB * 1024u * 1024u;
+static int gJITCoreChecked = 0;
+static int gJITCoreBundled = 0;
+
+/* Prepared JIT region kept for the app session. StikDebug detaches after the
+   first allocation; later JIT core copies receive these pointers instead of
+   asking the debugger again. */
+static void *gSessionJitRw = NULL;
+static void *gSessionJitRx = NULL;
+static size_t gSessionJitSize = 0;
+static char gSessionJitRoute[32] = "";
 
 static pthread_mutex_t gLock = PTHREAD_MUTEX_INITIALIZER;
 static char gError[2048] = "No QEMU core loaded.";
@@ -65,6 +83,12 @@ static _Atomic int gRunning = 0;
 static _Atomic int gLastExitCode = -1;
 static int gArgCount = 0;
 static char **gArguments = NULL;
+
+static NSArray<NSString *> *ephoneSearchDirectories(void);
+
+int ephone_qemu_jit_tb_size_mb(void) {
+    return EPhoneJitTBSizeMB;
+}
 
 #pragma mark - Helpers
 
@@ -106,6 +130,39 @@ static int ephoneCanMakeExecutableMemory(void) {
 
 #pragma mark - JIT probe
 
+/* True when either architecture's JIT core is in a folder the bridge searches. */
+static int ephoneBundledJITCoreExists(void) {
+    pthread_mutex_lock(&gLock);
+    if (gJITCoreChecked) {
+        int bundled = gJITCoreBundled;
+        pthread_mutex_unlock(&gLock);
+        return bundled;
+    }
+    pthread_mutex_unlock(&gLock);
+
+    int bundled = 0;
+    NSFileManager *manager = [NSFileManager defaultManager];
+    NSArray<NSString *> *directories = ephoneSearchDirectories();
+    for (NSString *arch in @[@"aarch64", @"x86_64"]) {
+        NSString *name = [NSString stringWithFormat:@"libqemu-system-%@-jit.dylib", arch];
+        for (NSString *directory in directories) {
+            if ([manager fileExistsAtPath:[directory stringByAppendingPathComponent:name]]) {
+                bundled = 1;
+                break;
+            }
+        }
+        if (bundled) {
+            break;
+        }
+    }
+
+    pthread_mutex_lock(&gLock);
+    gJITCoreBundled = bundled;
+    gJITCoreChecked = 1;
+    pthread_mutex_unlock(&gLock);
+    return bundled;
+}
+
 EPhoneJITStatus ephone_check_jit(void) {
     EPhoneJITStatus status;
     memset(&status, 0, sizeof(status));
@@ -124,14 +181,40 @@ EPhoneJITStatus ephone_check_jit(void) {
     }
 
     status.executable_memory = ephoneCanMakeExecutableMemory();
-    /* JIT is on only when a debugger is attached AND an executable page could
-       be created. The memory test alone is not JIT: a development-signed app
-       often passes it without any debugger, and the shipped core is an
-       interpreter anyway. */
-    status.jit_active = (status.cs_debugged && status.executable_memory) ? 1 : 0;
+    status.jit_core_bundled = ephoneBundledJITCoreExists();
+
+    int sessionJit = 0;
+    char route[32] = "";
+    pthread_mutex_lock(&gLock);
+    if (gSessionJitRw != NULL && gSessionJitRx != NULL) {
+        sessionJit = 1;
+        snprintf(route, sizeof(route), "%s", gSessionJitRoute);
+    }
+    pthread_mutex_unlock(&gLock);
+    status.jit_region_ready = sessionJit;
+    /* JIT is on when a debugger is attached and either an executable page can
+       be made directly, or a JIT core is bundled and can ask StikDebug for
+       executable memory when it loads. It also stays on after StikDebug
+       detaches once a JIT region is ready for this app session. The memory
+       test alone is not JIT: a development-signed app often passes it without
+       any debugger. On a TXM device the direct test fails even with StikDebug
+       attached; the JIT core falls back to the interpreter core if StikDebug
+       does not grant memory. */
+    status.jit_active = ((status.cs_debugged &&
+                          (status.executable_memory || status.jit_core_bundled)) ||
+                         (sessionJit && status.jit_core_bundled)) ? 1 : 0;
 
     const char *debuggerText = status.cs_debugged ? "debugger attached" : "no debugger";
-    const char *memoryText = status.executable_memory ? "executable memory writable" : "W^X enforced";
+    char memoryText[96];
+    if (sessionJit) {
+        snprintf(memoryText, sizeof(memoryText), "JIT memory ready (%s)",
+                 route[0] != '\0' ? route : "session");
+    } else if (status.executable_memory) {
+        snprintf(memoryText, sizeof(memoryText), "executable memory writable");
+    } else {
+        snprintf(memoryText, sizeof(memoryText), "%s",
+                 status.jit_active ? "StikDebug JIT route" : "W^X enforced");
+    }
     const char *kernelText = secureKernel == 0 ? "secure_kernel off" : "secure_kernel on";
 
     pthread_mutex_lock(&gLock);
@@ -288,8 +371,16 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
     NSMutableArray<NSString *> *loadErrors = [NSMutableArray array];
     BOOL foundAnyFile = NO;
     BOOL foundUnusedFile = NO;
+    BOOL foundLoadedInterpreter = NO;
+    BOOL jitUnavailable = NO;
+    BOOL jitFallbackUsed = NO;
+    NSString *jitFailureDetail = nil;
 
     for (NSString *fileName in fileNames) {
+        BOOL isJITCore = [fileName rangeOfString:@"-jit"].location != NSNotFound;
+        if (isJITCore && jitUnavailable) {
+            continue;
+        }
         for (NSString *directory in directories) {
             NSString *path = [directory stringByAppendingPathComponent:fileName];
             if (![[NSFileManager defaultManager] fileExistsAtPath:path]) {
@@ -297,6 +388,9 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
             }
             foundAnyFile = YES;
             if (ephonePathWasLoaded(path)) {
+                if (!isJITCore) {
+                    foundLoadedInterpreter = YES;
+                }
                 continue;
             }
             foundUnusedFile = YES;
@@ -320,6 +414,89 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
                 continue;
             }
 
+            if (isJITCore) {
+                /* Claim the TCG code buffer while StikDebug is attached and can
+                   prepare it, or reuse the region kept from an earlier JIT core
+                   copy in this app session. If no region can be had, skip the
+                   rest of the JIT copies and load the interpreter core below.
+                   The JIT image is left resident (never dlclose a QEMU image);
+                   its path is not remembered so a later load can retry it. */
+                EPhoneJitPrepareFn prepareJIT =
+                    (EPhoneJitPrepareFn)dlsym(handle, "ephone_qemu_prepare_jit");
+                if (prepareJIT == NULL) {
+                    jitFallbackUsed = YES;
+                    jitUnavailable = YES;
+                    jitFailureDetail = [NSString stringWithFormat:
+                        @"%@ exports no ephone_qemu_prepare_jit", path];
+                    [loadErrors addObject:jitFailureDetail];
+                    break;
+                }
+
+                void *sessionRw = NULL;
+                void *sessionRx = NULL;
+                size_t sessionSize = 0;
+                pthread_mutex_lock(&gLock);
+                sessionRw = gSessionJitRw;
+                sessionRx = gSessionJitRx;
+                sessionSize = gSessionJitSize;
+                pthread_mutex_unlock(&gLock);
+
+                EPhoneJitSetMappingFn setJITMapping =
+                    (EPhoneJitSetMappingFn)dlsym(handle, "ephone_qemu_set_jit_mapping");
+                if (sessionRw != NULL && sessionRx != NULL && setJITMapping != NULL) {
+                    setJITMapping(sessionRw, sessionRx, sessionSize);
+                }
+
+                if (prepareJIT(kEPhoneJitTBSizeBytes) != 1) {
+                    jitFallbackUsed = YES;
+                    jitUnavailable = YES;
+                    jitFailureDetail = [NSString stringWithFormat:
+                        @"%@ could not get executable memory (in StikDebug, run Enable JIT for ePhone with universal.js)", path];
+                    [loadErrors addObject:jitFailureDetail];
+                    break;
+                }
+
+                if (sessionRw == NULL) {
+                    /* First JIT copy in this session: keep the prepared region
+                       so later copies can reuse it after StikDebug detaches. */
+                    EPhoneJitGetMappingFn getJITMapping =
+                        (EPhoneJitGetMappingFn)dlsym(handle, "ephone_qemu_get_jit_mapping");
+                    EPhoneJitRouteFn routeFn =
+                        (EPhoneJitRouteFn)dlsym(handle, "ephone_qemu_jit_route");
+                    void *rw = NULL;
+                    void *rx = NULL;
+                    size_t size = 0;
+                    if (getJITMapping != NULL &&
+                        getJITMapping(&rw, &rx, &size) == 1 &&
+                        rw != NULL && rx != NULL && size > 0) {
+                        const char *route = routeFn != NULL ? routeFn() : NULL;
+                        pthread_mutex_lock(&gLock);
+                        if (gSessionJitRw == NULL) {
+                            gSessionJitRw = rw;
+                            gSessionJitRx = rx;
+                            gSessionJitSize = size;
+                            snprintf(gSessionJitRoute, sizeof(gSessionJitRoute), "%s",
+                                     route != NULL ? route : "JIT");
+                        }
+                        pthread_mutex_unlock(&gLock);
+                    }
+                }
+            }
+
+            NSString *loadedMessage = nil;
+            if (jitFallbackUsed || (jitEnabled != 0 && !isJITCore)) {
+                loadedMessage = @"QEMU interpreter core loaded: the JIT core was not used (executable memory was not granted, or its copies were used already).";
+            } else if (isJITCore) {
+                char route[32] = "";
+                pthread_mutex_lock(&gLock);
+                snprintf(route, sizeof(route), "%s", gSessionJitRoute);
+                pthread_mutex_unlock(&gLock);
+                loadedMessage = [NSString stringWithFormat:@"QEMU core loaded. JIT memory: %s.",
+                                 route[0] != '\0' ? route : "ready"];
+            } else {
+                loadedMessage = @"QEMU core loaded.";
+            }
+
             pthread_mutex_lock(&gLock);
             gLibraryHandle = handle;
             gQemuMain = mainSymbol;
@@ -334,7 +511,7 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
             snprintf(gCorePath, sizeof(gCorePath), "%s", path.UTF8String ?: "");
             ephoneRememberLoadedPathLocked(path.UTF8String);
             snprintf(gLoadedBinaryName, sizeof(gLoadedBinaryName), "%s", requestedKey);
-            snprintf(gError, sizeof(gError), "%s", "QEMU core loaded.");
+            snprintf(gError, sizeof(gError), "%s", loadedMessage.UTF8String ?: "");
             pthread_mutex_unlock(&gLock);
 
             return 1;
@@ -342,9 +519,15 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
     }
 
     NSString *message = nil;
-    if (foundAnyFile && !foundUnusedFile) {
+    if (jitFailureDetail != nil) {
+        NSString *hint = foundLoadedInterpreter
+            ? @" The interpreter copies have also been used in this session. Close ePhone completely (swipe it away in the app switcher) and open it again."
+            : @"";
+        message = [NSString stringWithFormat:@"The JIT core could not start: %@.%@",
+            jitFailureDetail, hint];
+    } else if (foundAnyFile && !foundUnusedFile) {
         message = [NSString stringWithFormat:
-            @"All bundled copies of the %@ QEMU core have already been started in this app session. Close ePhone completely (swipe it away in the app switcher) and open it again to boot this phone. Each session has 3 ARM64 boots and 2 x86 boots.",
+            @"All bundled copies of the %@ QEMU core have already been used in this app session. Close ePhone completely (swipe it away in the app switcher) and open it again to boot this phone. Each session has fresh copies for 3 ARM64 boots and 2 x86 boots per core type.",
             baseName];
     } else if (foundAnyFile) {
         NSString *detail = loadErrors.lastObject ?: @"The core did not export qemu_main.";
@@ -353,8 +536,8 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
             detail];
     } else {
         message = [NSString stringWithFormat:
-            @"No QEMU core found. Add lib%@.dylib to the app's Frameworks folder.",
-            jitEnabled ? [baseName stringByAppendingString:@"-jit"] : [baseName stringByAppendingString:@"-interp"]];
+            @"No QEMU core found. Add lib%@.dylib (interpreter) or lib%@-jit.dylib (JIT) to the app's Frameworks folder.",
+            baseName, baseName];
     }
     ephoneSetError(message);
     return 0;

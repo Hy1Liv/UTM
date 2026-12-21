@@ -468,7 +468,7 @@ struct CreatePhoneSheetView: View {
                         }
                         ramHeadroomNote
                     }
-                    Label("Compuxter is the brand. QuantumOS is its free phone system: its own custom kernel and shell, built-in apps and a local store, with no UEFI or other third-party boot firmware. The image carries its own 512 MB disk and uses 2 cores. RAM is adjustable from 512 MB to 2 GB, limited to the memory headroom iOS gives ePhone. CI boots it in QEMU and checks the built-in apps with touch input; an iPhone boot has not been observed yet. The first boot is slow on the interpreter.",
+                    Label("Compuxter is the brand. QuantumOS is its free phone system: its own custom kernel and shell, built-in apps and a local store, with no UEFI or other third-party boot firmware. The image carries its own 512 MB disk and uses 2 cores. RAM is adjustable from 512 MB to 2 GB, limited to the memory headroom iOS gives ePhone. CI boots it in QEMU and checks the built-in apps with touch input; an iPhone boot has not been observed yet. The first boot is slow while QEMU translates code.",
                           systemImage: "atom")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.55))
@@ -486,7 +486,7 @@ struct CreatePhoneSheetView: View {
                         }
                         ramHeadroomNote
                     }
-                    Label("OpenHarmony uses the Guest RAM slider, up to 4 GB and never more than the memory headroom iOS reports for ePhone. The package fixes the six disks, so the disk slider does not apply. The archive is 1.06 GB and expands to several GB. Upstream warns TCG can be too slow and ePhone uses an interpreter; no phone boot has been seen yet.",
+                    Label("OpenHarmony uses the Guest RAM slider, up to 4 GB and never more than the memory headroom iOS reports for ePhone. The package fixes the six disks, so the disk slider does not apply. The archive is 1.06 GB and expands to several GB. Upstream warns TCG can be too slow; no phone boot has been seen yet.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
@@ -505,7 +505,7 @@ struct CreatePhoneSheetView: View {
                         }
                         ramHeadroomNote
                     }
-                    Label("This downloads Microsoft's x86 Windows 10 Mobile 14393 emulator disk from a community Internet Archive ZIP. ePhone does not host it. The ZIP is about 2.2 GB and unpacks to a 2.9 GB dynamic VHD, so setup needs about 5.5 GB free. The VHD grows as Windows writes (10 GB virtual size), so keep free space for it. The x86 core is an interpreter: the first boot can take a very long time or may not finish. The storage slider does not apply.",
+                    Label("This downloads Microsoft's x86 Windows 10 Mobile 14393 emulator disk from a community Internet Archive ZIP. ePhone does not host it. The ZIP is about 2.2 GB and unpacks to a 2.9 GB dynamic VHD, so setup needs about 5.5 GB free. The VHD grows as Windows writes (10 GB virtual size), so keep free space for it. The x86 core runs as an interpreter without StikDebug JIT: the first boot can take a very long time or may not finish. The storage slider does not apply.",
                           systemImage: "exclamationmark.triangle")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.orange.opacity(0.85))
@@ -518,7 +518,7 @@ struct CreatePhoneSheetView: View {
                                   range: ramRange(brand: selectedBrand, preset: preset),
                                   step: 256)
                         VStack(alignment: .leading, spacing: 6) {
-                            resourceFact(title: "CPU", value: "\(min(GuestResources.gsiCPUCount, GuestResources.hostCPUCores)) cores (interpreter)")
+                            resourceFact(title: "CPU", value: "\(min(GuestResources.gsiCPUCount, GuestResources.hostCPUCores)) cores")
                             resourceFact(title: "Disks", value: "LineageOS base + \(preset.guestSystem ?? "GSI") (vdc)")
                         }
                         ramHeadroomNote
@@ -547,7 +547,7 @@ struct CreatePhoneSheetView: View {
                         }
                         ramHeadroomNote
                     }
-                    Label("ePhone Linux Phone 1.0: Debian 12 ARM64 with Phosh and GDM autologin. One tap downloads the 606 MB ZIP from the ePhone GitHub release, checks the SHA-256, unpacks the 6 GB root disk, kernel and initramfs and creates the data disk. It boots its own kernel directly on QEMU virt with no UEFI and no GRUB. Login is ephone / ephone (also the sudo password). A PC QEMU test reached the Phosh app grid at 720 × 1440; an iPhone boot has not been seen yet, and the interpreter is slow. The files are plain and editable. Experimental and unproven.",
+                    Label("ePhone Linux Phone 1.0: Debian 12 ARM64 with Phosh and GDM autologin. One tap downloads the 606 MB ZIP from the ePhone GitHub release, checks the SHA-256, unpacks the 6 GB root disk, kernel and initramfs and creates the data disk. It boots its own kernel directly on QEMU virt with no UEFI and no GRUB. Login is ephone / ephone (also the sudo password). A PC QEMU test reached the Phosh app grid at 720 × 1440; an iPhone boot has not been seen yet, and software emulation is slow. The files are plain and editable. Experimental and unproven.",
                           systemImage: "shippingbox")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.55))

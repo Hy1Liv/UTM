@@ -13,13 +13,29 @@ struct JITStatusSheet: View {
     @Environment(\.presentationMode) private var presentationMode
     @State private var status: JITStatus
     @State private var coreInstalled: Bool
+    @State private var coreSummary: String
+    @State private var coreIsJIT: Bool
     @State private var copied = false
     var onChange: ((JITStatus) -> Void)?
 
     init(status: JITStatus, onChange: ((JITStatus) -> Void)? = nil) {
+        let loaded = Self.loadedCoreSummary()
         _status = State(initialValue: status)
         _coreInstalled = State(initialValue: QEMUCoreSupport.hasAnyCore())
+        _coreSummary = State(initialValue: loaded.text)
+        _coreIsJIT = State(initialValue: loaded.isJIT)
         self.onChange = onChange
+    }
+
+    /// Name and build type of the core the bridge currently holds.
+    private static func loadedCoreSummary() -> (text: String, isJIT: Bool) {
+        guard ephone_qemu_core_available() == 1 else {
+            return ("No core loaded. Open Core setup and test a core before Boot.", false)
+        }
+        let path = String(cString: ephone_qemu_core_path())
+        let name = path.isEmpty ? "QEMU core" : (path as NSString).lastPathComponent
+        let isJIT = ephone_qemu_interpreter_core() != 1
+        return ("Loaded: \(name) (\(isJIT ? "JIT build" : "interpreter build"))", isJIT)
     }
 
     var body: some View {
@@ -92,8 +108,12 @@ struct JITStatusSheet: View {
             row("Debugger attached", value: status.isDebugged ? "Yes" : "No",
                 color: status.isDebugged ? .green : .white.opacity(0.45))
             divider
-            row("Executable memory writable", value: status.hasExecutableMemory ? "Yes" : "No",
-                color: status.hasExecutableMemory ? .green : .white.opacity(0.45))
+            row("JIT core in this build", value: status.hasJITCore ? "Yes" : "No",
+                color: status.hasJITCore ? .green : .white.opacity(0.45))
+            divider
+            row("Executable memory writable",
+                value: status.hasJitRegion ? "Ready for this session" : (status.hasExecutableMemory ? "Yes" : (status.usesStikDebugGrant ? "Granted by StikDebug at boot" : "No")),
+                color: (status.hasJitRegion || status.hasExecutableMemory) ? .green : (status.usesStikDebugGrant ? .orange.opacity(0.9) : .white.opacity(0.45)))
             divider
             row("get-task-allow", value: status.signing.getTaskAllow.label,
                 color: status.signing.getTaskAllow == .present ? .green : .orange)
@@ -120,7 +140,7 @@ struct JITStatusSheet: View {
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
                 .foregroundColor(.green.opacity(0.8))
-            Text("A debugger is attached and executable memory is writable. The shipped QEMU core is an interpreter build, so ePhone still does not use JIT.")
+            Text(status.detailText)
                 .font(.system(size: 12, weight: .regular, design: .rounded))
                 .foregroundColor(.white.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)
@@ -155,8 +175,8 @@ struct JITStatusSheet: View {
             HStack(spacing: 6) {
                 Image(systemName: coreInstalled ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(coreInstalled ? .green : .orange)
-                Text(coreInstalled ? "A QEMU core is loaded." : "No core is loaded. Open Core setup and test a core before Boot.")
+                    .foregroundColor(coreInstalled ? (coreIsJIT ? .green : .white.opacity(0.7)) : .orange)
+                Text(coreInstalled ? coreSummary : "No matching core is loaded. Open Core setup and test a core before Boot.")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
@@ -175,8 +195,8 @@ struct JITStatusSheet: View {
                 step(1, "Install ePhone with AltStore, SideStore, Sideloadly, Feather or Scarlet and a development certificate.")
                 step(2, "Confirm get-task-allow shows Present above.")
                 step(3, "Install StikDebug and its pairing file. Turn on LocalDevVPN.")
-                step(4, "In StikDebug, choose ePhone and attach the debugger. Keep StikDebug running.")
-                step(5, "Return to ePhone and tap Check again.")
+                step(4, "Tap Enable JIT in StikDebug below, or in StikDebug long-press ePhone, assign the universal.js script, and attach. Confirm the request and keep StikDebug open.")
+                step(5, "Return to ePhone and tap Check again, then boot a phone. After the first JIT boot, StikDebug can be closed for this app session.")
             } else {
                 Text("StikDebug needs iOS 17.4 or later. This device runs iOS \(UIDevice.current.systemVersion). Use Xcode or another debugger to attach to ePhone.")
                     .font(.system(size: 12, weight: .regular, design: .rounded))
@@ -185,6 +205,11 @@ struct JITStatusSheet: View {
             }
 
             Text("StikDebug can only attach to an app signed with a development certificate. A distribution or enterprise certificate never works.")
+                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .foregroundColor(.white.opacity(0.4))
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("With JIT ON, the JIT core asks StikDebug for a 128 MiB executable region through the universal.js script. StikDebug detaches once the region is ready, and ePhone reuses that region for later boots until the app restarts. If no region is granted, ePhone falls back to the interpreter core.")
                 .font(.system(size: 10, weight: .medium, design: .rounded))
                 .foregroundColor(.white.opacity(0.4))
                 .fixedSize(horizontal: false, vertical: true)
@@ -232,7 +257,7 @@ struct JITStatusSheet: View {
 
             if canOpenStikDebug {
                 Button(action: openStikDebug) {
-                    Label("Open StikDebug", systemImage: "arrow.up.forward.app")
+                    Label("Enable JIT in StikDebug", systemImage: "arrow.up.forward.app")
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -288,6 +313,9 @@ struct JITStatusSheet: View {
     private func refresh(notify: Bool) {
         status = JITDetector.current()
         coreInstalled = QEMUCoreSupport.hasAnyCore()
+        let loaded = Self.loadedCoreSummary()
+        coreSummary = loaded.text
+        coreIsJIT = loaded.isJIT
         if notify {
             onChange?(status)
         }
@@ -297,13 +325,28 @@ struct JITStatusSheet: View {
         URL(string: "stikdebug://")
     }
 
+    /// Asks StikDebug to attach to ePhone with universal.js. StikDebug only
+    /// auto-assigns that script to known apps, so the request names it.
+    private var stikDebugEnableJITURL: URL? {
+        guard let bundleID = Bundle.main.bundleIdentifier else { return nil }
+        var components = URLComponents()
+        components.scheme = "stikdebug"
+        components.host = "enable-jit"
+        components.queryItems = [
+            URLQueryItem(name: "bundle-id", value: bundleID),
+            URLQueryItem(name: "pid", value: String(getpid())),
+            URLQueryItem(name: "script-name", value: "universal.js"),
+        ]
+        return components.url
+    }
+
     private var canOpenStikDebug: Bool {
-        guard let url = stikDebugURL else { return false }
+        guard let url = stikDebugEnableJITURL ?? stikDebugURL else { return false }
         return UIApplication.shared.canOpenURL(url)
     }
 
     private func openStikDebug() {
-        guard let url = stikDebugURL else { return }
+        guard let url = stikDebugEnableJITURL ?? stikDebugURL else { return }
         UIApplication.shared.open(url, options: [:], completionHandler: nil)
     }
 
@@ -313,15 +356,20 @@ struct JITStatusSheet: View {
     }
 
     private func copyReport() {
+        let path = String(cString: ephone_qemu_core_path())
+        let loadedName = path.isEmpty ? "none" : (path as NSString).lastPathComponent
+        let build = ephone_qemu_core_available() != 1 ? "none" : (coreIsJIT ? "JIT build" : "interpreter build")
         let text = """
         ePhone JIT report
         iOS: \(UIDevice.current.systemVersion)
         JIT on: \(status.isActive ? "yes" : "no")
         Debugger attached: \(status.isDebugged)
         Executable memory writable: \(status.hasExecutableMemory)
+        JIT core in build: \(status.hasJITCore)
+        JIT memory ready: \(status.hasJitRegion)
         get-task-allow: \(status.signing.getTaskAllow.label)
         Profile: \(status.signing.profileSummary)
-        Core: \(coreInstalled ? "loaded" : "not loaded")
+        Core: \(loadedName) (\(build))
         Probe: \(status.summary)
         """
         UIPasteboard.general.string = text
