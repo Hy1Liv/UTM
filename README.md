@@ -106,10 +106,12 @@ toolchain used by xtool.
   JIT in StikDebug** button (`stikdebug://enable-jit` with `universal.js`), a
   loaded-core row, StikDebug steps and a re-check button. The IPA ships a TCG
   interpreter core and a TCG JIT core for ARM64 and x86. With JIT on, ePhone
-  tries the JIT core first. The core takes a 128 MiB executable region from
+  tries the JIT core first. The core first tries its own `MAP_JIT` or plain
+  executable mapping, which works with Xcode or another debugger on systems
+  without TXM. On TXM devices it takes a 128 MiB executable region from
   StikDebug, checks its prepared pages, makes a writable alias with `vm_remap`,
   detaches StikDebug and runs TCG JIT. Later boots in the same app session reuse
-  that region. If no region is granted, ePhone falls back to the interpreter
+  that region. If no mapping can be made, ePhone falls back to the interpreter
   core.
 - Guest RAM is configurable for every QEMU phone: pick it in Create ePhone
   (every QEMU preset has a slider, including GSI, OpenHarmony and the Linux
@@ -132,10 +134,11 @@ toolchain used by xtool.
   with the result; **Optimise all phones** stays for later. The **My iPhone**
   sheet has a **Your phones** card with each phone's stored RAM, the RAM QEMU
   really receives at boot and the recommended value.
-- Build 54 ships real TCG JIT cores (`libqemu-system-aarch64-jit.dylib` and
+- Build 55 ships real TCG JIT cores (`libqemu-system-aarch64-jit.dylib` and
   `libqemu-system-x86_64-jit.dylib`) beside the interpreter cores. QEMU's TCG
-  code buffer uses a split W^X dual mapping: an executable region that StikDebug
-  prepares from the `universal.js` script, plus a local writable alias. The
+  code buffer uses a split W^X dual mapping: an executable region (a local
+  mapping when a debugger allows it, or a StikDebug region prepared from the
+  `universal.js` script on TXM devices), plus a local writable alias. The
   app keeps one 128 MiB region per app session and reuses it for later JIT
   boots. The interpreter core stays the default fallback. JIT speed on a
   physical iPhone has not been measured yet.
@@ -241,9 +244,9 @@ the two interpreter cores and the two JIT cores, their spare copies, the
 
 ```
 libqemu-system-aarch64.dylib         33.5 MB  TCG interpreter (default fallback)
-libqemu-system-aarch64-jit.dylib     33.3 MB  TCG JIT (StikDebug allocator)
-libqemu-system-x86_64.dylib          27.8 MB  TCG interpreter (x86 fallback)
-libqemu-system-x86_64-jit.dylib      27.9 MB  TCG JIT (x86)
+libqemu-system-aarch64-jit.dylib     33.6 MB  TCG JIT (StikDebug allocator)
+libqemu-system-x86_64.dylib          28.1 MB  TCG interpreter (x86 fallback)
+libqemu-system-x86_64-jit.dylib      28.2 MB  TCG JIT (x86)
 ```
 
 The IPA also carries `-copy2` and `-copy3` ARM64 copies and `-copy2` x86
@@ -408,8 +411,11 @@ app. A development-signed app often passes the W^X test without a debugger; the
 badge then stays **JIT OFF**, and the panel shows the debugger and W^X rows
 separately.
 
-With JIT on, ePhone loads the JIT core first. On the first JIT boot the core
-calls StikDebug's breakpoint allocator (`brk #0xf00d`, `x16 = 1`) through the
+With JIT on, ePhone loads the JIT core first. The core first tries a local
+`MAP_JIT` or plain mapping of its own; this works with Xcode or another debugger
+on devices without TXM and never sends a trap to a debugger that does not expect
+one. If that fails (for example on TXM), on the first JIT boot the core calls
+StikDebug's breakpoint allocator (`brk #0xf00d`, `x16 = 1`) through the
 `universal.js` script. StikDebug maps a 128 MiB executable region and prepares
 every 16 KiB page. The core checks every page, makes a writable alias with
 `vm_remap`, runs a short self-test, and sends `x16 = 0` so StikDebug detaches.
@@ -454,7 +460,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 ## Documentation
 
 The docs are in `docs/` and publish to GitHub Pages with
-`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.6, build 54. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.6, build 55. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3

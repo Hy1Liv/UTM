@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.6 · build 54<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 55<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -102,7 +102,7 @@
     <h2 id="livecontainer">ePhone in LiveContainer</h2>
     <p>LiveContainer runs ePhone inside its own process. The QEMU library must be signed with LiveContainer's certificate before iOS will load it. Build 16 shows the real core state; older builds could say the app had no QEMU even when the library was present.</p>
     <ol>
-      <li>Install build 54 from the <a href="download.html">download page</a>.</li>
+      <li>Install build 55 from the <a href="download.html">download page</a>.</li>
       <li>Stop ePhone if it is running. Open the ePhone app settings in LiveContainer. Tap <strong>Force Sign</strong> and wait for it to finish.</li>
       <li>If <strong>Don't Sign New Apps</strong> is on, turn it off. Install ePhone again, then repeat Force Sign.</li>
       <li>Launch ePhone and open <strong>Emulator Core</strong>. <strong>Core in app bundle</strong> means the file is present; tap <strong>Test the core</strong>. Only <strong>Core loaded</strong> means the library is usable.</li>
@@ -163,7 +163,7 @@
     </ul>
 
     <h2 id="slow">It is very slow</h2>
-    <p>Without JIT, ePhone uses the shipped TCG interpreter core. It is slower than a JIT, by design, because it needs no executable memory and no debugger. With JIT on, ePhone tries the bundled JIT core, which takes executable memory from StikDebug; its speed on a physical iPhone has not been measured yet. A first boot without JIT can take several minutes, and Windows 10 Mobile 14393 is much slower under the interpreter than in the PC QEMU test. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
+    <p>Without JIT, ePhone uses the shipped TCG interpreter core. It is slower than a JIT, by design, because it needs no executable memory and no debugger. With JIT on, ePhone tries the bundled JIT core. The core first tries its own executable mapping (Xcode or another debugger on systems without TXM); on TXM devices it takes executable memory from StikDebug. Its speed on a physical iPhone has not been measured yet. A first boot without JIT can take several minutes, and Windows 10 Mobile 14393 is much slower under the interpreter than in the PC QEMU test. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
     <p>If the device boot has not been tested yet, start with the <a href="linux.html#boot">Linux boot stages</a> and keep the app log open. The engine can report a start even when the guest has not produced a frame.</p>
     <p>Things that help a little: close other apps, keep the phone on power, pick a lower guest RAM value from the phone card's <strong>RAM</strong> button (for example 1024 or 2048 MB) so iOS has more headroom, and avoid interacting during the first boot. The JIT core can be faster than the interpreter, but it needs StikDebug to grant JIT memory; see the <a href="core.html#jit">core notes</a>.</p>
 

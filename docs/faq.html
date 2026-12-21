@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.6 · build 54<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 55<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -69,7 +69,7 @@
     <p><strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: its own custom kernel and shell, built-in apps and a local store. QuantumOS boots its kernel directly with no UEFI firmware, and CI boots it in QEMU and taps through every built-in app, while an iPhone boot is not yet observed. Every other tile shows its real system and is marked experimental: Pixel keeps LineageOS 24, Xiaomi/Samsung/OnePlus have HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, Huawei has OpenHarmony 7.0, Linux defaults to ePhone Linux Phone 1.0 (Debian 12 + Phosh, direct kernel boot; a PC QEMU test reached the Phosh app grid) and also offers Ubuntu Touch by UBports as plain files, Amazon shows Fire OS as not available yet, and Windows Phone uses Windows 10 Mobile 14393. The app does not simulate a boot animation and it does not stream a remote phone. The core and firmware are in the IPA.</p>
 
     <h2 id="jit">Do I need JIT or StikDebug?</h2>
-    <p>No, not for the interpreter core. The IPA contains a TCG interpreter core, which needs no executable memory, and a TCG JIT core. Without JIT, ePhone loads the interpreter core and no debugger is needed. To use the JIT core, StikDebug must attach and give it executable memory through the <code>universal.js</code> script; open <strong>JIT &amp; Signing</strong> and tap <strong>Enable JIT in StikDebug</strong>. You still need to sign the app, because iOS will not install an ad-hoc IPA.</p>
+    <p>No, not for the interpreter core. The IPA contains a TCG interpreter core, which needs no executable memory, and a TCG JIT core. Without JIT, ePhone loads the interpreter core and no debugger is needed. To use the JIT core, a debugger must be attached. With Xcode or another debugger on systems without TXM, the core makes its own executable mapping. On TXM devices StikDebug must give it executable memory through the <code>universal.js</code> script; open <strong>JIT &amp; Signing</strong> and tap <strong>Enable JIT in StikDebug</strong>. You still need to sign the app, because iOS will not install an ad-hoc IPA.</p>
     <p>The badge says <strong>JIT ON</strong> when a debugger is attached and either executable memory is writable or the bundled JIT core can ask StikDebug for memory, or when a prepared JIT region is held for this app session. Otherwise it says <strong>JIT OFF</strong>. Passing the executable-memory test alone does not turn JIT on; a development-signed app often passes it without any debugger. If the JIT core cannot get JIT memory, ePhone falls back to the interpreter core.</p>
 
     <h2 id="signing">Why must I re-sign the IPA?</h2>
