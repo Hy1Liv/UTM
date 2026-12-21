@@ -78,6 +78,7 @@ symbols = qemu / "system" / "qemu.symbols"
 text = symbols.read_text()
 wanted = [
     "qemu_main",
+    "ephone_qemu_exit",
     "ephone_qemu_framebuffer",
     "ephone_qemu_copy_frame",
     "ephone_qemu_touch",
