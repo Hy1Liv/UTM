@@ -55,12 +55,17 @@ final class LibraryStore: ObservableObject {
                 let values = try? folder.resourceValues(forKeys: [.isDirectoryKey])
                 guard values?.isDirectory == true else { continue }
                 let instanceURL = folder.appendingPathComponent("instance.json")
-                guard let data = try? Data(contentsOf: instanceURL),
-                      let instance = try? JSONDecoder().decode(VirtualPhoneInstance.self, from: data) else {
-                    // A folder with no valid instance.json is left behind only
-                    // by a setup that was killed before it finished. At launch
-                    // nothing is provisioning, so it is safe to remove.
-                    if cleanupOrphans {
+                let hasManifest = fileManager.fileExists(atPath: instanceURL.path)
+                let decoded = (try? Data(contentsOf: instanceURL)).flatMap {
+                    try? JSONDecoder().decode(VirtualPhoneInstance.self, from: $0)
+                }
+                guard let instance = decoded else {
+                    // Remove only a folder that never got a manifest or was
+                    // still being set up (.inprogress marker). A manifest that
+                    // exists but cannot be read is kept, because the folder
+                    // may hold a phone's disks and data.
+                    let marker = folder.appendingPathComponent(".inprogress")
+                    if cleanupOrphans, !hasManifest || fileManager.fileExists(atPath: marker.path) {
                         try? fileManager.removeItem(at: folder)
                     }
                     continue

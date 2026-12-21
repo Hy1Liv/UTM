@@ -335,10 +335,19 @@ final class QEMUEngineManager: ObservableObject {
                     self.state = .running
                     self.appendLog("Guest is running.")
                 }
+            } else if self.state == .stopping {
+                self.fps = 0
+                self.state = .stopped
             } else if self.state.isActive {
-                let message = String(cString: ephone_qemu_last_error())
-                self.state = .failed(message.isEmpty ? "The QEMU core stopped during boot." : message)
-                self.appendLog("QEMU stopped: \(message)")
+                if ephone_qemu_last_exit_clean() == 1 {
+                    self.fps = 0
+                    self.state = .stopped
+                    self.appendLog("Guest powered off.")
+                } else {
+                    let message = String(cString: ephone_qemu_last_error())
+                    self.state = .failed(message.isEmpty ? "The QEMU core stopped during boot." : message)
+                    self.appendLog("QEMU stopped: \(message)")
+                }
             }
         }
         bootWatchdog = work
@@ -361,12 +370,23 @@ final class QEMUEngineManager: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self, self.state == .stopping else { return }
                 if stillRunning {
-                    self.state = .failed("The QEMU core did not stop. Close ePhone completely from the app switcher and open it again.")
-                    self.appendLog("QEMU did not stop within 3 seconds.")
+                    // A slow qemu_init() can outlast the 3 second stop wait.
+                    // Keep Stopping and let the core finish its pending quit.
+                    self.appendLog("QEMU is finishing start-up; waiting for it to stop.")
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+                        guard let self = self, self.state == .stopping else { return }
+                        self.fps = 0
+                        if ephone_qemu_is_running() == 1 {
+                            self.state = .failed("The QEMU core did not stop. Close ePhone completely from the app switcher and open it again.")
+                            self.appendLog("QEMU did not stop within 11 seconds.")
+                        } else {
+                            self.state = .stopped
+                        }
+                    }
                 } else {
                     self.state = .stopped
+                    self.fps = 0
                 }
-                self.fps = 0
             }
         }
     }

@@ -358,7 +358,9 @@ struct EmulatorScreenView: View {
 
     private func restart() {
         engine.powerOff()
-        waitForStopAndBoot(attemptsLeft: 30)
+        // Up to 16 seconds: a core that is still inside qemu_init() stops as
+        // soon as init returns and its pending quit is applied.
+        waitForStopAndBoot(attemptsLeft: 80)
     }
 
     /// Waits until the core has really stopped, then boots a fresh core copy.
