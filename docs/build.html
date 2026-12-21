@@ -12,9 +12,9 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Build from source · ePhone Docs">
   <meta property="og:description" content="Two workflows: the app and the QEMU core.">
-  <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
-  <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/build.html">
-  <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/build.html">
+  <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
+  <meta property="og:url" content="https://ephone-ios.github.io/ePhone/build.html">
+  <link rel="canonical" href="https://ephone-ios.github.io/ePhone/build.html">
   <script src="assets/site.js" defer></script>
 </head>
 <body>
@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.6 · build 55<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -190,7 +190,7 @@ cd build &amp;&amp; zip -qry ePhone-adhoc.ipa Payload</code></pre>
     <p>The docs are plain HTML, CSS and JavaScript. There is no generator and no Node dependency. Serve the folder and open it:</p>
     <pre><code>python3 -m http.server 8123 --directory docs
 <span class="c"># http://127.0.0.1:8123/</span></code></pre>
-    <p>The site uses relative paths, so it also works from a subdirectory such as <code>https://runcontainer-7.github.io/ePhone/</code>. Search loads <code>assets/search-index.json</code>; regenerate that file if you add a page or a section.</p>
+    <p>The site uses relative paths, so it also works from a subdirectory such as <code>https://ephone-ios.github.io/ePhone/</code>. Search loads <code>assets/search-index.json</code>; regenerate that file if you add a page or a section.</p>
 
     <h2 id="publish">Publish the docs</h2>
     <p><code>.github/workflows/pages.yml</code> uploads the <code>docs</code> folder as a Pages artifact. In the repository, set <strong>Settings → Pages → Build and deployment → Source</strong> to <strong>GitHub Actions</strong>. After that, every push to the configured branch publishes the site. The IPA and <code>SHA256.txt</code> are part of the same artifact.</p>

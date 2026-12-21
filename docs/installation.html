@@ -12,9 +12,9 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Installation · ePhone Docs">
   <meta property="og:description" content="How to sign the ad-hoc IPA and install it on iOS 15 or later.">
-  <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
-  <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/installation.html">
-  <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/installation.html">
+  <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
+  <meta property="og:url" content="https://ephone-ios.github.io/ePhone/installation.html">
+  <link rel="canonical" href="https://ephone-ios.github.io/ePhone/installation.html">
   <script src="assets/site.js" defer></script>
 </head>
 <body>
@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.6 · build 55<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -147,7 +147,7 @@
           <tr><td>“App integrity could not be verified”</td><td>The app was not trusted yet.</td><td>Trust the developer in Settings, then open the app again.</td></tr>
           <tr><td>App closes on launch</td><td>Missing <code>get-task-allow</code>, or an expired certificate.</td><td>Re-sign with a development certificate and refresh the profile.</td></tr>
           <tr><td>App stops opening after some time</td><td>The certificate expired (7 days for a free Apple ID), or Apple revoked the certificate the tool used (common with shared enterprise certificates).</td><td>Re-sign with your own development certificate and install again over the old app. A paid Apple Developer certificate lasts a year and works with every tool here.</td></tr>
-          <tr><td>“No QEMU core found” or “The QEMU core file is present, but it did not load”</td><td>iOS could not load the bundled core. The current IPA has it; a re-sign tool may have skipped the nested dylib.</td><td>Reinstall build 55 from <a href="download.html">download</a> and sign the whole app, including <code>Frameworks</code>. The app now shows the loader's own error.</td></tr>
+          <tr><td>“No QEMU core found” or “The QEMU core file is present, but it did not load”</td><td>iOS could not load the bundled core. The current IPA has it; a re-sign tool may have skipped the nested dylib.</td><td>Reinstall build 56 from <a href="download.html">download</a> and sign the whole app, including <code>Frameworks</code>. The app now shows the loader's own error.</td></tr>
         </tbody>
       </table>
     </div>

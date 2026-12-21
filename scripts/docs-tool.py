@@ -256,7 +256,7 @@ def check_links() -> int:
 
     sitemap = (DOCS / "sitemap.xml").read_text(encoding="utf-8")
     for name in PAGES:
-        expected = "https://runcontainer-7.github.io/ePhone/"
+        expected = "https://ephone-ios.github.io/ePhone/"
         if name != "index.html":
             expected += name
         if expected not in sitemap:

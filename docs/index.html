@@ -13,12 +13,12 @@
   <meta property="og:site_name" content="ePhone Docs">
   <meta property="og:title" content="ePhone Docs — a real phone, an original engine">
   <meta property="og:description" content="A real QEMU core, a one-tap Debian 12 + Phosh Linux phone, HyperOS 2, One UI 8 and OxygenOS 16 GSI presets, an original ARMv6 + Thumb platform test, and the IPA to install it.">
-  <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
-  <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/">
+  <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
+  <meta property="og:url" content="https://ephone-ios.github.io/ePhone/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ePhone Docs">
   <meta name="twitter:description" content="A real QEMU core and experimental one-tap phone presets on iOS.">
-  <link rel="canonical" href="https://runcontainer-7.github.io/ePhone/">
+  <link rel="canonical" href="https://ephone-ios.github.io/ePhone/">
   <script src="assets/site.js" defer></script>
 </head>
 <body>
@@ -65,7 +65,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.6 · build 55<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 56<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -177,8 +177,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 55 (version 2.2.6).</strong>
-      <p>Build 55 adds TCG JIT QEMU cores for ARM64 and x86 beside the interpreter cores. With JIT on, ePhone loads the JIT core first. The core first tries its own executable mapping, which covers Xcode or another debugger without TXM. On TXM devices it asks StikDebug for a 128 MiB executable region through the <code>universal.js</code> script. StikDebug detaches after preparing the region, and ePhone reuses it for later JIT boots until the app restarts. If no region is granted, ePhone falls back to the interpreter core and reports it in the log. The JIT panel has an <strong>Enable JIT in StikDebug</strong> button and shows the loaded core and JIT memory state. JIT speed on a physical iPhone has not been measured yet. Build 55 keeps every build 53 change, including the manifest-validated boot, safer downloads, spare core copies and <code>quantumos-v2</code>. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
+      <strong>The download is build 56 (version 2.2.6).</strong>
+      <p>Build 56 adds TCG JIT QEMU cores for ARM64 and x86 beside the interpreter cores. With JIT on, ePhone loads the JIT core first. The core first tries its own executable mapping, which covers Xcode or another debugger without TXM. On TXM devices it asks StikDebug for a 128 MiB executable region through the <code>universal.js</code> script. StikDebug detaches after preparing the region, and ePhone reuses it for later JIT boots until the app restarts. If no region is granted, ePhone falls back to the interpreter core and reports it in the log. The JIT panel has an <strong>Enable JIT in StikDebug</strong> button and shows the loaded core and JIT memory state. JIT speed on a physical iPhone has not been measured yet. Build 56 keeps every build 53 change, including the manifest-validated boot, safer downloads, spare core copies and <code>quantumos-v2</code>. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
     </div>
     <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. Compuxter (QuantumOS) is tested in QEMU with app taps. ePhone Linux Phone 1.0 (Debian 12 + Phosh) reached the Phosh app grid in a PC QEMU test; no iPhone boot of it has been seen yet. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
 
@@ -217,7 +217,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 2.2.6, build 55. SHA-256 and install notes on one page.</p>
+        <p>Version 2.2.6, build 56. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">

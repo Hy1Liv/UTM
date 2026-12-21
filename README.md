@@ -134,7 +134,7 @@ toolchain used by xtool.
   with the result; **Optimise all phones** stays for later. The **My iPhone**
   sheet has a **Your phones** card with each phone's stored RAM, the RAM QEMU
   really receives at boot and the recommended value.
-- Build 55 ships real TCG JIT cores (`libqemu-system-aarch64-jit.dylib` and
+- Build 56 ships real TCG JIT cores (`libqemu-system-aarch64-jit.dylib` and
   `libqemu-system-x86_64-jit.dylib`) beside the interpreter cores. QEMU's TCG
   code buffer uses a split W^X dual mapping: an executable region (a local
   mapping when a debugger allows it, or a StikDebug region prepared from the
@@ -460,7 +460,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 ## Documentation
 
 The docs are in `docs/` and publish to GitHub Pages with
-`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.6, build 55. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+`.github/workflows/pages.yml`: <https://ephone-ios.github.io/ePhone/>. The current app version is 2.2.6, build 56. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
