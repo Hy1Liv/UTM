@@ -27,6 +27,7 @@ struct CoreSetupSheet: View {
     @State private var showPaths = false
     @State private var message: String?
     @State private var messageIsError = false
+    @State private var isTesting = false
 
     init(brand: PhoneBrand, architecture: PhoneArchitecture? = nil, onCoreLoaded: (() -> Void)? = nil) {
         self.brand = brand
@@ -219,14 +220,15 @@ struct CoreSetupSheet: View {
     private var actions: some View {
         VStack(spacing: 9) {
             Button(action: testCore) {
-                Label("Test the core", systemImage: "bolt.horizontal.circle")
+                Label(isTesting ? "Testing the core..." : "Test the core", systemImage: "bolt.horizontal.circle")
                     .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(.black)
+                    .foregroundColor(.black.opacity(isTesting ? 0.6 : 1))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Capsule().fill(Color.orange.opacity(0.9)))
+                    .background(Capsule().fill(Color.orange.opacity(isTesting ? 0.5 : 0.9)))
             }
             .buttonStyle(PlainButtonStyle())
+            .disabled(isTesting)
 
             Button(action: { activeSheet = .picker }) {
                 Label("Add a core file (TrollStore only)", systemImage: "square.and.arrow.down")
@@ -301,7 +303,7 @@ struct CoreSetupSheet: View {
             note("The core must be built for arm64 iOS, export qemu_main (or ephone_qemu_main) and ephone_qemu_framebuffer, and be signed with the same certificate as ePhone. A core without the framebuffer hook is unloaded.")
             note("A stock qemu-ios build uses a different loader interface and library name. It will not load unless it is built with these hooks.")
             note("A core is only the CPU emulator. A bootable firmware image is still required. The iPhone row has no core in this build; the separate ePhone Engine card runs the original ARMv6 + Thumb platform test.")
-            note("JIT ON means a debugger is attached, or this session already holds a prepared JIT region. ePhone then loads the JIT core, which asks StikDebug for executable memory through the universal.js script on the first JIT boot and reuses that region afterwards. If the request fails, ePhone loads the interpreter core instead. JIT OFF uses the interpreter core.")
+            note("JIT ON means a debugger is attached, or this session already holds a prepared JIT region. ePhone then loads the JIT core. With Xcode or another debugger on a device without TXM, the core makes its own executable mapping. On TXM, it asks StikDebug for executable memory through the universal.js script on the first JIT boot and reuses that region afterwards. If both routes fail, ePhone loads the interpreter core instead. JIT OFF uses the interpreter core.")
         }
     }
 
@@ -337,13 +339,26 @@ struct CoreSetupSheet: View {
     }
 
     private func testCore() {
-        let result = QEMUCoreSupport.loadCore(for: brand, architecture: architecture)
-        message = result.message
-        messageIsError = !result.success
-        refresh()
-        if result.success {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                onCoreLoaded?()
+        guard !isTesting else { return }
+        isTesting = true
+        message = "Testing the core..."
+        messageIsError = false
+        // Loading a JIT core waits for StikDebug to prepare its 128 MiB region.
+        // Keep that off the main thread so the sheet stays responsive.
+        let brand = self.brand
+        let architecture = self.architecture
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = QEMUCoreSupport.loadCore(for: brand, architecture: architecture)
+            DispatchQueue.main.async {
+                isTesting = false
+                message = result.message
+                messageIsError = !result.success
+                refresh()
+                if result.success {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        onCoreLoaded?()
+                    }
+                }
             }
         }
     }

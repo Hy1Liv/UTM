@@ -69,6 +69,10 @@ static EPhoneQuitFn gQuit = NULL;
 static EPhoneInterpreterFn gIsInterpreter = NULL;
 static EPhoneCopyFrameFn gCopyFrame = NULL;
 static int gCoreDirty = 0;
+/* 1 when the loaded core is a -jit build. The requested name can say -jit even
+   when a failed prewarm fell back to the interpreter core; a later test must
+   retry JIT in that case instead of returning the interpreter core. */
+static int gLoadedCoreIsJIT = 0;
 
 /* QEMU cannot be initialised twice in one loaded image, and dlclose of a
    loaded QEMU image is unsafe. Each boot loads a fresh bundled copy of the
@@ -306,6 +310,7 @@ static void ephoneRetireLoadedCoreLocked(void) {
     gIsInterpreter = NULL;
     gCopyFrame = NULL;
     gCoreDirty = 0;
+    gLoadedCoreIsJIT = 0;
     gLoadedBinaryName[0] = '\0';
     gCorePath[0] = '\0';
 }
@@ -351,8 +356,10 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
 
     pthread_mutex_lock(&gLock);
     if (gLibraryHandle != NULL && gQemuMain != NULL &&
-        strcmp(gLoadedBinaryName, requestedKey) == 0 && !gCoreDirty) {
-        /* Already loaded and not started yet (for example a core test). */
+        strcmp(gLoadedBinaryName, requestedKey) == 0 && !gCoreDirty &&
+        (jitEnabled == 0 || gLoadedCoreIsJIT != 0)) {
+        /* Already loaded and not started yet (for example a core test). Do not
+           reuse an interpreter fallback when JIT is requested again. */
         pthread_mutex_unlock(&gLock);
         return 1;
     }
@@ -508,6 +515,7 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
             gQuit = (EPhoneQuitFn)dlsym(handle, "ephone_qemu_quit");
             gIsInterpreter = (EPhoneInterpreterFn)dlsym(handle, "ephone_qemu_is_interpreter");
             gCoreDirty = 0;
+            gLoadedCoreIsJIT = isJITCore ? 1 : 0;
             snprintf(gCorePath, sizeof(gCorePath), "%s", path.UTF8String ?: "");
             ephoneRememberLoadedPathLocked(path.UTF8String);
             snprintf(gLoadedBinaryName, sizeof(gLoadedBinaryName), "%s", requestedKey);

@@ -64,7 +64,7 @@ struct JITStatus: Equatable {
             if hasExecutableMemory {
                 return "A debugger is attached and executable memory is writable. ePhone loads the JIT QEMU core and runs TCG JIT. If the JIT core cannot start, ePhone falls back to the interpreter core."
             }
-            return "A debugger is attached and this build has a JIT QEMU core. When a machine boots, the core asks StikDebug for executable memory through the universal.js script. Tap Enable JIT in StikDebug below (or assign universal.js to ePhone in StikDebug), keep StikDebug open, and return to ePhone. StikDebug detaches once the region is ready; ePhone reuses that region for later boots. If the request fails, the JIT core falls back to the interpreter core."
+            return "A debugger is attached and this build has a JIT QEMU core. With Xcode or another debugger on a device without TXM, the core makes its own executable mapping. On TXM devices it asks StikDebug for executable memory through the universal.js script: tap Enable JIT in StikDebug below (or assign universal.js to ePhone in StikDebug), keep StikDebug open, and return to ePhone. StikDebug detaches once the region is ready; ePhone reuses that region for later boots. If no mapping can be made, the JIT core falls back to the interpreter core."
         }
         if isDebugged {
             return "A debugger is attached, but this build has no JIT QEMU core. ePhone uses the interpreter core."
