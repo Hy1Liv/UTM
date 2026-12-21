@@ -216,7 +216,7 @@ final class QEMUEngineManager: ObservableObject {
 
         func requireFile(_ name: String?, label: String) throws -> URL? {
             guard let name = name, !name.isEmpty else { return nil }
-            let url = current.url(for: name, directory: directory)
+            guard let url = current.url(for: name, directory: directory) else { return nil }
             var isDirectory: ObjCBool = false
             guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
                 throw EngineError.missingFile(label, name)
