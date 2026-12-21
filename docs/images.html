@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.3 · build 51<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.4 · build 52<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -93,7 +93,7 @@
       <table>
         <thead><tr><th>Image</th><th>Rule</th><th>How ePhone gets it</th></tr></thead>
         <tbody>
-          <tr><td><strong>Compuxter / QuantumOS 1.0 (Free phone)</strong></td><td><span class="pill info">Free image</span></td><td>Built by this project in CI: its own custom kernel and the Quantum shell. Boots its kernel directly with no UEFI firmware. Hosted on the <code>quantumos-v1</code> GitHub release as a 16 MB ZIP. One tap on the first tile; fully offline in v1.</td></tr>
+          <tr><td><strong>Compuxter / QuantumOS 1.0 (Free phone)</strong></td><td><span class="pill info">Free image</span></td><td>Built by this project in CI: its own custom kernel and the Quantum shell. Boots its kernel directly with no UEFI firmware. Hosted on the <code>quantumos-v2</code> GitHub release as a 16 MB ZIP. One tap on the first tile; fully offline in v1.</td></tr>
           <tr><td><strong>ePhone Linux Phone 1.0 (Debian 12 + Phosh)</strong></td><td><span class="pill info">Free image</span></td><td>Built by this project: a 606 MB ZIP on the <code>linux-phone-v1</code> GitHub release with a 6 GB Debian 12 ARM64 + Phosh root disk, arm64 kernel and initramfs. One tap on the Linux tile; boots the kernel directly on QEMU virt with no UEFI and no GRUB. A PC QEMU test reached the Phosh app grid; no iPhone boot seen yet. Experimental.</td></tr>
           <tr><td><strong>Ubuntu Touch (UBports, PinePhone)</strong></td><td><span class="pill info">Free image</span></td><td>Downloaded from UBports' own server by the Linux tile's second preset: rootfs (362 MB), device package (30 MB) and keyring, each SHA-256 checked, unpacked to plain files under <code>ubuntutouch/</code>. ePhone does not host it. Experimental, no boot yet.</td></tr>
           <tr><td><strong>LineageOS 24 QEMU VM</strong></td><td><span class="pill warn">Owner download</span></td><td>Downloaded from the jqssun/android-lineage-qemu GitHub release. One image serves the Pixel tile and the base disk under the HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15 and XOS 14 GSI presets, and the app saves one verified copy for all of them. ePhone does not mirror it.</td></tr>
@@ -149,7 +149,8 @@
       <li>The LineageOS 24 VM downloads from the jqssun GitHub release and its SHA-256 is checked.</li>
       <li>The OpenHarmony 7.0 QEMU phone package downloads from the harmony-contrib/ohos-qemu release for the Mate preset, and its SHA-256 is checked.</li>
       <li>One verified LineageOS archive is saved in <code>Documents/FirmwareCache</code>. The next Android-family tile links it instead of downloading another 1 GB.</li>
-      <li>The QuantumOS 1.0 image (about 16 MB) downloads from the project's <code>quantumos-v1</code> GitHub release and its SHA-256 is checked.</li>
+      <li>The QuantumOS 1.0 image (about 16 MB) downloads from the project's <code>quantumos-v2</code> GitHub release and its SHA-256 is checked. The v2 screens and text have no Linux wording.</li>
+      <li>When a download, checksum check or unpack fails, build 52 and later delete the partial file, the temporary archive and the half-created phone folder. Leftover temporary download files are cleared at launch.</li>
       <li>Ubuntu Touch downloads from UBports' own server: the rootfs, device package and keyring are each checked against SHA-256, then unpacked to plain files under <code>ubuntutouch/</code>. Nothing is wrapped; the OpenStore is inside Ubuntu Touch. It is the second Linux preset and does not boot on QEMU virt.</li>
       <li>Vendor entries open a source page or use a direct link. A source page needs a local file or a direct link from you.</li>
       <li>The Windows Phone x86 preset downloads the Windows 10 Mobile 14393 ZIP from the Internet Archive, checks its SHA-256 and unpacks it. ePhone does not host it. The ARM32 Windows Phone preset accepts only a VHD/VHDX that you supply.</li>

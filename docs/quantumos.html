@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.3 · build 51<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.4 · build 52<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -67,7 +67,7 @@
 
     <div class="callout ok">
       <strong>Built, booted and touch-tested in QEMU.</strong>
-      <p>CI builds <code>QuantumOS-1.0-arm64.zip</code> (about 15.4 MiB) from source, boots its kernel directly with QEMU TCG (no UEFI firmware), waits for the shell, takes screenshots and taps through Home, Calculator, Store, Notes, Clock, Files, Gallery and Settings, then installs the Orbit and Focus add-ons from Store and opens them from Store and Home. A boot on a physical iPhone is still the test to run; the docs do not claim one.</p>
+      <p>CI builds <code>QuantumOS-1.0-arm64.zip</code> (about 16 MB) from source, boots its kernel directly with QEMU TCG (no UEFI firmware), waits for the shell, takes screenshots and taps through Home, Calculator, Store, Notes, Clock, Files, Gallery and Settings, then installs the Orbit and Focus add-ons from Store and opens them from Store and Home. The workflow also checks that the shell binary and the root disk contain no Linux wording. A boot on a physical iPhone is still the test to run; the docs do not claim one.</p>
     </div>
 
     <div class="shots">
@@ -90,7 +90,7 @@
       </li>
       <li>
         <h3>Create and wait</h3>
-        <p>The app downloads the ZIP from the <a href="https://github.com/RunContainer-7/ePhone/releases/tag/quantumos-v1">quantumos-v1 release</a>, checks its SHA-256, unpacks <code>Image</code>, <code>initrd.img</code> and <code>system.img</code>, and writes the manifest. No UEFI firmware is copied. (The <code>README.txt</code> inside the frozen v1 ZIP still shows the old UEFI command line; the app does not use it and boots the kernel directly.)</p>
+        <p>The app downloads the ZIP from the <a href="https://github.com/RunContainer-7/ePhone/releases/tag/quantumos-v2">quantumos-v2 release</a>, checks its SHA-256, unpacks <code>Image</code>, <code>initrd.img</code> and <code>system.img</code>, and writes the manifest. No UEFI firmware is copied. The ZIP also holds a short <code>README.txt</code> with the same direct boot command line. A Compuxter phone made before build 52 keeps the older image in its folder: delete that phone and create Compuxter again to get v2.</p>
       </li>
       <li>
         <h3>Boot</h3>
@@ -127,7 +127,7 @@
 ├── system.img          <span class="c"># 512 MB root disk (/home, shell, apps)</span>
 └── serial.log          <span class="c"># guest kernel and shell log</span></code></pre>
     <p>There is no UEFI or other third-party boot firmware, no locked bootloader, no activation, no account and no telemetry. Replace <code>kernel</code> or <code>initrd.img</code> in the folder, add files to <code>/home</code>, or rebuild the whole image from <a href="https://github.com/RunContainer-7/ePhone/tree/main/QuantumOS">QuantumOS/</a> and <a href="https://github.com/RunContainer-7/ePhone/blob/main/scripts/build-quantumos.sh"><code>scripts/build-quantumos.sh</code></a>. The shell, init and apps are GPL-3.0-or-later. See <a href="credits.html">credits</a> for the licence of every component.</p>
-    <p>This is also why QuantumOS is not Ubuntu Touch. Ubuntu Touch has no maintained arm64 QEMU phone image; its downloadable images target amd64 PCs and specific phones. QuantumOS gives a small, fully open, readable system that boots on ePhone's virtual arm64 phone today. For a full Linux phone userland, use the <a href="linux.html">Linux phone</a>.</p>
+    <p>This is also why QuantumOS is not Ubuntu Touch. Ubuntu Touch has no maintained arm64 QEMU phone image; its downloadable images target amd64 PCs and specific phones. QuantumOS gives a small, fully open, readable system that boots on ePhone's virtual arm64 phone today, with its own kernel, shell and apps.</p>
 
     <h2 id="apps">Apps and Quantum Store</h2>
     <div class="table-wrap">
@@ -149,7 +149,7 @@
     <p>The v1 store is honest about its scope: it has no network, no online repository and no <code>.qapp</code> packages yet. The Store screen says so. Signed packages, an online repository, permissions and system updates are later steps, not claimed features.</p>
 
     <h2 id="build">Build and test</h2>
-    <p>The <a href="https://github.com/RunContainer-7/ePhone/blob/main/.github/workflows/build-quantumos.yml">Build QuantumOS</a> workflow builds the kernel, the static shell, the Gallery pictures, the initramfs and the 512 MB disk, then boots the image in QEMU TCG (<code>virt</code>, cortex-a57, 480 × 1040) with direct kernel boot and no UEFI firmware. The Python test uses QMP to take a screenshot, checks that each screen differs from Home, and taps Back and the next app through all built-in screens. It also installs both Store add-ons, opens each one and checks that their Home tiles stay after Back. The published <code>quantumos-v1</code> release is frozen: a later CI build with a different hash stays as a workflow artifact and does not replace the image that the app's SHA-256 pins. The packaged image and screenshots are on the <a href="https://github.com/RunContainer-7/ePhone/releases/tag/quantumos-v1">quantumos-v1 release</a>.</p>
+    <p>The <a href="https://github.com/RunContainer-7/ePhone/blob/main/.github/workflows/build-quantumos.yml">Build QuantumOS</a> workflow builds the kernel, the static shell, the Gallery pictures, the initramfs and the 512 MB disk, then boots the image in QEMU TCG (<code>virt</code>, cortex-a57, 480 × 1040) with direct kernel boot and no UEFI firmware. The Python test uses QMP to take a screenshot, checks that each screen differs from Home, and taps Back and the next app through all built-in screens. It also installs both Store add-ons, opens each one and checks that their Home tiles stay after Back. The published <code>quantumos-v2</code> release is frozen: a later CI build with a different hash stays as a workflow artifact and does not replace the image that the app's SHA-256 pins. The packaged image and screenshots are on the <a href="https://github.com/RunContainer-7/ePhone/releases/tag/quantumos-v2">quantumos-v2 release</a>.</p>
     <p>The host has no X server or GPU requirement: the shell draws to the framebuffer QEMU provides. The serial log shows the kernel release, the framebuffer geometry and the number of input devices the shell found.</p>
 
     <h2 id="limits">Current limits and next steps</h2>
@@ -160,7 +160,7 @@
       <li><strong>Store scope.</strong> v1 has local add-ons only. Online repositories, <code>.qapp</code> packages, Ed25519 signatures, the SDK and an assistant are planned, not built.</li>
       <li><strong>Next.</strong> A network-capable release, signed system updates that keep <code>/home</code>, more built-in apps, and optional support for an own kernel.</li>
     </ul>
-    <p>The full design notes and roadmap are in <a href="https://github.com/RunContainer-7/ePhone/blob/main/QuantumOS/PLAN.md">QuantumOS/PLAN.md</a>. For a full Linux phone userland, use the <a href="linux.html">Linux phone</a>.</p>
+    <p>The full design notes and roadmap are in <a href="https://github.com/RunContainer-7/ePhone/blob/main/QuantumOS/PLAN.md">QuantumOS/PLAN.md</a>.</p>
 
     <div class="pager">
       <a href="linux.html"><span class="pager-label">Previous</span><span class="pager-title">← Linux phone</span></a>

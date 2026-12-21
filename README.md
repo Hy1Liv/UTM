@@ -66,7 +66,7 @@ toolchain used by xtool.
      or the two disks and UEFI variables of a ready Android VM)
   5. `instance.json` and `isProvisioned = true`
 - Manual import of `.ipsw`, `.img`, `.vhd`, `.iso`, `.zip`, `.xz` or `.tar.gz` files. A streaming tar.gz extractor unpacks the OpenHarmony package without holding it in memory.
-- Compuxter / QuantumOS 1.0 on the first tile: a real 16 MB image with its own custom kernel, initramfs and a 512 MB root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. It boots its kernel directly with no UEFI or Tianocore firmware, and ePhone shows a Compuxter boot screen until the shell draws Home. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v1` asset is frozen so its pinned SHA-256 does not change.
+- Compuxter / QuantumOS 1.0 on the first tile: a real 16 MB image with its own custom kernel, initramfs and a 512 MB root disk with the project's own framebuffer shell (`quantum-shell`), built-in apps (Store, Notes, Calculator, Files, Clock, Gallery, Settings) and a local Store that installs the Orbit and Focus add-ons. It boots its kernel directly with no UEFI or Tianocore firmware, and ePhone shows a Compuxter boot screen until the shell draws Home. Fully offline. CI boots it in QEMU, taps through every built-in app and installs and opens the Store add-ons, with screenshots; an iPhone boot is not yet observed. The published `quantumos-v2` asset is frozen so its pinned SHA-256 does not change.
 - Experimental OpenHarmony 7.0 preset on the Huawei Mate tile: downloads the upstream arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, sets up the kernel, ramdisk and six raw disks with serials, and boots it with the upstream TCG recipe. Upstream warns TCG can be too slow and ePhone is an interpreter; no phone boot is seen yet.
 - Experimental HyperOS 2 GSI preset on the Xiaomi tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a raw 6.1 GB HyperOS 2.0.3.0 (Android 15, ARM64) system image from a community Internet Archive item (unofficial port by beyondgsi; ePhone links to it and does not host it; no open licence). The app checks the archive MD5, converts a sparse image if needed and attaches the GSI as the third disk (vdc). Setup needs about 9.5 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. With a GSI attached the VM uses up to 8 cores, never more than the iPhone has; RAM comes from the preset's Guest RAM slider (1 to 4 GB), capped by iOS headroom. No HyperOS boot in ePhone has been seen.
 - Experimental One UI 8 GSI preset on the Samsung tile: one tap downloads the free LineageOS 24 VM (1.07 GB, SHA-256 checked) as the base and a 4.5 GB One UI 8 (Android 16, ARM64) GSI ZIP from a community Internet Archive copy of the MysticGSI build `Oneui-b6q-16-F741BXXU2CYD7-AB-20250415-MysticGSI.zip` (port from Galaxy Z Flip 6 F741B firmware; ePhone links to it, does not host it, no open licence). The app checks the MD5, unpacks the largest system image and attaches it as the third disk (vdc). Setup needs about 14 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. No One UI boot in ePhone has been seen.
@@ -117,7 +117,20 @@ toolchain used by xtool.
   phones are skipped. New phones start at the recommended RAM and the RAM sheet
   has a **Use recommended** button. When a preset would take the whole safe
   headroom, the recommendation keeps 512 MB more free for iOS. Guest CPU cores
-  are never set higher than the iPhone has.
+  are never set higher than the iPhone has. After you install build 52, ePhone
+  applies the recommended RAM once to existing QEMU phones and shows a banner
+  with the result; **Optimise all phones** stays for later. The **My iPhone**
+  sheet has a **Your phones** card with each phone's stored RAM, the RAM QEMU
+  really receives at boot and the recommended value.
+- Stability fixes in build 52: the Android tile no longer crashes (RAM sliders are
+  hidden when a limit range has only one value, and brand and preset selection
+  updates in one step); a failed download, checksum check or unpack deletes the
+  partial file, the temporary archive and the half-created phone folder, and the
+  app clears leftover temporary download files at launch; each boot loads a fresh
+  signed copy of its QEMU core (3 ARM64 copies, 2 x86 copies per app launch,
+  never unloaded) so a relaunch no longer re-initialises a used core; the app
+  checks boot files before loading a core, cancels a boot whose screen closed
+  and reports a QEMU fatal error as a normal screen state.
 - Core Setup: lists the exact core names and folders, imports a `.dylib`,
   tests it with `dlopen` and checks for the framebuffer hook. See
   [QEMU core](#qemu-core).
@@ -296,9 +309,12 @@ local store. QuantumOS boots its own kernel directly: the app passes `-kernel`
 and `-initrd` with no UEFI firmware, keeps `virtio-blk-pci`, and shows a
 Compuxter boot screen until the shell draws its first frame. CI boots it in
 QEMU TCG, takes screenshots and taps through every built-in app; the
-`quantumos-v1` release holds the image and screenshots. The first tile in
+`quantumos-v2` release holds the image and screenshots. QuantumOS v2 has no Linux word in its screens or text. Compuxter phones made before build 52 keep the old image: delete the phone and create Compuxter again. The first tile in
 ePhone installs it in one tap. Guest RAM is adjustable from 512 MB to 2 GB but
 capped by iPhone memory headroom. No network, audio or iPhone boot yet.
+The `quantumos-v2` image replaces every Linux word in the QuantumOS screens and
+text. Phones made with build 51 or earlier keep the old image until you delete
+them and create Compuxter again.
 
 ## Linux and Windows
 
@@ -375,7 +391,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 ## Documentation
 
 The docs are in `docs/` and publish to GitHub Pages with
-`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.3, build 51. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.4, build 52. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3

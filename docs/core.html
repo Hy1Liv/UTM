@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.3 · build 51<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.4 · build 52<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -190,19 +190,21 @@ libqemu-system-x86_64.dylib</code></pre>
       <li><strong>No audio.</strong> <code>-audiodev none</code> is always present.</li>
       <li><strong>No GPU acceleration.</strong> The guest uses <code>virtio-gpu-pci</code>; the app copies the surface on the CPU.</li>
       <li><strong>32-bit ARM and x86 use two libraries.</strong> The aarch64 library runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code> for the ARM32 Windows Phone preset and the bundled <code>edk2-arm-code.fd</code>. The x86_64 library runs the Windows 10 Mobile 14393 preset with <code>-M q35 -cpu core2duo</code>, an IDE disk and the bundled <code>pcbios</code> ROMs. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 + Thumb engine, which runs a platform test and can load an iPhone OS kernelcache. See <a href="engine.html">original engine</a>.</li>
+      <li><strong>Fresh copy per boot.</strong> QEMU cannot start twice in one loaded image. The IPA holds spare signed copies of each core (the base name, <code>-copy2</code>, <code>-copy3</code> for ARM; base name and <code>-copy2</code> for x86). Each boot loads a fresh unused copy from its own file and never unloads a used one, so 3 ARM64 boots and 2 x86 boots work per app launch. A used copy is left loaded and retired. When all copies are used, the app shows a clear message to close ePhone completely and open it again. A fatal QEMU error returns from <code>qemu_main</code> with a non-zero code through the exit hook instead of calling <code>exit()</code>, so the app screen shows the error.</li>
       <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. ePhone Linux Phone 1.0 (Phosh) and Ubuntu Touch include their own on-screen keyboards; other guests do not.</li>
     </ul>
 
     <h2 id="verify">Verify the library</h2>
     <p>From a Mac, after downloading the IPA:</p>
-    <pre><code>unzip -q ePhone-2.2.3-adhoc.ipa -d ephone-ipa
+    <pre><code>unzip -q ePhone-2.2.4-adhoc.ipa -d ephone-ipa
+ls ephone-ipa/Payload/ePhone.app/Frameworks | grep libqemu
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib
 ls ephone-ipa/Payload/ePhone.app/pcbios
 nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib \
-  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|touch|key|is_interpreter)$'
+  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|copy_frame|touch|key|is_interpreter|exit)$'
 nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib \
-  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|touch|key|is_interpreter)$'</code></pre>
+  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|copy_frame|touch|key|is_interpreter|exit)$'</code></pre>
     <p>You should see two Mach-O arm64 dynamically linked shared libraries, each with all five symbols, and <code>pcbios/</code> with <code>bios-256k.bin</code> and <code>vgabios-stdvga.bin</code>. The IPA's build workflow checks the same payload before it uploads the artifact.</p>
 
     <div class="callout note">
