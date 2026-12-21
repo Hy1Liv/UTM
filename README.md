@@ -122,6 +122,20 @@ toolchain used by xtool.
   with the result; **Optimise all phones** stays for later. The **My iPhone**
   sheet has a **Your phones** card with each phone's stored RAM, the RAM QEMU
   really receives at boot and the recommended value.
+- Stability fixes in build 53: a boot now loads the core and builds its arguments
+  from the same manifest it validated, so a GSI or profile change always gets
+  the right core and disk layout; Boot is blocked with a clear message while an
+  old core is still running, and Power off also stops a core left in a failed
+  state; a missing GSI or extra disk is reported before QEMU starts; the device
+  name is cleaned for QEMU. The Android Home button now sends the real Android
+  HOME key (`KEY_HOMEPAGE`), and the Recents button is removed because the stock
+  QEMU core has no key code for it. Guest frames are capped at 64 MB and 8192
+  pixels in the core, the bridge and the app. All downloader state is locked
+  and Cancel is safe from any thread; a failed GSI import keeps the old image; a
+  failed clone leaves no folder; Android boot image v3/v4 headers and sparse
+  images are validated, free space is checked before conversion and the raw
+  file is padded to its declared size; large system images are moved instead of
+  copied.
 - Stability fixes in build 52: the Android tile no longer crashes (RAM sliders are
   hidden when a limit range has only one value, and brand and preset selection
   updates in one step); a failed download, checksum check or unpack deletes the
@@ -391,7 +405,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 ## Documentation
 
 The docs are in `docs/` and publish to GitHub Pages with
-`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.4, build 52. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.5, build 53. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3

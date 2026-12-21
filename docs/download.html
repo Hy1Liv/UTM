@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download the IPA · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 2.2.4 build 52. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, their spare copies, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the ePhone Linux Phone 1.0 (Debian 12 + Phosh) and QuantumOS tiles and ePhone's original ARMv6 + Thumb platform test.">
+  <meta name="description" content="Download ePhone 2.2.5 build 53. An ad-hoc IPA with real ARM and x86 iOS QEMU cores, their spare copies, pcbios ROMs, both UEFI firmware files, the experimental Windows 10 Mobile 14393 x86 preset, the ePhone Linux Phone 1.0 (Debian 12 + Phosh) and QuantumOS tiles and ePhone's original ARMv6 + Thumb platform test.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Download ePhone 2.2.4 · ePhone Docs">
+  <meta property="og:title" content="Download ePhone 2.2.5 · ePhone Docs">
   <meta property="og:description" content="The IPA has both QEMU cores, pcbios ROMs, both UEFI firmware files and the original ARMv6 + Thumb platform test inside. iOS 15.0 or later.">
   <meta property="og:image" content="https://runcontainer-7.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://runcontainer-7.github.io/ePhone/download.html">
@@ -57,7 +57,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.4 · build 52<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.5 · build 53<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -69,13 +69,13 @@
     <div class="download-card">
       <img class="dl-icon" src="assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
-        <h3>ePhone 2.2.4</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 52.</p>
+        <h3>ePhone 2.2.5</h3>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 53.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>34.2 MB</span><span>·</span><span>arm64</span></div>
-        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">4ebbeca2412d22ff32881ce99064260a1bfb22fc2e97c3397fa76a3d4062de4a</code><button type="button" data-copy="#sha-value">copy</button></div>
+        <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">0a0138b7683d2df19bec285a6a89c7b6387557fef4dfb43718593014f5ec97e3</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
       <div class="dl-actions">
-        <a class="btn primary" href="download/ePhone-2.2.4-adhoc.ipa" download="ePhone-2.2.4-adhoc.ipa">Download IPA</a>
+        <a class="btn primary" href="download/ePhone-2.2.5-adhoc.ipa" download="ePhone-2.2.5-adhoc.ipa">Download IPA</a>
         <a class="btn ghost small" href="download/SHA256.txt" download>SHA file</a>
       </div>
     </div>
@@ -89,7 +89,8 @@
       <table>
         <thead><tr><th>Part</th><th>Value</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>App version</td><td><code>2.2.4</code> (build 52)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with both QEMU cores, their spare copies, the <code>pcbios</code> ROMs and both UEFI firmware files inside.</td></tr>
+          <tr><td>App version</td><td><code>2.2.5</code> (build 53)</td><td>SwiftUI app, minimum iOS 15.0. Own code only, with both QEMU cores, their spare copies, the <code>pcbios</code> ROMs and both UEFI firmware files inside.</td></tr>
+          <tr><td>Changes in build 53</td><td>Validated manifest for core and arguments, safe boot and power-off state, real Android Home key, frame caps, locked downloads, safer GSI, clone and image parsing</td><td><strong>Stability release.</strong> <strong>Boot:</strong> a boot now loads the core and builds the arguments from the same manifest it validated, so a GSI or profile change always gets the right core and disk layout; Boot is blocked with a clear message while an old core is still running; Power off also stops a core left in a failed state; a missing GSI or extra disk is reported before QEMU starts; the device name is cleaned for QEMU. <strong>Android keys:</strong> the Home button now sends the real Android HOME key (<code>KEY_HOMEPAGE</code>) instead of <code>KEY_HOME</code> (MOVE_HOME); the Recents button is removed because the stock QEMU core has no key code for it. <strong>Display:</strong> guest frames are capped at 64 MB and 8192 pixels in the core, the bridge and the app, so a bad guest display mode cannot exhaust memory. <strong>Downloads and imports:</strong> all downloader state is locked and Cancel is safe from any thread; a failed GSI import keeps the old image; a failed clone leaves no folder; Android boot image v3/v4 headers and sparse images are validated, free space is checked before conversion and the raw file is padded to its declared size; large system images are moved instead of copied. Build 53 keeps every build 52 change.</td></tr>
           <tr><td>Changes in build 52</td><td>One-time RAM tune, Android tile crash fix, QuantumOS v2, clean failed downloads, spare core copies for relaunch</td><td><strong>Stability release.</strong> After you install build 52, ePhone applies the recommended RAM once to your existing phones and shows a small banner; <strong>Optimise all phones</strong> stays for later. The <strong>My iPhone</strong> sheet has a new <strong>Your phones</strong> card that shows each phone's stored RAM, the RAM QEMU really receives and the recommended value. The <strong>Android</strong> tile no longer crashes: RAM sliders hide when a limit range has only one value, and brand and preset selection updates in one step. <strong>Failed downloads leave no files:</strong> a failed download, checksum check or unpack deletes the partial file, the temporary archive and the half-created phone folder, and the app clears leftover temporary download files at launch. <strong>Relaunch stability:</strong> a QEMU core cannot start twice in one app process, so the IPA now carries signed spare copies (3 ARM64 and 2 x86 boots per app launch). Each boot loads a fresh copy; boot files are checked before a core loads; a closed screen during start stops the boot cleanly; a QEMU fatal error returns as a normal screen error instead of an app crash. <strong>QuantumOS v2:</strong> the Compuxter image now comes from <code>quantumos-v2</code>, which removes every Linux word from the system screens and text. Compuxter phones made before this update keep the old image: delete that phone and create Compuxter again to get v2.</td></tr>
           <tr><td>Changes in build 51</td><td>Shared core counts, 2026 iPhone names, GSI optimiser fix, RAM text cleanup, docs fixes</td><td><strong>Polish for My iPhone.</strong> Guest CPU core counts now come from one shared function, so the optimiser list and QEMU always agree. The iPhone name table adds the 2026 models (iPhone 17e, iPhone 18 Pro, iPhone 18 Pro Max, iPhone Duo). <strong>Optimise all phones</strong> now treats a vendor GSI preset phone as a GSI even before its image file is on disk, and keeps the first save error if a save fails. Guest RAM text uses one formatter in every screen (for example 3.5 GB, 1.25 GB). The optimiser rows no longer hardcode core counts in their notes. Docs: the LineageOS VM range is 2–4 GB and the GSI core wording matches the iPhone core cap. Build 51 keeps every build 50 change: My iPhone detection, recommended RAM, Optimise all phones, Use recommended and the iPhone core cap.</td></tr>
           <tr><td>Changes in build 50</td><td>My iPhone detection and one tap RAM optimisation</td><td><strong>ePhone now checks the iPhone it runs on.</strong> A new <strong>My iPhone</strong> banner in the library shows the iPhone model, chip, CPU cores, total memory, the memory iOS lets ePhone use now, and a recommended guest RAM and CPU core count for each preset. <strong>Optimise all phones</strong> sets the recommended RAM on every QEMU phone in one tap; plain-files phones are skipped. New phones start at the recommended RAM for this iPhone, and the RAM sheet has a <strong>Use recommended</strong> button. When a preset would take the whole safe headroom, the recommendation keeps 512 MB more free for iOS; otherwise it uses the preset's tested default. Guest CPU cores are never more than the iPhone has (up to 8 for a GSI). QEMU gets the saved RAM as its <code>-m</code> argument at boot. Build 50 keeps every build 49 change and every earlier tile and preset.</td></tr>
@@ -135,8 +136,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>Build 52 is the current download.</strong>
-      <p>Build 52 is a stability release. It applies the recommended RAM once to your existing phones after install and keeps <strong>Optimise all phones</strong> for later; the <strong>My iPhone</strong> sheet now has a <strong>Your phones</strong> card with stored RAM, the RAM QEMU receives and the recommended value. The <strong>Android</strong> tile no longer crashes. A failed download deletes all of its partial files. The IPA carries spare signed core copies (3 ARM64, 2 x86 boots per app launch) so relaunching a phone loads a fresh core; when all copies are used, close ePhone completely and open it again. Compuxter / QuantumOS downloads <code>quantumos-v2</code>, which has no Linux wording; delete and re-create older Compuxter phones to get it. Build 52 keeps every change from build 51 and earlier. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
+      <strong>Build 53 is the current download.</strong>
+      <p>Build 53 is a stability release. A boot always uses the manifest it validated, waits while an old core is still running, and Power off also stops a core left in a failed state. Missing GSI or extra disks are reported before QEMU starts. The Android Home button sends the real HOME key, the dead Recents button is gone, and the device name is cleaned for QEMU. Guest frames are capped at 64 MB and 8192 pixels. Downloads lock their state, failed GSI imports keep the old image, failed clones leave no folder, and Android boot image v3/v4 and sparse images are parsed safely. Build 53 keeps every change from build 52 and earlier, including the spare core copies and <code>quantumos-v2</code>. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
     </div>
 
     <h2 id="install">Install in three steps</h2>
@@ -179,24 +180,24 @@
     <h2 id="verify">Verify the file</h2>
     <p>Check the SHA-256 before you sign it. The value is also in <a href="download/SHA256.txt">SHA256.txt</a>.</p>
     <pre><code><span class="c"># macOS / Linux</span>
-shasum -a 256 ePhone-2.2.4-adhoc.ipa
+shasum -a 256 ePhone-2.2.5-adhoc.ipa
 
 <span class="c"># expected</span>
-4ebbeca2412d22ff32881ce99064260a1bfb22fc2e97c3397fa76a3d4062de4a</code></pre>
+0a0138b7683d2df19bec285a6a89c7b6387557fef4dfb43718593014f5ec97e3</code></pre>
 
     <h2 id="record">Build record</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Field</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>App</td><td>ePhone 2.2.4 (52)</td></tr>
+          <tr><td>App</td><td>ePhone 2.2.5 (53)</td></tr>
           <tr><td>Bundle ID</td><td><code>com.ephone.app</code></td></tr>
           <tr><td>Minimum iOS</td><td>15.0</td></tr>
           <tr><td>Core platform</td><td>Mach-O arm64, iOS, minimum 15.0.0 (ARM and x86 libraries)</td></tr>
           <tr><td>Core backend</td><td>TCG interpreter (no JIT)</td></tr>
           <tr><td>Source</td><td><a href="https://github.com/RunContainer-7/ePhone">RunContainer-7/ePhone</a></td></tr>
-          <tr><td>IPA build</td><td>Build 52. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/50816420517">Actions run 50816420517</a></td></tr>
-          <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/50806835672">Actions run 50806835672</a></td></tr>
+          <tr><td>IPA build</td><td>Build 53. <a href="https://github.com/RunContainer-7/ePhone/actions/runs/50845081317">Actions run 50845081317</a></td></tr>
+          <tr><td>Core build</td><td><a href="https://github.com/RunContainer-7/ePhone/actions/runs/50841906798">Actions run 50841906798</a></td></tr>
         </tbody>
       </table>
     </div>

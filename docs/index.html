@@ -65,14 +65,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.4 · build 52<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.5 · build 53<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v2.2.4</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v2.2.5</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
         <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. <strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: it boots its own custom kernel and shell directly with no UEFI firmware, and comes with its own apps and store. The <strong>Linux</strong> tile now boots <strong>Debian 12 + Phosh</strong> (ePhone Linux Phone 1.0) in one tap, directly on QEMU virt with no UEFI; a PC QEMU test reached the Phosh app grid, while an iPhone boot is still the test to run. The Android-family tiles use one ready LineageOS 24 image, and the Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles attach their own GSI over it. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. Guest RAM is adjustable for every phone, before and after setup. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
@@ -177,8 +177,8 @@
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 52 (version 2.2.4).</strong>
-      <p>Build 52 is a stability release. It applies the recommended RAM once to your existing phones after install and keeps <strong>Optimise all phones</strong> for later. The <strong>My iPhone</strong> sheet now has a <strong>Your phones</strong> card that shows stored RAM, the RAM QEMU receives and the recommended value. The <strong>Android</strong> tile no longer crashes, a failed download deletes all of its partial storage, the launch sweep keeps any folder whose manifest cannot be read, and the IPA carries spare signed core copies (3 ARM64, 2 x86 boots per app launch) so a relaunch loads a fresh core. Compuxter / QuantumOS downloads <code>quantumos-v2</code>, which has no Linux wording; delete and re-create older Compuxter phones to get it. Build 52 keeps every change from build 51 and earlier. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
+      <strong>The download is build 53 (version 2.2.5).</strong>
+      <p>Build 53 is a stability release. A boot now always uses the manifest it validated, so the right core and disk layout start after a GSI or profile change. Boot waits while an old core is still running, and Power off also stops a core left in a failed state. Missing GSI or extra disks are reported before QEMU starts. The Android Home button now sends the real Android HOME key (KEY_HOMEPAGE), the dead Recents button is gone, and the device name is cleaned for QEMU. Guest frames are capped at 64 MB and 8192 pixels, so a bad guest display mode cannot exhaust memory. Downloads lock all shared state and cancel safely; failed GSI imports keep the old image; clones that fail leave no folder; boot image v3/v4 and sparse images are parsed safely. Every build 52 change stays, including <code>quantumos-v2</code> and the spare core copies. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
     </div>
     <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. Compuxter (QuantumOS) is tested in QEMU with app taps. ePhone Linux Phone 1.0 (Debian 12 + Phosh) reached the Phosh app grid in a PC QEMU test; no iPhone boot of it has been seen yet. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
 
@@ -189,7 +189,7 @@
         <thead><tr><th>Part</th><th>Size</th><th>Purpose</th></tr></thead>
         <tbody>
           <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The ARM QEMU engine. arm64 iOS, minimum iOS 15.0. Runs ARM64 and 32-bit ARM guests.</td></tr>
-          <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>26.7 MB</td><td>The x86 QEMU engine. arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
+          <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>28.1 MB</td><td>The x86 QEMU engine. arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
           <tr><td><code>pcbios/</code></td><td>small</td><td>SeaBIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 option ROMs for the x86 preset.</td></tr>
           <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware for the Android-family guests and kernel-less Linux disks. Compuxter / QuantumOS and ePhone Linux Phone 1.0 boot their own kernels directly and need no UEFI firmware.</td></tr>
           <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the ARM32 Windows Phone <code>virt</code> machine.</td></tr>
@@ -215,7 +215,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 2.2.4, build 52. SHA-256 and install notes on one page.</p>
+        <p>Version 2.2.5, build 53. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">
