@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QEMU core · ePhone Docs</title>
-  <meta name="description" content="How ePhone builds and loads its real arm64 iOS QEMU core: UTM 10.0.12, Husk, TCG interpreter, framebuffer, input and limits.">
+  <meta name="description" content="How ePhone builds and loads its real arm64 iOS QEMU cores: UTM 10.0.12, Husk, TCG interpreter, TCG JIT with StikDebug, framebuffer, input and limits.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
@@ -56,14 +56,14 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.5 · build 53<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 54<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span><span>QEMU core</span></nav>
     <h1>QEMU core</h1>
-    <p class="lead">The IPA contains two real QEMU 10.0.12 shared libraries, one for ARM and one for x86, cross-compiled for arm64 iOS 15.0. They are not a mock and not a remote stream. This page explains how they are built, how the app loads them, and what they cannot do.</p>
+    <p class="lead">The IPA contains real QEMU 10.0.12 shared libraries for ARM and x86, each built twice: a TCG interpreter core (the default fallback) and a TCG JIT core that takes executable memory from StikDebug. They are cross-compiled for arm64 iOS 15.0, not a mock and not a remote stream. This page explains how they are built, how the app loads them, and what they cannot do.</p>
 
     <h2 id="what">What “the core” is</h2>
     <p>The app is a SwiftUI shell. The guest CPU, memory, devices, disk emulation and firmware boot all happen inside <code>libqemu-system-aarch64.dylib</code> (ARM64 and 32-bit ARM) or <code>libqemu-system-x86_64.dylib</code> (32-bit x86 Windows 10 Mobile). The app loads the needed library at runtime with <code>dlopen</code> and starts it on a dedicated thread.</p>
@@ -74,9 +74,9 @@
           <tr><td>QEMU version</td><td>10.0.12, UTM build</td></tr>
           <tr><td>Build recipe</td><td>Husk (commit <code>29abb512</code>), pinned in <code>Core/build-core-ios.sh</code></td></tr>
           <tr><td>Target</td><td>arm64-apple-ios, minimum iOS 15.0; QEMU targets <code>aarch64-softmmu</code> and <code>x86_64-softmmu</code></td></tr>
-          <tr><td>Accelerator</td><td>TCG interpreter (<code>--enable-tcg-interpreter</code>)</td></tr>
+          <tr><td>Accelerator</td><td>TCG interpreter (<code>--enable-tcg-interpreter</code>) in the base-name cores; stock TCG JIT with the iOS split-W^X allocator in the <code>-jit</code> cores</td></tr>
           <tr><td>Display</td><td>No QEMU window, no GPU. A display listener copies the guest surface.</td></tr>
-          <tr><td>Output</td><td><code>libqemu-system-aarch64.dylib</code> (33,522,864 bytes) and <code>libqemu-system-x86_64.dylib</code> (28,049,536 bytes)</td></tr>
+          <tr><td>Output (unsigned artifact sizes)</td><td><code>libqemu-system-aarch64.dylib</code> (33,245,752 bytes), <code>libqemu-system-aarch64-jit.dylib</code> (33,304,632 bytes), <code>libqemu-system-x86_64.dylib</code> (27,814,840 bytes), <code>libqemu-system-x86_64-jit.dylib</code> (27,922,648 bytes). The IPA adds signed copies: base, <code>-copy2</code> and <code>-copy3</code> for ARM64; base and <code>-copy2</code> for x86, for both core types.</td></tr>
           <tr><td>Firmware</td><td><code>edk2-aarch64-code.fd</code> and <code>edk2-arm-code.fd</code> (67,108,864 bytes each), plus <code>pcbios/</code> with SeaBIOS (<code>bios-256k.bin</code>), the std VGA ROM (<code>vgabios-stdvga.bin</code>) and the e1000 option ROMs</td></tr>
           <tr><td>License</td><td>GPL-2.0-or-later, like QEMU</td></tr>
         </tbody>
@@ -88,32 +88,29 @@
     <ol>
       <li>Clone Husk at the pinned commit and fetch its QEMU 10.0.12 sources.</li>
       <li>Apply the UTM shared-library patch once. That patch is what makes a single <code>.dylib</code> with the QEMU system emulator possible.</li>
-      <li>Add <code>Core/ephone-adapter.c</code> to the QEMU tree. It supplies the entry point and the hooks the app resolves.</li>
+      <li>Add <code>Core/ephone-adapter.c</code> and <code>Core/ephone-ios-jit.c</code> to the QEMU tree with <code>Core/integrate-ephone.py</code>. The adapter supplies the entry point and app hooks. The JIT file adds the split-W^X allocator to <code>tcg/region.c</code> and <code>tcg/meson.build</code>, and both files export the app symbols through <code>system/qemu.symbols</code>.</li>
       <li>Build the iOS dependencies with <code>SDKMINVER=15.0</code>: libffi, glib, pixman, libucontext and libslirp.</li>
       <li>Turn off OpenGL and virglrenderer. The app draws the guest surface itself, so QEMU must not try to create a GL context.</li>
-      <li>Enable the shared library and the TCG interpreter, set the target list to <code>aarch64-softmmu,x86_64-softmmu</code>, then build <code>qemu</code>.</li>
-      <li>Copy the results to <code>libqemu-system-aarch64.dylib</code> and <code>libqemu-system-x86_64.dylib</code>. Ship the UEFI firmware and the <code>pcbios</code> ROMs beside them. The build fails if the x86 library or the SeaBIOS and std VGA ROMs are missing.</li>
+      <li>Enable the shared library and the TCG interpreter, set the target list to <code>aarch64-softmmu,x86_64-softmmu</code>, then build <code>qemu</code>. Copy the results to <code>libqemu-system-aarch64.dylib</code> and <code>libqemu-system-x86_64.dylib</code>, and check that <code>CONFIG_TCG_INTERPRETER</code> is set in <code>config-host.h</code>.</li>
+      <li>Build <code>qemu</code> again from the same tree with the TCG interpreter flag removed. Copy the results to <code>libqemu-system-aarch64-jit.dylib</code> and <code>libqemu-system-x86_64-jit.dylib</code>, and check that <code>CONFIG_TCG_INTERPRETER</code> is not set. The CI check also confirms that the interpreter and JIT libraries are not the same file.</li>
+      <li>Ship the UEFI firmware and the <code>pcbios</code> ROMs beside them. The build fails if any of the four libraries, SeaBIOS or the std VGA ROM is missing.</li>
     </ol>
-    <p>The first core build takes a long time. The GitHub workflow allows up to 240 minutes; most of it is the cross-compiled dependency tree and QEMU itself.</p>
+    <p>The first core build takes a long time. The GitHub workflow allows up to 330 minutes; it now builds both QEMU variants, and a recent run took about 37 minutes.</p>
 
     <h2 id="loader">How the app finds it</h2>
-    <p>The bridge looks for these names, in this order. It prefers a name that matches the current JIT state, then the shared name. ARM guests use the aarch64 library. The Windows 10 Mobile x86 preset uses the x86_64 library.</p>
+    <p>The IPA ships the interpreter and JIT cores for ARM64 (including 32-bit ARM guests) and x86. When JIT is off, the bridge tries the interpreter name and then the base name, which is the interpreter core. When JIT is on, it tries the JIT name first. A JIT core must export <code>ephone_qemu_prepare_jit</code>; the bridge calls it to claim the TCG code buffer before the machine starts. If that request fails, the bridge loads the interpreter core from the base name instead.</p>
     <pre><code><span class="c"># JIT active (ARM)</span>
 libqemu-system-aarch64-jit.dylib
+libqemu-system-aarch64-jit-copy2.dylib
+libqemu-system-aarch64-jit-copy3.dylib
 libqemu-system-aarch64.dylib
+libqemu-system-aarch64-copy2.dylib
+libqemu-system-aarch64-copy3.dylib
 
-<span class="c"># No JIT (the shipped ARM build uses this fallback)</span>
+<span class="c"># No JIT (interpreter core; -interp is an optional explicit name)</span>
 libqemu-system-aarch64-interp.dylib
-libqemu-system-aarch64.dylib
-
-<span class="c"># JIT active (x86 Windows 10 Mobile)</span>
-libqemu-system-x86_64-jit.dylib
-libqemu-system-x86_64.dylib
-
-<span class="c"># No JIT (the shipped x86 build uses this fallback)</span>
-libqemu-system-x86_64-interp.dylib
-libqemu-system-x86_64.dylib</code></pre>
-    <p>Search folders: the app's private Frameworks folder, the app bundle's <code>Frameworks</code>, the bundle's resources and <code>Resources/qemu</code>, <code>/usr/lib</code>, <code>/usr/local/lib</code>, and <code>Documents/cores</code>. The IPA puts the core in <code>Frameworks</code>.</p>
+libqemu-system-aarch64.dylib</code></pre>
+    <p>The x86 names follow the same order with <code>x86_64-jit</code>, <code>x86_64-jit-copy2</code>, <code>x86_64</code> and <code>x86_64-copy2</code>. Search folders: the app's private Frameworks folder, the app bundle's <code>Frameworks</code>, the bundle's resources and <code>Resources/qemu</code>, <code>/usr/lib</code>, <code>/usr/local/lib</code>, and <code>Documents/cores</code>. The IPA puts the cores in <code>Frameworks</code>.</p>
     <p>The core must export <code>qemu_main</code> and <code>ephone_qemu_framebuffer</code>. If the framebuffer hook is missing, the app unloads the core and refuses to boot. It does not draw a placeholder phone.</p>
 
     <h2 id="hooks">The adapter hooks</h2>
@@ -126,7 +123,10 @@ libqemu-system-x86_64.dylib</code></pre>
           <tr><td><code>ephone_qemu_touch</code></td><td>Queues an absolute pointer position and left-button state under the BQL.</td></tr>
           <tr><td><code>ephone_qemu_key</code></td><td>Sends a small set of hardware keys: home, back, power and volume.</td></tr>
           <tr><td><code>ephone_qemu_quit</code></td><td>Requests a QEMU shutdown.</td></tr>
-          <tr><td><code>ephone_qemu_is_interpreter</code></td><td>Returns 1 for this build, so the app asks for single-threaded TCG.</td></tr>
+          <tr><td><code>ephone_qemu_is_interpreter</code></td><td>Returns 1 for the interpreter core (single-threaded TCG) and 0 for the JIT core (multi-threaded TCG when JIT is active).</td></tr>
+          <tr><td><code>ephone_qemu_prepare_jit</code></td><td>Claims the TCG code buffer before <code>qemu_init</code>. It asks StikDebug for executable memory when needed, makes a writable alias, runs a self-test and detaches StikDebug. Returns 1 when a dual mapping is ready.</td></tr>
+          <tr><td><code>ephone_qemu_set_jit_mapping</code><br><code>ephone_qemu_get_jit_mapping</code></td><td>Passes the prepared JIT region held by the app bridge to a later JIT core copy, and reads it back from the first copy.</td></tr>
+          <tr><td><code>ephone_qemu_jit_route</code></td><td>Reports how the region was obtained: <code>StikDebug</code>, <code>MAP_JIT</code>, <code>plain</code>, <code>session</code> or <code>none</code>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -137,7 +137,7 @@ libqemu-system-x86_64.dylib</code></pre>
     <p>There is no <code>qemu-system</code> window, no SDL, and no GPU passthrough. <code>-display none</code> is deliberate: the app is the display. The same path carries every guest surface: Compuxter / QuantumOS, the Android-family guests, Windows and the original engine.</p>
 
     <h2 id="args">The guest command lines</h2>
-    <p>The manifest drives the arguments. For Compuxter / QuantumOS, the engine builds approximately this (direct kernel boot, no UEFI firmware):</p>
+    <p>The manifest drives the arguments. The examples below show the interpreter core (<code>-accel tcg,thread=single</code>). When the JIT core is loaded and JIT is active, the builder sends <code>-accel tcg,thread=multi,tb-size=128</code> instead. That 128 MiB value comes from <code>ephone_qemu_jit_tb_size_mb()</code>, which is also the size the JIT allocator requests. For Compuxter / QuantumOS, the engine builds approximately this (direct kernel boot, no UEFI firmware):</p>
     <pre><code>-name ePhone-Compuxter 1
 -M virt -cpu cortex-a57 -m 1024 -smp 2
 -accel tcg,thread=single
@@ -177,11 +177,12 @@ libqemu-system-x86_64.dylib</code></pre>
 -rtc base=2017-02-11,clock=vm</code></pre>
     <p>The Windows date and <code>highmem=false</code> come from the public recipe for Windows 10 ARM32 build 15035. The app still needs a prepared ARM32 VHD for that preset; no Windows image is bundled.</p>
 
-    <h2 id="jit">Why TCG, not JIT</h2>
-    <p>iOS does not allow an app to allocate writable memory and then execute it, unless a debugger or a special entitlement lifts the W^X restriction. A JIT build of QEMU needs exactly that. The usual route is StikDebug and a development-signed app; it is fragile, and a distribution certificate cannot do it.</p>
-    <p>The TCG interpreter avoids executable memory completely. It decodes guest instructions and runs them in a loop. That is why the shipped core can run without StikDebug and why you do not need to enable JIT for it. The cost is speed: interpreter execution is much slower than a JIT, and this build also forces <code>-accel tcg,thread=single</code> because multi-threaded TCG is not available in an interpreter build.</p>
-    <p>The library badge says <strong>JIT ON</strong> only when a debugger is attached (<code>CS_DEBUGGED</code>) and executable memory is writable. A development-signed app often passes the executable-memory test without a debugger; the badge stays <strong>JIT OFF</strong> in that case, and the JIT panel lists the debugger and W^X rows separately.</p>
-    <p>If a JIT core is added later, the app already has the probe, the core name convention and the multi-threaded TCG branch. The IPA does not ship one.</p>
+    <h2 id="jit">JIT core and the interpreter fallback</h2>
+    <p>iOS does not allow an app to allocate writable memory and then execute it, unless a debugger or a special entitlement lifts the W^X rule. QEMU's TCG JIT needs executable memory for translated guest code. ePhone can get it from StikDebug on a development-signed app. A distribution certificate cannot do this.</p>
+    <p>The IPA ships two kinds of real QEMU core for ARM64 and x86. The interpreter core is built with <code>--enable-tcg-interpreter</code>. It decodes guest instructions and runs them in a loop, needs no executable memory, and stays the default fallback. The JIT core is stock TCG with a split-W^X allocator added in <code>tcg/region.c</code> and <code>Core/ephone-ios-jit.c</code>.</p>
+    <p>When JIT is on, the bridge loads the JIT core and calls <code>ephone_qemu_prepare_jit</code> before QEMU starts. The allocator sends <code>brk #0xf00d</code> with <code>x16 = 1</code> to StikDebug through the <code>universal.js</code> script. StikDebug maps a 128 MiB executable region and writes <code>0x69</code> at the start of every 16 KiB page. The core checks that every page carries the marker, creates a writable alias with <code>vm_remap</code>, runs a short self-test, and sends <code>x16 = 0</code> so StikDebug detaches. TCG writes translated code through the writable alias and executes it through the readable and executable alias. If the trapped request is not serviced, the allocator tries a local <code>MAP_JIT</code> or plain dual mapping; if that also fails, the app loads the interpreter core instead.</p>
+    <p>The region belongs to the app process. The bridge keeps the first region for the app session and passes it to each later JIT core copy, so later boots reuse it without StikDebug. After a full app restart, a new request is needed. Without JIT, ePhone uses the interpreter core and forces <code>-accel tcg,thread=single</code>; the JIT core uses <code>-accel tcg,thread=multi,tb-size=128</code>. StikDebug and the JIT path have not yet been timed on a physical iPhone in this project, so this page makes no speed claim.</p>
+    <p>The badge says <strong>JIT ON</strong> when a debugger is attached (<code>CS_DEBUGGED</code>) and either executable memory is writable or the bundled JIT core can ask StikDebug for memory. It also stays on after StikDebug detaches while ePhone holds a prepared JIT region for the app session. A development-signed app often passes the executable-memory test without a debugger; the badge stays <strong>JIT OFF</strong> in that case, and the JIT panel lists the debugger, W^X and JIT memory rows separately. If the JIT core cannot start, the bridge falls back to the interpreter core and reports the reason in the app log.</p>
 
     <h2 id="limits">What the core does not do</h2>
     <ul>
@@ -190,22 +191,19 @@ libqemu-system-x86_64.dylib</code></pre>
       <li><strong>No audio.</strong> <code>-audiodev none</code> is always present.</li>
       <li><strong>No GPU acceleration.</strong> The guest uses <code>virtio-gpu-pci</code>; the app copies the surface on the CPU.</li>
       <li><strong>32-bit ARM and x86 use two libraries.</strong> The aarch64 library runs 32-bit ARM guests with <code>-M virt -cpu cortex-a15</code> for the ARM32 Windows Phone preset and the bundled <code>edk2-arm-code.fd</code>. The x86_64 library runs the Windows 10 Mobile 14393 preset with <code>-M q35 -cpu core2duo</code>, an IDE disk and the bundled <code>pcbios</code> ROMs. The iPhone tile does not use QEMU: it opens ePhone's original ARMv6 + Thumb engine, which runs a platform test and can load an iPhone OS kernelcache. See <a href="engine.html">original engine</a>.</li>
-      <li><strong>Fresh copy per boot.</strong> QEMU cannot start twice in one loaded image. The IPA holds spare signed copies of each core (the base name, <code>-copy2</code>, <code>-copy3</code> for ARM; base name and <code>-copy2</code> for x86). Each boot loads a fresh unused copy from its own file and never unloads a used one, so 3 ARM64 boots and 2 x86 boots work per app launch. A used copy is left loaded and retired. When all copies are used, the app shows a clear message to close ePhone completely and open it again. A fatal QEMU error returns from <code>qemu_main</code> with a non-zero code through the exit hook instead of calling <code>exit()</code>, so the app screen shows the error.</li>
+      <li><strong>Fresh copy per boot.</strong> QEMU cannot start twice in one loaded image. The IPA holds spare signed copies of both core types: for ARM64 the base interpreter name plus <code>-copy2</code> and <code>-copy3</code>, and the <code>-jit</code> name plus <code>-jit-copy2</code> and <code>-jit-copy3</code>; for x86 the base interpreter name plus <code>-copy2</code>, and the <code>-jit</code> name plus <code>-jit-copy2</code>. Each boot loads a fresh unused copy from its own file and never unloads a used one. That allows up to 3 ARM64 boots and 2 x86 boots on each core type per app launch, and JIT boots reuse the one prepared JIT region. A used copy is left loaded and retired. When all copies of the needed core are used, the app loads the interpreter core and says so in the log, or shows a clear message to close ePhone completely and open it again when no copy is left. A fatal QEMU error returns from <code>qemu_main</code> with a non-zero code through the exit hook instead of calling <code>exit()</code>, so the app screen shows the error.</li>
       <li><strong>No host keyboard.</strong> The app sends a pointer and a few hardware keys. ePhone Linux Phone 1.0 (Phosh) and Ubuntu Touch include their own on-screen keyboards; other guests do not.</li>
     </ul>
 
     <h2 id="verify">Verify the library</h2>
     <p>From a Mac, after downloading the IPA:</p>
-    <pre><code>unzip -q ePhone-2.2.5-adhoc.ipa -d ephone-ipa
+    <pre><code>unzip -q ePhone-2.2.6-adhoc.ipa -d ephone-ipa
 ls ephone-ipa/Payload/ePhone.app/Frameworks | grep libqemu
-file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib
-file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib
+file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-*-jit.dylib
 ls ephone-ipa/Payload/ePhone.app/pcbios
-nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib \
-  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|copy_frame|touch|key|is_interpreter|exit)$'
-nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib \
-  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|copy_frame|touch|key|is_interpreter|exit)$'</code></pre>
-    <p>You should see two Mach-O arm64 dynamically linked shared libraries, each with all five symbols, and <code>pcbios/</code> with <code>bios-256k.bin</code> and <code>vgabios-stdvga.bin</code>. The IPA's build workflow checks the same payload before it uploads the artifact.</p>
+nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64-jit.dylib \
+  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|copy_frame|touch|key|is_interpreter|prepare_jit|set_jit_mapping|get_jit_mapping|jit_route|exit)$'</code></pre>
+    <p>You should see the four core libraries with their spare copies, a Mach-O arm64 dynamically linked shared library for each core, and <code>pcbios/</code> with <code>bios-256k.bin</code> and <code>vgabios-stdvga.bin</code>. The IPA's build workflow checks the same payload before it uploads the artifact.</p>
 
     <div class="callout note">
       <strong>Source and license</strong>

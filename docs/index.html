@@ -65,18 +65,18 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.5 · build 53<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 54<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Docs · v2.2.5</p>
+        <p class="eyebrow"><span class="dot"></span> Docs · v2.2.6</p>
         <h1>A real phone.<br><span class="grad">A real engine.</span></h1>
         <p class="lead">ePhone creates virtual smartphones and ships real QEMU cores for ARM and x86. <strong>Compuxter</strong> is the first tile and runs <strong>QuantumOS</strong>, the project's own free phone: it boots its own custom kernel and shell directly with no UEFI firmware, and comes with its own apps and store. The <strong>Linux</strong> tile now boots <strong>Debian 12 + Phosh</strong> (ePhone Linux Phone 1.0) in one tap, directly on QEMU virt with no UEFI; a PC QEMU test reached the Phosh app grid, while an iPhone boot is still the test to run. The Android-family tiles use one ready LineageOS 24 image, and the Xiaomi, Samsung, OnePlus, OPPO, Tecno and Infinix tiles attach their own GSI over it. The Windows Phone tile has an experimental one-tap x86 preset for Windows 10 Mobile 14393. Guest RAM is adjustable for every phone, before and after setup. The iPhone tile opens ePhone's own ARMv6 + Thumb engine, which runs an S5L8900 platform test. iPhone OS is not supported yet.</p>
         <div class="hero-actions">
-          <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">34.2 MB</span></a>
+          <a class="btn primary" href="download.html">Download the IPA <span class="btn-note">63.9 MB</span></a>
           <a class="btn ghost" href="quantumos.html">Meet QuantumOS</a>
         </div>
         <p class="hero-meta">iOS 15.0 or later · Ad-hoc IPA · Core and UEFI firmware inside</p>
@@ -106,7 +106,7 @@
 
     <div class="callout ok">
       <strong>The engine is inside the IPA.</strong>
-      <p>QEMU 10.0.12, built for arm64 iOS, plus the UEFI firmware. You do not need StikDebug for the shipped core. The catch is speed: it is an interpreter, not a JIT build.</p>
+      <p>QEMU 10.0.12, built for arm64 iOS: an interpreter core for every iPhone and a JIT core that takes executable memory from StikDebug, plus the UEFI firmware. Without JIT, ePhone uses the interpreter core and no debugger is needed. With JIT on, ePhone tries the JIT core first; if StikDebug does not grant memory, it falls back to the interpreter core. JIT speed on a real iPhone has not been measured yet.</p>
     </div>
 
     <h2 id="start-here">Start here</h2>
@@ -165,37 +165,39 @@
             <td><strong>Huawei Mate</strong></td>
             <td>OpenHarmony 7.0 preset</td>
             <td><span class="pill warn">One tap · experimental</span></td>
-            <td>The Mate tile has a second preset that downloads the free OpenHarmony 7.0 arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks it and sets up its kernel, ramdisk and six raw disks with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and the phone core is an interpreter, so no phone boot is claimed. ePhone uses up to 4 cores, never more than the iPhone has; the Guest RAM slider sets 1 to 4 GB, capped by the iPhone memory headroom, and the card's RAM button changes it later.</td>
+            <td>The Mate tile has a second preset that downloads the free OpenHarmony 7.0 arm64 QEMU phone package from harmony-contrib/ohos-qemu, checks its SHA-256, unpacks it and sets up its kernel, ramdisk and six raw disks with the upstream TCG recipe. Upstream warns TCG can be too slow for a reliable boot and without JIT the phone core is an interpreter, so no phone boot is claimed. ePhone uses up to 4 cores, never more than the iPhone has; the Guest RAM slider sets 1 to 4 GB, capped by the iPhone memory headroom, and the card's RAM button changes it later.</td>
           </tr>
           <tr>
             <td><strong>Windows Phone</strong></td>
             <td>Windows 10 Mobile 14393 (x86), or your ARM32 VHD</td>
             <td><span class="pill warn">One tap x86 · PC Start screen · iPhone boot not yet seen</span></td>
-            <td>The tile has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk. It downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD and runs it on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default and an IDE disk. A PC QEMU test reached the Windows 10 Mobile Start screen; an iPhone boot has not been seen yet, and the interpreter will be much slower. The second preset still takes a prepared Windows 10 ARM32 VHD from you.</td>
+            <td>The tile has an experimental one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk. It downloads a 2.2 GB community Internet Archive ZIP (outside source, not hosted by ePhone), checks its SHA-256, unpacks a 2.9 GB VHD and runs it on the x86 core with q35, Core 2 Duo, 2 cores, 1536 MB RAM by default and an IDE disk. A PC QEMU test reached the Windows 10 Mobile Start screen; an iPhone boot has not been seen yet, and without JIT the interpreter will be much slower. The second preset still takes a prepared Windows 10 ARM32 VHD from you.</td>
           </tr>
         </tbody>
       </table>
     </div>
     <div class="callout note">
-      <strong>The download is build 53 (version 2.2.5).</strong>
-      <p>Build 53 is a stability release. A boot now always uses the manifest it validated, so the right core and disk layout start after a GSI or profile change. Boot is blocked with a clear message while an old core is still running, and Power off also stops a core left in a failed state. Missing GSI or extra disks are reported before QEMU starts. The Android Home button now sends the real Android HOME key (KEY_HOMEPAGE), the dead Recents button is gone, and the device name is cleaned for QEMU. Guest frames are capped at 64 MB and 8192 pixels, so a bad guest display mode cannot exhaust memory. Downloads lock all shared state and cancel safely; failed GSI imports keep the old image; clones that fail leave no folder; boot image v3/v4 and sparse images are parsed safely. Every build 52 change stays, including <code>quantumos-v2</code> and the spare core copies. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
+      <strong>The download is build 54 (version 2.2.6).</strong>
+      <p>Build 54 adds TCG JIT QEMU cores for ARM64 and x86 beside the interpreter cores. With JIT on, ePhone loads the JIT core first and asks StikDebug for a 128 MiB executable region through the <code>universal.js</code> script. StikDebug detaches after preparing the region, and ePhone reuses it for later JIT boots until the app restarts. If no region is granted, ePhone falls back to the interpreter core and reports it in the log. The JIT panel has an <strong>Enable JIT in StikDebug</strong> button and shows the loaded core and JIT memory state. JIT speed on a physical iPhone has not been measured yet. Every build 53 change stays, including the manifest-validated boot, safer downloads, spare core copies and <code>quantumos-v2</code>. All 16 tiles stay experimental; no boot on a real iPhone has been confirmed for any tile.</p>
     </div>
     <p class="small">No fake boots. If the QEMU core, its <code>pcbios</code> ROMs or the firmware is missing, the app shows an error and stops. It never draws a pretend phone. Compuxter (QuantumOS) is tested in QEMU with app taps. ePhone Linux Phone 1.0 (Debian 12 + Phosh) reached the Phosh app grid in a PC QEMU test; no iPhone boot of it has been seen yet. The Windows 10 Mobile 14393 x86 path reached the Start screen in a PC QEMU test; no iPhone boot of it has been seen yet. The ARM32 Windows Phone path is built but not device-tested. The iPhone tile is a platform test, not a guest OS.</p>
 
     <h2 id="inside">What is inside the IPA</h2>
-    <p>The build is not a shell. Both QEMU libraries (ARM and x86), the x86 <code>pcbios</code> ROMs, both UEFI firmware files, the original ARMv6 engine and the app are all in the signed bundle.</p>
+    <p>The build is not a shell. The interpreter and JIT QEMU libraries for ARM and x86, their spare copies, the x86 <code>pcbios</code> ROMs, both UEFI firmware files, the original ARMv6 engine and the app are all in the signed bundle.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Part</th><th>Size</th><th>Purpose</th></tr></thead>
         <tbody>
-          <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The ARM QEMU engine. arm64 iOS, minimum iOS 15.0. Runs ARM64 and 32-bit ARM guests.</td></tr>
-          <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>28.1 MB</td><td>The x86 QEMU engine. arm64 iOS, TCG interpreter. Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
+          <tr><td><code>libqemu-system-aarch64.dylib</code></td><td>33.5 MB</td><td>The ARM QEMU engine, TCG interpreter (default fallback, three copies). arm64 iOS, minimum iOS 15.0. Runs ARM64 and 32-bit ARM guests.</td></tr>
+          <tr><td><code>libqemu-system-aarch64-jit.dylib</code></td><td>33.6 MB</td><td>The ARM QEMU engine, TCG JIT with the StikDebug split-W^X allocator (three copies). Used when JIT is on and a JIT region is granted.</td></tr>
+          <tr><td><code>libqemu-system-x86_64.dylib</code></td><td>28.1 MB</td><td>The x86 QEMU engine, TCG interpreter (two copies). Runs the 32-bit x86 Windows 10 Mobile preset.</td></tr>
+          <tr><td><code>libqemu-system-x86_64-jit.dylib</code></td><td>28.2 MB</td><td>The x86 QEMU engine, TCG JIT with the StikDebug split-W^X allocator (two copies). Used when JIT is on and a JIT region is granted.</td></tr>
           <tr><td><code>pcbios/</code></td><td>small</td><td>SeaBIOS (<code>bios-256k.bin</code>), std VGA ROM (<code>vgabios-stdvga.bin</code>) and e1000 option ROMs for the x86 preset.</td></tr>
           <tr><td><code>edk2-aarch64-code.fd</code></td><td>64 MB</td><td>UEFI firmware for the Android-family guests and kernel-less Linux disks. Compuxter / QuantumOS and ePhone Linux Phone 1.0 boot their own kernels directly and need no UEFI firmware.</td></tr>
           <tr><td><code>edk2-arm-code.fd</code></td><td>64 MB</td><td>32-bit ARM UEFI firmware for the ARM32 Windows Phone <code>virt</code> machine.</td></tr>
           <tr><td>Original ARMv6 + Thumb engine</td><td>in app</td><td>ePhone's own CPU, S5L8900 bus subset, UART, VIC, timer, NAND, CLCD, framebuffer, platform test and iPhone OS kernel loader. <a href="engine.html">Engine notes</a>.</td></tr>
           <tr><td><code>ePhone</code></td><td>5.8 MB</td><td>The SwiftUI executable, its bridge and the original engine.</td></tr>
-          <tr><td>The IPA itself</td><td>34.2 MB</td><td>Compressed download. About 285 MB after install with the three ARM64 and two x86 core copies.</td></tr>
+          <tr><td>The IPA itself</td><td>63.9 MB</td><td>Compressed download. About 452 MB after install with the interpreter and JIT copies for ARM64 and x86.</td></tr>
         </tbody>
       </table>
     </div>
@@ -207,7 +209,7 @@
 
     <div class="callout warn">
       <strong>Known limits: speed and audio.</strong>
-      <p>The Linux tile defaults to ePhone Linux Phone 1.0 (Debian 12 + Phosh), which reached the Phosh app grid in a PC QEMU test but has no iPhone boot yet; its Ubuntu Touch plain-files preset does not boot. Compuxter (QuantumOS) boots its own kernel directly in QEMU and stays offline in v1. The TCG interpreter makes the x86 Windows preset and both ARM guests slow. Audio is off, and a boot on a real iPhone is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
+      <p>The Linux tile defaults to ePhone Linux Phone 1.0 (Debian 12 + Phosh), which reached the Phosh app grid in a PC QEMU test but has no iPhone boot yet; its Ubuntu Touch plain-files preset does not boot. Compuxter (QuantumOS) boots its own kernel directly in QEMU and stays offline in v1. Without JIT, the TCG interpreter makes the x86 Windows preset and both ARM guests slow. With JIT on, ePhone tries the JIT core and falls back to the interpreter if StikDebug does not grant memory; JIT speed on a real iPhone has not been measured yet. Audio is off, and a boot on a real iPhone is still the next test. <a href="linux.html#limits">Read the Linux limits</a>.</p>
     </div>
 
     <h2 id="next">Where to go next</h2>
@@ -215,7 +217,7 @@
       <a class="card" href="download.html">
         <span class="card-kicker">Download</span>
         <h3>Get the current IPA</h3>
-        <p>Version 2.2.5, build 53. SHA-256 and install notes on one page.</p>
+        <p>Version 2.2.6, build 54. SHA-256 and install notes on one page.</p>
         <span class="card-go">Download →</span>
       </a>
       <a class="card" href="brands.html">

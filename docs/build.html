@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.5 · build 53<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 54<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -114,20 +114,21 @@ open ePhone.xcodeproj</code></pre>
     <p>The ROM bytes are committed. To rebuild them from <code>Engine/rom/ephone_test.S</code>, install the GNU <code>arm-none-eabi</code> binutils and run <code>bash Engine/scripts/build-rom.sh</code>. The iOS build does not need that toolchain.</p>
 
     <h2 id="core">Build the core</h2>
-    <p>The core script is the only supported way to reproduce the shipped dylibs. It pins Husk and QEMU, applies the shared-library patch, adds the adapter, builds the dependencies and sets QEMU's target list to <code>aarch64-softmmu,x86_64-softmmu</code>.</p>
+    <p>The core script is the only supported way to reproduce the shipped dylibs. It pins Husk and QEMU, applies the shared-library patch, adds the adapter and JIT allocator, builds the dependencies, sets QEMU's target list to <code>aarch64-softmmu,x86_64-softmmu</code>, and builds QEMU twice: once with the TCG interpreter for the interpreter cores, then without it for the JIT cores.</p>
     <pre><code>bash Core/build-core-ios.sh build-core</code></pre>
     <p>Output:</p>
     <pre><code>build-core/out/
 ├── libqemu-system-aarch64.dylib
+├── libqemu-system-aarch64-jit.dylib
 ├── libqemu-system-x86_64.dylib
+├── libqemu-system-x86_64-jit.dylib
 ├── edk2-aarch64-code.fd
-├── edk2-arm-code.fd
 └── pcbios/
     ├── bios-256k.bin
     ├── vgabios-stdvga.bin
     ├── pxe-e1000.rom
     └── efi-e1000.rom</code></pre>
-    <p>The script refuses to finish if either library is missing, if <code>ephone_qemu_is_interpreter</code> is not exported, or if SeaBIOS (<code>bios-256k.bin</code>) or the std VGA ROM is missing. The AArch64 firmware is taken from the QEMU tree when present, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The IPA workflow adds the 32-bit ARM firmware from Debian's <code>qemu-efi-arm</code> package and checks that both libraries and the <code>pcbios</code> ROMs are present.</p>
+    <p>The script refuses to finish if any of the four libraries is missing, if <code>ephone_qemu_is_interpreter</code> or the JIT hooks (<code>ephone_qemu_prepare_jit</code>, <code>ephone_qemu_set_jit_mapping</code>, <code>ephone_qemu_get_jit_mapping</code>, <code>ephone_qemu_jit_route</code>) are not exported, if the interpreter build does not set <code>CONFIG_TCG_INTERPRETER</code> or the JIT build sets it, if the JIT library is identical to the interpreter library, or if SeaBIOS (<code>bios-256k.bin</code>) or the std VGA ROM is missing. The AArch64 firmware is taken from the QEMU tree when present, otherwise from Debian's <code>qemu-efi-aarch64</code> package. The IPA workflow adds the 32-bit ARM firmware from Debian's <code>qemu-efi-arm</code> package, checks that all four libraries and the <code>pcbios</code> ROMs are present, and embeds signed copies for repeat boots (base, <code>-copy2</code> and <code>-copy3</code> for ARM64; base and <code>-copy2</code> for x86, for both core types).</p>
     <p>The QEMU cores are used by Linux and Windows Phone. The Windows 10 Mobile 14393 preset uses the x86 library. The iPhone tile does not load QEMU; it uses the original engine described above.</p>
     <div class="callout note">
       <strong>The adapter is the contract.</strong>

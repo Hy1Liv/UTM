@@ -94,13 +94,23 @@ toolchain used by xtool.
   next setup. One archive only, so the cache stays at or below about 2.2 GB.
 - Image rules sheet: free images, owner downloads and user-supplied files are
   labelled separately. No proprietary image is bundled.
-- JIT probe (`csops` CS_DEBUGGED plus a W^X executable-memory test) with an
-  automatic JIT / TCG-interpreter core choice. **JIT ON** needs both: a debugger
-  attached and executable memory writable. A development-signed app that passes
-  the W^X test without a debugger shows **JIT OFF**. The JIT panel also reads
-  `get-task-allow` from the installed provisioning profile.
-- A JIT & Signing panel with plain **JIT ON** / **JIT OFF** status and a note
-  that the shipped core is an interpreter, StikDebug steps and a re-check button.
+- JIT probe (`csops` CS_DEBUGGED, a W^X executable-memory test and a bundled
+  JIT core check) with an automatic JIT / TCG-interpreter core choice. **JIT ON**
+  needs a debugger attached and either executable memory writable or a bundled
+  JIT core that can ask StikDebug for memory. It also stays on after StikDebug
+  detaches while a prepared JIT region is held for the app session. A
+  development-signed app that passes the W^X test without a debugger shows
+  **JIT OFF**. The JIT panel also reads `get-task-allow` from the installed
+  provisioning profile.
+- A JIT & Signing panel with plain **JIT ON** / **JIT OFF** status, an **Enable
+  JIT in StikDebug** button (`stikdebug://enable-jit` with `universal.js`), a
+  loaded-core row, StikDebug steps and a re-check button. The IPA ships a TCG
+  interpreter core and a TCG JIT core for ARM64 and x86. With JIT on, ePhone
+  tries the JIT core first. The core takes a 128 MiB executable region from
+  StikDebug, checks its prepared pages, makes a writable alias with `vm_remap`,
+  detaches StikDebug and runs TCG JIT. Later boots in the same app session reuse
+  that region. If no region is granted, ePhone falls back to the interpreter
+  core.
 - Guest RAM is configurable for every QEMU phone: pick it in Create ePhone
   (every QEMU preset has a slider, including GSI, OpenHarmony and the Linux
   phone; plain-files presets do not start QEMU and have no RAM slider) and
@@ -122,6 +132,13 @@ toolchain used by xtool.
   with the result; **Optimise all phones** stays for later. The **My iPhone**
   sheet has a **Your phones** card with each phone's stored RAM, the RAM QEMU
   really receives at boot and the recommended value.
+- Build 54 ships real TCG JIT cores (`libqemu-system-aarch64-jit.dylib` and
+  `libqemu-system-x86_64-jit.dylib`) beside the interpreter cores. QEMU's TCG
+  code buffer uses a split W^X dual mapping: an executable region that StikDebug
+  prepares from the `universal.js` script, plus a local writable alias. The
+  app keeps one 128 MiB region per app session and reuses it for later JIT
+  boots. The interpreter core stays the default fallback. JIT speed on a
+  physical iPhone has not been measured yet.
 - Stability fixes in build 53: a boot now loads the core and builds its arguments
   from the same manifest it validated, so a GSI or profile change always gets
   the right core and disk layout; Boot is blocked with a clear message while an
@@ -218,19 +235,30 @@ distribution or enterprise certificates do not include it.
 
 The app loads a core with `dlopen`. No QEMU binary is committed. The IPA
 workflow downloads the latest successful `qemu-ios-core` artifact and embeds
-`libqemu-system-aarch64.dylib` (33.5 MB, TCG interpreter),
-`libqemu-system-x86_64.dylib` (TCG interpreter for the x86 preset), the
+the two interpreter cores and the two JIT cores, their spare copies, the
 `pcbios/` BIOS, VGA and e1000 ROMs, `edk2-aarch64-code.fd` (64 MB) and
-`edk2-arm-code.fd` (64 MB) into `ePhone.app`. The IPA linked from the docs
-contains all of these. **An app-only build cannot boot Linux or Windows Phone.** The iPhone path uses the original
-engine compiled into the app and does not load this core. The in-app **Core
-Setup** sheet
-lists the exact names and folders, imports a `.dylib` from Files and tests it.
+`edk2-arm-code.fd` (64 MB) into `ePhone.app`:
+
+```
+libqemu-system-aarch64.dylib         33.5 MB  TCG interpreter (default fallback)
+libqemu-system-aarch64-jit.dylib     33.3 MB  TCG JIT (StikDebug allocator)
+libqemu-system-x86_64.dylib          27.8 MB  TCG interpreter (x86 fallback)
+libqemu-system-x86_64-jit.dylib      27.9 MB  TCG JIT (x86)
+```
+
+The IPA also carries `-copy2` and `-copy3` ARM64 copies and `-copy2` x86
+copies of both core types. The IPA linked from the docs contains all of these.
+**An app-only build cannot boot Linux or Windows Phone.** The iPhone path uses
+the original engine compiled into the app and does not load this core. The
+in-app **Core Setup** sheet lists the exact names and folders, imports a
+`.dylib` from Files and tests it.
 
 This is UTM's QEMU 10.0.12 build, cross-compiled for arm64 iOS 15.0 by
-`Core/build-core-ios.sh` with the Husk recipe. It uses the shared fallback name
-(`libqemu-system-aarch64.dylib`) because it is an interpreter build, not a JIT
-build.
+`Core/build-core-ios.sh` with the Husk recipe. The script builds the same
+source twice: once with `--enable-tcg-interpreter` for the interpreter core,
+and once with the stock TCG backend for the JIT core. The interpreter core
+uses the base name (`libqemu-system-aarch64.dylib`) and stays the default
+fallback; the JIT core uses the `-jit` name.
 A core picked from Files only loads on a device that allows unsigned code (for
 example TrollStore); a normal install needs the core inside the signed app
 bundle. Add a core built with these hooks to the app target's **Frameworks**
@@ -238,11 +266,9 @@ phase, or copy it into the app bundle's `Frameworks` directory:
 
 ```
 libqemu-system-aarch64-jit.dylib     (used when JIT is active)
-libqemu-system-aarch64-interp.dylib  (used without JIT)
+libqemu-system-aarch64.dylib         (interpreter, default fallback)
 libqemu-system-x86_64-jit.dylib      (x86 Windows preset, JIT active)
-libqemu-system-x86_64-interp.dylib   (x86 Windows preset, no JIT)
-libqemu-system-aarch64.dylib         (shared fallback)
-libqemu-system-x86_64.dylib          (shared x86 fallback)
+libqemu-system-x86_64.dylib          (x86 interpreter fallback)
 ```
 
 The `arm` QEMU names are legacy. This build has no separate `libqemu-system-arm`
@@ -342,7 +368,7 @@ Core 2 Duo, 2 cores, 1536 MB RAM by default, an IDE disk, std VGA, USB tablet,
 an e1000 network card and the bundled `pcbios` ROMs. A PC QEMU test reached the
 Windows 10 Mobile Start screen at 1024 × 768; the app fits the frame into the
 portrait bezel with black bars, without stretching it. An iPhone boot has not
-been seen yet, and the interpreter will be much slower than a PC. The file is
+been seen yet, and without JIT the interpreter will be much slower than a PC. The file is
 Microsoft's emulator disk from a community archive, so Microsoft's licence
 applies. The VHD is dynamic: the 2.9 GB file has a 10 GB virtual size and grows
 as Windows writes.
@@ -368,15 +394,31 @@ the badge to open **JIT & Signing**. The panel reports:
 
 - whether a debugger is attached (`CS_DEBUGGED`);
 - whether executable memory is available (the W^X test);
+- whether a JIT core is in this build and whether JIT memory is ready for this
+  app session;
 - whether `get-task-allow` is present in the installed provisioning profile;
 - the profile name, team and expiry date;
-- whether a QEMU core is loaded.
+- the loaded core and whether it is a JIT build or an interpreter build.
 
-**JIT ON** means a debugger is attached (`CS_DEBUGGED`) and executable memory is
-writable. It can come from StikDebug or Xcode, not from a switch in the app,
-and the shipped interpreter core does not use it. A development-signed app
-often passes the W^X test without a debugger; the badge then stays **JIT OFF**,
-and the panel shows the debugger and W^X rows separately.
+**JIT ON** means a debugger is attached (`CS_DEBUGGED`) and either executable
+memory is writable or the bundled JIT core can ask StikDebug for memory. It also
+stays on after StikDebug detaches while ePhone holds a prepared JIT region for
+the app session. JIT can come from StikDebug or Xcode, not from a switch in the
+app. A development-signed app often passes the W^X test without a debugger; the
+badge then stays **JIT OFF**, and the panel shows the debugger and W^X rows
+separately.
+
+With JIT on, ePhone loads the JIT core first. On the first JIT boot the core
+calls StikDebug's breakpoint allocator (`brk #0xf00d`, `x16 = 1`) through the
+`universal.js` script. StikDebug maps a 128 MiB executable region and prepares
+every 16 KiB page. The core checks every page, makes a writable alias with
+`vm_remap`, runs a short self-test, and sends `x16 = 0` so StikDebug detaches.
+TCG then writes translated code through the writable alias and runs it through
+the executable alias, with multi-threaded TCG (`tcg,thread=multi,tb-size=128`).
+ePhone keeps that region for the app session and passes it to each later JIT
+core copy, so later boots reuse it without StikDebug. If no region can be
+obtained, the app loads the interpreter core instead and says so in the log.
+JIT speed on a physical iPhone has not been measured yet.
 
 The app declares `get-task-allow` in `project.yml`, and the CI build ad-hoc
 signs the app with it. The entitlement only reaches the device when your
@@ -390,13 +432,20 @@ To enable JIT with [StikDebug](https://github.com/StikDebug/StikDebug):
    Xcode and a development certificate. Open **JIT & Signing** and confirm
    `get-task-allow` shows **Present**.
 2. Install StikDebug and its pairing file, and turn on LocalDevVPN.
-3. In StikDebug, choose ePhone and attach the debugger. Keep StikDebug running.
-4. Return to ePhone and tap **Check again**. The badge turns to
-   **JIT ON**.
+3. Tap **Enable JIT in StikDebug** in the JIT panel. It opens
+   `stikdebug://enable-jit` with ePhone's bundle ID, process ID and
+   `script-name=universal.js`. StikDebug shows a request to confirm. If that
+   does not work, open StikDebug, long-press ePhone, assign the `universal.js`
+   script and attach. StikDebug does not assign `universal.js` to ePhone by
+   default.
+4. Keep StikDebug open, return to ePhone, tap **Check again** and boot a phone.
+   StikDebug detaches as soon as it has prepared the JIT region. Later boots in
+   the same app session reuse that region. After a full app restart, enable JIT
+   again.
 
 StikDebug needs iOS 17.4 or later. On an older iOS version, use Xcode or another
-debugger to attach. JIT only speeds up a QEMU core; it cannot boot a machine
-when no core is installed.
+debugger to attach, or build and install your own JIT core. JIT only speeds up
+a QEMU core; it cannot boot a machine when no core is installed.
 
 Snapshots use the HMP `savevm` / `loadvm` commands, so the core must provide the
 monitor hook. Audio uses `-audiodev none` because iOS has no CoreAudio backend
@@ -405,7 +454,7 @@ for QEMU; the argument is present so a build with a backend can replace it.
 ## Documentation
 
 The docs are in `docs/` and publish to GitHub Pages with
-`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.5, build 53. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
+`.github/workflows/pages.yml`: <https://runcontainer-7.github.io/ePhone/>. The current app version is 2.2.6, build 54. The IPA in `docs/download/` and its SHA-256 are replaced by the CI
 artifact after each build. Preview locally with
 `python3 -m http.server 8123 --directory docs`. Rebuild the search index and
 check links with `python3 scripts/docs-tool.py index` and `python3
@@ -457,8 +506,8 @@ installer adopts the package's five images plus userdata and writes a manifest
 for its own kernel, ramdisk and six serial-labelled disks. QEMU starts it with
 the upstream kernel command line, a virtio user-mode network card and PCI
 tablet and keyboard. The upstream project warns that TCG can be too slow for a
-reliable standard-system boot, and ePhone's core is an interpreter; no phone
-boot is claimed yet. The app uses up to 4 cores, never more than the iPhone has, and sizes RAM from the iPhone's
+reliable standard-system boot, and without JIT ePhone's core is an interpreter;
+no phone boot is claimed yet. The app uses up to 4 cores, never more than the iPhone has, and sizes RAM from the iPhone's
 memory headroom: up to 4 GB, never more than iOS reports, and the Guest RAM slider sets it from 1 to 4 GB. The same RAM value can be changed later from the phone card. The archive expands
 to several gigabytes.
 
@@ -503,9 +552,9 @@ project.yml                XcodeGen spec
 ## Limits
 
 - The app target does not link an emulator binary or firmware at build time.
-  The release IPA in `docs/download/` embeds both QEMU cores, the `pcbios` ROMs
-  and the UEFI firmware. A local build without them can create a phone but
-  cannot boot it.
+  The release IPA in `docs/download/` embeds the interpreter and JIT QEMU cores
+  for ARM64 and x86, their spare copies, the `pcbios` ROMs and the UEFI
+  firmware. A local build without them can create a phone but cannot boot it.
 - Compuxter (QuantumOS) is tested in QEMU with app taps. The Linux phone reached
   the Phosh app grid in a PC QEMU test; network setup inside the image is not
   verified until it is rebuilt, and no iPhone boot has been seen. The Windows 10 Mobile 14393
@@ -520,7 +569,7 @@ The Pixel tile downloads one ready LineageOS 24 VM. The GSI presets use the same
 VM as a hidden base disk and attach their own system image as a third disk; no
 vendor GSI boot is recorded yet. The Huawei Mate tile also offers the experimental OpenHarmony
 7.0 preset. It is one-tap download and setup, but no phone boot has been seen;
-upstream warns TCG is slow and the ePhone core is a slower interpreter. A raw
+upstream warns TCG is slow, and without JIT ePhone uses a slower interpreter. A raw
 ARM64 GSI can be attached as the third disk of any
 Android-family VM: a third-party HyperOS 3 GSI has a QEMU boot report, and no
 One UI QEMU boot is documented. An iPhone app cannot host the signed One UI,
@@ -530,8 +579,10 @@ HyperOS, HarmonyOS or Fire OS system itself.
   card; QuantumOS v1 stays offline. The app has no host on-screen keyboard;
   ePhone Linux Phone 1.0 (Phosh) and Ubuntu Touch include their own on-screen keyboards, and QuantumOS Notes has its own on-screen keyboard.
 - JIT needs a debugger attach (StikDebug, Xcode or a sideload tool that lifts
-  W^X). Without it the app must use the TCG interpreter core. JIT also needs a
-  development signature with `get-task-allow`.
+  W^X). With StikDebug, use the **Enable JIT in StikDebug** button so the
+  `universal.js` script is loaded. Without JIT the app uses the TCG interpreter
+  core, which is much slower. JIT also needs a development signature with
+  `get-task-allow`. JIT speed on a physical iPhone has not been measured yet.
   - The original engine is an ARMv6 + Thumb interpreter with an S5L8900 platform
   test, not an iPhone OS emulator. It needs no JIT and no special entitlement.
   The old qemu-ios brand path only prepares restore files and is not bootable;

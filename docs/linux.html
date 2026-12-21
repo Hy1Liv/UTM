@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.5 · build 53<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 54<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -67,7 +67,7 @@
 
     <div class="callout note">
       <strong>PC QEMU test reached Phosh.</strong>
-      <p>On 20 December 2026, a PC QEMU 11.0.50 test with TCG reached the Phosh app grid at 720 × 1440 in about 200 seconds. No iPhone boot has been seen yet, and the interpreter is slower than a PC. The preset stays experimental.</p>
+      <p>On 20 December 2026, a PC QEMU 11.0.50 test with TCG reached the Phosh app grid at 720 × 1440 in about 200 seconds. No iPhone boot has been seen yet; without JIT the interpreter is slower than a PC. The preset stays experimental.</p>
     </div>
 
     <h2 id="what">What the app sets up</h2>
@@ -104,7 +104,7 @@
       </li>
       <li>
         <h3>Boot</h3>
-        <p>Open the phone and tap <strong>Boot</strong>. ePhone shows its waiting overlay until the guest draws its first frame. The first boot is slow under the interpreter; wait and check <code>serial.log</code> in the phone folder if needed.</p>
+        <p>Open the phone and tap <strong>Boot</strong>. ePhone shows its waiting overlay until the guest draws its first frame. Without JIT the first boot is slow under the interpreter; wait and check <code>serial.log</code> in the phone folder if needed.</p>
       </li>
     </ol>
 
@@ -120,10 +120,10 @@
 
     <h2 id="limits">Current limits</h2>
     <ul>
-      <li><strong>No iPhone boot yet.</strong> Phosh was reached in a PC QEMU test only. The same boot on an iPhone is the test still to run, and the TCG interpreter is much slower than a PC.</li>
+      <li><strong>No iPhone boot yet.</strong> Phosh was reached in a PC QEMU test only. The same boot on an iPhone is the test still to run, and without JIT the TCG interpreter is much slower than a PC.</li>
       <li><strong>Slow first boot.</strong> Expect a long wait before the first frame on a phone. Use the RAM button on the card to pick a value your iPhone can give (1024 or 2048 MB), so iOS keeps enough memory for itself.</li>
       <li><strong>Network inside the image is not verified.</strong> QEMU adds a user-mode network card, but network setup inside the hosted image is not checked until it is rebuilt.</li>
-      <li><strong>No audio and no snapshots.</strong> The shipped core is an interpreter with audio off and no HMP snapshot hook.</li>
+      <li><strong>No audio and no snapshots.</strong> The shipped cores have audio off and no HMP snapshot hook.</li>
       <li><strong>Ubuntu Touch does not boot.</strong> The second preset has no QEMU step because the PinePhone kernel targets Allwinner A64, not QEMU virt.</li>
     </ul>
 
@@ -148,7 +148,7 @@
     <p>The <a href="data.html">data and backup page</a> covers deleting, cloning, changing RAM and copying a phone.</p>
 
     <h2 id="next-steps">What is tested and what is missing</h2>
-    <p>The PinePhone kernel does not run on QEMU <code>virt</code>, so the Linux boot uses ePhone Linux Phone 1.0's own arm64 kernel and boots it directly, the same way <a href="quantumos.html">Compuxter / QuantumOS</a> boots. The PC QEMU test proves the image, kernel and QEMU device recipe up to the Phosh app grid. The open tests are the same boot on a real iPhone, network setup inside the image and speed. The <a href="core.html#jit">core notes</a> explain why JIT is hard on iOS and why this build does not wait for it.</p>
+    <p>The PinePhone kernel does not run on QEMU <code>virt</code>, so the Linux boot uses ePhone Linux Phone 1.0's own arm64 kernel and boots it directly, the same way <a href="quantumos.html">Compuxter / QuantumOS</a> boots. The PC QEMU test proves the image, kernel and QEMU device recipe up to the Phosh app grid. The open tests are the same boot on a real iPhone, network setup inside the image and speed. The <a href="core.html#jit">core notes</a> explain how the JIT core gets memory from StikDebug and how the interpreter core stays the fallback.</p>
 
     <div class="pager">
       <a href="getting-started.html"><span class="pager-label">Previous</span><span class="pager-title">← Getting started</span></a>

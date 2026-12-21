@@ -56,7 +56,7 @@
     <p class="side-label">Project</p>
     <a href="credits.html">Credits and licenses</a>
     <a href="https://github.com/RunContainer-7/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.5 · build 53<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6 · build 54<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -97,12 +97,12 @@
     <h2 id="arm-core">The iPhone tile or Windows Phone tile does nothing</h2>
     <p>The iPhone tile opens ePhone's original ARMv6 + Thumb platform test. It does not create a QEMU phone, does not need <code>libqemu-system-arm-jit.dylib</code>, and does not use Apple firmware. If the engine screen does not open, close Create ePhone and try again. The card below the brand grid opens the same screen.</p>
     <p>The Windows Phone tile has two presets. The first, <strong>Windows 10 Mobile 14393 (x86)</strong>, downloads a 2.2 GB community Internet Archive ZIP and unpacks a 2.9 GB VHD. It needs the x86 core and the <code>pcbios</code> ROMs from the IPA, and about 5.5 GB free. If the SHA-256 check fails, the ZIP is bad or incomplete; create the phone again on Wi-Fi. The second preset, <strong>Windows disk (bring an ARM32 VHD)</strong>, creates a 32-bit ARM phone with the aarch64 core. Its catalogue link is a source page, so the Create button stays off until you import a file or paste a direct link. If you import a Lumia firmware file, the engine will not turn it into a bootable disk.</p>
-    <p>The Windows 10 Mobile 14393 x86 image reached the Windows 10 Mobile Start screen in a PC QEMU test with software emulation. No iPhone boot has been seen yet, and the interpreter core is much slower, so a first boot can take a very long time or may not finish. The iPhone platform test and the ARM32 Windows Phone path have not been boot-tested on a physical device yet. If a path stops, report the exact message.</p>
+    <p>The Windows 10 Mobile 14393 x86 image reached the Windows 10 Mobile Start screen in a PC QEMU test with software emulation. No iPhone boot has been seen yet, and without JIT the interpreter core is much slower, so a first boot can take a very long time or may not finish. The iPhone platform test and the ARM32 Windows Phone path have not been boot-tested on a physical device yet. If a path stops, report the exact message.</p>
 
     <h2 id="livecontainer">ePhone in LiveContainer</h2>
     <p>LiveContainer runs ePhone inside its own process. The QEMU library must be signed with LiveContainer's certificate before iOS will load it. Build 16 shows the real core state; older builds could say the app had no QEMU even when the library was present.</p>
     <ol>
-      <li>Install build 53 from the <a href="download.html">download page</a>.</li>
+      <li>Install build 54 from the <a href="download.html">download page</a>.</li>
       <li>Stop ePhone if it is running. Open the ePhone app settings in LiveContainer. Tap <strong>Force Sign</strong> and wait for it to finish.</li>
       <li>If <strong>Don't Sign New Apps</strong> is on, turn it off. Install ePhone again, then repeat Force Sign.</li>
       <li>Launch ePhone and open <strong>Emulator Core</strong>. <strong>Core in app bundle</strong> means the file is present; tap <strong>Test the core</strong>. Only <strong>Core loaded</strong> means the library is usable.</li>
@@ -124,14 +124,14 @@
           <tr><td>Stuck on Preparing</td><td>Loading a 33 MB dylib takes a moment. If it stays there, force-quit the app and try again; a failed load leaves an error in the log.</td></tr>
           <tr><td>“All QEMU cores are in use” or the app stops when you tap Boot again</td><td>A QEMU core cannot start twice in one app process. Build 52 loads a fresh signed copy for each boot: 3 for ARM64 phones and 2 for x86 phones per app launch. When all copies are used, close ePhone completely from the app switcher, open it again, then tap Boot. The app never unloads a used copy. On an older build, always close ePhone completely before you boot again.</td></tr>
           <tr><td>The screen closes while a phone is preparing</td><td>Build 52 checks the boot request before it loads a core and before it starts QEMU, and a stop request that arrives during start is applied as soon as the machine opens. An abandoned boot no longer starts a hidden machine. If a slow start is still running, the screen stays on Stopping until the core stops; if it still cannot stop after about 11 seconds, the screen says so: close ePhone completely and open it again.</td></tr>
-          <tr><td>Compuxter / QuantumOS stays on the Compuxter boot screen</td><td>This is not a UEFI screen: the app draws it while the QuantumOS kernel and shell start. The first boot is slow under the interpreter. Wait up to two minutes, then read <code>serial.log</code> in the phone folder. A Tianocore screen means the app is an older build (before 46): update to build 46, then boot the same phone again. Build 46 and later boot every QuantumOS phone directly and ignores any leftover UEFI firmware file, so the phone does not need to be re-created.</td></tr>
+          <tr><td>Compuxter / QuantumOS stays on the Compuxter boot screen</td><td>This is not a UEFI screen: the app draws it while the QuantumOS kernel and shell start. Without JIT the first boot is slow under the interpreter. Wait up to two minutes, then read <code>serial.log</code> in the phone folder. A Tianocore screen means the app is an older build (before 46): update to build 46, then boot the same phone again. Build 46 and later boot every QuantumOS phone directly and ignores any leftover UEFI firmware file, so the phone does not need to be re-created.</td></tr>
         </tbody>
       </table>
     </div>
     <p>The engine watchdog checks the QEMU thread 1.5 seconds after start. If the thread is gone, the app shows a failure instead of an endless spinner.</p>
 
     <h2 id="placeholder">The screen says “Display output is not active.”</h2>
-    <p>That text is QEMU's placeholder surface, drawn before the guest produces a real frame. Build 41 and newer ignore placeholder surfaces in the ePhone core: the placeholder is never copied to the app, and the app keeps its own Compuxter boot screen (or its waiting overlay for other guests) until the guest draws. If the wait is long, the guest is still booting under the interpreter; check <code>serial.log</code> in the phone folder. Update to build 41 or newer from the <a href="download.html">download page</a>.</p>
+    <p>That text is QEMU's placeholder surface, drawn before the guest produces a real frame. Build 41 and newer ignore placeholder surfaces in the ePhone core: the placeholder is never copied to the app, and the app keeps its own Compuxter boot screen (or its waiting overlay for other guests) until the guest draws. If the wait is long, the guest is still booting without JIT (under the interpreter core); check <code>serial.log</code> in the phone folder. Update to build 41 or newer from the <a href="download.html">download page</a>.</p>
 
     <h2 id="space">A failed download used storage</h2>
     <p>Fixed in build 52. When a download, checksum check or unpack fails, the app now deletes the partial download, the temporary archive and the half-created phone folder before it shows the error. At launch, it also clears leftover temporary download files and folders that have no valid phone manifest. If an older build already left a broken phone card, tap its <strong>trash</strong> button to remove the folder. You do not need to delete and reinstall the app.</p>
@@ -141,7 +141,7 @@
 
     <h2 id="black">Black screen</h2>
     <ol>
-      <li><strong>Wait.</strong> A first QEMU boot can take several minutes on the interpreter. The GSI presets and the Ubuntu Touch files preset have no proven boot in ePhone yet.</li>
+      <li><strong>Wait.</strong> A first QEMU boot can take several minutes without JIT (on the interpreter core). The GSI presets and the Ubuntu Touch files preset have no proven boot in ePhone yet.</li>
       <li><strong>Check the log.</strong> The app log should say the core loaded and QEMU started. The guest's serial output is in <code>serial.log</code>.</li>
       <li><strong>Check the boot files.</strong> The default Linux phone (ePhone Linux Phone 1.0) needs <code>kernel</code>, <code>initrd.img</code>, <code>system.img</code> and <code>userdata.qcow2</code> in its folder. The Ubuntu Touch preset needs the plain files under <code>ubuntutouch/system</code> and <code>ubuntutouch/partitions</code>. An Android-family phone needs its base disks and, for a GSI preset, the attached system image. If a file is missing, create the phone again with the full IPA installed.</li>
       <li><strong>Check the display device.</strong> The engine adds <code>virtio-gpu-pci</code>. A manifest with a different display device may never produce a frame.</li>
@@ -163,9 +163,9 @@
     </ul>
 
     <h2 id="slow">It is very slow</h2>
-    <p>The shipped cores are TCG interpreters. They are slower than a JIT, by design, because they need no executable memory and no debugger. A first boot can take several minutes, and Windows 10 Mobile 14393 is much slower under the interpreter than in the PC QEMU test. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
+    <p>Without JIT, ePhone uses the shipped TCG interpreter core. It is slower than a JIT, by design, because it needs no executable memory and no debugger. With JIT on, ePhone tries the bundled JIT core, which takes executable memory from StikDebug; its speed on a physical iPhone has not been measured yet. A first boot without JIT can take several minutes, and Windows 10 Mobile 14393 is much slower under the interpreter than in the PC QEMU test. The HUD's FPS is the guest's frame rate, not the app's UI frame rate.</p>
     <p>If the device boot has not been tested yet, start with the <a href="linux.html#boot">Linux boot stages</a> and keep the app log open. The engine can report a start even when the guest has not produced a frame.</p>
-    <p>Things that help a little: close other apps, keep the phone on power, pick a lower guest RAM value from the phone card's <strong>RAM</strong> button (for example 1024 or 2048 MB) so iOS has more headroom, and avoid interacting during the first boot. A JIT core would be faster, but this IPA does not contain one.</p>
+    <p>Things that help a little: close other apps, keep the phone on power, pick a lower guest RAM value from the phone card's <strong>RAM</strong> button (for example 1024 or 2048 MB) so iOS has more headroom, and avoid interacting during the first boot. The JIT core can be faster than the interpreter, but it needs StikDebug to grant JIT memory; see the <a href="core.html#jit">core notes</a>.</p>
 
     <h2 id="snapshot">Snapshots do not work</h2>
     <p>The core does not export an HMP hook. <code>savevm</code> and <code>loadvm</code> return an error, and the app says the core did not accept the command. Snapshots are not a setting you can turn on; they need a different core build. Back up the phone folder instead: <a href="data.html#backup">data and backup</a>.</p>
