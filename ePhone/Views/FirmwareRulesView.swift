@@ -212,7 +212,7 @@ struct FirmwareRulesView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if let url = URL(string: "https://runcontainer-7.github.io/ePhone/images.html") {
+            if let url = URL(string: "https://ephone-ios.github.io/ePhone/images.html") {
                 Link(destination: url) {
                     HStack(spacing: 6) {
                         Text("Read the image policy")

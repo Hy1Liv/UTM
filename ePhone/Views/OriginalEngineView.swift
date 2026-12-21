@@ -289,7 +289,7 @@ struct OriginalEngineView: View {
             }
             .buttonStyle(PlainButtonStyle())
 
-            Link(destination: URL(string: "https://runcontainer-7.github.io/ePhone/engine.html")!) {
+            Link(destination: URL(string: "https://ephone-ios.github.io/ePhone/engine.html")!) {
                 Image(systemName: "book")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.white.opacity(0.75))
