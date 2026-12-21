@@ -2,11 +2,12 @@
  * ePhone iOS JIT memory for QEMU's TCG code buffer.
  *
  * QEMU's TCG writes translated code through a writable alias and executes it
- * through an executable alias (split-W^X, tcg_splitwx_diff). On iOS the
- * executable half can only come from an attached debugger: StikDebug grants an
- * RX region and prepares every page over the debug connection. This allocator
- * asks StikDebug for that region, builds the RW alias with vm_remap, tells
- * StikDebug to detach, and hands the pair to tcg/region.c.
+ * through an executable alias (split-W^X, tcg_splitwx_diff). The allocator
+ * first tries a local MAP_JIT or plain dual mapping, which works with Xcode or
+ * another debugger on systems without TXM. If that fails (for example on TXM),
+ * it asks StikDebug for an RX region, checks that every 16 KiB page was
+ * prepared, builds the RW alias with vm_remap, tells StikDebug to detach, and
+ * hands the pair to tcg/region.c.
  *
  * The region belongs to the process, not to one loaded copy of the core. The
  * app bridge keeps the first region for the app session and passes it to each

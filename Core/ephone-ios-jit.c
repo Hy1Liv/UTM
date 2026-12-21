@@ -12,9 +12,12 @@
  * mappings stay valid. Later JIT core copies receive the same region from the
  * app bridge instead of asking StikDebug again.
  *
- * Without a trap-servicing debugger the allocator falls back to a local
- * MAP_JIT or plain dual mapping. When that also fails, the allocation fails
- * and the app bridge loads the interpreter core instead.
+ * The allocator first tries a local MAP_JIT or plain dual mapping. Those work
+ * with Xcode or another debugger on systems without TXM, so they never send a
+ * breakpoint to a debugger that does not expect one. If they fail, for example
+ * on TXM, it sends the StikDebug breakpoint request. When no mapping can be
+ * made, the allocation fails and the app bridge loads the interpreter core
+ * instead.
  *
  * Derived from Husk's husk-ios-jit.c (GPL-2.0-or-later) and shadPS4's iOS
  * allocator. This file is part of ePhone and is GPL-2.0-or-later, like QEMU.
@@ -137,6 +140,14 @@ static void ephone_jit_install_trap_guard(void)
     sigaction(SIGTRAP, &action, &gPrevSigTrap);
     sigaction(SIGBUS, &action, &gPrevSigBus);
     gTrapGuardInstalled = true;
+}
+
+/* Tell StikDebug to detach. The guard skips the brk when no script answers. */
+static void ephone_jit_detach(void)
+{
+    gExpectingJitTrap = true;
+    ephone_jit26_detach();
+    gExpectingJitTrap = false;
 }
 
 /* ---------------------------------------------------------------- self test */
@@ -271,6 +282,8 @@ static EPhoneIOSJitMapping ephone_jit_trap_allocation(size_t bytes)
     }
     if ((uintptr_t)rx >= EPHONE_JIT_MAX_ADDRESS) {
         fprintf(stderr, "[ephone-jit] StikDebug returned %p, above the 64 GiB packet limit\n", rx);
+        ephone_jit_detach();
+        vm_deallocate(mach_task_self(), (vm_address_t)rx, bytes);
         return none;
     }
 
@@ -280,24 +293,28 @@ static EPhoneIOSJitMapping ephone_jit_trap_allocation(size_t bytes)
         if (((const volatile uint8_t *)rx)[offset] != EPHONE_JIT_PAGE_MARKER) {
             fprintf(stderr, "[ephone-jit] StikDebug page %zu of %zu was not prepared\n",
                     offset / EPHONE_JIT_PAGE, bytes / EPHONE_JIT_PAGE);
+            ephone_jit_detach();
+            vm_deallocate(mach_task_self(), (vm_address_t)rx, bytes);
             return none;
         }
     }
 
     rw = ephone_jit_rw_alias((uint8_t *)rx, bytes);
     if (rw == NULL) {
+        ephone_jit_detach();
+        vm_deallocate(mach_task_self(), (vm_address_t)rx, bytes);
         return none;
     }
     if (!ephone_jit_selftest((uint8_t *)rx, rw, false)) {
+        ephone_jit_detach();
         vm_deallocate(mach_task_self(), (vm_address_t)rw, bytes);
+        vm_deallocate(mach_task_self(), (vm_address_t)rx, bytes);
         return none;
     }
 
     /* Detach the debugger now. The mappings stay valid, and later JIT core
      * copies reuse this region through the app bridge. */
-    gExpectingJitTrap = true;
-    ephone_jit26_detach();
-    gExpectingJitTrap = false;
+    ephone_jit_detach();
 
     fprintf(stderr, "[ephone-jit] StikDebug granted %zu MiB: rw=%p rx=%p\n",
             bytes >> 20, (void *)rw, rx);
@@ -365,17 +382,19 @@ static EPhoneIOSJitMapping ephone_jit_self_allocation(size_t bytes)
     return none;
 }
 
-/* Caller holds gJitLock. */
+/* Caller holds gJitLock. Try the local routes first so a generic debugger
+ * (Xcode, LLDB) or a non-TXM StikDebug session never sees brk #0xf00d. On TXM
+ * those routes fail and StikDebug's allocator is used instead. */
 static EPhoneIOSJitMapping ephone_jit_claim_locked(size_t bytes)
 {
-    EPhoneIOSJitMapping mapping = ephone_jit_trap_allocation(bytes);
+    EPhoneIOSJitMapping mapping = ephone_jit_self_allocation(bytes);
     if (mapping.rw_addr != NULL) {
-        atomic_store(&gJitRoute, "StikDebug");
         return mapping;
     }
 
-    mapping = ephone_jit_self_allocation(bytes);
+    mapping = ephone_jit_trap_allocation(bytes);
     if (mapping.rw_addr != NULL) {
+        atomic_store(&gJitRoute, "StikDebug");
         return mapping;
     }
 
