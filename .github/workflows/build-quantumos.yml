@@ -53,9 +53,18 @@ jobs:
       - name: Check QuantumOS has no Linux wording
         run: |
           set -euo pipefail
-          if strings build-quantumos/out/quantum-shell | grep -qi "linux"; then
-            echo "quantum-shell contains the word Linux:" >&2
-            strings build-quantumos/out/quantum-shell | grep -i "linux" >&2
+          # The removed UI texts must not exist in the shell binary. A static
+          # C library embeds its own loader name (ld-linux-aarch64.so.1),
+          # which is internal and never shown on a screen, so that one string
+          # is allowed.
+          MATCHES=$(strings -a build-quantumos/out/quantum-shell | grep -i "linux" || true)
+          UNEXPECTED=""
+          if [ -n "$MATCHES" ]; then
+            UNEXPECTED=$(printf '%s\n' "$MATCHES" | grep -v -E '^(/lib/)?ld-linux-aarch64\.so\.1$' || true)
+          fi
+          if [ -n "$UNEXPECTED" ]; then
+            echo "quantum-shell contains Linux wording:" >&2
+            echo "$UNEXPECTED" >&2
             exit 1
           fi
           if grep -Ril "linux" build-quantumos/work/rootfs/home build-quantumos/work/rootfs/etc build-quantumos/package/README.txt; then
