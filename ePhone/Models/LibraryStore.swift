@@ -158,6 +158,9 @@ final class LibraryStore: ObservableObject {
             try AppPaths.ensureDirectory(AppPaths.ephonesRoot)
             try fileManager.copyItem(at: instance.directoryURL, to: destination)
         } catch {
+            // copyItem can fail partway (for example when the disk is full),
+            // so remove anything it created before reporting the error.
+            try? fileManager.removeItem(at: destination)
             throw LibraryStoreError.cannotClone(error.localizedDescription)
         }
         // A clone is complete, so it must not carry the source's in-progress

@@ -240,7 +240,11 @@ struct EmulatorScreenView: View {
             infoChip(icon: "cpu", text: (hasGSI || engine.isOpenHarmony) ? "\(resources.cpuCount) cores" : engine.guestArchitecture.displayName)
             Spacer(minLength: 4)
 
-            if engine.state.isActive {
+            // A failed state can still own a live QEMU machine (for example
+            // when an earlier stop timed out), so offer Power Off while the
+            // core runs, not only while the UI state is active.
+            let coreRunning = engine.state.isActive || ephone_qemu_is_running() == 1
+            if coreRunning {
                 Button(action: { engine.powerOff() }) {
                     Label("Power Off", systemImage: "power")
                         .font(.system(size: 12, weight: .bold, design: .rounded))

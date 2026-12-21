@@ -14,24 +14,20 @@ import CoreGraphics
 enum HardwareButton: String, CaseIterable {
     case home
     case back
-    case recents
     case search
     case power
     case volumeUp
     case volumeDown
-    case camera
 
     /// Linux input-event key code passed to the QEMU core.
     var linuxKeyCode: Int32 {
         switch self {
         case .home: return 102
         case .back: return 158
-        case .recents: return 580
         case .search: return 217
         case .power: return 116
         case .volumeUp: return 115
         case .volumeDown: return 114
-        case .camera: return 212
         }
     }
 
@@ -40,12 +36,10 @@ enum HardwareButton: String, CaseIterable {
         switch self {
         case .home: return "Home"
         case .back: return "Back"
-        case .recents: return "Recents"
         case .search: return "Search"
         case .power: return "Power"
         case .volumeUp: return "Volume Up"
         case .volumeDown: return "Volume Down"
-        case .camera: return "Camera"
         }
     }
 }

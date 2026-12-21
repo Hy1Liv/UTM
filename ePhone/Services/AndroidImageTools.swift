@@ -34,7 +34,7 @@ enum AndroidImageError: LocalizedError {
     }
 }
 
-/// Parsed Android boot image (header version 0, 1 or 2).
+/// Parsed Android boot image (header version 0 to 4).
 struct AndroidBootImage {
     let kernel: Data
     let ramdisk: Data
